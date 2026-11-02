@@ -22,6 +22,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
       - run: pip install --quiet pyyaml
       - run: python3 scripts/release-manifest.py check upgrade.yml
