@@ -211,6 +211,8 @@ RUN_LAST = {
         'Customers/Login Customer',                 # re-mints customer_token
         'Customers/Logout All Customer Sessions',   # revokes every token
         'Customers/Reset Customer Password',        # public route, no token needed
+        # Deletes the customer: after every request that needs them, the tail above included.
+        'Customers/Delete Authenticated Customer',
     ],
 }
 
