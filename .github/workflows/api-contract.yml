@@ -275,7 +275,10 @@ jobs:
             docker/Dockerfile > "$RUNNER_TEMP/Dockerfile.contract-stack"
 
       - name: Build API image from source
-        if: ${{ inputs.build-from-source || steps.stack.outputs.build_from_source == 'true' }}
+        # A resolved stack (a stack file, or extra-overlays) lives only in the runner's lock: it
+        # reaches the API only through this build, so a stack always builds. Pulling instead ran
+        # the published image's packages and tested the last release, not the branch.
+        if: ${{ inputs.build-from-source || steps.stack.outputs.build_from_source == 'true' || steps.stack.outputs.enabled == 'true' }}
         run: |
           dockerfile=docker/Dockerfile
           if [[ "${{ steps.stack.outputs.enabled }}" == "true" ]]; then
@@ -289,7 +292,7 @@ jobs:
             .
 
       - name: Pull published API image
-        if: ${{ !inputs.build-from-source && steps.stack.outputs.build_from_source != 'true' }}
+        if: ${{ !inputs.build-from-source && steps.stack.outputs.build_from_source != 'true' && steps.stack.outputs.enabled != 'true' }}
         run: |
           docker pull "${{ inputs.api-image }}"
           # :latest is a moving target, so record the digest and build date the run
@@ -394,6 +397,16 @@ jobs:
           set_env MAIL_MAILER log
           set_env MAIL_FROM_ADDRESS ci-contract@fleetbase.local
           echo "Mail transport: log (from ci-contract@fleetbase.local)"
+
+          # The OAuth provider's signing keys (core-api OAuthKeys). Nothing in the image or the
+          # installer makes them, and without them every /oauth/token, /oauth/jwks and
+          # OAuth-authenticated request answers 500 before it can answer the 4xx the collection
+          # expects. A throwaway pair per run; OAuthKeys reads the PEM from the env.
+          OAUTH_PRIVATE=$(openssl genrsa 2048 2>/dev/null)
+          OAUTH_PUBLIC=$(printf '%s\n' "$OAUTH_PRIVATE" | openssl rsa -pubout 2>/dev/null)
+          echo "OAUTH_SERVER_PRIVATE_KEY=\"$(printf '%s' "$OAUTH_PRIVATE" | awk '{printf "%s\\n", $0}')\"" >> api/.env
+          echo "OAUTH_SERVER_PUBLIC_KEY=\"$(printf '%s' "$OAUTH_PUBLIC" | awk '{printf "%s\\n", $0}')\"" >> api/.env
+          echo "OAuth signing keys: generated for this run"
 
           # Socket auth stays OFF, as it is in production until the rollout in
           # fleetbase/fleetbase#710 reaches it. The socket-token endpoints answer 404
