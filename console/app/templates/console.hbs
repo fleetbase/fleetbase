@@ -2,7 +2,7 @@
 {{#if this.consoleLayout.isCanvas}}
     <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="canvas">
         <:default>
-            <Layout::Section class="console-canvas-section">
+            <Layout::Section class="console-canvas-section fb-canvas-passthrough">
                 {{outlet}}
             </Layout::Section>
             <ResourceContextPanel />
