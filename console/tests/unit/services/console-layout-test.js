@@ -119,10 +119,14 @@ module('Unit | Service | console-layout', function (hooks) {
     });
 
     test('changes are pushed to ember-ui’s shell service when it exists', function (assert) {
-        // ember-ui ships service:shell from phase 3; take it out to cover the console without it.
-        this.owner.unregister('service:shell');
+        // ember-ui ships service:shell, and the resolver finds it even when unregistered, so hide it at lookup.
         const service = this.owner.lookup('service:console-layout');
+        const lookup = this.owner.lookup;
+        this.owner.lookup = (name, ...rest) => (name === 'service:shell' ? undefined : lookup.call(this.owner, name, ...rest));
         assert.false(service.syncShell(), 'no shell service: nothing to tell');
+        this.owner.lookup = lookup;
+
+        this.owner.unregister('service:shell');
 
         const layouts = [];
         this.owner.register(
