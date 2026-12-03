@@ -46,8 +46,19 @@ class ExtensionsMigrateManifest extends Command
     /** The v1 registry; the Registry Service repository replaces it, so it is not carried over. */
     public const RETIRED_REPOSITORIES = ['https://registry.fleetbase.io', 'https://registry.fleetbase.io/'];
 
+    /** The Registry Service's Composer repository, under the name registry-bridge's installer gives it. */
+    public const REGISTRY_SERVICE_REPOSITORY = 'fleetbase-registry-service';
+
+    /**
+     * Extensions core installs from a path repository, by package name with the repository's url. They are
+     * not moved: the repository is relative to api/ and the manifest would not find the package.
+     *
+     * @var array<string, string>
+     */
+    protected array $pathLinked = [];
+
     protected $signature = 'extensions:migrate-manifest
-                            {--package=* : Also move this package}
+                            {--package=* : Also move this package (name, or name:constraint for one that is not installed)}
                             {--keep=* : Leave this package in core}
                             {--keep-constraints : Require core\'s version constraint instead of the installed version}
                             {--dry-run : Show what would move and change nothing}
@@ -71,8 +82,12 @@ class ExtensionsMigrateManifest extends Command
         $manifest = $this->readJson($extensions . '/composer.json') ?? self::defaultManifest();
         $moves    = $this->moves($api, $core, $manifest);
 
+        foreach ($this->pathLinked as $name => $url) {
+            $this->components->warn(sprintf('%s is installed from a path repository (%s) and is not moved. To move it, list that repository in %s/composer.json, with the path as seen from there, and pass --package=%s.', $name, $url, $extensions, $name));
+        }
+
         if ($moves === []) {
-            $this->components->info('No extensions to move: core\'s composer.json and vendor hold only core packages.');
+            $this->components->info($this->pathLinked === [] ? 'No extensions to move: core\'s composer.json and vendor hold only core packages.' : 'No extensions to move.');
 
             return self::SUCCESS;
         }
@@ -92,6 +107,7 @@ class ExtensionsMigrateManifest extends Command
         }
 
         $backup = $this->backup($api, $extensions);
+        file_put_contents($backup . '/moves.json', json_encode($moves, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
         $this->components->info('Copied the Composer files to ' . $backup);
 
         try {
@@ -99,6 +115,14 @@ class ExtensionsMigrateManifest extends Command
         } catch (\RuntimeException $e) {
             $this->components->error($e->getMessage());
             $this->restore($api, $extensions, $backup);
+
+            // Packages found only in api/vendor are in none of the restored files, and reinstalling core from
+            // its lock removes them from vendor, so another run would not find them again.
+            $leftBehind = array_filter($moves, fn ($move) => !$move['required']);
+            if ($leftBehind !== []) {
+                $this->components->warn('These packages were only in api/vendor, and reinstalling core may have removed them. Once the cause above is fixed, move them with (also saved in ' . $backup . '/moves.json):');
+                $this->line('  php artisan extensions:migrate-manifest ' . implode(' ', array_map(fn ($move) => escapeshellarg('--package=' . $move['name'] . ':' . $move['constraint']), $leftBehind)));
+            }
 
             return self::FAILURE;
         }
@@ -147,8 +171,13 @@ class ExtensionsMigrateManifest extends Command
             $locked[strtolower((string) ($package['name'] ?? ''))] = true;
         }
 
-        $keep     = array_map('strtolower', (array) $this->option('keep'));
-        $extra    = array_map('strtolower', (array) $this->option('package'));
+        $keep  = array_map('strtolower', (array) $this->option('keep'));
+        $extra = [];
+        foreach ((array) $this->option('package') as $spec) {
+            [$name, $constraint]      = array_pad(explode(':', (string) $spec, 2), 2, null);
+            $extra[strtolower($name)] = $constraint !== null && $constraint !== '' ? $constraint : null;
+        }
+        $this->pathLinked = [];
         $required = array_change_key_case((array) ($core['require'] ?? []));
         $moves    = [];
 
@@ -157,9 +186,14 @@ class ExtensionsMigrateManifest extends Command
                 return;
             }
             $package     = $installed[$name] ?? null;
-            $isExtension = in_array($name, $extra, true)
+            $isExtension = array_key_exists($name, $extra)
                 || ($package !== null ? isset($package['require']['fleetbase/core-api']) : str_starts_with($name, 'fleetbase/'));
             if (!$isExtension) {
+                return;
+            }
+            if (($package['dist']['type'] ?? null) === 'path' && !array_key_exists($name, $extra)) {
+                $this->pathLinked[$name] = (string) ($package['dist']['url'] ?? '');
+
                 return;
             }
 
@@ -183,8 +217,8 @@ class ExtensionsMigrateManifest extends Command
                 $consider($name, null, 'vendor (not in composer.lock)');
             }
         }
-        foreach ($extra as $name) {
-            $consider($name, isset($required[$name]) ? (string) $required[$name] : null, isset($required[$name]) ? 'composer.json' : '--package');
+        foreach ($extra as $name => $constraint) {
+            $consider($name, isset($required[$name]) ? (string) $required[$name] : $constraint, isset($required[$name]) ? 'composer.json' : '--package');
         }
 
         return array_values($moves);
@@ -230,7 +264,8 @@ class ExtensionsMigrateManifest extends Command
 
     /**
      * The manifest's repositories plus core's, except path repositories (local development links) and
-     * the retired v1 registry. Core's are kept: core may still need them.
+     * the retired v1 registry. Core's are kept: core may still need them. The Registry Service's repository
+     * takes the v1 registry's place, so extensions that were installed from the registry still resolve.
      *
      * @param array<int|string, mixed> $manifest
      * @param array<int|string, mixed> $core
@@ -246,14 +281,37 @@ class ExtensionsMigrateManifest extends Command
             if (!is_string($url) || ($repository['type'] ?? null) === 'path' || in_array($url, self::RETIRED_REPOSITORIES, true) || in_array($url, $urls, true)) {
                 continue;
             }
-            $name = is_string($key) ? $key : (string) ($repository['name'] ?? (parse_url($url, PHP_URL_HOST) ?: 'repository-' . count($manifest)));
+            $base = is_string($key) ? $key : (string) ($repository['name'] ?? (parse_url($url, PHP_URL_HOST) ?: 'repository-' . count($manifest)));
+            // Two repositories on one host, or a name the manifest already uses, must not replace each other.
+            for ($name = $base, $n = 2; isset($manifest[$name]); $n++) {
+                $name = $base . '-' . $n;
+            }
             unset($repository['name']);
             $manifest[$name] = $repository;
             $urls[]          = $url;
             $this->components->info(sprintf('Repository %s (%s) is now also listed in the manifest.', $name, $url));
         }
 
+        $service = self::registryServiceRepository();
+        if (!isset($manifest[self::REGISTRY_SERVICE_REPOSITORY]) && !in_array($service['url'], $urls, true)) {
+            $manifest[self::REGISTRY_SERVICE_REPOSITORY] = $service;
+            $this->components->info(sprintf('Repository %s (%s) is now listed in the manifest.', self::REGISTRY_SERVICE_REPOSITORY, $service['url']));
+        }
+
         return $manifest;
+    }
+
+    /**
+     * The repository registry-bridge's installer adds on its first install from the service. The config key is
+     * read with an environment fallback: during an upgrade the installed registry-bridge may predate it.
+     *
+     * @return array{type: string, url: string, canonical: bool}
+     */
+    public static function registryServiceRepository(): array
+    {
+        $url = (string) (config('registry-bridge.registry.service_url') ?: env('REGISTRY_SERVICE_URL') ?: 'https://registry.fleetbase.io');
+
+        return ['type' => 'composer', 'url' => rtrim($url, '/') . '/composer', 'canonical' => false];
     }
 
     protected function backup(string $api, string $extensions): string
