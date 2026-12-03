@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\RunsComposer;
 use App\Support\Extensions\CorePlatform;
+use App\Support\Extensions\Extensions;
 use Illuminate\Console\Command;
 
 /**
@@ -35,15 +36,15 @@ class ExtensionsSync extends Command
         }
 
         try {
-            $changed = CorePlatform::write($this->laravel->basePath(), $extensions);
+            CorePlatform::write($this->laravel->basePath(), $extensions);
         } catch (\RuntimeException $e) {
             $this->components->error($e->getMessage());
 
             return self::FAILURE;
         }
 
-        if (!$changed && !$this->option('force') && !$this->option('check') && is_file($extensions . '/composer.lock')) {
-            $this->components->info('Core packages are unchanged; the extensions lock is current.');
+        if (!$this->option('force') && !$this->option('check') && $this->isResolved($extensions)) {
+            $this->components->info('The extensions are resolved against core\'s packages; the extensions lock is current.');
 
             return self::SUCCESS;
         }
@@ -54,8 +55,9 @@ class ExtensionsSync extends Command
             $command[] = '--dry-run';
         }
 
-        if (!$this->runComposer($extensions, $command)->successful()) {
-            $this->components->error('An installed extension does not accept the packages core now installs (see Composer\'s output above). Update or remove that extension in api/extensions, or keep the previous core.');
+        $result = $this->runComposer($extensions, $command);
+        if (!$result->successful()) {
+            $this->components->error(sprintf('Composer failed (exit code %d); see its output above. If it reports a conflict, an installed extension does not accept the packages core now installs: update or remove that extension in api/extensions, or keep the previous core.', (int) $result->exitCode()));
 
             return self::FAILURE;
         }
@@ -63,5 +65,19 @@ class ExtensionsSync extends Command
         $this->components->info($this->option('check') ? 'Installed extensions resolve against core.' : 'Extensions re-resolved against core.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Whether api/extensions is resolved against core as it is installed now: its lock records the metapackage
+     * the way CorePlatform describes it, and its vendor is installed and loads.
+     *
+     * Not "did this run rewrite the file": core's post-autoload-dump (scripts/extensions-core-platform.php)
+     * and --check write it before the lock is brought up to date.
+     */
+    protected function isResolved(string $extensions): bool
+    {
+        return !Extensions::$autoloaderFailed
+            && is_file($extensions . '/vendor/composer/installed.json')
+            && CorePlatform::lockIsCurrent($this->laravel->basePath(), $extensions . '/composer.lock');
     }
 }

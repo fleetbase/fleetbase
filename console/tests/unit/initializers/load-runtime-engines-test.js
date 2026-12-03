@@ -51,6 +51,22 @@ module('Unit | Initializer | load-runtime-engines', function (hooks) {
         assert.deepEqual(this.calls, ['defer', 'prepare', 'advance']);
     });
 
+    test('an API that never answers does not hold up boot', async function (assert) {
+        const errors = [];
+        const originalError = console.error;
+        console.error = (...args) => errors.push(args[0]);
+        this.runtime.prepareRuntimeEngines = () => new Promise(() => {});
+
+        try {
+            await initialize(this.application, { timeout: 10 });
+        } finally {
+            console.error = originalError;
+        }
+
+        assert.deepEqual(this.calls, ['defer', 'advance'], 'the console boots without runtime engines');
+        assert.deepEqual(errors, ['[Runtime Engines] Failed to load runtime engines:']);
+    });
+
     test('a failure is logged and readiness still advances', async function (assert) {
         const errors = [];
         const originalError = console.error;

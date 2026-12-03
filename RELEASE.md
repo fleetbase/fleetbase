@@ -56,6 +56,8 @@ Includes everything in v0.8.1–v0.8.3.
    php artisan extensions:migrate-manifest
    ```
    See `api/extensions/README.md`. Fresh installs start with an empty manifest.
+
+   Extensions that came from the registry are downloaded from the Registry Service, and a paid one needs the instance token for that (`COMPOSER_AUTH`, see `api/extensions/README.md`). An instance gets its token when it registers (step 6), so before that a paid extension can't be moved: leave it out with `--keep=<package>` and install it from Extensions after registering.
 2. Run `php artisan migrate`. This adds:
    - the registry-bridge tables for Registry Service installs and auto-update;
    - FleetOps' tables for driver duty periods and breaks, cash handovers, delivery attempts and driver pay plans;

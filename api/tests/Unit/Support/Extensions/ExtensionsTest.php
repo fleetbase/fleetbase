@@ -18,6 +18,7 @@ class ExtensionsTest extends TestCase
 
     protected function tearDown(): void
     {
+        Extensions::$autoloaderFailed = false;
         $this->loaded?->unregister();
         $this->removeProjects();
         parent::tearDown();
@@ -50,6 +51,7 @@ class ExtensionsTest extends TestCase
         $vendor = $root . '/extensions/vendor';
         mkdir($vendor . '/acme/src', 0775, true);
         file_put_contents($vendor . '/acme/src/ExtensionsTestFixture.php', '<?php namespace AcmeExtensionsTest; class ExtensionsTestFixture {}');
+        $this->writeComposerAutoloadFiles($vendor);
         // What Composer's autoload.php does: build a loader and register it in front of the others.
         file_put_contents($vendor . '/autoload.php', sprintf(
             '<?php $loader = new \Composer\Autoload\ClassLoader(%s); $loader->addPsr4("AcmeExtensionsTest\\\\", %s); $loader->register(true); return $loader;',
@@ -67,9 +69,53 @@ class ExtensionsTest extends TestCase
     public function test_an_autoload_file_that_returns_no_loader_is_ignored(): void
     {
         $root = $this->makeCore();
-        mkdir($root . '/extensions/vendor', 0775, true);
+        $this->writeComposerAutoloadFiles($root . '/extensions/vendor');
         file_put_contents($root . '/extensions/vendor/autoload.php', '<?php return null;');
 
         $this->assertNull(Extensions::loadAutoloader($root . '/extensions'));
+        $this->assertFalse(Extensions::$autoloaderFailed);
+    }
+
+    public function test_a_half_written_vendor_folder_is_logged_and_the_application_boots_without_extensions(): void
+    {
+        $root   = $this->makeCore();
+        $vendor = $root . '/extensions/vendor';
+        $log    = $root . '/php-error.log';
+        $before = ini_set('error_log', $log);
+
+        try {
+            // Composer was killed while it dumped the autoloader: autoload.php is there, a file it requires is not.
+            mkdir($vendor, 0775, true);
+            file_put_contents($vendor . '/autoload.php', '<?php return require __DIR__ . "/composer/autoload_real.php";');
+            $this->assertNull(Extensions::loadAutoloader($root . '/extensions'));
+            $this->assertTrue(Extensions::$autoloaderFailed);
+
+            // Or a file was cut off mid-write.
+            $this->writeComposerAutoloadFiles($vendor);
+            file_put_contents($vendor . '/autoload.php', '<?php return new \Composer\Autoload\ClassLoader(');
+            mkdir($root . '/bootstrap/cache', 0775, true);
+            file_put_contents($root . '/bootstrap/cache/packages.php', '<?php return ["acme/widgets-api" => ["providers" => ["Acme\\Widgets\\ServiceProvider"]]];');
+            $app = new Application($root);
+
+            Extensions::register($app);
+
+            $this->assertTrue(Extensions::$autoloaderFailed);
+            $this->assertFileDoesNotExist($root . '/bootstrap/cache/packages.php', 'the cached manifest listed providers that can no longer load');
+            $this->assertSame([], $app->make(PackageManifest::class)->providers());
+            $this->assertStringContainsString('Starting without the installed extensions', (string) file_get_contents($log));
+        } finally {
+            ini_set('error_log', (string) $before);
+        }
+
+        // A later load that works clears the flag.
+        $this->assertNull(Extensions::loadAutoloader($root . '/elsewhere'));
+        $this->assertFalse(Extensions::$autoloaderFailed);
+    }
+
+    private function writeComposerAutoloadFiles(string $vendor): void
+    {
+        @mkdir($vendor . '/composer', 0775, true);
+        file_put_contents($vendor . '/composer/autoload_real.php', '<?php');
+        file_put_contents($vendor . '/composer/autoload_static.php', '<?php');
     }
 }

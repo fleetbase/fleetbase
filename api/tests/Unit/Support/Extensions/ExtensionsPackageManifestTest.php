@@ -34,7 +34,7 @@ class ExtensionsPackageManifestTest extends TestCase
         ]], extra: ['extra' => ['laravel' => ['dont-discover' => ['acme/ignored-by-core']]]]);
         $this->writeJson($api . '/extensions/composer.json', ['extra' => ['laravel' => ['dont-discover' => ['acme/ignored-by-manifest']]]]);
         $this->writeJson($api . '/extensions/vendor/composer/installed.json', ['packages' => [
-            ['name' => 'fleetbase/fleetops-api', 'extra' => ['laravel' => ['providers' => ['FleetOps\\Provider'], 'aliases' => ['FleetOps' => 'FleetOps\\Facade'], 'dont-discover' => ['acme/ignored-by-package']]]],
+            ['name' => 'fleetbase/fleetops-api', 'extra' => ['laravel' => ['providers' => [\ArrayObject::class], 'aliases' => ['FleetOps' => 'FleetOps\\Facade'], 'dont-discover' => ['acme/ignored-by-package']]]],
             ['name' => 'acme/both', 'extra' => ['laravel' => ['providers' => ['Extension\\Copy']]]],
             ['name' => 'acme/ignored-by-manifest', 'extra' => ['laravel' => ['providers' => ['Ignored\\Two']]]],
             ['name' => 'acme/ignored-by-package', 'extra' => ['laravel' => ['providers' => ['Ignored\\Three']]]],
@@ -43,7 +43,7 @@ class ExtensionsPackageManifestTest extends TestCase
 
         $manifest = $this->manifest($api);
 
-        $this->assertSame(['Core\\Provider', 'Core\\Copy', 'FleetOps\\Provider'], array_values($manifest->providers()));
+        $this->assertSame(['Core\\Provider', 'Core\\Copy', \ArrayObject::class], array_values($manifest->providers()));
         $this->assertSame(['FleetOps' => 'FleetOps\\Facade'], $manifest->aliases());
         $this->assertSame(['fleetbase/core-api', 'acme/both', 'fleetbase/fleetops-api'], array_keys(require $api . '/bootstrap/cache/packages.php'));
     }
@@ -67,7 +67,7 @@ class ExtensionsPackageManifestTest extends TestCase
     public function test_a_cached_manifest_older_than_either_installed_json_is_rebuilt(): void
     {
         $api = $this->makeCore(installed: ['packages' => [['name' => 'fleetbase/core-api', 'extra' => ['laravel' => ['providers' => ['Core\\Provider']]]]]]);
-        $this->writeJson($api . '/extensions/vendor/composer/installed.json', ['packages' => [['name' => 'fleetbase/fleetops-api', 'extra' => ['laravel' => ['providers' => ['FleetOps\\Provider']]]]]]);
+        $this->writeJson($api . '/extensions/vendor/composer/installed.json', ['packages' => [['name' => 'fleetbase/fleetops-api', 'extra' => ['laravel' => ['providers' => [\ArrayObject::class]]]]]]);
         $this->manifest($api)->build();
         $cached = $api . '/bootstrap/cache/packages.php';
 
@@ -85,6 +85,28 @@ class ExtensionsPackageManifestTest extends TestCase
         $this->assertTrue($manifest->isStale());
         $this->assertSame(['Core\\Provider'], array_values($manifest->providers()));
         $this->assertSame(['fleetbase/core-api'], array_keys(require $cached));
+    }
+
+    public function test_an_extension_provider_that_cannot_load_yet_is_left_out_until_it_can(): void
+    {
+        // Composer wrote installed.json and has not dumped the autoloader yet: the provider's class is unknown.
+        $api = $this->makeCore(installed: ['packages' => [['name' => 'fleetbase/core-api', 'extra' => ['laravel' => ['providers' => ['Core\\Provider']]]]]]);
+        $this->writeJson($api . '/extensions/vendor/composer/installed.json', ['packages' => [
+            ['name' => 'acme/widgets-api', 'extra' => ['laravel' => ['providers' => ['AcmeWidgetsLate\\ServiceProvider', \ArrayObject::class], 'aliases' => ['Widgets' => 'AcmeWidgetsLate\\Facade']]]],
+        ]]);
+        foreach ([$api . '/vendor/composer/installed.json', $api . '/extensions/vendor/composer/installed.json', $api . '/extensions'] as $path) {
+            touch($path, time() - 60);
+        }
+
+        $this->assertSame(['Core\\Provider', \ArrayObject::class], array_values($this->manifest($api)->providers()), 'core\'s providers are not checked; the extension\'s unknown one is left out');
+        $this->assertTrue($this->manifest($api)->isStale(), 'so the next boot discovers again');
+
+        // The autoloader is dumped: the class loads.
+        eval('namespace AcmeWidgetsLate; class ServiceProvider {}');
+
+        $manifest = $this->manifest($api);
+        $this->assertSame(['Core\\Provider', 'AcmeWidgetsLate\\ServiceProvider', \ArrayObject::class], array_values($manifest->providers()));
+        $this->assertFalse($this->manifest($api)->isStale());
     }
 
     public function test_removing_the_extensions_vendor_folder_also_invalidates_the_cache(): void

@@ -105,6 +105,37 @@ final class CorePlatform
     }
 
     /**
+     * Whether a composer.lock of the extensions project records fleetbase/core-platform as describe() gives it
+     * for the core at $apiPath: the same require, provide and conflict. False when the lock is missing or does
+     * not list the metapackage. extensions:sync skips on it, and CI holds the shipped lock to it.
+     *
+     * @throws \RuntimeException when core is not installed
+     */
+    public static function lockIsCurrent(string $apiPath, string $lockFile): bool
+    {
+        $current = self::describe($apiPath);
+
+        foreach ((array) ((self::readJson($lockFile) ?? [])['packages'] ?? []) as $package) {
+            if (!is_array($package) || strtolower((string) ($package['name'] ?? '')) !== self::PACKAGE) {
+                continue;
+            }
+            foreach (['require', 'provide', 'conflict'] as $links) {
+                $locked   = (array) ($package[$links] ?? []);
+                $expected = (array) ($current[$links] ?? []);
+                ksort($locked);
+                ksort($expected);
+                if ($locked !== $expected) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * The packages core installed without its dev packages: vendor/composer/installed.json when core is
      * installed, else composer.lock (CI checks and lock generation, before any install).
      *

@@ -119,6 +119,18 @@ jobs:
           php scripts/extensions-core-platform.php
           composer update fleetbase/core-platform --dry-run --no-dev --no-interaction --no-progress --working-dir=extensions
 
+      # Core's post-install-cmd and post-update-cmd run extensions:sync, which brings the extensions lock up
+      # to date with core. A committed lock that is behind would be rewritten on every instance's next
+      # `composer install`, leaving a modified tracked file there, so the committed one (not the working
+      # copy, which the install above may already have updated) must match the core just installed.
+      - name: Check the committed extensions lock is current with core
+        run: |
+          git show HEAD:api/extensions/composer.lock > "$RUNNER_TEMP/extensions.composer.lock"
+          if ! php -r 'require "app/Support/Extensions/CorePlatform.php"; exit(App\Support\Extensions\CorePlatform::lockIsCurrent(getcwd(), $argv[1]) ? 0 : 1);' "$RUNNER_TEMP/extensions.composer.lock"; then
+            echo "::error file=api/extensions/composer.lock::api/extensions/composer.lock is behind core's composer.lock. Run 'composer install' in api/ (its post-install-cmd runs extensions:sync) and commit api/extensions/composer.lock."
+            exit 1
+          fi
+
       - name: Run tests
         run: composer test:unit
 
@@ -236,8 +248,9 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
 
-      # Extensions (Fleet-Ops, Storefront, ...) are their own Composer project in api/extensions. Install it so
-      # mysql:createdb, migrate and sandbox:migrate see their databases and migrations, as an instance does.
+      # Installed extensions are their own Composer project in api/extensions (the core modules, Fleet-Ops,
+      # Storefront, ..., stay in core's composer.json; the shipped manifest is empty). Install it as an instance
+      # does, so mysql:createdb, migrate and sandbox:migrate also see whatever the manifest lists.
       - name: Install extensions
         run: |
           php scripts/extensions-core-platform.php
