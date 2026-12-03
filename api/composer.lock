@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e14b4be3f40b84f7dd7fd6ced4694d4e",
+    "content-hash": "ec9e67bc4dc51a09f695373356967a24",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2123,16 +2123,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.5",
+            "version": "2.0.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "211454ddb0a863cb97be569d501164824c0d43cf"
+                "reference": "6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/211454ddb0a863cb97be569d501164824c0d43cf",
-                "reference": "211454ddb0a863cb97be569d501164824c0d43cf",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352",
+                "reference": "6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352",
                 "shasum": ""
             },
             "require": {
@@ -2232,9 +2232,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.5"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.0.6"
             },
-            "time": "2026-11-24T08:39:08+00:00"
+            "time": "2026-12-02T13:57:55+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2373,23 +2373,23 @@
         },
         {
             "name": "fleetbase/fleetops-api",
-            "version": "0.7.3",
+            "version": "0.7.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/fleetops.git",
-                "reference": "3cd31a21883ea86668ad58c0da9c04cc417a074e"
+                "reference": "c689a09402da0011cdb06bf2170034357d09bfdb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/3cd31a21883ea86668ad58c0da9c04cc417a074e",
-                "reference": "3cd31a21883ea86668ad58c0da9c04cc417a074e",
+                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/c689a09402da0011cdb06bf2170034357d09bfdb",
+                "reference": "c689a09402da0011cdb06bf2170034357d09bfdb",
                 "shasum": ""
             },
             "require": {
                 "barryvdh/laravel-dompdf": "^3.1",
                 "brick/geo": "0.7.2",
                 "cknow/laravel-money": "^8.0",
-                "fleetbase/core-api": "^2.0.5 || dev-release/v2.0.5",
+                "fleetbase/core-api": "^2.0.6 || dev-release/v2.0.6",
                 "geocoder-php/google-maps-places-provider": "^1.4",
                 "giggsey/libphonenumber-for-php": "^8.13",
                 "league/geotools": "^1.1.0",
@@ -2460,9 +2460,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/fleetops/issues",
-                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.3"
+                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.4"
             },
-            "time": "2026-11-24T09:38:33+00:00"
+            "time": "2026-12-03T05:08:21+00:00"
         },
         {
             "name": "fleetbase/laravel-mysql-spatial",
@@ -2531,16 +2531,16 @@
         },
         {
             "name": "fleetbase/ledger-api",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/ledger.git",
-                "reference": "70c75c68010dfe64d4d2f91bfe3ace4a6491743e"
+                "reference": "159c6df8bcdf06ddf332cb6baac4538706894d7a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/ledger/zipball/70c75c68010dfe64d4d2f91bfe3ace4a6491743e",
-                "reference": "70c75c68010dfe64d4d2f91bfe3ace4a6491743e",
+                "url": "https://api.github.com/repos/fleetbase/ledger/zipball/159c6df8bcdf06ddf332cb6baac4538706894d7a",
+                "reference": "159c6df8bcdf06ddf332cb6baac4538706894d7a",
                 "shasum": ""
             },
             "require": {
@@ -2603,9 +2603,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/ledger/issues",
-                "source": "https://github.com/fleetbase/ledger/tree/v0.1.0"
+                "source": "https://github.com/fleetbase/ledger/tree/v0.1.1"
             },
-            "time": "2026-11-17T06:04:41+00:00"
+            "time": "2026-12-02T14:27:34+00:00"
         },
         {
             "name": "fleetbase/registry-bridge",
@@ -2916,16 +2916,16 @@
         },
         {
             "name": "fleetbase/vroom-api",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/vroom.git",
-                "reference": "1aa688c892b3e86a8ec414630cd100d8e1034588"
+                "reference": "3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/vroom/zipball/1aa688c892b3e86a8ec414630cd100d8e1034588",
-                "reference": "1aa688c892b3e86a8ec414630cd100d8e1034588",
+                "url": "https://api.github.com/repos/fleetbase/vroom/zipball/3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb",
+                "reference": "3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb",
                 "shasum": ""
             },
             "require": {
@@ -2976,9 +2976,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/vroom/issues",
-                "source": "https://github.com/fleetbase/vroom/tree/v0.1.0"
+                "source": "https://github.com/fleetbase/vroom/tree/v0.1.1"
             },
-            "time": "2026-11-17T05:29:28+00:00"
+            "time": "2026-12-02T13:58:38+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -19527,5 +19527,5 @@
         "php": ">=8.2 <8.5"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

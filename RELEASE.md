@@ -23,14 +23,22 @@
   See `docker/README.md`.
 - **Instances register with the registry.** A self-hosted instance uses a one-time code from the registry website, in the admin settings under Registry Service. The Fleetbase Cloud registers itself on boot.
 
+- **Driver apps sign in with the instance's platform token.** Navigator is built for a whole instance, not for one organization. Its sign-in routes (`v1/drivers/login`, `login-with-sms`, `verify-code`, `forgot-password`, `reset-password`) now accept the platform token from the admin settings, so an organization's API key no longer has to be built into the app. API keys and driver tokens work as before, and every other route still refuses the platform token. Platform-token requests are rate limited per client address. (core-api 2.0.6, fleetops 0.7.4)
+- **Route optimization works without setup.** VROOM now defaults to Fleetbase Hosted Routing, using the install's hosted routing key, and FleetOps uses VROOM for route optimization when it is installed. (vroom 0.1.1, fleetops 0.7.4)
+- **Driver cash.** Ledger tracks each driver's cash from cash-on-delivery orders: what they collected, handed in and still hold. Staff confirm hand-ins at a cash desk, and an organization can cap how much cash a driver may hold. Journal entry numbers are now unique per company. (ledger 0.1.1)
+- **A driver's currency.** The FleetOps driver form can set a driver's currency. Left empty, it is the currency of the driver's country, else the organization's. The Navigator app starts fuel reports in it. (fleetops-data 0.2.5, fleetops 0.7.4)
+
 Includes everything in v0.8.1–v0.8.3.
 
 ---
 ## Component Versions
 - `registry-bridge`: `0.3.1`
 - `ember-core`: `0.4.0`
-- `core-api`: `2.0.5`
-- `fleetops`: `0.7.3`
+- `core-api`: `2.0.6`
+- `fleetops`: `0.7.4`
+- `fleetops-data`: `0.2.5`
+- `ledger`: `0.1.1`
+- `vroom`: `0.1.1`
 - Works with the Registry Service `v2.0.0` and `@fleetbase/cli` `2.0.0`
 
 ---
@@ -42,7 +50,7 @@ Includes everything in v0.8.1–v0.8.3.
    php artisan extensions:migrate-manifest
    ```
    See `api/extensions/README.md`. Fresh installs start with an empty manifest.
-2. Run `php artisan migrate` (the registry-bridge tables for Registry Service installs and auto-update).
+2. Run `php artisan migrate`. This adds the registry-bridge tables for Registry Service installs and auto-update, and replaces Ledger's global journal number index with one per company.
 3. Run a worker on the `installer` queue, and keep the scheduler running (auto-update and re-registration). The Docker setup does both: `REGISTRY_INSTALLER_WORKER=true` and `REGISTRY_INSTALLER_RELOAD_OCTANE=true` on `application`.
 4. Keep `api/extensions` and `api/storage/app/registry-runtime-engines` on persistent storage, so installs survive image upgrades. After an image upgrade, run `php artisan extensions:sync`.
 5. If `console/.npmrc` or your build points the `@fleetbase` npm scope at `https://registry.fleetbase.io`, remove that line. The Registry Service serves only extension packages; the core `@fleetbase/*` packages come from npmjs.
@@ -55,6 +63,7 @@ Includes everything in v0.8.1–v0.8.3.
    - `REGISTRY_PREINSTALLED_EXTENSIONS=true` where every extension is built into the images.
 
    See the registry's `docs/cutover.md`.
+7. **VROOM:** an install that never saved a VROOM host moves to Fleetbase Hosted Routing. One that saved a host in Admin → VROOM keeps it.
 
 ---
 ## Need help?
