@@ -236,8 +236,9 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
 
-      # Extensions (Fleet-Ops, Storefront, ...) are their own Composer project in api/extensions. Install it so
-      # mysql:createdb, migrate and sandbox:migrate see their databases and migrations, as an instance does.
+      # Installed extensions are their own Composer project in api/extensions (the core modules, Fleet-Ops,
+      # Storefront, ..., stay in core's composer.json; the shipped manifest is empty). Install it as an instance
+      # does, so mysql:createdb, migrate and sandbox:migrate also see whatever the manifest lists.
       - name: Install extensions
         run: |
           php scripts/extensions-core-platform.php

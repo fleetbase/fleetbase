@@ -34,7 +34,7 @@ cd api/extensions
 composer require fleetbase/pallet-api:^0.1   # or: composer remove fleetbase/pallet-api
 ```
 
-After a core upgrade or a core `composer update`, re-resolve the extensions against the new core. Core's `post-update-cmd` runs this for you:
+After a core upgrade or a core `composer update`, re-resolve the extensions against the new core. Core's `post-update-cmd` runs this after a `composer update`; after a `composer install` (a `git pull` with a new `composer.lock`), run it yourself. It does nothing when the extensions lock already matches core:
 
 ```bash
 php artisan extensions:sync           # --check resolves without writing anything
@@ -65,7 +65,11 @@ It moves every package that requires `fleetbase/core-api` out of core, except co
 
 Each one goes into this manifest at the version installed now (`--keep-constraints` keeps core's version range instead). The command then removes them from core and installs them here.
 
-It copies all four Composer files to `storage/app/extensions-migration/<time>/` first and puts them back if a step fails. Extra options: `--package=` moves another package, and `--keep=` leaves one in core.
+It copies all four Composer files to `storage/app/extensions-migration/<time>/` first and puts them back if a step fails. Extra options: `--package=` moves another package (`name`, or `name:constraint` for one that is not installed), and `--keep=` leaves one in core.
+
+- The manifest gets core's repositories and the Registry Service's (`fleetbase-registry-service`), which replaces the v1 registry. A paid extension also needs the instance token in `COMPOSER_AUTH` (see above) when you run the command.
+- An extension core installs from a path repository is not moved, and the command says so. To move it, list the repository in this manifest, with the path as seen from here, and pass `--package=`.
+- If a run fails after core was reinstalled, the extensions that were only in `api/vendor` are gone from it. The command prints the `--package=name:version` options that move them on the next run, and saves the list as `moves.json` beside the copied files.
 
 Afterwards run your usual deploy steps (`php artisan migrate`, `config:cache`, `octane:reload`).
 
