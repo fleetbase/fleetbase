@@ -51,21 +51,40 @@ class ExtensionsPackageManifest extends PackageManifest
         return false;
     }
 
+    /**
+     * A provider of the extensions project that this process cannot load yet is left out, and the cache is
+     * marked stale so the next boot discovers again. Composer writes installed.json before it dumps the
+     * autoloader, so a process that boots during an install (the scheduler's `schedule:run`, a recycled
+     * Octane worker) would otherwise fail on a provider class its autoloader does not know.
+     */
     public function build()
     {
         $ignore    = [...$this->packagesToIgnore(), ...$this->rootIgnores($this->extensionsPath . '/composer.json')];
         $manifest  = [];
+        $pending   = false;
 
-        foreach ([...$this->installed($this->vendorPath), ...$this->installed($this->extensionsPath . '/vendor')] as $package) {
-            $name                = $this->format($package['name']);
-            $configuration       = $package['extra']['laravel'] ?? [];
-            $manifest[$name] ??= $configuration;
-            $ignore              = array_merge($ignore, $configuration['dont-discover'] ?? []);
+        foreach ([[$this->vendorPath, false], [$this->extensionsPath . '/vendor', true]] as [$vendorPath, $isExtensions]) {
+            foreach ($this->installed($vendorPath) as $package) {
+                $name          = $this->format($package['name']);
+                $configuration = $package['extra']['laravel'] ?? [];
+                if ($isExtensions && !isset($manifest[$name]) && is_array($configuration['providers'] ?? null)) {
+                    $loadable                   = array_values(array_filter($configuration['providers'], fn ($provider) => is_string($provider) && class_exists($provider)));
+                    $pending                    = $pending || count($loadable) !== count($configuration['providers']);
+                    $configuration['providers'] = $loadable;
+                }
+                $manifest[$name] ??= $configuration;
+                $ignore = array_merge($ignore, $configuration['dont-discover'] ?? []);
+            }
         }
 
         $ignoreAll = in_array('*', $ignore, true);
 
         $this->write(array_filter($manifest, fn ($configuration, $package) => !$ignoreAll && !in_array($package, $ignore, true) && $configuration !== [], ARRAY_FILTER_USE_BOTH));
+
+        if ($pending) {
+            // Older than everything isStale() compares it with.
+            @touch($this->manifestPath, 1);
+        }
     }
 
     /**
