@@ -5,8 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@fleetbase/fleetops-data': ^0.2.4
-  '@fleetbase/ember-core': ^0.3.27
+  '@fleetbase/fleetops-data': ^0.2.5
+  '@fleetbase/ember-core': ^0.4.0
   '@fleetbase/ember-ui': ^0.4.7
 
 importers:
@@ -20,8 +20,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0(851985ed472413f7a20ad11afd301351)
       '@fleetbase/billing-engine':
-        specifier: ^0.2.0
-        version: 0.2.0(d11deb3060ee1e2363914572deec78bd)
+        specifier: ^0.2.1
+        version: 0.2.1(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/customer-portal-engine':
         specifier: ^0.1.0
         version: 0.1.0(d11deb3060ee1e2363914572deec78bd)
@@ -29,41 +29,32 @@ importers:
         specifier: ^0.2.18
         version: 0.2.18(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/ember-core':
-        specifier: ^0.3.27
-        version: 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+        specifier: ^0.4.0
+        version: 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui':
         specifier: ^0.4.7
         version: 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fleetbase/fleetops-data':
-        specifier: ^0.2.4
-        version: 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+        specifier: ^0.2.5
+        version: 0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/fleetops-engine':
-        specifier: ^0.7.3
-        version: 0.7.3(d11deb3060ee1e2363914572deec78bd)
-      '@fleetbase/flespi-engine':
-        specifier: ^0.2.0
-        version: 0.2.0(fa558e6c332d397347987cb943be057b)
+        specifier: ^0.7.4
+        version: 0.7.4(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/iam-engine':
         specifier: ^0.1.13
         version: 0.1.13(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/internals-engine':
-        specifier: ^0.1.0
-        version: 0.1.0(d54b79d7bea3aa2a14f83d550446e8c8)
+        specifier: ^0.1.1
+        version: 0.1.1(d54b79d7bea3aa2a14f83d550446e8c8)
       '@fleetbase/leaflet-routing-machine':
         specifier: ^3.2.17
         version: 3.2.17
       '@fleetbase/ledger-engine':
-        specifier: ^0.1.0
-        version: 0.1.0(d11deb3060ee1e2363914572deec78bd)
+        specifier: ^0.1.1
+        version: 0.1.1(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/registry-bridge-engine':
-        specifier: ^0.2.1
-        version: 0.2.1(d11deb3060ee1e2363914572deec78bd)
-      '@fleetbase/samsara-engine':
-        specifier: ^0.1.0
-        version: 0.1.0(d11deb3060ee1e2363914572deec78bd)
-      '@fleetbase/solid-engine':
-        specifier: ^0.1.0
-        version: 0.1.0(d11deb3060ee1e2363914572deec78bd)
+        specifier: ^0.3.0
+        version: 0.3.1(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/storefront-engine':
         specifier: ^0.5.0
         version: 0.5.0(d11deb3060ee1e2363914572deec78bd)
@@ -71,8 +62,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0(d11deb3060ee1e2363914572deec78bd)
       '@fleetbase/vroom-engine':
-        specifier: ^0.1.0
-        version: 0.1.0(d11deb3060ee1e2363914572deec78bd)
+        specifier: ^0.1.1
+        version: 0.1.1(d11deb3060ee1e2363914572deec78bd)
       '@formatjs/intl-datetimeformat':
         specifier: ^6.18.2
         version: 6.18.2
@@ -1575,8 +1566,8 @@ packages:
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/billing-engine@0.2.0':
-    resolution: {integrity: sha512-C/6Yz8GwFKaV5FVaGwE4QzSyR1xlGs1YXs4lGNp/eTbveej6xJ6zz3M7jbn4+B7vPeL2XyTkfhOmtygsL3bZPQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/billing-engine/0.2.0/f94891b117bf3f06911bf815b23a17d4c3846b49}
+  '@fleetbase/billing-engine@0.2.1':
+    resolution: {integrity: sha512-ztY7alaBk8Rc1eQWwEjpBeuE32d9WI1W20cGB8y8ZwLo5bnOwVEefYH4UXBtciB0cKQgtMjSlcP3OPoX5UWRwQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/billing-engine/0.2.1/e983892b4324cf06142a4ce7a16b972cecd5c3e8}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -1599,27 +1590,22 @@ packages:
     peerDependencies:
       ember-source: '>= 4.0.0'
 
-  '@fleetbase/ember-core@0.3.27':
-    resolution: {integrity: sha512-UOwAww08dtyM4xZilwv/js6M5il6E3oXnFGISNt2eD60t/29yctU1khdaJN5Fgomyq115uPhjvPf8gVTbKyRSA==, tarball: https://npm.pkg.github.com/download/@fleetbase/ember-core/0.3.27/57750b8287163346d495e2070ed135043328d4a3}
+  '@fleetbase/ember-core@0.4.0':
+    resolution: {integrity: sha512-ZTuuZy0GhtMAykRE6P52d2DjZ9uv3lGU6qgTK4Etdh+itWKXVGGaenGPZW6k8khJJwYX5HZ93SMnCokBZjYfMg==, tarball: https://npm.pkg.github.com/download/@fleetbase/ember-core/0.4.0/9e98ffde63e8377442a33ed73572e7bfb27d5c4e}
     engines: {node: '>= 18'}
+    hasBin: true
 
   '@fleetbase/ember-ui@0.4.7':
     resolution: {integrity: sha512-NEPD1FtURoxzGCOJEp/YhTYYWqVyULaddvlZL3nQKUvDA50rCwi+ec2O4i52KdwWQyDjCZvSnmfBeM2Cdrc1ng==, tarball: https://npm.pkg.github.com/download/@fleetbase/ember-ui/0.4.7/7d9ed45089cf39160f4289a67fffea5da8e45e4c}
     engines: {node: '>= 18'}
 
-  '@fleetbase/fleetops-data@0.2.4':
-    resolution: {integrity: sha512-9kW9/mfHLnWFq93//AHQHxHasx/zxe4zLQxPGnyC9L3JKzTNauRGiXzqJJReQS6q5W+cRM+/MvE8sOQvFqOavw==, tarball: https://npm.pkg.github.com/download/@fleetbase/fleetops-data/0.2.4/b38187a17fff8378ab2e236c6792b57d9aaf1772}
+  '@fleetbase/fleetops-data@0.2.5':
+    resolution: {integrity: sha512-pNEQvLni+WoZITg/48opTsoKUw16RHh1GoZPhBUZCKA4BPD5q9NomOiP5BMC3xSbn4bQDKDPMHhBQWgnRzZlIQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/fleetops-data/0.2.5/8aef8c7cf2236679cd7d40abaa44fb43570df90a}
     engines: {node: '>= 18'}
 
-  '@fleetbase/fleetops-engine@0.7.3':
-    resolution: {integrity: sha512-CqJ92Es1mxfxvMft0E83VxEWXGe6tbtvXw3yplClg9CYhEzbYRP4cOv6XgJ6y+dUC2ZhZc/SEyXbLorN3RHo/A==, tarball: https://npm.pkg.github.com/download/@fleetbase/fleetops-engine/0.7.3/6fb58307c09b5577bf1e4f0ce8d3b903c3b28d85}
+  '@fleetbase/fleetops-engine@0.7.4':
+    resolution: {integrity: sha512-Eu9HABrQuktl3QKz/cLpenlS9MEtCL1CdGsGKAykuchOa09vKU0qsd6viJxYVnlUKpjJkfQJAqajc1IJ+PZW4Q==, tarball: https://npm.pkg.github.com/download/@fleetbase/fleetops-engine/0.7.4/f73f9c3c542cbf267dff0cf48d971c124b95055d}
     engines: {node: '>= 18'}
-    peerDependencies:
-      ember-engines: ^0.9.0
-
-  '@fleetbase/flespi-engine@0.2.0':
-    resolution: {integrity: sha512-XQ/yIvqhY3KcqF0lJvNLb4xndMksmki9WDSYSmWyyXET8QRL1IPA0l5RbmSQQotw67r1RyupU/XBGeohY7UtfA==, tarball: https://npm.pkg.github.com/download/@fleetbase/flespi-engine/0.2.0/19e96604230a2441b60cb06535bea5f527cc32da}
-    engines: {node: 14.* || >= 16}
     peerDependencies:
       ember-engines: ^0.9.0
 
@@ -1629,8 +1615,8 @@ packages:
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/internals-engine@0.1.0':
-    resolution: {integrity: sha512-vmf3+QSS9k+0OEwyhdLJGRk+JpM1N8CbI2w+JVPX1v8BmbJsTYallv0RSxf4VKp6swAV0+sbiaz4wbq47jj4rA==, tarball: https://npm.pkg.github.com/download/@fleetbase/internals-engine/0.1.0/1887d7ecdbd125f5dfef22d06f5dd0bdebaa8918}
+  '@fleetbase/internals-engine@0.1.1':
+    resolution: {integrity: sha512-xhRJV2AKlqQiZZY7P5vuNbyQbLhgDR84oPpVay477sYSTBzxe4kzrPBOXIXI0/mu9YIInoIoAZ7U7qeI5FUKJA==, tarball: https://npm.pkg.github.com/download/@fleetbase/internals-engine/0.1.1/a9e36dd9b4a279cec693594237a8da63f05169c4}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -1642,26 +1628,14 @@ packages:
   '@fleetbase/leaflet-routing-machine@3.2.17':
     resolution: {integrity: sha512-DAg9BP5UebOSfxbL3A5zeJwPQWRUc1uPcCBvpEV0Dk4zY588o9Ai9xQOTWaaUFy5b+NT2KI6E1ujuZ1rHUKlIQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/leaflet-routing-machine/3.2.17/2116bab4292dd7ad284c53cf2f3f0ac4d7bcda92}
 
-  '@fleetbase/ledger-engine@0.1.0':
-    resolution: {integrity: sha512-9FmhrGKi2ja3bfdlC8TC1v+XdFv9wyEoNnfxNbZwZBt3KRCB4yp/04TsDuaS5k7K+5hwVCPRRCL8EcUP5U9k3g==, tarball: https://npm.pkg.github.com/download/@fleetbase/ledger-engine/0.1.0/ebeaed80acbcc5e42c764e950d017f8b0694aab1}
+  '@fleetbase/ledger-engine@0.1.1':
+    resolution: {integrity: sha512-zJVoJHpKxmWsNhLLHr8SAczqN1q2CSMQycaGT7UwlU2uU7jxw21vadNSAfsbFTuChOW0GhoIVyoSK7GxaQi6nQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/ledger-engine/0.1.1/c88b15d2ec0a3c123855c06d781d2607095ba1d7}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/registry-bridge-engine@0.2.1':
-    resolution: {integrity: sha512-cBwwGBrGClzO/gibnEfYbiolZK18ZLUxGRWkeAF9exVd4ul9C8/9xlwDrc1fp2/IJ0+hO2hg7vrOFa1EPWeEnQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/registry-bridge-engine/0.2.1/0a17544a937a4f502622dbd936d99faccb69c976}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      ember-engines: ^0.9.0
-
-  '@fleetbase/samsara-engine@0.1.0':
-    resolution: {integrity: sha512-zMQx/lwVSwRielxKtVNQFDs7ZgJHJLz1CvGUBzL38qwv+2MZeR+ZfNhyoQMnq+EIh3QUrhrXOr5DENkT8D9gjQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/samsara-engine/0.1.0/2d8937136c69b99782eb91e1d75fd861e30df49b}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      ember-engines: ^0.9.0
-
-  '@fleetbase/solid-engine@0.1.0':
-    resolution: {integrity: sha512-9wGz05N4pGIr4BlM1w+JHBDXnk7TWEBFwbMSo1uLLsLE5uD979gHCwXUrrnz3boZvRudDa7qkFDt+J6mufYbcA==, tarball: https://npm.pkg.github.com/download/@fleetbase/solid-engine/0.1.0/cf5461ffa3c15cedb39903b8ebdae4e88ca806de}
+  '@fleetbase/registry-bridge-engine@0.3.1':
+    resolution: {integrity: sha512-u+XTTjb+GQXLVLKqOJkOc4zfNPF37qt/8KMV3okj2enB7FgtCEwmhuV3tN9CdSp4VLdKmOQuCJfw4B/8NeQ6LA==, tarball: https://npm.pkg.github.com/download/@fleetbase/registry-bridge-engine/0.3.1/10c9176a183170c798050de5160ad296798812e0}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -1678,8 +1652,8 @@ packages:
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/vroom-engine@0.1.0':
-    resolution: {integrity: sha512-90ebjl2HRFqpIgwumdX68vIfgolN0xhX2wRMp8ailui9DrzFOQcpvbkTiciHtnzJli5m7vYbYEtmnttqoKiRAA==, tarball: https://npm.pkg.github.com/download/@fleetbase/vroom-engine/0.1.0/aa9ed87d9c6fc26963add1a518de0c1dd03cae01}
+  '@fleetbase/vroom-engine@0.1.1':
+    resolution: {integrity: sha512-kpewuewIak5DbyX3KGoF9IlkXzpLdHQVaDMd/OJf/MkY29/piXSNljcbxTcqcUYlz6pAZRPSUyn/xBssQGLEzQ==, tarball: https://npm.pkg.github.com/download/@fleetbase/vroom-engine/0.1.1/62ab8e85d508a57c9c11fd609e630fc347b80738}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -11027,7 +11001,7 @@ snapshots:
   '@fleetbase/ai-engine@0.1.0(851985ed472413f7a20ad11afd301351)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11086,11 +11060,11 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/billing-engine@0.2.0(d11deb3060ee1e2363914572deec78bd)':
+  '@fleetbase/billing-engine@0.2.1(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@adopted-ember-addons/ember-stripe-elements': 2.0.5
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11148,9 +11122,9 @@ snapshots:
   '@fleetbase/customer-portal-engine@0.1.0(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/fleetops-data': 0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/leaflet-routing-machine': 3.2.17
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11212,7 +11186,7 @@ snapshots:
   '@fleetbase/dev-engine@0.2.18(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11262,7 +11236,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@fleetbase/ember-core@0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))':
+  '@fleetbase/ember-core@0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))':
     dependencies:
       '@babel/core': 7.29.7
       compress-json: 3.4.0
@@ -11308,8 +11282,8 @@ snapshots:
       '@embroider/macros': 1.16.12
       '@event-calendar/core': 5.14.1
       '@fleetbase/ember-accounting': 0.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/fleetops-data': 0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@floating-ui/dom': 1.8.0
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11413,10 +11387,10 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/fleetops-data@0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))':
+  '@fleetbase/fleetops-data@0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       date-fns: 2.30.0
       ember-cli-babel: 8.3.2(@babel/core@7.29.7)
       ember-cli-htmlbars: 6.3.0
@@ -11434,12 +11408,12 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@fleetbase/fleetops-engine@0.7.3(d11deb3060ee1e2363914572deec78bd)':
+  '@fleetbase/fleetops-engine@0.7.4(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/fleetops-data': 0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/leaflet-routing-machine': 3.2.17
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11510,69 +11484,10 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/flespi-engine@0.2.0(fa558e6c332d397347987cb943be057b)':
-    dependencies:
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
-      '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
-      '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
-      '@fortawesome/fontawesome-svg-core': 6.4.0
-      '@fortawesome/free-brands-svg-icons': 6.4.0
-      '@fortawesome/free-solid-svg-icons': 6.4.0
-      ember-auto-import: 2.13.1(webpack@5.111.1(postcss@8.5.28))
-      ember-cli-babel: 8.3.2(@babel/core@7.29.7)
-      ember-cli-htmlbars: 6.3.0
-      ember-engines: 0.9.0(@ember/legacy-built-in-components@0.4.2(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))
-      ember-intl: 6.3.2(@babel/core@7.29.7)(webpack@5.111.1(postcss@8.5.28))
-      ember-radio-button: 3.0.0-beta.1(postcss@8.5.28)
-      ember-wormhole: 0.6.1
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@ember/string'
-      - '@ember/test-helpers'
-      - '@glimmer/component'
-      - '@glimmer/tracking'
-      - '@glint/environment-ember-loose'
-      - '@glint/template'
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@typescript-eslint/types'
-      - bufferutil
-      - clean-css
-      - cssnano
-      - csso
-      - ember-cli-mirage
-      - ember-resolver
-      - ember-source
-      - encoding
-      - esbuild
-      - eslint
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - miragejs
-      - postcss
-      - rollup
-      - sharp
-      - supports-color
-      - svgo
-      - tracked-built-ins
-      - tsx
-      - typescript
-      - uglify-js
-      - utf-8-validate
-      - webpack
-      - webpack-cli
-      - webpack-command
-      - yaml
-
   '@fleetbase/iam-engine@0.1.13(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11627,10 +11542,10 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/internals-engine@0.1.0(d54b79d7bea3aa2a14f83d550446e8c8)':
+  '@fleetbase/internals-engine@0.1.1(d54b79d7bea3aa2a14f83d550446e8c8)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
@@ -11705,12 +11620,12 @@ snapshots:
       '@mapbox/polyline': 0.2.0
       osrm-text-instructions: 0.13.4
 
-  '@fleetbase/ledger-engine@0.1.0(d11deb3060ee1e2363914572deec78bd)':
+  '@fleetbase/ledger-engine@0.1.1(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/fleetops-data': 0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
       '@fortawesome/free-brands-svg-icons': 6.4.0
@@ -11767,23 +11682,20 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/registry-bridge-engine@0.2.1(d11deb3060ee1e2363914572deec78bd)':
+  '@fleetbase/registry-bridge-engine@0.3.1(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
       '@fortawesome/free-brands-svg-icons': 6.4.0
       '@fortawesome/free-solid-svg-icons': 6.4.0
-      '@stripe/connect-js': 3.4.6
       ember-auto-import: 2.13.1(webpack@5.111.1(postcss@8.5.28))
       ember-cli-babel: 8.3.2(@babel/core@7.29.7)
       ember-cli-htmlbars: 6.3.0
       ember-engines: 0.9.0(@ember/legacy-built-in-components@0.4.2(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))
       ember-intl: 6.3.2(@babel/core@7.29.7)(webpack@5.111.1(postcss@8.5.28))
-      ember-radio-button: 3.0.0-beta.1(postcss@8.5.28)
-      ember-tag-input: 3.1.0
       ember-wormhole: 0.6.1
     transitivePeerDependencies:
       - '@ember/string'
@@ -11792,154 +11704,20 @@ snapshots:
       - '@glimmer/tracking'
       - '@glint/environment-ember-loose'
       - '@glint/template'
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
       - '@typescript-eslint/types'
       - bufferutil
-      - clean-css
-      - cssnano
-      - csso
       - ember-cli-mirage
       - ember-resolver
       - ember-source
       - encoding
-      - esbuild
       - eslint
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
       - miragejs
       - postcss
       - rollup
-      - sharp
       - supports-color
-      - svgo
       - tracked-built-ins
       - tsx
       - typescript
-      - uglify-js
-      - utf-8-validate
-      - webpack
-      - webpack-cli
-      - webpack-command
-      - yaml
-
-  '@fleetbase/samsara-engine@0.1.0(d11deb3060ee1e2363914572deec78bd)':
-    dependencies:
-      '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
-      '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
-      '@fortawesome/fontawesome-svg-core': 6.4.0
-      '@fortawesome/free-brands-svg-icons': 6.4.0
-      '@fortawesome/free-solid-svg-icons': 6.4.0
-      broccoli-funnel: 3.0.8
-      ember-auto-import: 2.13.1(webpack@5.111.1(postcss@8.5.28))
-      ember-cli-babel: 8.3.2(@babel/core@7.29.7)
-      ember-cli-htmlbars: 6.3.0
-      ember-engines: 0.9.0(@ember/legacy-built-in-components@0.4.2(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))
-      ember-intl: 6.3.2(@babel/core@7.29.7)(webpack@5.111.1(postcss@8.5.28))
-      ember-radio-button: 3.0.0-beta.1(postcss@8.5.28)
-      ember-wormhole: 0.6.1
-    transitivePeerDependencies:
-      - '@ember/string'
-      - '@ember/test-helpers'
-      - '@glimmer/component'
-      - '@glimmer/tracking'
-      - '@glint/environment-ember-loose'
-      - '@glint/template'
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@typescript-eslint/types'
-      - bufferutil
-      - clean-css
-      - cssnano
-      - csso
-      - ember-cli-mirage
-      - ember-resolver
-      - ember-source
-      - encoding
-      - esbuild
-      - eslint
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - miragejs
-      - postcss
-      - rollup
-      - sharp
-      - supports-color
-      - svgo
-      - tracked-built-ins
-      - tsx
-      - typescript
-      - uglify-js
-      - utf-8-validate
-      - webpack
-      - webpack-cli
-      - webpack-command
-      - yaml
-
-  '@fleetbase/solid-engine@0.1.0(d11deb3060ee1e2363914572deec78bd)':
-    dependencies:
-      '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
-      '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
-      '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
-      '@fortawesome/fontawesome-svg-core': 6.4.0
-      '@fortawesome/free-brands-svg-icons': 6.4.0
-      '@fortawesome/free-solid-svg-icons': 6.4.0
-      broccoli-funnel: 3.0.8
-      ember-auto-import: 2.13.1(webpack@5.111.1(postcss@8.5.28))
-      ember-cli-babel: 8.3.2(@babel/core@7.29.7)
-      ember-cli-htmlbars: 6.3.0
-      ember-engines: 0.9.0(@ember/legacy-built-in-components@0.4.2(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))
-      ember-intl: 6.3.2(@babel/core@7.29.7)(webpack@5.111.1(postcss@8.5.28))
-      ember-radio-button: 3.0.0-beta.1(postcss@8.5.28)
-      ember-wormhole: 0.6.1
-    transitivePeerDependencies:
-      - '@ember/string'
-      - '@ember/test-helpers'
-      - '@glimmer/component'
-      - '@glimmer/tracking'
-      - '@glint/environment-ember-loose'
-      - '@glint/template'
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@typescript-eslint/types'
-      - bufferutil
-      - clean-css
-      - cssnano
-      - csso
-      - ember-cli-mirage
-      - ember-resolver
-      - ember-source
-      - encoding
-      - esbuild
-      - eslint
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - miragejs
-      - postcss
-      - rollup
-      - sharp
-      - supports-color
-      - svgo
-      - tracked-built-ins
-      - tsx
-      - typescript
-      - uglify-js
       - utf-8-validate
       - webpack
       - webpack-cli
@@ -11949,9 +11727,9 @@ snapshots:
   '@fleetbase/storefront-engine@0.5.0(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
-      '@fleetbase/fleetops-data': 0.2.4(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/fleetops-data': 0.2.5(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
       '@fortawesome/free-brands-svg-icons': 6.4.0
@@ -11993,7 +11771,7 @@ snapshots:
   '@fleetbase/valhalla-engine@0.1.0(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fleetbase/leaflet-routing-machine': 3.2.17
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
@@ -12050,10 +11828,10 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/vroom-engine@0.1.0(d11deb3060ee1e2363914572deec78bd)':
+  '@fleetbase/vroom-engine@0.1.1(d11deb3060ee1e2363914572deec78bd)':
     dependencies:
       '@babel/core': 7.29.7
-      '@fleetbase/ember-core': 0.3.27(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
+      '@fleetbase/ember-core': 0.4.0(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(webpack@5.111.1(postcss@8.5.28))
       '@fleetbase/ember-ui': 0.4.7(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(webpack@5.111.1(postcss@8.5.28)))(@glimmer/component@1.1.2(@babel/core@7.29.7))(@glimmer/tracking@1.1.2)(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(eslint@8.57.1)(postcss@8.5.28)(rollup@2.80.0)(tracked-built-ins@3.4.0(@babel/core@7.29.7))(webpack@5.111.1(postcss@8.5.28))(yaml@2.9.1)
       '@fortawesome/ember-fontawesome': 2.0.0(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.111.1(postcss@8.5.28)))(rollup@2.80.0)(webpack@5.111.1(postcss@8.5.28))
       '@fortawesome/fontawesome-svg-core': 6.4.0
