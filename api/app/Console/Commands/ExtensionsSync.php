@@ -68,38 +68,16 @@ class ExtensionsSync extends Command
     }
 
     /**
-     * Whether api/extensions is resolved against the core-platform file as it is now: its lock records the
-     * same require, provide and conflict for the metapackage, and its vendor is installed and loads.
+     * Whether api/extensions is resolved against core as it is installed now: its lock records the metapackage
+     * the way CorePlatform describes it, and its vendor is installed and loads.
      *
      * Not "did this run rewrite the file": core's post-autoload-dump (scripts/extensions-core-platform.php)
      * and --check write it before the lock is brought up to date.
      */
     protected function isResolved(string $extensions): bool
     {
-        $platform = json_decode((string) @file_get_contents($extensions . '/' . CorePlatform::DIRECTORY . '/composer.json'), true);
-        $lock     = json_decode((string) @file_get_contents($extensions . '/composer.lock'), true);
-
-        if (!is_array($platform) || !is_array($lock) || Extensions::$autoloaderFailed || !is_file($extensions . '/vendor/composer/installed.json')) {
-            return false;
-        }
-
-        foreach ((array) ($lock['packages'] ?? []) as $package) {
-            if (!is_array($package) || strtolower((string) ($package['name'] ?? '')) !== CorePlatform::PACKAGE) {
-                continue;
-            }
-            foreach (['require', 'provide', 'conflict'] as $links) {
-                $locked  = (array) ($package[$links] ?? []);
-                $current = (array) ($platform[$links] ?? []);
-                ksort($locked);
-                ksort($current);
-                if ($locked !== $current) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return false;
+        return !Extensions::$autoloaderFailed
+            && is_file($extensions . '/vendor/composer/installed.json')
+            && CorePlatform::lockIsCurrent($this->laravel->basePath(), $extensions . '/composer.lock');
     }
 }

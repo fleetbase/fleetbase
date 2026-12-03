@@ -95,6 +95,39 @@ class CorePlatformTest extends TestCase
         $this->assertSame(['acme/one' => '1.1.0.0'], json_decode((string) file_get_contents($file), true)['provide']);
     }
 
+    public function test_a_lock_is_current_when_it_records_the_metapackage_as_core_is_now(): void
+    {
+        $api      = $this->makeCore(installed: ['packages' => [['name' => 'acme/one', 'version' => '1.0.0', 'version_normalized' => '1.0.0.0'], ['name' => 'acme/two', 'version' => '2.0.0', 'version_normalized' => '2.0.0.0']]]);
+        $lock     = $api . '/extensions/composer.lock';
+        $platform = json_decode((string) json_encode(CorePlatform::describe($api)), true);
+        $locked   = fn (array $changes = []) => $this->writeJson($lock, ['packages' => ['junk', ['name' => 'acme/widgets-api'], [
+            'name'     => 'Fleetbase/Core-Platform',
+            'version'  => '1.0.0',
+            'require'  => $platform['require'],
+            // Composer sorts these its own way; the order does not matter.
+            'provide'  => array_reverse($platform['provide'], true),
+            'conflict' => $platform['conflict'],
+            ...$changes,
+        ]]]);
+
+        $this->assertFalse(CorePlatform::lockIsCurrent($api, $lock), 'no lock');
+
+        $locked();
+        $this->assertTrue(CorePlatform::lockIsCurrent($api, $lock));
+
+        $locked(['provide' => ['acme/one' => '0.9.0.0', 'acme/two' => '2.0.0.0']]);
+        $this->assertFalse(CorePlatform::lockIsCurrent($api, $lock), 'core upgraded acme/one since the lock was written');
+
+        $locked(['conflict' => ['acme/one' => '*']]);
+        $this->assertFalse(CorePlatform::lockIsCurrent($api, $lock), 'core added acme/two since');
+
+        $locked(['require' => []]);
+        $this->assertFalse(CorePlatform::lockIsCurrent($api, $lock), 'core changed its PHP constraint since');
+
+        $this->writeJson($lock, ['packages' => [['name' => 'acme/widgets-api']]]);
+        $this->assertFalse(CorePlatform::lockIsCurrent($api, $lock), 'a lock without the metapackage');
+    }
+
     public function test_write_fails_loudly_when_the_folder_or_file_cannot_be_written(): void
     {
         $api = $this->makeCore(installed: ['packages' => []]);

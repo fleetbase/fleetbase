@@ -75,6 +75,9 @@
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
             "@php artisan extensions:sync --ansi"
         ],
+        "post-install-cmd": [
+            "@php artisan extensions:sync --ansi"
+        ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],

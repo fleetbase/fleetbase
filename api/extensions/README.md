@@ -34,7 +34,7 @@ cd api/extensions
 composer require fleetbase/pallet-api:^0.1   # or: composer remove fleetbase/pallet-api
 ```
 
-After a core upgrade or a core `composer update`, re-resolve the extensions against the new core. Core's `post-update-cmd` runs this after a `composer update`; after a `composer install` (a `git pull` with a new `composer.lock`), run it yourself. It does nothing when the extensions lock already matches core:
+After a core upgrade or a core `composer update`, re-resolve the extensions against the new core. Core's `post-update-cmd` and `post-install-cmd` run this for you, so a `composer update` and a `composer install` (after a `git pull` with a new `composer.lock`) both do it. It does nothing when the extensions lock already matches core:
 
 ```bash
 php artisan extensions:sync           # --check resolves without writing anything
