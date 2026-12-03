@@ -86,7 +86,7 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 | [AI](https://fleetbase.io/platform/ai) | Natural-language order creation, operational queries, and order insights powered by OpenAI or Claude. |
 | [IAM](https://www.fleetbase.io/docs/platform/identity-and-access/users) | Identity and access management: users, groups, roles, policies, and two-factor authentication across your organization. |
 | [Developers](https://www.fleetbase.io/docs/platform/developer-console) | The developer console: API keys, webhooks, socket and system events, and request logs, with separate test and live environments. |
-| [Navigator&nbsp;App](https://github.com/fleetbase/navigator-app) | Open-source driver app for iOS and Android with real-time dispatch, navigation, and proof of delivery. |
+| [Navigator&nbsp;App](https://github.com/fleetbase/navigator-app) | Open-source driver app for iOS, Android and the web with real-time dispatch, navigation, and proof of delivery. |
 | [Storefront&nbsp;App](https://github.com/fleetbase/storefront-app) | Open-source iOS and Android app for launching your own shop or marketplace. |
 | [Passenger&nbsp;App](https://github.com/fleetbase/passenger-app) | Open-source rider app for iOS, Android and the web, for running your own ride-hailing service on Fleet&#8209;Ops. |
 
@@ -163,15 +163,16 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
     </td>
     <td valign="top">
 
-[Navigator](https://github.com/fleetbase/navigator-app) is the driver app for [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops). Drivers receive orders as they're dispatched, follow each order's activity flow step by step, navigate to every stop, and capture proof of delivery with photos, signatures or scans. They also report issues, log fuel and chat with dispatch. Their location streams to the console in real time.
+[Navigator](https://github.com/fleetbase/navigator-app) is the driver app for [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops), on iOS, Android and the web. Drivers go online, follow the day's route, and work each order through your organization's own steps, with proof of delivery by photo, signature or scan. Their location streams to the console in real time while they're online.
 
-**Navigator v3** is a full redesign, in development in [navigator-app#115](https://github.com/fleetbase/navigator-app/pull/115). The screenshot shows its new Today screen. v3 adds:
+**[Navigator v3](https://github.com/fleetbase/navigator-app/releases/tag/v3.0.0)** is a full redesign, released with Fleetbase v0.9.0:
 
-- A **Today** view with the next stop, its ETA and delivery window, the day's progress, drive time left and break reminders.
-- A **Route** tab with the day's manifest, and vehicle **inspections** (DVIR) before a shift.
-- An **offline queue**, so steps completed without signal sync once the driver is back online.
-- An **Inbox** for order threads and messages from dispatch.
-- White-label themes, more languages, and in-app connection to self-hosted instances.
+- A **Home** screen that follows the shift, and **Jobs** with today's route and loose orders together, re-optimization and added waypoints.
+- **Offers** for ad-hoc orders with a countdown, from the app, a push or the lock screen, and a Live Activity on iPhone.
+- **Chat** with photos, files and voice messages, tied to orders.
+- Vehicle **inspections**, fuel log, issues and vehicle papers; **earnings**, cash hand-ins and the driver's float.
+- **Works offline**: steps completed without signal are queued and sent once the driver is back online.
+- Four themes, seven languages including Arabic, sign-in by phone, email or a self-hosted instance's QR code, and white-label branding.
 
 [Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases)
 
@@ -286,9 +287,7 @@ Extensions add features, integrate external systems, or change how Fleetbase beh
 
 | Feature | Status | Expected Release | Description |
 |---------|--------|------------------|-------------|
-| **[Navigator App v3](https://github.com/fleetbase/navigator-app/pull/115)** | In development | November 2026 | Redesigned driver app: Today view, route manifest, vehicle inspections, offline queue, and inbox |
 | **[Pallet (WMS)](https://github.com/fleetbase/pallet/pull/9)** | In development | November 2026 | Inventory and warehouse management extension |
-| **[Fleetbase Registry v2](https://github.com/fleetbase/registry/pull/4)** | In development | November 2026 | New extension registry service: one catalog, npm and Composer delivery, licensing, and publisher accounts for cloud and self-hosted instances |
 | **Dynamic Rules** | Planned | 2027 | Rule builder to trigger events, tasks, and jobs |
 
 Want to influence the roadmap? [Join the discussion](https://github.com/orgs/fleetbase/discussions).
