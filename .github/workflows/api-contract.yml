@@ -16,6 +16,12 @@ name: API Contract (Postman)
 #         overlay-package: fleetbase/storefront-api
 #       secrets: inherit
 #
+# To test a release train before anything is tagged, a caller adds `stack: <name>`
+# (a file in .github/contract-stacks/). The stack sets the fleetbase ref, builds the
+# image from it, and links every listed package from its branch, with the caller's
+# own entry replaced by the commit under test. `extra-overlays` adds packages the
+# stack doesn't list.
+#
 # Requires org-level secrets POSTMAN_API_KEY and _GITHUB_AUTH_TOKEN (inherited).
 
 on:
@@ -74,6 +80,29 @@ on:
         type: string
         required: false
         default: main
+      stack:
+        description: >-
+          Name of a file in .github/contract-stacks/ (without .json) listing packages to
+          link from branches before the run, for testing a release train before anything
+          is tagged. The stack also sets fleetbase-ref and build-from-source. The calling
+          repository's own entry is replaced by the commit under test. Leave empty for the
+          usual single-package overlay.
+        type: string
+        required: false
+        default: ''
+      stack-ref:
+        description: Ref of fleetbase/fleetbase to read the stack file from.
+        type: string
+        required: false
+        default: main
+      extra-overlays:
+        description: >-
+          More packages to link from branches, one a line: `owner/repo@ref composer/package [path]`.
+          Added to the stack's list. Every linked package goes in as a Composer path
+          repository, and the whole app is re-resolved against them.
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -103,29 +132,167 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # Resolved before anything else, because a stack sets which fleetbase ref to boot.
+      # Read through the API rather than a checkout, which would be wiped by the
+      # workspace checkout below.
+      - name: Resolve contract stack
+        id: stack
+        env:
+          GH_TOKEN: ${{ secrets._GITHUB_AUTH_TOKEN || github.token }}
+          STACK: ${{ inputs.stack }}
+          STACK_REF: ${{ inputs.stack-ref }}
+          EXTRA_OVERLAYS: ${{ inputs.extra-overlays }}
+          CALLER: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$STACK" && -z "$EXTRA_OVERLAYS" ]]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          resolver="$RUNNER_TEMP/resolve-contract-stack.py"
+          gh api -H 'Accept: application/vnd.github.raw' \
+            "repos/fleetbase/fleetbase/contents/scripts/ci/resolve-contract-stack.py?ref=${STACK_REF}" > "$resolver"
+          stack_file=""
+          if [[ -n "$STACK" ]]; then
+            if [[ ! "$STACK" =~ ^[a-z0-9_-]+$ ]]; then
+              echo "::error::Invalid stack name."; exit 1
+            fi
+            stack_file="$RUNNER_TEMP/stack.json"
+            gh api -H 'Accept: application/vnd.github.raw' \
+              "repos/fleetbase/fleetbase/contents/.github/contract-stacks/${STACK}.json?ref=${STACK_REF}" > "$stack_file"
+          fi
+          python3 "$resolver" "$stack_file" "$CALLER" "$EXTRA_OVERLAYS" > "$RUNNER_TEMP/stack.out"
+          cat "$RUNNER_TEMP/stack.out" >> "$GITHUB_OUTPUT"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Contract stack \`${STACK:-extra overlays}\` from fleetbase/fleetbase@${STACK_REF}"
+            echo '```'
+            cat "$RUNNER_TEMP/stack.out"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Checkout fleetbase/fleetbase
         uses: actions/checkout@v4
         with:
           repository: fleetbase/fleetbase
-          ref: ${{ inputs.fleetbase-ref }}
+          ref: ${{ steps.stack.outputs.fleetbase_ref || inputs.fleetbase-ref }}
           submodules: recursive
           token: ${{ secrets._GITHUB_AUTH_TOKEN }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build API image from source
-        if: ${{ inputs.build-from-source }}
+      # A stack is resolved into the root lock BEFORE the image is built, so the image is a
+      # fresh install of the whole train. The Dockerfile installs from the lock before it
+      # copies the app, and Composer refuses a lock that no longer satisfies composer.json,
+      # so linking packages into a running container afterwards cannot move the framework.
+      - name: Checkout calling repository for the stack
+        if: ${{ steps.stack.outputs.enabled == 'true' && inputs.overlay-package != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          token: ${{ secrets._GITHUB_AUTH_TOKEN }}
+          path: .overlay
+
+      - name: Set up PHP for the stack
+        if: ${{ steps.stack.outputs.enabled == 'true' }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+
+      - name: Resolve the stack into the root lock
+        if: ${{ steps.stack.outputs.enabled == 'true' }}
+        env:
+          CALLER_PACKAGE: ${{ inputs.overlay-package }}
+          CALLER_PATH: ${{ inputs.overlay-path }}
+          OVERLAYS: ${{ steps.stack.outputs.overlays }}
+          GIT_TOKEN: ${{ secrets._GITHUB_AUTH_TOKEN || github.token }}
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets._GITHUB_AUTH_TOKEN }}"}}'
         run: |
+          set -euo pipefail
+          packages="api/.contract-packages"
+          rm -rf "$packages"; mkdir -p "$packages"
+          : > "$RUNNER_TEMP/linked.txt"
+          n=0
+
+          link() {
+            local src="$1" pkg="$2" from="$3" version
+            if [[ ! -f "$src/composer.json" ]]; then
+              echo "::error::No composer.json at ${src} for ${pkg}."; exit 1
+            fi
+            version="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["name"] == sys.argv[2], "package name mismatch"; assert isinstance(d.get("version"), str) and d["version"], "no version in composer.json"; print(d["version"])' "$src/composer.json" "$pkg")"
+            mkdir -p "${packages}/${n}"
+            tar -C "$src" --exclude=.git -cf - . | tar -C "${packages}/${n}" -xf -
+            echo "${n} ${pkg} ${version} ${from}" >> "$RUNNER_TEMP/linked.txt"
+            n=$((n + 1))
+          }
+
+          if [[ -n "$CALLER_PACKAGE" ]]; then
+            link ".overlay/${CALLER_PATH}" "$CALLER_PACKAGE" "${{ github.repository }}@${{ github.sha }}"
+          fi
+          while read -r repository ref package path; do
+            [[ -z "${repository:-}" ]] && continue
+            dir="$RUNNER_TEMP/stack/${n}"
+            git clone --quiet --depth 1 --branch "$ref" "https://x-access-token:${GIT_TOKEN}@github.com/${repository}.git" "$dir"
+            link "${dir}/${path}" "$package" "${repository}@${ref} ($(git -C "$dir" rev-parse --short HEAD))"
+          done <<< "$OVERLAYS"
+
+          cd api
+          while read -r i pkg version _; do
+            composer config "repositories.contract-stack-${i}" "{\"type\":\"path\",\"url\":\"./.contract-packages/${i}\",\"options\":{\"symlink\":false}}"
+            composer require "${pkg}:${version}" --no-update --no-scripts --no-interaction
+          done < "$RUNNER_TEMP/linked.txt"
+          composer update --no-scripts --no-interaction --no-progress --ignore-platform-req='ext-*'
+          composer show "fleetbase/*"
+          composer show laravel/framework | head -4
+          audit="$(composer audit --locked 2>&1 || true)"
+          echo "$audit"
+
+          {
+            echo "### Packages linked from branches"
+            echo
+            echo "| Package | Version | Source |"
+            echo "| --- | --- | --- |"
+            while read -r _ pkg version from; do echo "| \`${pkg}\` | ${version} | ${from} |"; done < "$RUNNER_TEMP/linked.txt"
+            echo
+            echo "The root lock was re-resolved against these before the image was built."
+            echo
+            echo '```'
+            echo "$audit"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # The image installs from the lock before it copies the app, so the linked
+          # packages go in first. docker/Dockerfile is in .dockerignore, so the copy lives
+          # outside the build context.
+          cd ..
+          anchor='COPY --chown=www-data:www-data ./api/composer.json ./api/composer.lock /fleetbase/api/'
+          grep -qxF "$anchor" docker/Dockerfile || { echo "::error::Dockerfile no longer copies the lock the way this step expects."; exit 1; }
+          awk -v anchor="$anchor" '$0 == anchor { print "COPY --chown=www-data:www-data ./api/.contract-packages /fleetbase/api/.contract-packages" } { print }' \
+            docker/Dockerfile > "$RUNNER_TEMP/Dockerfile.contract-stack"
+
+      - name: Build API image from source
+        # A resolved stack (a stack file, or extra-overlays) lives only in the runner's lock: it
+        # reaches the API only through this build, so a stack always builds. Pulling instead ran
+        # the published image's packages and tested the last release, not the branch.
+        if: ${{ inputs.build-from-source || steps.stack.outputs.build_from_source == 'true' || steps.stack.outputs.enabled == 'true' }}
+        run: |
+          dockerfile=docker/Dockerfile
+          if [[ "${{ steps.stack.outputs.enabled }}" == "true" ]]; then
+            dockerfile="$RUNNER_TEMP/Dockerfile.contract-stack"
+          fi
           docker build \
-            --file docker/Dockerfile \
+            --file "$dockerfile" \
             --target app-release \
             --build-arg GITHUB_AUTH_KEY="${{ secrets._GITHUB_AUTH_TOKEN }}" \
             --tag fleetbase/fleetbase-api:latest \
             .
 
       - name: Pull published API image
-        if: ${{ !inputs.build-from-source }}
+        if: ${{ !inputs.build-from-source && steps.stack.outputs.build_from_source != 'true' && steps.stack.outputs.enabled != 'true' }}
         run: |
           docker pull "${{ inputs.api-image }}"
           # :latest is a moving target, so record the digest and build date the run
@@ -231,6 +398,16 @@ jobs:
           set_env MAIL_FROM_ADDRESS ci-contract@fleetbase.local
           echo "Mail transport: log (from ci-contract@fleetbase.local)"
 
+          # The OAuth provider's signing keys (core-api OAuthKeys). Nothing in the image or the
+          # installer makes them, and without them every /oauth/token, /oauth/jwks and
+          # OAuth-authenticated request answers 500 before it can answer the 4xx the collection
+          # expects. A throwaway pair per run; OAuthKeys reads the PEM from the env.
+          OAUTH_PRIVATE=$(openssl genrsa 2048 2>/dev/null)
+          OAUTH_PUBLIC=$(printf '%s\n' "$OAUTH_PRIVATE" | openssl rsa -pubout 2>/dev/null)
+          echo "OAUTH_SERVER_PRIVATE_KEY=\"$(printf '%s' "$OAUTH_PRIVATE" | awk '{printf "%s\\n", $0}')\"" >> api/.env
+          echo "OAUTH_SERVER_PUBLIC_KEY=\"$(printf '%s' "$OAUTH_PUBLIC" | awk '{printf "%s\\n", $0}')\"" >> api/.env
+          echo "OAuth signing keys: generated for this run"
+
           # Socket auth stays OFF, as it is in production until the rollout in
           # fleetbase/fleetbase#710 reaches it. The socket-token endpoints answer 404
           # while it is off, and the collections assert exactly that (Storefront's Create
@@ -255,7 +432,7 @@ jobs:
       # In a reusable workflow github.repository/github.sha refer to the CALLER, so this
       # checks out the module branch under review rather than fleetbase/fleetbase.
       - name: Checkout calling repository for overlay
-        if: ${{ inputs.overlay-package != '' }}
+        if: ${{ inputs.overlay-package != '' && steps.stack.outputs.enabled != 'true' }}
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
@@ -264,7 +441,7 @@ jobs:
           path: .overlay
 
       - name: Install branch source and resolve its Composer dependencies
-        if: ${{ inputs.overlay-package != '' }}
+        if: ${{ inputs.overlay-package != '' && steps.stack.outputs.enabled != 'true' }}
         env:
           OVERLAY_PACKAGE: ${{ inputs.overlay-package }}
           OVERLAY_PATH: ${{ inputs.overlay-path }}
@@ -278,12 +455,40 @@ jobs:
             echo "::error::Invalid Composer overlay package name."
             exit 1
           fi
-          DEST="/fleetbase/api/vendor/${PKG}"
-
           if [[ ! -f "$SRC/composer.json" ]]; then
             echo "::error::No composer.json at ${SRC}; set overlay-path to the package root."
             exit 1
           fi
+
+          # Images built since the extensions manifest install extensions in api/extensions, a Composer
+          # project of its own beside core's (api/extensions/README.md). Core packages (core-api,
+          # registry-bridge and the core modules core's composer.json requires) and images from before
+          # the manifest are overlaid in api/ as before.
+          docker compose exec -T application cat /fleetbase/api/composer.json > "$RUNNER_TEMP/core-composer.json"
+          docker compose exec -T application cat /fleetbase/api/vendor/composer/installed.json > "$RUNNER_TEMP/core-installed.json"
+          docker compose exec -T application sh -c 'cat /fleetbase/api/extensions/composer.json 2>/dev/null || echo null' > "$RUNNER_TEMP/extensions-composer.json"
+          cat > "$RUNNER_TEMP/overlay-project.py" <<'PY'
+          import json, shlex, sys
+          src, pkg, tmp = sys.argv[1:4]
+          overlay = json.load(open(src))
+          core = json.load(open(f"{tmp}/core-composer.json"))
+          manifest = json.load(open(f"{tmp}/extensions-composer.json"))
+          installed = json.load(open(f"{tmp}/core-installed.json"))
+          packages = installed.get("packages", []) if isinstance(installed, dict) else installed
+          dev = set(installed.get("dev-package-names", [])) if isinstance(installed, dict) else set()
+          core_installed = {p["name"] for p in packages if p["name"] not in dev}
+          extension = manifest is not None and pkg not in core.get("require", {})
+          # What the branch needs from packages core installs (a newer core-api, say) is core's to upgrade:
+          # the extensions project only sees those through fleetbase/core-platform.
+          needs = [f"{name}:{constraint}" for name, constraint in overlay.get("require", {}).items() if extension and name in core_installed]
+          print("PROJECT=" + shlex.quote("/fleetbase/api/extensions" if extension else "/fleetbase/api"))
+          print("HAS_MANIFEST=" + ("1" if manifest is not None else ""))
+          print("CORE_REQUIREMENTS=" + shlex.quote("\n".join(needs)))
+          print("CORE_PACKAGES=" + shlex.quote("\n".join(need.split(":", 1)[0] for need in needs)))
+          PY
+          eval "$(python3 "$RUNNER_TEMP/overlay-project.py" "$SRC/composer.json" "$PKG" "$RUNNER_TEMP")"
+          DEST="${PROJECT}/vendor/${PKG}"
+          echo "Overlaying ${PKG} in the Composer project at ${PROJECT}."
 
           WAS="$(docker compose exec -T application sh -c "cat ${DEST}/composer.json 2>/dev/null" \
                   | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version","unknown"))' 2>/dev/null || echo unknown)"
@@ -300,12 +505,45 @@ jobs:
             -e COMPOSER_AUTH \
             -e "CI_OVERLAY_PACKAGE=${PKG}" \
             -e "CI_OVERLAY_VERSION=${VERSION}" \
+            -e "CI_OVERLAY_PROJECT=${PROJECT}" \
+            -e "CI_HAS_MANIFEST=${HAS_MANIFEST}" \
+            -e "CI_CORE_REQUIREMENTS=${CORE_REQUIREMENTS}" \
+            -e "CI_CORE_PACKAGES=${CORE_PACKAGES}" \
             application su www-data -s /bin/sh -c '
-              set -eu
+              set -euf
               cd /fleetbase/api
+              NL="
+          "
+              if [ "$CI_OVERLAY_PROJECT" != /fleetbase/api ] && [ -n "$CI_CORE_REQUIREMENTS" ]; then
+                IFS="$NL"
+                composer require $CI_CORE_REQUIREMENTS --no-update --no-scripts --no-interaction
+                composer update $CI_CORE_PACKAGES --with-all-dependencies --minimal-changes --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader
+                unset IFS
+              fi
+              # Describe the core the extensions now run on (fleetbase/core-platform, api/extensions/README.md).
+              if [ -n "$CI_HAS_MANIFEST" ]; then
+                php scripts/extensions-core-platform.php
+              fi
+
+              cd "$CI_OVERLAY_PROJECT"
+              ALSO=""
+              if [ "$CI_OVERLAY_PROJECT" != /fleetbase/api ]; then
+                ALSO=fleetbase/core-platform
+              fi
               composer config repositories.contract-overlay "{\"type\":\"path\",\"url\":\"/tmp/fleetbase-contract-package\",\"options\":{\"symlink\":false}}"
               composer require "$CI_OVERLAY_PACKAGE:$CI_OVERLAY_VERSION" --no-update --no-scripts --no-interaction
-              composer update "$CI_OVERLAY_PACKAGE" --with-all-dependencies --minimal-changes --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader
+              composer update "$CI_OVERLAY_PACKAGE" $ALSO --with-all-dependencies --minimal-changes --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader
+              cd /fleetbase/api
+
+              # A core overlay (core-api, registry-bridge) changes what the extensions run on: re-resolve
+              # them, so a branch that breaks an installed extension fails here rather than at runtime.
+              if [ -n "$CI_HAS_MANIFEST" ]; then
+                if [ "$CI_OVERLAY_PROJECT" = /fleetbase/api ]; then
+                  php scripts/extensions-core-platform.php
+                  composer update fleetbase/core-platform --working-dir=extensions --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader
+                fi
+                composer show "fleetbase/*" --working-dir=extensions
+              fi
               composer show "fleetbase/*"
               php artisan package:discover --ansi
             '
@@ -358,7 +596,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Re-check API health after overlay
-        if: ${{ inputs.overlay-package != '' }}
+        if: ${{ inputs.overlay-package != '' && steps.stack.outputs.enabled != 'true' }}
         run: |
           for _attempt in $(seq 1 20); do
             if curl -fsS --max-time 5 http://localhost:8000/health | grep -q '"status"'; then

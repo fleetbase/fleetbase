@@ -192,6 +192,12 @@ DELETE_FIRST = {
         # "resource not found." The status goes first: it hangs off the number.
         'Tracking Statuses/Delete a Tracking Status',
         'Tracking Numbers/Delete a Tracking Number',
+        # Children of Drivers/Delete a Driver: each addresses {{driver_id}}, so once the
+        # driver is deleted they answer "Driver resource not found." They need the driver
+        # alive, so they go ahead of it.
+        'Drivers/Clear a Driver Notification',
+        'Drivers/Withdraw Driver Availability Request',
+        'Drivers/Withdraw Driver Time Away',
     ],
 }
 
@@ -211,6 +217,12 @@ RUN_LAST = {
         'Customers/Login Customer',                 # re-mints customer_token
         'Customers/Logout All Customer Sessions',   # revokes every token
         'Customers/Reset Customer Password',        # public route, no token needed
+        # Login Customer runs a SECOND time: Logout All Customer Sessions and Reset Customer
+        # Password both revoke every token, and Delete Authenticated Customer needs a live
+        # one. RUN_LAST is emitted verbatim, so a path listed twice runs twice.
+        'Customers/Login Customer',                 # re-mints customer_token again
+        # Deletes the customer: after every request that needs them, the tail above included.
+        'Customers/Delete Authenticated Customer',
     ],
 }
 
@@ -222,8 +234,10 @@ def field(path, key, default=None):
     except OSError:
         return default
 
-# Pinned order for this collection, as {path: index}. Unknown collection => {}.
-run_last = {p: i for i, p in enumerate(RUN_LAST.get(os.path.basename(root.rstrip('/')), []))}
+# RUN_LAST is emitted verbatim after the deletes, like RUN_LATE, so a request may appear in
+# it more than once (Fleetbase API logs the customer in twice). Unknown collection => [].
+run_last_seq = list(RUN_LAST.get(os.path.basename(root.rstrip('/')), []))
+run_last     = set(run_last_seq)
 delete_first = {p: i for i, p in enumerate(DELETE_FIRST.get(os.path.basename(root.rstrip('/')), []))}
 # RUN_LATE is emitted verbatim rather than folded into the sort, so a request may appear
 # in it more than once. The CLI honours repeated -i flags, which is how the Storefront
@@ -284,14 +298,13 @@ for folder in os.listdir(root):
             print(f'::notice::excluded from the contract run — {path}: {excluded[path]}', file=sys.stderr)
             continue
         if path in run_last:
-            # Phase 3 sorts after the DELETEs: "pinned last" means last, and
-            # explicit intent beats the heuristic. Nothing in Fleetbase API
-            # currently deletes the customer's Contact or User, so the relative
-            # order of phases 1 and 2 is inert today — but a future RUN_LAST
-            # entry that depends on a record a DELETE removes would need this.
-            phase, primary, secondary = 3, run_last[path], 0
-            sort_folder = ''
-        elif method == 'DELETE' and path in delete_first:
+            # Emitted verbatim from run_last_seq after the DELETEs: "pinned last" means
+            # last, and explicit intent beats the heuristic. Nothing in Fleetbase API
+            # currently deletes the customer's Contact or User, so running after the
+            # deletes is inert today — but a future RUN_LAST entry that depends on a
+            # record a DELETE removes would need this.
+            continue
+        if method == 'DELETE' and path in delete_first:
             # Negative primary sorts ahead of every folder-ordered delete, since
             # forder is always non-negative.
             phase, primary, secondary = 2, delete_first[path] - len(delete_first), 0
@@ -303,9 +316,10 @@ for folder in os.listdir(root):
 
 ordered = sorted(items)
 
-# Phases 0 and 1 are the ordinary and run-late requests; 2 and 3 are the deletes and the
-# session teardown. The cycle goes between them: everything that sets the order up has
-# run, and nothing has torn it down yet — Delete an Order is in phase 2.
+# Phases 0 and 1 are the ordinary and run-late requests; 2 is the deletes, and the
+# session teardown (RUN_LAST) follows it. The cycle goes between the ordinary requests and
+# the deletes: everything that sets the order up has run, and nothing has torn it down
+# yet — Delete an Order is in phase 2.
 for key in ordered:
     if key[0] <= 1:
         print(key[-1])
@@ -322,6 +336,12 @@ for path in cycles.get('then', []):
 for key in ordered:
     if key[0] > 1:
         print(key[-1])
+
+# Only paths the collection has, minus exclusions, exactly as the sorted phase used to
+# emit them: an -i the CLI cannot resolve aborts the whole run (see RUN_LATE's warning).
+for path in run_last_seq:
+    if path in seen and path not in excluded and path not in cycled and path not in run_late:
+        print(path)
 
 for path in cycled:
     if path not in seen:

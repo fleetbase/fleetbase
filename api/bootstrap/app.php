@@ -17,6 +17,34 @@ $app = new Illuminate\Foundation\Application(
 
 /*
 |--------------------------------------------------------------------------
+| Use This App's Configuration As Is
+|--------------------------------------------------------------------------
+|
+| Laravel 11+ merges its own default config files into the app's. Its default
+| `database.connections.mysql` then wins over the one core-api registers, which
+| reads DATABASE_URL, so the API would connect to 127.0.0.1. This app ships a
+| complete config/, so it opts out, as Laravel 10 behaved.
+|
+*/
+
+$app->dontMergeFrameworkConfiguration();
+
+/*
+|--------------------------------------------------------------------------
+| Load Installed Extensions
+|--------------------------------------------------------------------------
+|
+| Extensions are a second Composer project in api/extensions with its own
+| vendor folder, so installing one never edits core's composer.json or
+| composer.lock (see api/extensions/README.md). Its autoloader is added
+| after core's and package discovery reads both projects.
+|
+*/
+
+App\Support\Extensions\Extensions::register($app);
+
+/*
+|--------------------------------------------------------------------------
 | Bind Important Interfaces
 |--------------------------------------------------------------------------
 |

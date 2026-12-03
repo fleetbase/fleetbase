@@ -88,6 +88,7 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 | [Developers](https://www.fleetbase.io/docs/platform/developer-console) | The developer console: API keys, webhooks, socket and system events, and request logs, with separate test and live environments. |
 | [Navigator&nbsp;App](https://github.com/fleetbase/navigator-app) | Open-source driver app for iOS and Android with real-time dispatch, navigation, and proof of delivery. |
 | [Storefront&nbsp;App](https://github.com/fleetbase/storefront-app) | Open-source iOS and Android app for launching your own shop or marketplace. |
+| [Passenger&nbsp;App](https://github.com/fleetbase/passenger-app) | Open-source rider app for iOS, Android and the web, for running your own ride-hailing service on Fleet&#8209;Ops. |
 
 ## Features
 
@@ -151,7 +152,7 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 
 ## Apps
 
-Fleetbase has two open-source mobile apps, both built with React Native. They connect to Fleetbase Cloud or to your own self-hosted instance, and you can rebrand them and publish them to the App Store and Google Play under your own name.
+Fleetbase has three open-source mobile apps, all built with React Native. They connect to Fleetbase Cloud or to your own self-hosted instance, and you can rebrand them and publish them to the App Store and Google Play under your own name.
 
 ### Navigator App
 
@@ -180,15 +181,41 @@ Fleetbase has two open-source mobile apps, both built with React Native. They co
 
 ### Storefront App
 
+<table>
+  <tr>
+    <td width="34%" valign="top">
+      <img src="https://fleetbase.io/images/screenshots/storefront-app/ios/storefront-app-network-details.webp" alt="A marketplace home: featured stores, categories and stores near the customer" width="100%" />
+    </td>
+    <td valign="top">
+
 [Storefront](https://github.com/fleetbase/storefront-app) is the customer app for the [Storefront](https://www.fleetbase.io/docs/storefront) extension, for iOS, Android and the web. Launch your own shop or service-booking app, or run a multi-vendor marketplace. Customers browse products, check out with the payment gateway you configure, and follow their order live as Fleet&#8209;Ops delivers it. It runs as a single store, a marketplace of stores, or a food-truck network that shows live trucks on a map.
 
-<p align="center">
-  <img src="https://fleetbase.io/images/screenshots/storefront-app/ios/storefront-app-store-details.webp" width="240" alt="A store's home page: categories, recommended products and the store's open hours" />
-  <img src="https://fleetbase.io/images/screenshots/storefront-app/ios/storefront-app-network-details.webp" width="240" alt="A marketplace home: featured stores, categories and stores near the customer" />
-  <img src="https://fleetbase.io/images/screenshots/storefront-app/ios/storefront-app-food-trucks-map.webp" width="240" alt="The trucks home: live trucks on a map with the trucks serving the customer's zone" />
-</p>
+To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/storefront?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase store and publishes it as your own branded app: free on the web at your own `yourstore.apphelm.io` address, then in the App Store and Google Play, with the builds and submission handled for you.
 
-[Source code](https://github.com/fleetbase/storefront-app) · [Releases](https://github.com/fleetbase/storefront-app/releases)
+[Source code](https://github.com/fleetbase/storefront-app) · [Releases](https://github.com/fleetbase/storefront-app/releases) · [Launch your app](https://apphelm.fleetbase.io/storefront?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [See it in action](https://bayfront-pharmacy.apphelm.io)
+
+</td>
+  </tr>
+</table>
+
+### Passenger App
+
+<table>
+  <tr>
+    <td width="34%" valign="top">
+      <img src="https://fleetbase.io/images/screenshots/passenger-app/ios/passenger-app-quotes-list.webp" alt="Passenger's car class choice: Standard and XL on the route map, each with seats, pickup time and an estimated fare, and the payment method" width="100%" />
+    </td>
+    <td valign="top">
+
+[Passenger](https://github.com/fleetbase/passenger-app) is the rider app for taxi and private-hire operators, for iOS, Android and the web. Riders book a car and see each car class's estimated fare. They follow the driver live, chat with them, and share the trip. Then they pay the final fare, worked out from the actual distance and time, in cash or by card through Ledger, and rate the driver. Requests are offered to nearby drivers on Navigator, one at a time, through Fleet&#8209;Ops adhoc dispatch. The ride itself is the Passenger order config that every organization gets from Fleet&#8209;Ops v0.7.2, so you change dispatch, cancellation, pricing and notifications in the console. Operators rebrand the app and publish it as their own.
+
+To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/passenger?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase organization and publishes Passenger as your own branded app in the App Store and Google Play. It gives you a live preview, store screenshots and App Review sign-in, and handles the builds and submission from your own Apple and Google accounts.
+
+[Source code](https://github.com/fleetbase/passenger-app) · [Releases](https://github.com/fleetbase/passenger-app/releases) · [Launch your app](https://apphelm.fleetbase.io/passenger?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [Overview](https://fleetbase.io/platform/passenger)
+
+</td>
+  </tr>
+</table>
 
 ## Getting Started
 
@@ -259,8 +286,8 @@ Extensions add features, integrate external systems, or change how Fleetbase beh
 
 | Feature | Status | Expected Release | Description |
 |---------|--------|------------------|-------------|
-| **[Navigator App v3](https://github.com/fleetbase/navigator-app/pull/115)** | In development | October 2026 | Redesigned driver app: Today view, route manifest, vehicle inspections, offline queue, and inbox |
-| **[Pallet (WMS)](https://github.com/fleetbase/pallet/pull/9)** | In development | October 2026 | Inventory and warehouse management extension |
+| **[Navigator App v3](https://github.com/fleetbase/navigator-app/pull/115)** | In development | November 2026 | Redesigned driver app: Today view, route manifest, vehicle inspections, offline queue, and inbox |
+| **[Pallet (WMS)](https://github.com/fleetbase/pallet/pull/9)** | In development | November 2026 | Inventory and warehouse management extension |
 | **[Fleetbase Registry v2](https://github.com/fleetbase/registry/pull/4)** | In development | November 2026 | New extension registry service: one catalog, npm and Composer delivery, licensing, and publisher accounts for cloud and self-hosted instances |
 | **Dynamic Rules** | Planned | 2027 | Rule builder to trigger events, tasks, and jobs |
 
