@@ -98,8 +98,9 @@ export function replyFor(verb, url, request, routes = {}) {
         return json(200, []);
     }
 
-    if (/^GET brands\/[^/]+$/.test(key)) {
-        return json(200, { brand: { id: '1', uuid: '1' } });
+    // The brand adapter reads and writes `settings/branding`; the brand model's primary key is `uuid`.
+    if (key === 'GET settings/branding') {
+        return json(200, { brand: { id: '1', uuid: '1', default_theme: 'light', logo_url: null, icon_url: null } });
     }
 
     if (key === 'GET dashboards') {
@@ -110,6 +111,13 @@ export function replyFor(verb, url, request, routes = {}) {
     }
 
     if (verb === 'GET') {
+        // A single record (`orders/order-1`): ember-data asserts on a reply without primary data.
+        const segments = path.split('/');
+        if (segments.length === 2 && segments[0].endsWith('s') && !segments[1].endsWith('s')) {
+            const type = segments[0].endsWith('ies') ? `${segments[0].slice(0, -3)}y` : segments[0].slice(0, -1);
+            return json(200, { [type]: { id: segments[1], uuid: segments[1] } });
+        }
+
         // A collection: `{ <last segment>: [] }` is an empty ember-data payload and harmless to fetch() callers.
         const last = path.split('/').pop();
         return json(200, last && last.endsWith('s') ? { [last]: [] } : {});
