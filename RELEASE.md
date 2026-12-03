@@ -26,7 +26,13 @@
 - **Driver apps sign in with the instance's platform token.** Navigator is built for a whole instance, not for one organization. Its sign-in routes (`v1/drivers/login`, `login-with-sms`, `verify-code`, `forgot-password`, `reset-password`) now accept the platform token from the admin settings, so an organization's API key no longer has to be built into the app. API keys and driver tokens work as before, and every other route still refuses the platform token. Platform-token requests are rate limited per client address. (core-api 2.0.6, fleetops 0.7.4)
 - **Route optimization works without setup.** VROOM now defaults to Fleetbase Hosted Routing, using the install's hosted routing key, and FleetOps uses VROOM for route optimization when it is installed. (vroom 0.1.1, fleetops 0.7.4)
 - **Driver cash.** Ledger tracks each driver's cash from cash-on-delivery orders: what they collected, handed in and still hold. Staff confirm hand-ins at a cash desk, and an organization can cap how much cash a driver may hold. Journal entry numbers are now unique per company. (ledger 0.1.1)
-- **A driver's currency.** The FleetOps driver form can set a driver's currency. Left empty, it is the currency of the driver's country, else the organization's. The Navigator app starts fuel reports in it. (fleetops-data 0.2.5, fleetops 0.7.4)
+- **Navigator v3 on the server.** FleetOps 0.7.4 is the server and console side of the new driver app:
+  - **Routes:** route optimization on real roads with before and after, driver pins and dispatch locks, driver-proposed changes for dispatch to approve, and a rebuilt Operations › Routes.
+  - **Doing the work:** failed deliveries recorded as delivery attempts; order steps that require an inspection or raise a work order; drivers adding waypoints and creating orders; order chat with dispatch; quick Dispatch in the console.
+  - **Drivers:** documents the organization asks for, approved or sent back in the console; the phones a driver is signed in on; time on duty, breaks and shifts; a driver's currency.
+  - **Settings:** Driver pay (pay plans with rules, bonuses and a live preview) and Vehicle papers (the organization's own kinds of paper, one slot per kind on each vehicle).
+
+  See the [FleetOps v0.7.4 notes](https://github.com/fleetbase/fleetops/releases/tag/v0.7.4). (fleetops 0.7.4, fleetops-data 0.2.5)
 
 Includes everything in v0.8.1–v0.8.3.
 
@@ -50,7 +56,10 @@ Includes everything in v0.8.1–v0.8.3.
    php artisan extensions:migrate-manifest
    ```
    See `api/extensions/README.md`. Fresh installs start with an empty manifest.
-2. Run `php artisan migrate`. This adds the registry-bridge tables for Registry Service installs and auto-update, and replaces Ledger's global journal number index with one per company.
+2. Run `php artisan migrate`. This adds:
+   - the registry-bridge tables for Registry Service installs and auto-update;
+   - FleetOps' tables for driver duty periods and breaks, cash handovers, delivery attempts and driver pay plans;
+   - per-company journal numbers in Ledger, which replace the global index.
 3. Run a worker on the `installer` queue, and keep the scheduler running (auto-update and re-registration). The Docker setup does both: `REGISTRY_INSTALLER_WORKER=true` and `REGISTRY_INSTALLER_RELOAD_OCTANE=true` on `application`.
 4. Keep `api/extensions` and `api/storage/app/registry-runtime-engines` on persistent storage, so installs survive image upgrades. After an image upgrade, run `php artisan extensions:sync`.
 5. If `console/.npmrc` or your build points the `@fleetbase` npm scope at `https://registry.fleetbase.io`, remove that line. The Registry Service serves only extension packages; the core `@fleetbase/*` packages come from npmjs.
