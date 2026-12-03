@@ -287,7 +287,7 @@ Extensions add features, integrate external systems, or change how Fleetbase beh
 
 | Feature | Status | Expected Release | Description |
 |---------|--------|------------------|-------------|
-| **[Pallet (WMS)](https://github.com/fleetbase/pallet/pull/9)** | In development | November 2026 | Inventory and warehouse management extension |
+| **[Pallet (WMS)](https://github.com/fleetbase/pallet/pull/9)** | In development | January 2027 | Inventory and warehouse management extension |
 | **Dynamic Rules** | Planned | 2027 | Rule builder to trigger events, tasks, and jobs |
 
 Want to influence the roadmap? [Join the discussion](https://github.com/orgs/fleetbase/discussions).
