@@ -1,11 +1,17 @@
 name: Release Tag
 
-# Tags a release when a release branch is merged to main, and pushes the tag. Delegates
-# to the reusable workflow in this same repository. Requires org secret
-# _GITHUB_AUTH_TOKEN (inherited); no-ops with a warning until it is set.
+# Tags a release when a release branch is merged to main, pushes the tag, then deploys the
+# release to Fleetbase Cloud. Requires org secret _GITHUB_AUTH_TOKEN (inherited); no-ops
+# with a warning until it is set.
 #
-# It pushes the tag and nothing else — create-release.yml, publish-docker-images.yml,
-# build-binaries.yml and discord-announcement.yml all already chain off `push: tags: v*`.
+# The tag: delegated to the reusable workflow in this same repository. It pushes the tag and
+# nothing else — create-release.yml, publish-docker-images.yml, build-binaries.yml and
+# discord-announcement.yml all already chain off `push: tags: v*`.
+#
+# The deploy: deploy.yml, with the merge commit. It deploys to qa and, once that deploy has
+# succeeded and a reviewer has approved it, to production. Nothing deploys when the tag is
+# refused. The recovery path below tags only: deploy main afterwards by running the Deploy
+# workflow by hand.
 #
 # Branch convention is `release/v0.0.0`; the legacy `dev-v0.0.0` is still accepted so
 # branches opened before the rename still release.
@@ -43,3 +49,16 @@ jobs:
       version-files: console/package.json,docker/Dockerfile=FLEETBASE_VERSION
       version: ${{ github.event.inputs.version || '' }}
     secrets: inherit
+
+  deploy:
+    name: Deploy the release
+    needs: tag
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      sha: ${{ github.event.pull_request.merge_commit_sha }}
+      stacks: qa-and-production
+    secrets: inherit
+    permissions:
+      contents: read
+      actions: read
