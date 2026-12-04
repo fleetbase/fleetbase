@@ -8,8 +8,8 @@ variable "GITHUB_AUTH_KEY" { default = "" }
 // (docker/Dockerfile, REGISTRY_FETCH_ENGINES). REGISTRY_SERVICE_URL names another registry than the default.
 variable "REGISTRY_FETCH_ENGINES" { default = "false" }
 variable "REGISTRY_SERVICE_URL" { default = "" }
-// The registry token an image needs when api/extensions requires private or paid extensions: an instance
-// token, in the REGISTRY_TOKEN environment variable. It reaches the build as the secret `registry_token`
+// The registry token an image needs when api/extensions requires private or paid extensions (an instance
+// token, or a personal token with the install scope), in the REGISTRY_TOKEN environment variable. It reaches the build as the secret `registry_token`
 // (never as a build argument); this variable only tells whether there is one to pass.
 variable "REGISTRY_TOKEN" { default = "" }
 
