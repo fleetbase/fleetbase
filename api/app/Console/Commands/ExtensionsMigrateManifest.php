@@ -50,6 +50,12 @@ class ExtensionsMigrateManifest extends Command
     public const REGISTRY_SERVICE_REPOSITORY = 'fleetbase-registry-service';
 
     /**
+     * The registry the shipped manifest lists: the public one. An instance set to another registry
+     * (REGISTRY_SERVICE_URL) gets its own in this entry, from this command or from the installer.
+     */
+    public const PUBLIC_REGISTRY_SERVICE_URL = 'https://registry.fleetbase.io';
+
+    /**
      * Extensions core installs from a path repository, by package name with the repository's url. They are
      * not moved: the repository is relative to api/ and the manifest would not find the package.
      *
@@ -145,7 +151,10 @@ class ExtensionsMigrateManifest extends Command
             'type'         => 'project',
             'license'      => 'AGPL-3.0-or-later',
             'require'      => [CorePlatform::PACKAGE => '*'],
-            'repositories' => [CorePlatform::DIRECTORY => ['type' => 'path', 'url' => CorePlatform::DIRECTORY, 'options' => ['symlink' => false]]],
+            'repositories' => [
+                CorePlatform::DIRECTORY           => ['type' => 'path', 'url' => CorePlatform::DIRECTORY, 'options' => ['symlink' => false]],
+                self::REGISTRY_SERVICE_REPOSITORY => self::registryServiceRepository(self::PUBLIC_REGISTRY_SERVICE_URL),
+            ],
             'config'       => ['autoloader-suffix' => 'FleetbaseExtensions', 'optimize-autoloader' => true, 'preferred-install' => 'dist', 'sort-packages' => true, 'allow-plugins' => (object) []],
             'scripts'      => ['post-autoload-dump' => ['@php ../artisan package:discover --ansi']],
             'minimum-stability' => 'dev',
@@ -292,24 +301,28 @@ class ExtensionsMigrateManifest extends Command
             $this->components->info(sprintf('Repository %s (%s) is now also listed in the manifest.', $name, $url));
         }
 
+        // The manifest ships with the public registry in this entry. An instance set to another registry gets
+        // its own here, as the installer writes it on an install from the service.
         $service = self::registryServiceRepository();
-        if (!isset($manifest[self::REGISTRY_SERVICE_REPOSITORY]) && !in_array($service['url'], $urls, true)) {
+        $listed  = $manifest[self::REGISTRY_SERVICE_REPOSITORY]['url'] ?? null;
+        if ($listed !== $service['url'] && !in_array($service['url'], $urls, true)) {
             $manifest[self::REGISTRY_SERVICE_REPOSITORY] = $service;
-            $this->components->info(sprintf('Repository %s (%s) is now listed in the manifest.', self::REGISTRY_SERVICE_REPOSITORY, $service['url']));
+            $this->components->info(sprintf('Repository %s is set to %s in the manifest.', self::REGISTRY_SERVICE_REPOSITORY, $service['url']));
         }
 
         return $manifest;
     }
 
     /**
-     * The repository registry-bridge's installer adds on its first install from the service. The config key is
-     * read with an environment fallback: during an upgrade the installed registry-bridge may predate it.
+     * The repository registry-bridge's installer writes on an install from the service: this instance's
+     * registry, or the one at `$url`. The config key is read with an environment fallback: during an upgrade
+     * the installed registry-bridge may predate it.
      *
      * @return array{type: string, url: string, canonical: bool}
      */
-    public static function registryServiceRepository(): array
+    public static function registryServiceRepository(?string $url = null): array
     {
-        $url = (string) (config('registry-bridge.registry.service_url') ?: env('REGISTRY_SERVICE_URL') ?: 'https://registry.fleetbase.io');
+        $url ??= (string) (config('registry-bridge.registry.service_url') ?: env('REGISTRY_SERVICE_URL') ?: self::PUBLIC_REGISTRY_SERVICE_URL);
 
         return ['type' => 'composer', 'url' => rtrim($url, '/') . '/composer', 'canonical' => false];
     }
