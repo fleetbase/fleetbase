@@ -47,8 +47,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/registry-bridge-engine':
-        specifier: ^0.4.2
-        version: 0.4.2(bffd95f1ee8fa5c6dc085f568b2e0221)
+        specifier: ^0.4.3
+        version: 0.4.3(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/storefront-engine':
         specifier: ^0.5.0
         version: 0.5.0(bffd95f1ee8fa5c6dc085f568b2e0221)
@@ -1612,8 +1612,8 @@ packages:
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/registry-bridge-engine@0.4.2':
-    resolution: {integrity: sha512-Ttls0vKxrrMv+wFSbXthZbsNPJ7GyQlTVkH2toisjdG9pLYUNC8vBZwx1v4/u02ogzDzfDm/xyqZU7irAiOm2A==}
+  '@fleetbase/registry-bridge-engine@0.4.3':
+    resolution: {integrity: sha512-dewMoXO+yJPCuMSsDx6Jt5tcZakbdpDC4CGOjA37Zsqa2GDUCEfjfSCluoiAExQGrZdyAhqvK9MZEw7f7iC91A==}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -11452,7 +11452,7 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/registry-bridge-engine@0.4.2(bffd95f1ee8fa5c6dc085f568b2e0221)':
+  '@fleetbase/registry-bridge-engine@0.4.3(bffd95f1ee8fa5c6dc085f568b2e0221)':
     dependencies:
       '@babel/core': 7.29.7
       '@fleetbase/ember-core': 0.4.2(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
