@@ -131,6 +131,13 @@ jobs:
             exit 1
           fi
 
+      # Fleetbase Cloud's stacks build their images with their own extensions manifest and lock
+      # (.github/stacks/<stack>/extensions), which record core the same way. A release that changes a
+      # core package has to refresh them too, or the deploy that follows the release would install
+      # extensions resolved against the previous core.
+      - name: Check the stacks' extensions locks are current with core
+        run: ../.github/scripts/stack-extensions.sh check
+
       - name: Run tests
         run: composer test:unit
 

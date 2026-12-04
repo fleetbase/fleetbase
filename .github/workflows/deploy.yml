@@ -1,0 +1,152 @@
+name: Deploy to Fleetbase Cloud
+
+# Deploys a commit of main to Fleetbase Cloud: to qa first and, once that deploy has succeeded and a
+# reviewer has approved it, to production.
+#
+# Two ways in:
+#   - release.yml calls this after it has tagged a merged release branch, with the merge commit. Merging
+#     a release branch is then the whole release, up to the approval for production.
+#   - Run it by hand (workflow_dispatch, from main) to deploy main as it is now. That is how a change
+#     that is not a Fleetbase release goes out, e.g. a new version of a stack's extension
+#     (.github/stacks/<stack>/extensions).
+#
+# A deploy is still a push to deploy/<stack>: cd.yml builds the image and the console and rolls the
+# services. The jobs here make those pushes (.github/scripts/deploy-stack.sh). They fast-forward the
+# deploy branch and never force: a deploy branch holding a commit that main does not have stops the job,
+# to be sorted out by hand. Production is pushed only after cd.yml has finished successfully on deploy/qa
+# for the same commit, so an image that does not build or a service that does not come up stops there.
+# Pushing to deploy/<stack> by hand works as before.
+#
+# The approval: the production job runs in the `production-approval` environment, which must have
+# required reviewers (Settings > Environments). The job waits there for a reviewer's click. It refuses to
+# deploy when the environment has no required reviewers, so a missing setting cannot turn the wait into
+# an automatic production deploy. The qa and production environments themselves are cd.yml's and are
+# left without reviewers, or every job of every deploy would wait.
+#
+# Requires org secret _GITHUB_AUTH_TOKEN. A push made with the default GITHUB_TOKEN does not trigger
+# other workflows: the deploy branch would move without cd.yml running. So without the secret every job
+# here no-ops with a warning instead of falling back.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stacks:
+        description: "Where to deploy main as it is now."
+        type: choice
+        options: [qa-and-production, qa]
+        default: qa-and-production
+  workflow_call:
+    inputs:
+      sha:
+        description: "The commit of main to deploy."
+        type: string
+        required: true
+      stacks:
+        description: "qa-and-production or qa."
+        type: string
+        default: qa-and-production
+
+permissions:
+  contents: read
+
+jobs:
+  # The commit to deploy, and whether there is a token to deploy it with.
+  commit:
+    name: Resolve the commit
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - id: gate
+        env:
+          TOKEN: ${{ secrets._GITHUB_AUTH_TOKEN }}
+        run: |
+          if [[ -n "$TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::_GITHUB_AUTH_TOKEN is not set; not deploying."
+          fi
+
+      # A release passes its merge commit. A run by hand deploys main as it is now, and only from main:
+      # run from another branch it would use that branch's copy of this workflow.
+      - id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIVEN_SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          SHA="${GIVEN_SHA:-}"
+          if [[ -z "$SHA" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Run this workflow from main (it was run from ${GITHUB_REF})."
+              exit 1
+            fi
+            SHA="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          fi
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "Deploying ${SHA}"
+
+  deploy_qa:
+    name: Deploy to qa
+    needs: commit
+    if: needs.commit.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # One deploy at a time per stack; a queued deploy waits, it is never cancelled half way.
+    concurrency:
+      group: cloud-deploy-qa
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          fetch-depth: 0
+          token: ${{ secrets._GITHUB_AUTH_TOKEN }}
+      - name: Push the commit to deploy/qa and wait for its deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.commit.outputs.sha }}
+        run: .github/scripts/deploy-stack.sh qa "$SHA"
+
+  deploy_production:
+    name: Deploy to production
+    needs: [commit, deploy_qa]
+    if: needs.commit.outputs.enabled == 'true' && inputs.stacks == 'qa-and-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Waits here for a reviewer's approval.
+    environment: production-approval
+    concurrency:
+      group: cloud-deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # GitHub creates an environment a job names when it does not exist, with no protection. Without
+      # this check a missing or emptied setting would deploy production with nobody asked.
+      - name: Check that an approval was required
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REVIEWERS="$(gh api "repos/${GITHUB_REPOSITORY}/environments/production-approval" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length')"
+          if [[ "$REVIEWERS" -lt 1 ]]; then
+            echo "::error::The production-approval environment has no required reviewers, so nobody approved this deploy. Add a reviewer under Settings > Environments > production-approval, then run the Deploy workflow again."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          fetch-depth: 0
+          token: ${{ secrets._GITHUB_AUTH_TOKEN }}
+      - name: Push the commit to deploy/production and wait for its deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.commit.outputs.sha }}
+        run: .github/scripts/deploy-stack.sh production "$SHA"
