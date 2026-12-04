@@ -4,6 +4,10 @@ variable "VERSION" { default = "latest" }
 variable "CACHE" { default = "" }
 variable "GCP" { default = false }
 variable "GITHUB_AUTH_KEY" { default = "" }
+// For an image that ships its extensions: "true" fetches their ready-built console files in the API image
+// (docker/Dockerfile, REGISTRY_FETCH_ENGINES). REGISTRY_SERVICE_URL names another registry than the default.
+variable "REGISTRY_FETCH_ENGINES" { default = "false" }
+variable "REGISTRY_SERVICE_URL" { default = "" }
 
 group "default" {
   targets = ["app", "app-httpd"]
@@ -42,7 +46,9 @@ target "app" {
   ) : []
 
   args = {
-    GITHUB_AUTH_KEY = "${GITHUB_AUTH_KEY}"
+    GITHUB_AUTH_KEY        = "${GITHUB_AUTH_KEY}"
+    REGISTRY_FETCH_ENGINES = "${REGISTRY_FETCH_ENGINES}"
+    REGISTRY_SERVICE_URL   = "${REGISTRY_SERVICE_URL}"
   }
 
   cache-from = notequal("", CACHE) ? ["${CACHE}"] : []
