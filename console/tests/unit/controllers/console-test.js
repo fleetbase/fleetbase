@@ -4,6 +4,7 @@ import { settled } from '@ember/test-helpers';
 import Service from '@ember/service';
 import { cancel } from '@ember/runloop';
 import window from 'ember-window-mock';
+import config from '@fleetbase/console/config/environment';
 
 class IntlStub extends Service {
     t(key) {
@@ -104,6 +105,11 @@ module('Unit | Controller | console', function (hooks) {
             configurable: true,
             value: (key) => this.whoisData[key],
         });
+    });
+
+    test('the taskbar shows the package version', function (assert) {
+        assert.strictEqual(this.controller.version, config.version);
+        assert.ok(/^\d+\.\d+\.\d+/.test(this.controller.version), 'a plain semver, without build metadata');
     });
 
     test('currentRouteClass dasherizes the current route name', function (assert) {

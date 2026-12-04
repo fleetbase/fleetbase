@@ -12,7 +12,7 @@
             <Layout::ContextBar @brand={{@model}} />
             <Layout::Dock />
             <Layout::TopBar @onAction={{this.onAction}} @accountLinks={{this.accountLinks}} />
-            <Layout::Taskbar />
+            <Layout::Taskbar @version={{this.version}} />
         </:chrome>
     </Layout::Canvas>
     <CommandPalette />
