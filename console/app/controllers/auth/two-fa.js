@@ -248,7 +248,8 @@ export default class AuthTwoFaController extends Controller {
      * @returns {Promise<Transition>}
      * @memberof AuthTwoFaController
      */
-    @action cancelTwoFactor() {
+    @action cancelTwoFactor(event) {
+        event?.preventDefault?.();
         return this.fetch
             .post('two-fa/invalidate', {
                 identity: this.identity,

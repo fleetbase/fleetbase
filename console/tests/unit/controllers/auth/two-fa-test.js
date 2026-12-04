@@ -284,6 +284,16 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         assert.deepEqual(this.transitions, ['auth.login']);
     });
 
+    test('cancelTwoFactor from a link keeps the browser from following it', async function (assert) {
+        const controller = this.build();
+        let prevented = 0;
+
+        await controller.cancelTwoFactor({ preventDefault: () => prevented++ });
+
+        assert.strictEqual(prevented, 1);
+        assert.deepEqual(this.transitions, ['auth.login']);
+    });
+
     test('convertUtcToClientTime shifts a UTC stamp by the local offset', function (assert) {
         const controller = this.build();
         const utc = '2026-03-01T12:00:00Z';

@@ -1,76 +1,56 @@
-<div class="mb-8 text-center">
-    <LinkTo @route="console" class="flex items-center justify-center">
-        <LogoIcon @brand={{@brand}} @size="12" class="rounded-md" />
-    </LinkTo>
-    <h2 class="text-lg font-extrabold text-gray-900 dark:text-white truncate">
-        {{if this.isSent "Verification Code"}}
-    </h2>
+<div class="fb-auth-head">
+    <span class="fb-auth-eyebrow">{{t "auth.two-fa.verify-code.eyebrow"}}</span>
+    {{#if this.useRecoveryCode}}
+        <h1 class="fb-auth-title is-compact">{{t "auth.two-fa.verify-code.recovery-code-title"}}</h1>
+        <p class="fb-auth-lede">{{t "auth.two-fa.verify-code.recovery-code-subtitle"}}</p>
+    {{else if this.isAuthenticatorApp}}
+        <h1 class="fb-auth-title is-compact">{{t "auth.two-fa.verify-code.authenticator-title"}}</h1>
+        <p class="fb-auth-lede">{{t "auth.two-fa.verify-code.authenticator-subtitle"}}</p>
+    {{else}}
+        <h1 class="fb-auth-title is-compact">{{t "auth.two-fa.verify-code.check-title"}}</h1>
+        <p class="fb-auth-lede">{{t "auth.two-fa.verify-code.check-subtitle"}}</p>
+    {{/if}}
 </div>
 
-<div class="flex px-3 py-2 mb-4 rounded-md shadow-sm bg-green-200">
-    <div>
-        <FaIcon @icon={{if this.isAuthenticatorApp "mobile-screen" "check-circle"}} @size="lg" class="text-green-900 mr-4" />
-    </div>
-    <p class="flex-1 text-sm text-green-900 dark:text-green-900">
-        {{#if this.useRecoveryCode}}
-            <strong>{{t "auth.two-fa.verify-code.recovery-code-title"}}</strong><br />
-            {{t "auth.two-fa.verify-code.recovery-code-subtitle"}}
-        {{else if this.isAuthenticatorApp}}
-            <strong>{{t "auth.two-fa.verify-code.authenticator-title"}}</strong><br />
-            {{t "auth.two-fa.verify-code.authenticator-subtitle"}}
-        {{else}}
-            <strong>{{t "auth.two-fa.verify-code.check-title"}}</strong><br />
-            {{t "auth.two-fa.verify-code.check-subtitle"}}
-        {{/if}}
-    </p>
-</div>
+<form {{on "submit" this.verifyCode}}>
+    {{#if this.useRecoveryCode}}
+        <span class="fb-auth-input is-code">
+            <Input @value={{this.verificationCode}} placeholder="xxxxx-xxxxx" autocomplete="off" aria-label={{t "auth.two-fa.verify-code.recovery-code-title"}} />
+        </span>
+    {{else}}
+        <OtpInput @variant="boxes" @size={{6}} @ariaLabel={{t "auth.two-fa.verify-code.verification-code"}} @onInputCompleted={{this.handleOtpInput}} />
+    {{/if}}
 
-<form class="mt-8" {{on "submit" this.verifyCode}}>
-    <div class="flex items-center justify-between my-6">
-        {{#if this.useRecoveryCode}}
-            <Input
-                @value={{this.verificationCode}}
-                class="form-input form-input-lg w-full font-mono"
-                placeholder="xxxxx-xxxxx"
-                autocomplete="off"
-                aria-label={{t "auth.two-fa.verify-code.recovery-code-title"}}
-            />
-        {{else}}
-            <OtpInput @onInputCompleted={{this.handleOtpInput}} @size={{6}} class="w-full" />
-        {{/if}}
-    </div>
-
-    <div id="otp-countdown-container" class="otp-countdown-container flex {{if this.isCodeExpired 'flex-col' 'flex-row'}} items-center justify-center min-h-12">
-        {{#if this.countdownReady}}
-            <Countdown @expiry={{this.twoFactorSessionExpiresAfter}} @countdownClass="text-lg" @onCountdownEnd={{this.handleCodeExpired}} />
-        {{/if}}
-        {{#if this.isCodeExpired}}
-            <InfoBlock>
-                <div>{{t "auth.two-fa.verify-code.expired-help-text"}}</div>
-                <Button @type="primary" @wrapperClass="mt-2" @text={{t "auth.two-fa.verify-code.resend-code"}} @icon="arrow-rotate-right" @onClick={{this.resendCode}} />
-            </InfoBlock>
-        {{/if}}
-    </div>
-
-    <div class="mt-4">
-        <Button @buttonType="submit" @type="primary" @text={{t "auth.two-fa.verify-code.verify-code"}} @icon="check-circle" @wrapperClass="btn-block" @isLoading={{this.isLoading}} />
-    </div>
-
-    <div class="text-center flex flex-row flex-wrap items-center justify-center space-x-4 mt-3.5">
+    <div class="fb-auth-row">
+        <span>
+            {{#if this.countdownReady}}
+                {{t "auth.two-fa.verify-code.expires-in"}}
+                <Countdown @expiry={{this.twoFactorSessionExpiresAfter}} @onCountdownEnd={{this.handleCodeExpired}} />
+            {{else if this.isCodeExpired}}
+                {{t "auth.two-fa.verify-code.expired-short"}}
+                <a href="#" {{on "click" this.resendCode}}>{{t "auth.two-fa.verify-code.resend-code"}}</a>
+            {{else if (not this.isAuthenticatorApp)}}
+                <a href="#" {{on "click" this.resendCode}}>{{t "auth.two-fa.verify-code.resend-code"}}</a>
+            {{/if}}
+        </span>
         {{#if this.isAuthenticatorApp}}
-            <a href="#" class="text-sm text-blue-500 hover:underline inline-block" {{on "click" this.toggleRecoveryCode}}>
+            <a href="#" {{on "click" this.toggleRecoveryCode}}>
                 {{if this.useRecoveryCode (t "auth.two-fa.verify-code.use-authenticator-code") (t "auth.two-fa.verify-code.use-recovery-code")}}
             </a>
-            <a href="#" class="text-sm text-blue-500 hover:underline inline-block" {{on "click" this.resendCode}}>
-                {{t "auth.two-fa.verify-code.send-code-instead"}}
-            </a>
-        {{else}}
-            <a href="#" class="text-sm text-blue-500 hover:underline inline-block" {{on "click" this.resendCode}}>
-                {{t "auth.two-fa.verify-code.resend-code"}}
-            </a>
         {{/if}}
-        <a href="#" class="text-sm text-danger hover:underline inline-block" {{on "click" this.cancelTwoFactor}}>
-            {{t "auth.two-fa.verify-code.cancel-two-factor"}}
-        </a>
+    </div>
+
+    <button type="submit" class="fb-auth-submit" disabled={{this.isLoading}} data-test-two-fa-submit>
+        {{#if this.isLoading}}
+            <Spinner />
+        {{/if}}
+        {{t "auth.two-fa.verify-code.verify-and-continue"}}
+    </button>
+
+    <div class="fb-auth-links">
+        {{#if this.isAuthenticatorApp}}
+            <a href="#" {{on "click" this.resendCode}}>{{t "auth.two-fa.verify-code.send-code-instead"}}</a>
+        {{/if}}
+        <a href="#" {{on "click" this.cancelTwoFactor}}>{{t "auth.two-fa.verify-code.back-to-sign-in"}}</a>
     </div>
 </form>

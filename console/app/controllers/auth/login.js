@@ -22,6 +22,13 @@ export default class AuthLoginController extends Controller {
     @tracked rememberMe = false;
 
     /**
+     * Whether the password field shows its text (B5's Show / Hide toggle).
+     *
+     * @var {Boolean}
+     */
+    @tracked showPassword = false;
+
+    /**
      * The identity to authenticate with
      *
      * @var {String}
@@ -84,6 +91,10 @@ export default class AuthLoginController extends Controller {
      * @return {void}
      * @memberof AuthLoginController
      */
+    @action toggleShowPassword() {
+        this.showPassword = !this.showPassword;
+    }
+
     @action async login(event) {
         // firefox patch
         event.preventDefault();

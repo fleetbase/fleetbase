@@ -1,117 +1,75 @@
-<div>
-    <LinkTo @route="console" class="flex items-center justify-center">
-        <LogoIcon @brand={{@brand}} @size="12" class="rounded-md" />
-    </LinkTo>
-    <h2 class="mt-6 mb-3 text-3xl font-extrabold leading-9 text-center text-gray-900 dark:text-gray-100">
-        {{t "auth.login.title"}}
-    </h2>
+<div class="fb-auth-head">
+    <span class="fb-auth-eyebrow">{{t "auth.login.eyebrow"}}</span>
+    <h1 class="fb-auth-title">{{t "auth.login.heading"}}</h1>
+    <p class="fb-auth-lede">{{t "auth.login.lede"}}</p>
 </div>
 
 {{#if (gte this.failedAttempts 3)}}
-    <div class="flex flex-col flex-grow-0 flex-shrink-0 text-sm bg-yellow-800 border border-yellow-600 px-2 py-2 rounded-md text-yellow-100 my-4 transition-all">
-        <div class="flex flex-row items-start mb-2">
-            <div class="w-8 flex-grow-0 flex-shrink-0">
-                <FaIcon @icon="triangle-exclamation" @size="xl" class="pt-1" />
-            </div>
-            <div class="flex-1">
-                <p class="flex-1 text-sm text-yellow-100">
-                    {{t "auth.login.failed-attempt.message" htmlSafe=true}}
-                </p>
-            </div>
-        </div>
-        <Button
-            @text={{t "auth.login.failed-attempt.button-text"}}
-            @type="link"
-            class="text-yellow-100"
-            @wrapperClass="px-4 py-2 bg-gray-900 bg-opacity-25 hover:opacity-50"
-            @onClick={{this.forgotPassword}}
-        />
+    <div class="fb-auth-alert" role="alert" data-test-login-failed-attempts>
+        <p>{{t "auth.login.failed-attempt.message" htmlSafe=true}}</p>
+        <button type="button" class="fb-auth-link" {{on "click" this.forgotPassword}}>{{t "auth.login.failed-attempt.button-text"}}</button>
     </div>
 {{/if}}
 
-<form class="mt-8" {{on "submit" this.login}}>
-    <input type="hidden" name="remember" value="true" />
-    <div class="rounded-md shadow-sm">
-        <div>
+<form {{on "submit" this.login}}>
+    <label class="fb-auth-field">
+        {{t "auth.login.form.email-label"}}
+        <span class="fb-auth-input">
+            <Input @value={{this.identity}} name="email" @type="email" autocomplete="username" required placeholder={{t "auth.login.form.email-placeholder"}} disabled={{this.isLoading}} />
+        </span>
+    </label>
+
+    <div class="fb-auth-field">
+        <span class="fb-auth-field-label">
+            <label for="login-password">{{t "auth.login.form.password-label"}}</label>
+            <a href="javascript:;" {{on "click" this.forgotPassword}}>{{t "auth.login.form.forgot-password-label"}}</a>
+        </span>
+        <span class="fb-auth-input">
             <Input
-                @value={{this.identity}}
-                aria-label={{t "auth.login.form.email-label"}}
-                name="email"
-                @type="email"
-                autocomplete="username"
-                required
-                class="relative block w-full px-3 py-2 text-gray-900 placeholder-gray-500 border border-gray-300 rounded-none appearance-none rounded-t-md focus:outline-none focus:shadow-outline-blue focus:border-blue-300 focus:z-10 sm:text-sm sm:leading-5 dark:text-white dark:bg-gray-700 dark:border-gray-900"
-                placeholder={{t "auth.login.form.email-label"}}
-                disabled={{this.isLoading}}
-            />
-        </div>
-        <div class="-mt-px">
-            <Input
+                id="login-password"
                 @value={{this.password}}
-                aria-label={{t "auth.login.form.password-label"}}
                 name="password"
-                @type="password"
+                @type={{if this.showPassword "text" "password"}}
                 autocomplete="current-password"
                 required
-                class="relative block w-full px-3 py-2 text-gray-900 placeholder-gray-500 border border-gray-300 rounded-none appearance-none rounded-b-md focus:outline-none focus:shadow-outline-blue focus:border-blue-300 focus:z-10 sm:text-sm sm:leading-5 dark:text-white dark:bg-gray-700 dark:border-gray-900"
-                placeholder={{t "auth.login.form.password-label"}}
                 disabled={{this.isLoading}}
             />
-        </div>
+            <button
+                type="button"
+                class="fb-auth-input-action"
+                aria-pressed={{if this.showPassword "true" "false"}}
+                aria-label={{if this.showPassword (t "auth.login.form.hide-password-label") (t "auth.login.form.show-password-label")}}
+                {{on "click" this.toggleShowPassword}}
+            >{{if this.showPassword (t "auth.login.form.hide-password") (t "auth.login.form.show-password")}}</button>
+        </span>
     </div>
 
-    <div class="flex items-center justify-between mt-6">
-        <div class="flex items-center">
-            <Input id="rememberMe" @type="checkbox" @checked={{this.rememberMe}} disabled={{this.isLoading}} class="w-4 h-4 transition duration-150 ease-in-out form-checkbox text-sky-500" />
-            <label for="rememberMe" class="block ml-2 text-sm leading-5 text-gray-900 dark:text-gray-100">
-                {{t "auth.login.form.remember-me-label"}}
-            </label>
-        </div>
+    <label class="fb-auth-check">
+        <Input @type="checkbox" @checked={{this.rememberMe}} disabled={{this.isLoading}} />
+        {{t "auth.login.form.remember-me-label"}}
+    </label>
 
-        <div class="text-sm leading-5">
-            <a
-                href="javascript:;"
-                {{on "click" this.forgotPassword}}
-                disabled={{this.isLoading}}
-                class="font-medium transition duration-150 ease-in-out text-sky-500 hover:text-sky-400 focus:outline-none focus:underline"
-            >
-                {{t "auth.login.form.forgot-password-label"}}
-            </a>
-        </div>
-    </div>
+    <button type="submit" class="fb-auth-submit" disabled={{this.isLoading}} data-test-login-submit>
+        {{#if this.isLoading}}
+            <Spinner />
+        {{/if}}
+        {{t "auth.login.form.sign-in-button"}}
+    </button>
 
-    <div class="mt-6 space-y-4">
-        <Button
-            @buttonType="submit"
-            @type="primary"
-            @text={{t "auth.login.form.sign-in-button"}}
-            @icon="lock"
-            @wrapperClass="btn-block"
-            @isLoading={{this.isLoading}}
-            @onClick={{this.login}}
-        />
-        <Button @text={{t "auth.login.form.create-account-button"}} @icon="briefcase" @wrapperClass="btn-block" @disabled={{this.isLoading}} @onClick={{fn (transition-to "onboard")}} />
-
-        {{!-- Provider buttons. Rendered only for providers the API reports as enabled,
-              so an install with no OAuth configured sees the form exactly as before. --}}
+    {{! Provider buttons. Rendered only for providers the API reports as enabled,
+          so an install with no OAuth configured sees the form without the divider. }}
+    {{#if this.oauth.isEnabled}}
+        <div class="fb-auth-divider">{{t "auth.login.oauth.divider"}}</div>
+    {{/if}}
+    <div class="fb-auth-providers">
         {{#if this.oauth.isEnabled}}
-            <div class="flex items-center py-2">
-                <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
-                <span class="px-3 text-xs font-medium text-gray-500 uppercase dark:text-gray-400">{{t "auth.login.oauth.divider"}}</span>
-                <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
-            </div>
-
-            {{!-- Each provider's logo and colours on Fleetbase's button (see
-                  auth/oauth-provider-button); the sign-up page shows the same ones. --}}
             {{#each this.oauth.providers as |provider|}}
-                <Auth::OauthProviderButton
-                    @provider={{provider}}
-                    @text={{t "auth.login.oauth.continue-with" provider=provider.label}}
-                    @disabled={{this.isLoading}}
-                    @onClick={{this.continueWithProvider}}
-                />
+                <Auth::OauthProviderButton @provider={{provider}} @text={{provider.label}} @disabled={{this.isLoading}} @onClick={{this.continueWithProvider}} />
             {{/each}}
         {{/if}}
+    </div>
+    {{! Extensions' sign-in links (a customer portal, order tracking) sit in a row of their own. }}
+    <div class="fb-auth-providers is-extras">
         <RegistryYield @type="menu" @registry="auth:login" as |menuItem|>
             <Button
                 @text={{menuItem.title}}
@@ -124,4 +82,9 @@
             />
         </RegistryYield>
     </div>
+
+    <p class="fb-auth-note">
+        {{t "auth.login.new-to-fleetbase"}}
+        <a href="javascript:;" data-test-login-create-organization {{on "click" (fn (transition-to "onboard"))}}>{{t "auth.login.create-organization"}}</a>
+    </p>
 </form>

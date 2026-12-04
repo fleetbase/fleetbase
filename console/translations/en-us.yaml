@@ -572,6 +572,11 @@ auth:
   two-fa:
     verify-code:
       verification-code: Verification Code
+      eyebrow: Step 2 · Two-factor
+      expires-in: Code expires in
+      expired-short: Code expired.
+      verify-and-continue: Verify and continue
+      back-to-sign-in: Back to sign in
       check-title: Check your email or phone
       check-subtitle: We've sent you a verification code. Enter the code below to complete the login process.
       expired-help-text: Your 2FA authentication code has expired. You can request another code if you need more time.
@@ -610,6 +615,11 @@ auth:
 
   login:
     title: Sign in to your account
+    eyebrow: Step 1 · Sign in
+    heading: Welcome back
+    lede: Sign in to the Fleetbase Console.
+    new-to-fleetbase: New to Fleetbase?
+    create-organization: Create an organization
     no-identity-notification: Did you forget to enter your email?
     no-password-notification: Did you forget to enter your password?
     unverified-notification: Your account needs to be verified to proceed.
@@ -622,7 +632,12 @@ auth:
       email-label: Email address
       password-label: Password
       remember-me-label: Remember me
-      forgot-password-label: Forgot your password?
+      forgot-password-label: Forgot password?
+      email-placeholder: you@company.com
+      show-password: Show
+      hide-password: Hide
+      show-password-label: Show password
+      hide-password-label: Hide password
       sign-in-button: Sign in
       create-account-button: Create a new Account
     oauth:

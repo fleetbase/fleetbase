@@ -97,6 +97,14 @@ module('Unit | Controller | auth/login', function (hooks) {
         this.submit = () => this.controller.login({ preventDefault() {} });
     });
 
+    test('the password can be shown and hidden again', function (assert) {
+        assert.false(this.controller.showPassword);
+        this.controller.toggleShowPassword();
+        assert.true(this.controller.showPassword);
+        this.controller.toggleShowPassword();
+        assert.false(this.controller.showPassword);
+    });
+
     test('login refuses to submit without an identity or password', async function (assert) {
         await this.submit();
         assert.strictEqual(this.notifications.warnings.length, 1, 'a missing identity is refused');
