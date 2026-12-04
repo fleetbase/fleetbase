@@ -1,5 +1,13 @@
 {{page-title (t "app.name")}}
-{{#if this.consoleLayout.isCanvas}}
+{{#if this.consoleLayout.isSplitPane}}
+    {{! The right pane of a split view: the page alone, on a canvas without chrome. }}
+    <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="pane">
+        <Layout::Section class="console-canvas-section fb-canvas-passthrough">
+            {{outlet}}
+        </Layout::Section>
+        <ResourceContextPanel />
+    </Layout::Canvas>
+{{else if this.consoleLayout.isCanvas}}
     <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="canvas">
         <:default>
             <Layout::Section class="console-canvas-section fb-canvas-passthrough">
@@ -44,10 +52,12 @@
         />
     </Layout::Container>
 {{/if}}
-<ChatContainer />
-<ConsoleWormhole />
-<ImpersonatorTray />
-{{! template-lint-disable no-potential-path-strings }}
-<RegistryYield @registry="@fleetbase/console" as |RegistryComponent|>
-    <RegistryComponent @controller={{this}} />
-</RegistryYield>
+{{#unless this.consoleLayout.isSplitPane}}
+    <ChatContainer />
+    <ConsoleWormhole />
+    <ImpersonatorTray />
+    {{! template-lint-disable no-potential-path-strings }}
+    <RegistryYield @registry="@fleetbase/console" as |RegistryComponent|>
+        <RegistryComponent @controller={{this}} />
+    </RegistryYield>
+{{/unless}}

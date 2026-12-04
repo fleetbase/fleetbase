@@ -123,4 +123,16 @@ module('Unit | Route | console', function (hooks) {
         await route.afterModel({}, { isAborted: false });
         assert.strictEqual(resumed, 1);
     });
+
+    test('a split pane leaves the taskbar workspaces and OAuth requests to the main page', async function (assert) {
+        this.owner.register('config:split-pane', { url: '/fleet-ops' }, { instantiate: false });
+        const route = this.owner.lookup('route:console');
+        route.hookService.execute = () => {};
+        let resumed = 0;
+        route.oauthAuthorization.resume = () => resumed++;
+
+        await route.afterModel({}, { isAborted: false });
+        assert.strictEqual(restores, 0, 'no workspace restore');
+        assert.strictEqual(resumed, 0, 'no OAuth resume');
+    });
 });

@@ -94,6 +94,34 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.true(find('#fb-dock-flyout #sidebar-menu-items').childElementCount > 0, 'IAM wormholed its navigator into the flyout');
             });
 
+            test('a split view boots a second console beside the page, and takes it down again', async function (assert) {
+                await visitConsole(this, '/');
+                const workspace = this.owner.lookup('service:workspace');
+                const application = this.owner.application;
+                await waitUntil(() => workspace.activeTab, { timeout: 10000 });
+                const url = this.owner.lookup('service:router').currentURL;
+
+                workspace.openSplit('/iam', { title: 'IAM' });
+                await waitUntil(() => find('[data-test-split-pane-body]')?.childElementCount > 0, { timeout: 20000 });
+                const pane = [...application._applicationInstances].find((instance) => instance !== this.owner && !instance.isDestroying);
+
+                assert.ok(pane, 'a second instance of the console');
+                assert.true(this.owner.lookup('service:console-layout').isSplitPane === false, 'the main console is not a pane');
+                assert.true(pane.lookup('service:console-layout').isSplitPane, 'the second one knows it is');
+                assert.strictEqual(this.owner.lookup('service:router').currentURL, url, 'the main page stays where it was');
+                assert.dom('.fb-canvas.is-split').exists();
+                assert.dom('.fb-taskbar').exists({ count: 1 }, 'one taskbar: the pane has no chrome');
+                assert.dom('.fb-context-bar').exists({ count: 1 });
+                assert.dom('[data-test-split-pane-body] .fb-canvas-chrome').doesNotExist();
+                assert.dom('#console-wormhole').exists({ count: 1 }, 'one wormhole target');
+
+                await click('[data-test-split-close]');
+                await waitUntil(() => pane.isDestroyed, { timeout: 10000 });
+                assert.true(pane.isDestroyed, 'the pane instance is destroyed');
+                assert.dom('[data-test-split-pane]').doesNotExist();
+                assert.strictEqual(workspace.activeTab.split, null);
+            });
+
             test('⌘K opens and closes the command palette', async function (assert) {
                 await visitConsole(this, '/');
                 assert.dom('.fb-command-palette').doesNotExist();

@@ -178,6 +178,27 @@ module('Unit | Service | console-layout', function (hooks) {
         assert.false(service.restoreWorkspace());
     });
 
+    test('a split pane is always the canvas and never restores the workspaces', function (assert) {
+        let restores = 0;
+        this.owner.register(
+            'service:workspace',
+            class extends Service {
+                restore() {
+                    restores++;
+                }
+            }
+        );
+        const service = this.owner.lookup('service:console-layout');
+        assert.false(service.isSplitPane, 'the main instance');
+
+        this.owner.register('config:split-pane', { url: '/fleet-ops' }, { instantiate: false });
+        this.currentUser.options.layout = 'classic';
+        assert.true(service.isSplitPane);
+        assert.strictEqual(service.current, 'canvas', 'whatever the person chose');
+        assert.false(service.restoreWorkspace());
+        assert.strictEqual(restores, 0);
+    });
+
     test('isLayout and layoutFromTransition', function (assert) {
         assert.true(isLayout('canvas'));
         assert.false(isLayout('Canvas'));

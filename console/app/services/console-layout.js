@@ -2,6 +2,7 @@ import Service, { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
 import { tracked } from '@glimmer/tracking';
 import window from 'ember-window-mock';
+import { isSplitPane } from '@fleetbase/ember-ui/utils/split-pane';
 
 /** The console shells: the Map-Canvas+ shell, and the classic header + sidebar fallback. */
 export const LAYOUTS = Object.freeze(['canvas', 'classic']);
@@ -84,7 +85,20 @@ export default class ConsoleLayoutService extends Service {
         return isLayout(value) ? value : null;
     }
 
+    /**
+     * Whether this console is the right pane of a split view (C2): a second app
+     * instance that ember-ui's `Layout::Canvas::Split` booted. It renders the
+     * canvas without chrome, and the main instance owns the taskbar workspace.
+     */
+    get isSplitPane() {
+        return isSplitPane(getOwner(this));
+    }
+
     get current() {
+        if (this.isSplitPane) {
+            return 'canvas';
+        }
+
         return this.override ?? this.chosen ?? this.saved ?? DEFAULT_LAYOUT;
     }
 
@@ -131,10 +145,10 @@ export default class ConsoleLayoutService extends Service {
     /**
      * Loads the person's taskbar workspaces and tabs (ember-core's `workspace`
      * service) once the canvas is in use; the classic layout has no taskbar and
-     * never asks. `restore()` is idempotent, so calling it again is harmless.
+     * never asks, and neither does a split pane. `restore()` is idempotent, so calling it again is harmless.
      */
     restoreWorkspace() {
-        if (!this.isCanvas) {
+        if (!this.isCanvas || this.isSplitPane) {
             return false;
         }
 
