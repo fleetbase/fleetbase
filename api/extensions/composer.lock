@@ -4,8 +4,83 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4d79856aa68b38942a1cf2e3c3720422",
+    "content-hash": "52735ad6850e3b300eff65f758a6bb3a",
     "packages": [
+        {
+            "name": "easyrdf/easyrdf",
+            "version": "1.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/easyrdf/easyrdf.git",
+                "reference": "c7b0a9dbcb211eb7de03ee99ff5b52d17f2a8e64"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/easyrdf/easyrdf/zipball/c7b0a9dbcb211eb7de03ee99ff5b52d17f2a8e64",
+                "reference": "c7b0a9dbcb211eb7de03ee99ff5b52d17f2a8e64",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-mbstring": "*",
+                "ext-pcre": "*",
+                "ext-xmlreader": "*",
+                "lib-libxml": "*",
+                "php": ">=7.1.0"
+            },
+            "require-dev": {
+                "code-lts/doctum": "^5",
+                "ml/json-ld": "~1.0",
+                "phpunit/phpunit": "^7",
+                "semsol/arc2": "^2.4",
+                "squizlabs/php_codesniffer": "3.*",
+                "zendframework/zend-http": "~2.3"
+            },
+            "suggest": {
+                "ml/json-ld": "~1.0",
+                "semsol/arc2": "~2.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "EasyRdf\\": "lib"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Nicholas Humfrey",
+                    "email": "njh@aelius.com",
+                    "homepage": "http://www.aelius.com/njh/",
+                    "role": "Developer"
+                },
+                {
+                    "name": "Alexey Zakhlestin",
+                    "email": "indeyets@gmail.com",
+                    "homepage": "http://indeyets.ru/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "EasyRdf is a PHP library designed to make it easy to consume and produce RDF.",
+            "homepage": "http://www.easyrdf.org/",
+            "keywords": [
+                "Linked Data",
+                "RDF",
+                "Semantic Web",
+                "Turtle",
+                "rdfa",
+                "sparql"
+            ],
+            "support": {
+                "forum": "http://groups.google.com/group/easyrdf/",
+                "issues": "http://github.com/easyrdf/easyrdf/issues",
+                "source": "https://github.com/easyrdf/easyrdf/tree/1.1.1"
+            },
+            "time": "2020-12-02T08:47:31+00:00"
+        },
         {
             "name": "fleetbase/billing-api",
             "version": "0.2.2",
@@ -688,6 +763,78 @@
             }
         },
         {
+            "name": "fleetbase/flespi-integration",
+            "version": "0.2.1",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/flespi-integration/0.2.1.tar",
+                "reference": "18d3e89aae976cf2ab711ab7f10ff5d8f0a011faac58c318e41021a7e97ecde3",
+                "shasum": "77d3d52b2c131b934a456c35adabaa858bc6f878"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/fleetops-api": "^0.7.0",
+                "php": "^8.2",
+                "php-http/guzzle7-adapter": "^1.0",
+                "psr/http-factory-implementation": "*",
+                "vlucas/phpdotenv": "^5.5"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Flespi\\Providers\\FlespiIntegrationServiceProvider",
+                        "Fleetbase\\Flespi\\Providers\\NotificationServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                },
+                "fleetbase/flespi-integration": {
+                    "excludes": [
+                        "addon",
+                        "app",
+                        "assets",
+                        "config",
+                        "tests",
+                        "vendor"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Flespi\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Flespi\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Flespi Universal Telematics Gateway, Parser & API Extension for Fleetbase",
+            "keywords": [
+                "fleetbase-extension",
+                "flespi"
+            ],
+            "time": "2026-12-04T09:26:35+00:00"
+        },
+        {
             "name": "fleetbase/internals-api",
             "version": "0.1.3",
             "dist": {
@@ -764,6 +911,217 @@
                 "fleetbase-internals"
             ],
             "time": "2026-12-04T09:22:30+00:00"
+        },
+        {
+            "name": "fleetbase/loconav-integration",
+            "version": "0.1.1",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/loconav-integration/0.1.1.tar",
+                "reference": "cc584c405d1fa874fc3558210a04c9f9da4e7cfeafd62b051bcf70fc3b0b58aa",
+                "shasum": "dccd1bca34d75dcddff7152a8c8d3231c03d99db"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/fleetops-api": "^0.7.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Loconav\\Providers\\LoconavServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                },
+                "fleetbase/loconav-integration": {
+                    "excludes": [
+                        "addon",
+                        "app",
+                        "assets",
+                        "config",
+                        "tests",
+                        "vendor"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Loconav\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Loconav\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "LocoNav Fleet Management and Telematics Extension for Fleetbase",
+            "keywords": [
+                "fleet-ops",
+                "fleetbase",
+                "fleetbase-extension",
+                "loconav",
+                "telematics"
+            ],
+            "time": "2026-12-04T09:26:06+00:00"
+        },
+        {
+            "name": "fleetbase/samsara-api",
+            "version": "0.1.1",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/samsara-api/0.1.1.tar",
+                "reference": "d881d115581e00c318f327698b59b860bb123805fcd1ffed2cfc08836abd51e5",
+                "shasum": "8b0be9ff04acd1467bec8de7a6652617b2b287d3"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "php": "^8.2",
+                "php-http/guzzle7-adapter": "^1.0",
+                "psr/http-factory-implementation": "*"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Samsara\\Providers\\SamsaraServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Samsara\\": "server/src/",
+                    "Fleetbase\\Samsara\\Seeds\\": "server/seeds/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Samsara\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Developer",
+                    "email": "developer@fleetbase.io"
+                }
+            ],
+            "description": "Vehicle Data Import & Location Integration via Samsara API",
+            "keywords": [
+                "fleet",
+                "fleetbase",
+                "fleetbase-extension",
+                "integration",
+                "samsara",
+                "tracking",
+                "vehicle"
+            ],
+            "time": "2026-12-04T09:26:26+00:00"
+        },
+        {
+            "name": "fleetbase/solid-api",
+            "version": "0.1.1",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/solid-api/0.1.1.tar",
+                "reference": "9e8f265fdb8f02fba2e0fde801f4814cfd4afc508c03341c3140653c7ad6d62c",
+                "shasum": "2666248864810ad5f3aea4ca27a49dc3fde1d49d"
+            },
+            "require": {
+                "easyrdf/easyrdf": "^1.1",
+                "ext-json": "*",
+                "ext-openssl": "*",
+                "firebase/php-jwt": "^6.10|^7.0",
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/fleetops-api": "^0.7.0",
+                "ml/json-ld": "^1.2",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Solid\\Providers\\SolidServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Solid\\": "server/src/",
+                    "Fleetbase\\Solid\\Seeders\\": "server/seeders/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Solid\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                },
+                {
+                    "name": "Ronald A. Richardson",
+                    "email": "ron@fleetbase.io"
+                }
+            ],
+            "description": "Solid Protocol Extension to Store and Share Data with Fleetbase",
+            "keywords": [
+                "decentralized",
+                "decentralized-data",
+                "ember-addon",
+                "ember-engine",
+                "fleetbase",
+                "fleetbase-extension",
+                "fleetbase-pod",
+                "linked-data",
+                "rdf",
+                "solid",
+                "solid-protocol"
+            ],
+            "time": "2026-12-04T09:26:15+00:00"
         },
         {
             "name": "laravel/cashier",
@@ -853,6 +1211,110 @@
                 "source": "https://github.com/laravel/cashier"
             },
             "time": "2026-11-17T15:14:44+00:00"
+        },
+        {
+            "name": "ml/iri",
+            "version": "1.1.4",
+            "target-dir": "ML/IRI",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lanthaler/IRI.git",
+                "reference": "cbd44fa913e00ea624241b38cefaa99da8d71341"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lanthaler/IRI/zipball/cbd44fa913e00ea624241b38cefaa99da8d71341",
+                "reference": "cbd44fa913e00ea624241b38cefaa99da8d71341",
+                "shasum": ""
+            },
+            "require": {
+                "lib-pcre": ">=4.0",
+                "php": ">=5.3.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-0": {
+                    "ML\\IRI": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Markus Lanthaler",
+                    "email": "mail@markus-lanthaler.com",
+                    "homepage": "http://www.markus-lanthaler.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "IRI handling for PHP",
+            "homepage": "http://www.markus-lanthaler.com",
+            "keywords": [
+                "URN",
+                "iri",
+                "uri",
+                "url"
+            ],
+            "support": {
+                "issues": "https://github.com/lanthaler/IRI/issues",
+                "source": "https://github.com/lanthaler/IRI/tree/master"
+            },
+            "time": "2014-01-21T13:43:39+00:00"
+        },
+        {
+            "name": "ml/json-ld",
+            "version": "1.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lanthaler/JsonLD.git",
+                "reference": "537e68e87a6bce23e57c575cd5dcac1f67ce25d8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lanthaler/JsonLD/zipball/537e68e87a6bce23e57c575cd5dcac1f67ce25d8",
+                "reference": "537e68e87a6bce23e57c575cd5dcac1f67ce25d8",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "ml/iri": "^1.1.1",
+                "php": ">=5.3.0"
+            },
+            "require-dev": {
+                "json-ld/tests": "1.0",
+                "phpunit/phpunit": "^4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ML\\JsonLD\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Markus Lanthaler",
+                    "email": "mail@markus-lanthaler.com",
+                    "homepage": "http://www.markus-lanthaler.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "JSON-LD Processor for PHP",
+            "homepage": "http://www.markus-lanthaler.com",
+            "keywords": [
+                "JSON-LD",
+                "jsonld"
+            ],
+            "support": {
+                "issues": "https://github.com/lanthaler/JsonLD/issues",
+                "source": "https://github.com/lanthaler/JsonLD/tree/1.2.1"
+            },
+            "time": "2022-09-29T08:45:17+00:00"
         },
         {
             "name": "symfony/polyfill-intl-icu",
