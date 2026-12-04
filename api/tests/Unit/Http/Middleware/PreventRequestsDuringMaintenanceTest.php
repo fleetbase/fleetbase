@@ -3,7 +3,6 @@
 namespace Tests\Unit\Http\Middleware;
 
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
-use Illuminate\Http\Request;
 use Tests\TestCase;
 
 /** Covers Fleetbase's maintenance-mode allow-list configuration. */
@@ -21,9 +20,7 @@ class PreventRequestsDuringMaintenanceTest extends TestCase
         $this->artisan('down');
 
         try {
-            $response = $this->get('/health');
-
-            $response->assertStatus(503);
+            $this->get('/health')->assertStatus(503);
         } finally {
             $this->artisan('up');
         }
@@ -31,9 +28,6 @@ class PreventRequestsDuringMaintenanceTest extends TestCase
 
     public function test_requests_are_processed_normally_when_the_application_is_not_in_maintenance_mode(): void
     {
-        $response = $this->get('/health');
-
-        $response->assertOk();
-        $response->assertJsonPath('status', 'ok');
+        $this->get('/health')->assertOk()->assertJsonPath('status', 'ok');
     }
 }
