@@ -16,6 +16,8 @@ const intlPolyfillContext = require('./config/intl-polyfill-context');
 function dedupeEngineIntl(app) {
     let dedupe;
     try {
+        // Not in every @fleetbase/ember-core this console can be built with; the catch handles its absence.
+        // eslint-disable-next-line n/no-missing-require
         dedupe = require('@fleetbase/ember-core/lib/dedupe-engine-intl');
     } catch (error) {
         if (error.code !== 'MODULE_NOT_FOUND') {

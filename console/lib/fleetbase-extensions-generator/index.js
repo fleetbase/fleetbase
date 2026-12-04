@@ -98,8 +98,9 @@ module.exports = {
 
         let hasHelper = true;
         try {
-            // ember-core is the console's dependency, resolved from the project root on purpose.
-            // eslint-disable-next-line n/no-extraneous-require
+            // ember-core is the console's dependency, resolved from the project root on purpose,
+            // and the helper is not in every version of it.
+            // eslint-disable-next-line n/no-extraneous-require, n/no-missing-require
             require.resolve('@fleetbase/ember-core/lib/dedupe-engine-intl', { paths: [this.project.root] });
         } catch (error) {
             hasHelper = false;
