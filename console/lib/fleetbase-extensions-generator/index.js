@@ -62,6 +62,8 @@ module.exports = {
             return;
         }
 
+        this.checkEngineVendorFiles(results.directory);
+
         let engineCompat;
         try {
             // ember-core is the console's dependency, resolved from the project root on purpose.
@@ -75,6 +77,38 @@ module.exports = {
         const hostModules = engineCompat.buildHostModules(results.directory, { consoleDir: this.project.root });
         fs.writeFileSync(path.join(results.directory, 'host-modules.json'), JSON.stringify(hostModules), 'utf8');
         console.log(`[Fleetbase]   ✓ Wrote host-modules.json (${hostModules.modules.length} modules)`);
+    },
+
+    /**
+     * A lazy engine's engine-vendor.js must not carry ember-intl/translations: it is the
+     * console's merged strings for every locale, the host defines it first, and loader.js
+     * ignores the copy. ember-cli-build.js keeps it out with @fleetbase/ember-core's
+     * lib/dedupe-engine-intl. Once that helper is installed a copy is a regression and
+     * fails the build; with an older ember-core it is only reported.
+     */
+    checkEngineVendorFiles(distDir) {
+        const files = fg.sync('engines-dist/**/engine-vendor*.js', { cwd: distDir });
+        const carrying = files.filter((file) => /define\(["']ember-intl\/translations["']/.test(fs.readFileSync(path.join(distDir, file), 'utf8')));
+        if (carrying.length === 0) {
+            return;
+        }
+
+        const bytes = carrying.reduce((total, file) => total + fs.statSync(path.join(distDir, file)).size, 0);
+        const message = `${carrying.length} engine vendor file(s) carry a copy of ember-intl/translations (${(bytes / 1048576).toFixed(1)} MB)`;
+
+        let hasHelper = true;
+        try {
+            // ember-core is the console's dependency, resolved from the project root on purpose.
+            // eslint-disable-next-line n/no-extraneous-require
+            require.resolve('@fleetbase/ember-core/lib/dedupe-engine-intl', { paths: [this.project.root] });
+        } catch (error) {
+            hasHelper = false;
+        }
+
+        if (hasHelper) {
+            throw new Error(`[Fleetbase] ${message}: ${carrying.join(', ')}. dedupeEngineIntl(app) in ember-cli-build.js should have kept it out.`);
+        }
+        console.log(`[Fleetbase]   ! ${message}. Update @fleetbase/ember-core to 0.4.3 or later to remove it.`);
     },
 
     async generateExtensionFiles() {
