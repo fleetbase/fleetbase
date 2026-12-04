@@ -171,12 +171,20 @@ class ExtensionsMigrateManifestTest extends TestCase
         $this->assertSame(['acme/gone-api' => '^3.1 || ^4.0', 'fleetbase/core-platform' => '*'], $this->readJsonFile($this->api . '/extensions/composer.json')['require']);
     }
 
-    public function test_the_shipped_manifest_is_the_default_and_lists_the_public_registry(): void
+    public function test_the_shipped_manifest_lists_the_registry_as_the_default_manifest_does(): void
     {
+        $default = json_decode((string) json_encode(ExtensionsMigrateManifest::defaultManifest()), true);
         $shipped = $this->readJsonFile(dirname(__DIR__, 4) . '/extensions/composer.json');
 
-        $this->assertSame(json_decode((string) json_encode(ExtensionsMigrateManifest::defaultManifest()), true), $shipped);
-        $this->assertSame(['type' => 'composer', 'url' => 'https://registry.fleetbase.io/composer', 'canonical' => false], $shipped['repositories']['fleetbase-registry-service']);
+        $this->assertSame(['type' => 'composer', 'url' => 'https://registry.fleetbase.io/composer', 'canonical' => false], $default['repositories']['fleetbase-registry-service']);
+
+        // A deployment branch may require its extensions here and name its own registry. The rest is the default.
+        $registry = $shipped['repositories']['fleetbase-registry-service'];
+        $this->assertSame(['composer', false], [$registry['type'], $registry['canonical']]);
+        $this->assertStringEndsWith('/composer', $registry['url']);
+        $this->assertSame($default['repositories']['core-platform'], $shipped['repositories']['core-platform']);
+        unset($default['require'], $default['repositories'], $shipped['require'], $shipped['repositories']);
+        $this->assertSame($default, $shipped);
     }
 
     public function test_an_instance_on_the_public_registry_keeps_the_shipped_entry(): void
