@@ -16,13 +16,10 @@
                 "symlink": false
             }
         },
-        "fleetbase-billing": {
-            "type": "vcs",
-            "url": "https://github.com/fleetbase/billing"
-        },
-        "fleetbase-internals": {
-            "type": "vcs",
-            "url": "https://github.com/fleetbase/internals"
+        "fleetbase-registry-service": {
+            "type": "composer",
+            "url": "https://registry.qa.fleetbase.io/composer",
+            "canonical": false
         }
     },
     "config": {
