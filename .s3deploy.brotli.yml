@@ -1,0 +1,27 @@
+# Upload rules for the console build that console/scripts/brotli-assets.mjs has prepared
+# (cd.yml). Its .js and .css files are already brotli-compressed, so they are uploaded as
+# they are and marked with their encoding. Use this file only with that folder: a plain
+# build uploaded with it would be marked brotli without being compressed.
+# Everything else is as in .s3deploy.yml.
+routes:
+  - route: "^.+\\.(js|css)$"
+    headers:
+      Cache-Control: "max-age=600, no-transform, public"
+      Content-Encoding: "br"
+    gzip: false
+  - route: "^.+\\.(svg|ttf)$"
+    headers:
+      Cache-Control: "max-age=600, no-transform, public"
+    gzip: true
+  - route: "^.+\\.(png|jpg)$"
+    headers:
+      Cache-Control: "max-age=600, no-transform, public"
+    gzip: false
+  - route: "^.+\\.(xml|json)$"
+    headers:
+      Cache-Control: "max-age=600, no-transform, public"
+    gzip: true
+  - route: "^.+\\.(html)$"
+    headers:
+      Cache-Control: "public, max-age=0, must-revalidate"
+    gzip: true
