@@ -23,6 +23,8 @@
     ·
     <a href="https://console.fleetbase.io/onboard" rel="nofollow">Try Fleetbase Cloud</a>
     ·
+    <a href="https://registry.fleetbase.io" rel="nofollow">Find Extensions</a>
+    ·
     <a href="https://tally.so/r/3NBpAW" rel="nofollow">Book a Demo</a>
     ·
     <a href="https://discord.gg/V7RVWRQ2Wm" rel="nofollow">Discord</a>
