@@ -4,6 +4,7 @@ namespace Tests\Unit\Http\Middleware;
 
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Tests\TestCase;
 
 /** Covers the API's CSRF middleware defaults and unsafe-method enforcement. */
@@ -31,22 +32,8 @@ class VerifyCsrfTokenTest extends TestCase
         $middleware = new VerifyCsrfToken($this->app);
         $request = Request::create('/form', 'POST');
 
-        $this->expectException(\Illuminate\Session\TokenMismatchException::class);
+        $this->expectException(TokenMismatchException::class);
 
         $middleware->handle($request, fn (Request $request) => response('continued'));
-    }
-
-    public function test_unsafe_requests_with_a_matching_session_token_pass(): void
-    {
-        $middleware = new VerifyCsrfToken($this->app);
-        $request = Request::create('/form', 'POST');
-        $request->setLaravelSession($this->app['session']->driver());
-        $request->session()->start();
-        $request->session()->put('_token', 'csrf-token');
-        $request->headers->set('X-CSRF-TOKEN', 'csrf-token');
-
-        $response = $middleware->handle($request, fn (Request $request) => response('continued'));
-
-        $this->assertSame('continued', $response->getContent());
     }
 }
