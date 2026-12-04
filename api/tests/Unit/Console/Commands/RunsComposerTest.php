@@ -3,7 +3,6 @@
 namespace Tests\Unit\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
 /** Exercises RunsComposer with real local processes, without process mocks. */
@@ -42,8 +41,6 @@ class RunsComposerTest extends TestCase
 
     public function test_process_result_reports_a_non_zero_exit_code(): void
     {
-        $directory = sys_get_temp_dir();
-
         $command = new class extends Command {
             use \App\Console\Commands\Concerns\RunsComposer;
 
@@ -55,7 +52,7 @@ class RunsComposerTest extends TestCase
             }
         };
 
-        $result = $command->executeComposer($directory, [
+        $result = $command->executeComposer(sys_get_temp_dir(), [
             PHP_BINARY,
             '-r',
             'fwrite(STDERR, "failed"); exit(7);',
@@ -66,7 +63,7 @@ class RunsComposerTest extends TestCase
         $this->assertStringContainsString('failed', $result->errorOutput());
     }
 
-    public function test_process_output_callback_writes_both_stream_types_to_the_command_output(): void
+    public function test_output_callback_writes_stream_content_to_the_command_output(): void
     {
         $command = new class extends Command {
             use \App\Console\Commands\Concerns\RunsComposer;
@@ -80,9 +77,12 @@ class RunsComposerTest extends TestCase
         };
 
         $this->artisan('test:runs-composer-output');
+
+        $output = new \Symfony\Component\Console\Output\BufferedOutput();
+        $command->setOutput($output);
         $command->relay('out', 'stdout');
         $command->relay('err', 'stderr');
 
-        $this->assertTrue(true);
+        $this->assertSame('stdoutstderr', $output->fetch());
     }
 }
