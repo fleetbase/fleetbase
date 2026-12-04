@@ -23,14 +23,12 @@
         "fleetbase/core-api": "^2.0.6",
         "fleetbase/ai": "^0.1.0",
         "fleetbase/fleetops-api": "^0.7.4",
-        "fleetbase/registry-bridge": "^0.3.1",
+        "fleetbase/registry-bridge": "^0.4.3",
         "fleetbase/customer-portal-api": "^0.1.0",
         "fleetbase/storefront-api": "^0.5.0",
         "fleetbase/ledger-api": "^0.1.1",
         "fleetbase/valhalla-api": "^0.1.0",
         "fleetbase/vroom-api": "^0.1.1",
-        "fleetbase/billing-api": "^0.2.1",
-        "fleetbase/internals-api": "^0.1.1",
         "guzzlehttp/guzzle": "^7.0.1",
         "laravel/framework": "^12.69",
         "laravel/octane": "~2.22.0",
@@ -55,16 +53,6 @@
         "nunomaduro/collision": "^8.0",
         "phpunit/phpunit": "^11.0"
     },
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/fleetbase/billing"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/fleetbase/internals"
-        }
-    ],
     "autoload": {
         "psr-4": {
             "App\\": "app/",

@@ -68,6 +68,14 @@ jobs:
           VERSION: ${{ env.VERSION }}
           GITHUB_AUTH_KEY: ${{ env.GITHUB_AUTH_KEY }}
           CACHE: type=gha
+          # The image ships its extensions (api/extensions), installed from the Registry Service:
+          # REGISTRY_TOKEN is this environment's registry token (an instance token, or a personal token
+          # with the install scope), for private and paid extensions;
+          # REGISTRY_SERVICE_URL names the registry when it is not registry.fleetbase.io (QA's);
+          # and the build fetches their ready-built console files, failing when one has none.
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          REGISTRY_SERVICE_URL: ${{ vars.REGISTRY_SERVICE_URL }}
+          REGISTRY_FETCH_ENGINES: "true"
         with:
           push: true
           files: |
