@@ -23,6 +23,8 @@
     ·
     <a href="https://console.fleetbase.io/onboard" rel="nofollow">Try Fleetbase Cloud</a>
     ·
+    <a href="https://registry.fleetbase.io" rel="nofollow">Find Extensions</a>
+    ·
     <a href="https://tally.so/r/3NBpAW" rel="nofollow">Book a Demo</a>
     ·
     <a href="https://discord.gg/V7RVWRQ2Wm" rel="nofollow">Discord</a>
@@ -94,7 +96,7 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 
 | Feature | Description |
 |---------|-------------|
-| **Extensible** | Install extensions from the marketplace or build your own to add features directly into the OS. |
+| **Extensible** | Install extensions from the [Extensions Registry](https://registry.fleetbase.io) or build your own to add features directly into the OS. |
 | **Developer friendly** | REST API, WebSockets, and webhooks for integrating external systems or building custom apps. |
 | **Configurable workflows** | Define order types with their own activity flows, custom fields, and automation. |
 | **Real-time operations** | Track drivers, vehicles, and orders live, with geofences and service zones. |
@@ -144,8 +146,8 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
       <p align="center"><strong>Ledger</strong><br>Track revenue, invoices, receivables, and wallet balances.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="https://fleetbase.io/images/screenshots/extensions/extensions-browse.webp" alt="Extensions marketplace" width="100%" />
-      <p align="center"><strong>Extensions</strong><br>Browse and install free and paid extensions from the marketplace.</p>
+      <img src="https://fleetbase.io/images/screenshots/extensions/extensions-browse.webp" alt="Extensions in the console" width="100%" />
+      <p align="center"><strong>Extensions</strong><br>Browse and install free and paid extensions from the Extensions Registry.</p>
     </td>
   </tr>
 </table>
@@ -277,7 +279,45 @@ Release pull requests run the same benchmark as a check. Errors and broken rate-
 
 ## Extensions
 
-Extensions add features, integrate external systems, or change how Fleetbase behaves. Browse and install them from the console or with the [Fleetbase CLI](https://www.fleetbase.io/docs/cli), and publish your own to the marketplace as free or paid extensions.
+Extensions add features, integrate external systems, or change how Fleetbase behaves. They are published to the **[Fleetbase Extensions Registry](https://registry.fleetbase.io)**, which is where every Fleetbase, self-hosted or on Fleetbase Cloud, finds and installs them.
+
+You can browse the registry in three places:
+
+- **On the web** at [registry.fleetbase.io](https://registry.fleetbase.io): every public extension with its description, versions and the Fleetbase versions each release works with.
+- **In the console** under **Extensions**: Discover, Installed, Purchased and Updates.
+- **From a terminal** with the [Fleetbase CLI](https://www.fleetbase.io/docs/cli): `flb search` and `flb info <extension>`.
+
+### Install extensions on a self-hosted Fleetbase
+
+Connect your instance to the registry once, then install from the console or the CLI.
+
+1. Create a free account at [registry.fleetbase.io](https://registry.fleetbase.io) and log in with the CLI:
+
+   ```bash
+   flb login
+   ```
+
+2. Register your instance. Run this in your Fleetbase folder; it creates a one-time code and gives it to the instance, so the instance's token never leaves it:
+
+   ```bash
+   flb instance register --docker
+   ```
+
+   Or create the code with `flb instance code` and enter it in the console under **Admin → Extensions Registry → Registry Config**.
+
+3. Install an extension. In the console, open **Extensions → Discover**, pick one and press **Install**. Or from the terminal:
+
+   ```bash
+   flb install <extension> --docker
+   ```
+
+The installer adds the extension's server package to [`api/extensions`](api/extensions/README.md), which is kept apart from Fleetbase's own packages, so upgrading Fleetbase does not touch what you installed. An extension that ships ready-built console files loads without rebuilding the console. Updates show under **Extensions → Updates**, and `flb update <extension>` does the same from the terminal.
+
+Paid extensions are bought from the console with a hosted checkout; the licence belongs to your registry organization. The [Registry Bridge](https://github.com/fleetbase/registry-bridge#readme), the extension that connects a Fleetbase to the registry, documents the settings and commands behind all of this.
+
+### Build and publish your own
+
+Publish to the registry as a free or paid extension, public or private to the organizations you choose: `flb init` starts one from the starter extension, `flb build` packages it and `flb publish` uploads a release.
 
 - [Browse and install extensions](https://www.fleetbase.io/docs/platform/extensions/browsing-and-installing)
 - [Build your first extension](https://www.fleetbase.io/docs/extension-development/getting-started/quickstart)
