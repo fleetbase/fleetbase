@@ -106,7 +106,7 @@ ENV OCTANE_SERVER=frankenphp
 # its "develop" default it roughly doubled every request's time and disabled the OPcache
 # JIT in every image built from here, production included.
 ENV XDEBUG_MODE=off
-ENV FLEETBASE_VERSION=0.9.2
+ENV FLEETBASE_VERSION=0.9.3
 
 # Set environment
 ARG ENVIRONMENT=production
@@ -155,8 +155,14 @@ RUN --mount=type=bind,source=docker/scripts/assert-frankenphp-version.php,target
 COPY --chown=www-data:www-data ./api/extensions/composer.json ./api/extensions/composer.lock /fleetbase/api/extensions/
 COPY --chown=www-data:www-data ./api/scripts/extensions-core-platform.php /fleetbase/api/scripts/
 COPY --chown=www-data:www-data ./api/app/Support/Extensions/CorePlatform.php /fleetbase/api/app/Support/Extensions/
-# Composer reads auth.json only from the project it runs in, so core's GitHub token is passed on as COMPOSER_AUTH.
-RUN su www-data -s /bin/sh -c 'if [ -f auth.json ]; then COMPOSER_AUTH="$(cat auth.json)"; export COMPOSER_AUTH; fi; php scripts/extensions-core-platform.php && composer install --working-dir=extensions --no-scripts --optimize-autoloader --no-dev --no-cache'
+# Credentials for this install (docker/scripts/extensions-composer-auth.php): core's GitHub token, which Composer
+# would not read from another project's auth.json, and the build secret `registry_token` as a bearer token for
+# the Registry Service, which private and paid extensions need. REGISTRY_SERVICE_URL names another registry
+# than registry.fleetbase.io. The token is mounted for this step only and is not kept in a layer.
+ARG REGISTRY_SERVICE_URL=
+RUN --mount=type=secret,id=registry_token,mode=0444,required=false \
+    --mount=type=bind,source=docker/scripts/extensions-composer-auth.php,target=/tmp/extensions-composer-auth.php \
+  su www-data -s /bin/sh -c 'auth="$(php /tmp/extensions-composer-auth.php)" || exit 1; if [ -n "$auth" ]; then export COMPOSER_AUTH="$auth"; fi; php scripts/extensions-core-platform.php && composer install --working-dir=extensions --no-scripts --optimize-autoloader --no-dev --no-cache'
 
 # Setup application
 COPY --chown=www-data:www-data ./api /fleetbase/api
@@ -176,11 +182,11 @@ RUN chmod -R 755 /fleetbase/api/storage
 # Optional, for an image that ships its extensions (REGISTRY_PREINSTALLED_EXTENSIONS=true at runtime, see
 # api/extensions/README.md): fetch the ready-built console files of the extensions api/extensions requires, so
 # this API serves them as runtime engines and the console loads them without being rebuilt. Off by default.
-# REGISTRY_SERVICE_URL names another registry than registry.fleetbase.io. Free public extensions need no token;
-# for private or paid ones pass the instance token as the build secret `registry_token`. --strict fails the
-# build when an extension has no ready-built console files, rather than shipping an image without its console half.
+# REGISTRY_SERVICE_URL (declared above) names another registry than registry.fleetbase.io. Free public
+# extensions need no token; for private or paid ones pass the instance token as the build secret
+# `registry_token`, the one the extensions install uses. --strict fails the build when an extension has no
+# ready-built console files, rather than shipping an image without its console half.
 ARG REGISTRY_FETCH_ENGINES=false
-ARG REGISTRY_SERVICE_URL=
 RUN --mount=type=secret,id=registry_token,mode=0444,required=false \
   if [ "$REGISTRY_FETCH_ENGINES" = "true" ]; then \
     if [ -z "$REGISTRY_SERVICE_URL" ]; then unset REGISTRY_SERVICE_URL; fi; \

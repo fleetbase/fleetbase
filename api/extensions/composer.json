@@ -13,6 +13,11 @@
             "options": {
                 "symlink": false
             }
+        },
+        "fleetbase-registry-service": {
+            "type": "composer",
+            "url": "https://registry.fleetbase.io/composer",
+            "canonical": false
         }
     },
     "config": {
