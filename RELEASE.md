@@ -3,7 +3,7 @@
 ---
 ## Highlights
 
-- **The image build can install private and paid extensions from the registry.** An image that ships its extensions lists them in `api/extensions`, and the build installs them. Until now that install had only a GitHub token, so a private or paid extension could not come from the Registry Service's Composer repository. The build now takes an instance token as the build secret `registry_token` and sends it, as Composer's bearer token, to the registry only. The same token fetches the ready-built console files. It is mounted for those two steps and is not kept in a layer. See "An image that ships its extensions" in `api/extensions/README.md`.
+- **The image build can install private and paid extensions from the registry.** An image that ships its extensions lists them in `api/extensions`, and the build installs them. Until now that install had only a GitHub token, so a private or paid extension could not come from the Registry Service's Composer repository. The build now takes a registry token (an instance token, or a personal token with the `install` scope) as the build secret `registry_token` and sends it, as Composer's bearer token, to the registry only. The same token fetches the ready-built console files. It is mounted for those two steps and is not kept in a layer. See "An image that ships its extensions" in `api/extensions/README.md`.
 - **`docker buildx bake` passes the token.** Set `REGISTRY_TOKEN` in the environment and the `app` targets get the secret. Without it nothing changes.
 - **The deploy workflow builds such an image.** `cd.yml` passes the environment's `REGISTRY_TOKEN` secret and `REGISTRY_SERVICE_URL` variable to the build, and fetches the extensions' ready-built console files at build time.
 
@@ -20,7 +20,7 @@ Nothing to do for an instance with no extensions in its image, or with free publ
 For an image that ships private or paid extensions:
 
 1. Require them in `api/extensions/composer.json` from the `fleetbase-registry-service` Composer repository and commit the lock file.
-2. Give the build an instance token: `REGISTRY_TOKEN` with `docker buildx bake`, or `--secret id=registry_token,env=REGISTRY_TOKEN` with `docker build`.
+2. Give the build a registry token (an instance token, or a personal token with the `install` scope): `REGISTRY_TOKEN` with `docker buildx bake`, or `--secret id=registry_token,env=REGISTRY_TOKEN` with `docker build`.
 3. For a registry other than `registry.fleetbase.io`, set `REGISTRY_SERVICE_URL` to the same registry the Composer repository points at.
 
 ---
