@@ -5,6 +5,11 @@
 #   EXTENSIONS_SYNC_ON_START=true  re-resolve api/extensions against this image's core first
 #                                  (`php artisan extensions:sync`), for an api/extensions volume kept
 #                                  across image upgrades. A failure is reported and the API starts anyway.
+#   REGISTRY_FETCH_ENGINES_ON_START=true
+#                                  for an image that ships its extensions (REGISTRY_PREINSTALLED_EXTENSIONS=true):
+#                                  fetch the ready-built console files of the extensions in api/extensions before
+#                                  serving (`php artisan registry:fetch-engines`), when the image build did not.
+#                                  A failure is reported and the API starts anyway.
 #   REGISTRY_INSTALLER_WORKER=true run the installer's queue worker in this container, beside Octane, so an
 #                                  install changes the files Octane serves and can reload its workers
 #                                  (set REGISTRY_INSTALLER_RELOAD_OCTANE=true as well). The worker is
@@ -13,6 +18,10 @@ set -u
 
 if [ "${EXTENSIONS_SYNC_ON_START:-false}" = "true" ] && [ -f extensions/composer.json ]; then
   php artisan extensions:sync --ansi || echo "[start-api] extensions:sync failed; starting the API with the extensions as they are." >&2
+fi
+
+if [ "${REGISTRY_FETCH_ENGINES_ON_START:-false}" = "true" ]; then
+  php artisan registry:fetch-engines --ansi || echo "[start-api] registry:fetch-engines failed; starting the API without the extensions it could not fetch for." >&2
 fi
 
 if [ "${REGISTRY_INSTALLER_WORKER:-false}" = "true" ]; then

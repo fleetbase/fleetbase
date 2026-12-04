@@ -173,6 +173,20 @@ RUN mkdir -p /fleetbase/api/storage/logs/ && touch /fleetbase/api/storage/logs/l
 RUN chown -R www-data:www-data /fleetbase/api/storage
 RUN chmod -R 755 /fleetbase/api/storage
 
+# Optional, for an image that ships its extensions (REGISTRY_PREINSTALLED_EXTENSIONS=true at runtime, see
+# api/extensions/README.md): fetch the ready-built console files of the extensions api/extensions requires, so
+# this API serves them as runtime engines and the console loads them without being rebuilt. Off by default.
+# REGISTRY_SERVICE_URL names another registry than registry.fleetbase.io. Free public extensions need no token;
+# for private or paid ones pass the instance token as the build secret `registry_token`. --strict fails the
+# build when an extension has no ready-built console files, rather than shipping an image without its console half.
+ARG REGISTRY_FETCH_ENGINES=false
+ARG REGISTRY_SERVICE_URL=
+RUN --mount=type=secret,id=registry_token,mode=0444,required=false \
+  if [ "$REGISTRY_FETCH_ENGINES" = "true" ]; then \
+    if [ -z "$REGISTRY_SERVICE_URL" ]; then unset REGISTRY_SERVICE_URL; fi; \
+    su www-data -s /bin/sh -c 'if [ -s /run/secrets/registry_token ]; then REGISTRY_INSTANCE_TOKEN="$(cat /run/secrets/registry_token)"; export REGISTRY_INSTANCE_TOKEN; fi; php artisan registry:fetch-engines --strict'; \
+  fi
+
 # Set permissions for deploy script
 RUN chmod +x /fleetbase/api/deploy.sh
 
