@@ -919,8 +919,20 @@ oauth:
     remove-body: '{app} will be signed out and lose access straight away. To use it again, you will authorize it again.'
     removed: '{app} no longer has access.'
 onboard:
+  shell:
+    title: Set up Fleetbase
+    exit: Save & exit
+  steps:
+    signup:
+      title: Your account
+      description: You and your organization
+    verify-email:
+      title: Verify your email
+      description: Enter the code we email you
   index:
     title: Create your account
+    have-an-account: Already have an account?
+    sign-in: Sign in
     welcome-title: <strong>Welcome to {companyName}!</strong><br />
     welcome-text: Complete the details required below to get started.
     full-name: Full name

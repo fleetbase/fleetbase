@@ -4,9 +4,22 @@ export function initialize(owner) {
         const defaultFlow = {
             id: 'default@v1',
             entry: 'signup',
+            // B6: every step renders in the set-up shell, with the steps rail beside it.
+            wrapper: 'onboarding/shell',
             steps: [
-                { id: 'signup', component: 'onboarding/form', next: 'verify-email' },
-                { id: 'verify-email', component: 'onboarding/verify-email' },
+                {
+                    id: 'signup',
+                    component: 'onboarding/form',
+                    next: 'verify-email',
+                    titleKey: 'onboard.steps.signup.title',
+                    descriptionKey: 'onboard.steps.signup.description',
+                },
+                {
+                    id: 'verify-email',
+                    component: 'onboarding/verify-email',
+                    titleKey: 'onboard.steps.verify-email.title',
+                    descriptionKey: 'onboard.steps.verify-email.description',
+                },
             ],
         };
 

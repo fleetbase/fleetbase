@@ -1,0 +1,5 @@
+<Layout::OnboardShell @steps={{this.steps}} @brand={{@brand}} @onExit={{this.exit}} @exitLabel={{t "onboard.shell.exit"}} @title={{t "onboard.shell.title"}}>
+    {{#if @currentStepComponent}}
+        {{component (lazy-engine-component @currentStepComponent) context=@context orchestrator=@orchestrator brand=@brand}}
+    {{/if}}
+</Layout::OnboardShell>

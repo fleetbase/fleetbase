@@ -39,10 +39,12 @@ module('Integration | Component | onboarding/form', function (hooks) {
         assert.dom('button[type="submit"]').isDisabled('submitting stays blocked until the phone number is captured');
     });
 
-    test('it renders the brand logo when a brand is supplied', async function (assert) {
-        await render(hbs`<Onboarding::Form @brand={{hash logo_url="/images/fleetbase-logo-svg.svg"}} />`);
+    test('it opens on the step title and links back to sign in', async function (assert) {
+        await render(hbs`<Onboarding::Form />`);
 
-        assert.dom('img').exists('the brand logo renders');
+        // The brand logo is on the set-up shell's pill (B6), not on the step itself.
+        assert.dom('h1.fb-onboard-title').hasText('Create your account');
+        assert.dom('.fb-onboard-note a').hasText('Sign in');
     });
 });
 

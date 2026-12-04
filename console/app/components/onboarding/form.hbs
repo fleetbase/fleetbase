@@ -1,110 +1,103 @@
-<div class="flex items-center justify-center h-screen min-h-screen px-4 py-12 bg-gray-50 dark:bg-gray-900 sm:px-6 lg:px-8 overflow-y-scroll">
-    <div class="w-full max-w-md h-screen flex flex-col items-center justify-center py-4">
-        <div class="bg-white dark:bg-gray-800 py-5 px-4 shadow rounded-lg w-full">
-            <div class="mb-4">
-                <Image src={{@brand.logo_url}} @fallbackSrc="/images/fleetbase-logo-svg.svg" alt={{t "app.name"}} height="56" class="h-10 object-contain mx-auto" />
-                <div class="mt-2">
-                    <h2 class="text-center text-lg font-extrabold text-gray-900 dark:text-white truncate">
-                        {{t "onboard.index.title"}}
-                    </h2>
-                </div>
-            </div>
-
-            <div class="flex px-3 py-2 mb-4 rounded-md shadow-sm bg-blue-200">
-                <div>
-                    <FaIcon @icon="hand-spock" @size="lg" class="text-blue-900 mr-4" />
-                </div>
-                <p class="flex-1 text-sm text-blue-900 dark:text-blue-900">
-                    {{t "onboard.index.welcome-title" htmlSafe=true companyName=(t "app.name")}}
-                    {{t "onboard.index.welcome-text"}}
-                </p>
-            </div>
-
-            {{!-- Sign up with a provider instead of a password. Only when an administrator
-                  allows sign-ups through one, and not once the form is already prefilled
-                  from a provider. --}}
-            {{#if (and this.oauth.canSignUp (not this.hasOauthIntent))}}
-                <div class="space-y-2" data-test-oauth-signup>
-                    {{#each this.oauth.providers as |provider|}}
-                        <Auth::OauthProviderButton
-                            @provider={{provider}}
-                            @text={{t "auth.login.oauth.continue-with" provider=provider.label}}
-                            @disabled={{this.isStartingProvider}}
-                            @onClick={{this.continueWithProvider}}
-                        />
-                    {{/each}}
-                </div>
-                <div class="flex items-center py-3">
-                    <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
-                    <span class="px-3 text-xs font-medium text-gray-500 uppercase dark:text-gray-400">{{t "onboard.index.oauth-divider"}}</span>
-                    <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
-                </div>
-            {{/if}}
-
-            <form {{on "submit" (perform this.onboard)}}>
-                {{#if this.error}}
-                    <InfoBlock @icon="exclamation-triangle" @text={{this.error}} class="mb-6 px-3 py-2 bg-red-300 text-red-900" @textClass="text-red-900" />
-                {{/if}}
-                <InputGroup @name={{t "onboard.index.full-name"}} @value={{this.name}} @helpText={{t "onboard.index.full-name-help-text"}} @inputClass="input-lg" />
-                <InputGroup
-                    @name={{t "onboard.index.your-email"}}
-                    @type="email"
-                    @value={{this.email}}
-                    @helpText={{t "onboard.index.your-email-help-text"}}
-                    @inputClass="input-lg"
-                    @disabled={{this.isEmailLocked}}
-                />
-                <InputGroup @name={{t "onboard.index.phone"}} @helpText={{t "onboard.index.phone-help-text"}}>
-                    <PhoneInput @onInput={{fn (mut this.phone)}} class="form-input input-lg w-full" />
-                </InputGroup>
-                <InputGroup @name={{t "onboard.index.organization-name"}} @value={{this.organization_name}} @helpText={{t "onboard.index.organization-help-text"}} @inputClass="input-lg" />
-                {{#if this.hasOauthIntent}}
-                    {{!-- The provider identity is the credential, so no password is
-                          collected. The account is created without one, and the user
-                          signs in with that provider from here on. --}}
-                    <InfoBlock @icon="circle-check" @text={{t "onboard.index.oauth-verified"}} class="mb-4 px-3 py-2 bg-green-200 text-green-900" @textClass="text-green-900" />
-                {{else}}
-                    <InputGroup @name={{t "onboard.index.password"}} @value={{this.password}} @type="password" @helpText={{t "onboard.index.password-help-text"}} @inputClass="input-lg" />
-                    <InputGroup
-                        @name={{t "onboard.index.confirm-password"}}
-                        @value={{this.password_confirmation}}
-                        @type="password"
-                        @helpText={{t "onboard.index.confirm-password-help-text"}}
-                        @inputClass="input-lg"
-                    />
-                {{/if}}
-
-                {{#if this.offersHostedRouting}}
-                    <div class="mt-4 rounded-md border border-gray-200 px-3 py-3 dark:border-gray-700" data-test-hosted-routing-consent>
-                        <Checkbox
-                            @value={{this.hostedRouting}}
-                            @label={{t "onboard.index.hosted-routing-label"}}
-                            @onToggle={{this.toggleHostedRouting}}
-                            @alignItems="center"
-                            @labelClass="mb-0i font-semibold"
-                        />
-                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">{{t "onboard.index.hosted-routing-help-text"}}</p>
-                    </div>
-                {{/if}}
-
-                <div class="flex items-center justify-end mt-5">
-                    <Button
-                        @buttonType="submit"
-                        @icon="check"
-                        @iconPrefix="fas"
-                        @type="primary"
-                        @size="lg"
-                        @text={{t "onboard.index.continue-button-text"}}
-                        @isLoading={{this.onboard.isRunning}}
-                        @disabled={{not this.filled}}
-                    />
-                </div>
-            </form>
-
-            <RegistryYield @registry="onboard" as |YieldedComponent ctx|>
-                <YieldedComponent @context={{ctx}} />
-            </RegistryYield>
-        </div>
-        <FleetbaseAttribution />
-    </div>
+<div class="fb-onboard-head">
+    <h1 class="fb-onboard-title">{{t "onboard.index.title"}}</h1>
+    <p class="fb-onboard-lede">{{t "onboard.index.welcome-text"}}</p>
 </div>
+
+{{! Sign up with a provider instead of a password. Only when an administrator
+      allows sign-ups through one, and not once the form is already prefilled
+      from a provider. }}
+{{#if (and this.oauth.canSignUp (not this.hasOauthIntent))}}
+    <div class="fb-auth-providers" data-test-oauth-signup>
+        {{#each this.oauth.providers as |provider|}}
+            <Auth::OauthProviderButton
+                @provider={{provider}}
+                @text={{t "auth.login.oauth.continue-with" provider=provider.label}}
+                @disabled={{this.isStartingProvider}}
+                @onClick={{this.continueWithProvider}}
+            />
+        {{/each}}
+    </div>
+    <div class="fb-auth-divider">{{t "onboard.index.oauth-divider"}}</div>
+{{/if}}
+
+<form {{on "submit" (perform this.onboard)}}>
+    {{#if this.error}}
+        <p class="fb-onboard-error" role="alert">{{this.error}}</p>
+    {{/if}}
+
+    <div class="fb-onboard-grid">
+        <label class="fb-auth-field">
+            {{t "onboard.index.full-name"}}
+            <span class="fb-auth-input">
+                <Input @value={{this.name}} autocomplete="name" />
+            </span>
+        </label>
+        <label class="fb-auth-field">
+            {{t "onboard.index.your-email"}}
+            <span class="fb-auth-input">
+                <Input @type="email" @value={{this.email}} autocomplete="email" placeholder="you@company.com" disabled={{this.isEmailLocked}} />
+            </span>
+        </label>
+        <div class="fb-auth-field">
+            {{t "onboard.index.phone"}}
+            <span class="fb-auth-input is-phone">
+                <PhoneInput @onInput={{fn (mut this.phone)}} aria-label={{t "onboard.index.phone"}} />
+            </span>
+        </div>
+        <label class="fb-auth-field">
+            {{t "onboard.index.organization-name"}}
+            <span class="fb-auth-input">
+                <Input @value={{this.organization_name}} autocomplete="organization" />
+            </span>
+        </label>
+        {{#if this.hasOauthIntent}}
+            {{! The provider identity is the credential, so no password is
+                  collected. The account is created without one, and the user
+                  signs in with that provider from here on. }}
+            <p class="fb-onboard-choice is-selected is-wide" data-test-oauth-verified>
+                <span class="fb-onboard-choice-text"><strong>{{t "onboard.index.oauth-verified"}}</strong></span>
+            </p>
+        {{else}}
+            <label class="fb-auth-field">
+                {{t "onboard.index.password"}}
+                <span class="fb-auth-input">
+                    <Input @type="password" @value={{this.password}} autocomplete="new-password" />
+                </span>
+            </label>
+            <label class="fb-auth-field">
+                {{t "onboard.index.confirm-password"}}
+                <span class="fb-auth-input">
+                    <Input @type="password" @value={{this.password_confirmation}} autocomplete="new-password" />
+                </span>
+            </label>
+        {{/if}}
+    </div>
+
+    {{#if this.offersHostedRouting}}
+        <div class="fb-onboard-choice {{if this.hostedRouting 'is-selected'}}" data-test-hosted-routing-consent>
+            <Checkbox @value={{this.hostedRouting}} @onToggle={{this.toggleHostedRouting}} @alignItems="start" @labelClass="mb-0i">
+                <span class="fb-onboard-choice-text">
+                    <strong>{{t "onboard.index.hosted-routing-label"}}</strong>
+                    <span>{{t "onboard.index.hosted-routing-help-text"}}</span>
+                </span>
+            </Checkbox>
+        </div>
+    {{/if}}
+
+    <div class="fb-onboard-actions">
+        <span class="fb-onboard-note">
+            {{t "onboard.index.have-an-account"}}
+            <LinkTo @route="auth.login">{{t "onboard.index.sign-in"}}</LinkTo>
+        </span>
+        <button type="submit" class="fb-onboard-continue" disabled={{or (not this.filled) this.onboard.isRunning}} data-test-onboard-continue>
+            {{#if this.onboard.isRunning}}
+                <Spinner />
+            {{/if}}
+            {{t "onboard.index.continue-button-text"}}
+        </button>
+    </div>
+</form>
+
+<RegistryYield @registry="onboard" as |YieldedComponent ctx|>
+    <YieldedComponent @context={{ctx}} />
+</RegistryYield>
