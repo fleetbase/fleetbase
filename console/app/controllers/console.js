@@ -7,6 +7,7 @@ import { isArray } from '@ember/array';
 import { dasherize } from '@ember/string';
 import first from '@fleetbase/ember-core/utils/first';
 import window from 'ember-window-mock';
+import config from '@fleetbase/console/config/environment';
 
 export default class ConsoleController extends Controller {
     @service currentUser;
@@ -18,10 +19,28 @@ export default class ConsoleController extends Controller {
     @service intl;
     @service universe;
     @service abilities;
+    @service consoleLayout;
     @tracked organizations = [];
     @tracked menuItems = [];
-    @tracked userMenuItems = [];
     @tracked organizationMenuItems = [];
+
+    /** The console version, for the taskbar's status readout. */
+    version = config.version ?? config.APP?.version;
+
+    /** The classic header's user menu: the switch to the canvas layout. */
+    userMenuItems = [
+        {
+            id: 'switch-layout-user-nav-item',
+            wrapperClass: 'switch-layout-user-nav-item',
+            href: 'javascript:;',
+            text: 'Switch to the new layout',
+            action: 'switchLayout',
+            params: 'canvas',
+        },
+    ];
+
+    /** The canvas account menu's extra links: the switch back to the classic layout. */
+    accountLinks = [{ id: 'switch-layout', label: 'Switch to classic layout', action: 'switchLayout', params: ['classic'] }];
 
     get currentRouteClass() {
         return dasherize(this.router.currentRouteName.replace(/\./g, ' '));
@@ -36,6 +55,16 @@ export default class ConsoleController extends Controller {
         if (typeof this[action] === 'function') {
             this[action](...params);
         }
+    }
+
+    /**
+     * Switches between the canvas and classic shells and saves the choice.
+     *
+     * @param {String} layout `canvas` or `classic`
+     * @void
+     */
+    @action switchLayout(layout) {
+        this.consoleLayout.switchTo(layout);
     }
 
     /**

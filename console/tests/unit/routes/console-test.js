@@ -5,6 +5,19 @@ import Service from '@ember/service';
 module('Unit | Route | console', function (hooks) {
     setupTest(hooks);
 
+    let restores;
+    hooks.beforeEach(function () {
+        restores = 0;
+        this.owner.register(
+            'service:workspace',
+            class WorkspaceStub extends Service {
+                restore() {
+                    restores++;
+                }
+            }
+        );
+    });
+
     test('beforeModel requires authentication then resolves the current user', async function (assert) {
         const calls = [];
 
@@ -47,6 +60,27 @@ module('Unit | Route | console', function (hooks) {
         assert.strictEqual(await route.beforeModel({}), undefined);
     });
 
+    test('beforeModel applies a ?layout= override before authenticating', async function (assert) {
+        const order = [];
+        class SessionStub extends Service {
+            isAuthenticated = false;
+            requireAuthentication() {
+                order.push('requireAuthentication');
+            }
+        }
+        this.owner.register('service:session', SessionStub);
+
+        const route = this.owner.lookup('route:console');
+        route.hookService.execute = () => {};
+        route.consoleLayout.applyOverride = (value) => order.push(['applyOverride', value]);
+        route.consoleLayout.syncShell = () => order.push('syncShell');
+
+        await route.beforeModel({ to: { queryParams: { layout: 'classic' } } });
+        await route.beforeModel({});
+
+        assert.deepEqual(order, [['applyOverride', 'classic'], 'syncShell', 'requireAuthentication', ['applyOverride', null], 'syncShell', 'requireAuthentication']);
+    });
+
     test('afterModel and didTransition fire their universe hooks', async function (assert) {
         const route = this.owner.lookup('route:console');
         const executed = [];
@@ -56,6 +90,18 @@ module('Unit | Route | console', function (hooks) {
         route.didTransition();
 
         assert.deepEqual(executed, ['console:after-model', 'console:did-transition']);
+    });
+
+    test('afterModel restores the taskbar workspaces once the user is loaded', async function (assert) {
+        const route = this.owner.lookup('route:console');
+        route.hookService.execute = () => {};
+
+        await route.afterModel({}, {});
+        assert.strictEqual(restores, 1, 'the canvas restores its workspaces');
+
+        route.consoleLayout.switchTo('classic');
+        await route.afterModel({}, {});
+        assert.strictEqual(restores, 1, 'the classic layout does not');
     });
 
     test('model loads the brand record', async function (assert) {
