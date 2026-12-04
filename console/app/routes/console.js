@@ -47,6 +47,9 @@ export default class ConsoleRoute extends Route {
         this.hookService.execute('console:after-model', this.session, this.router, model, transition);
         removeBootLoader();
 
+        // The user is loaded: the canvas taskbar can bring back its workspaces and tabs.
+        this.consoleLayout.restoreWorkspace();
+
         // An app's "Continue with Fleetbase" request was waiting for the user to sign in (or sign
         // up). Unless a hook already sent them elsewhere (e.g. to finish onboarding), go back to it.
         if (!transition.isAborted) {

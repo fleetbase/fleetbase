@@ -84,7 +84,8 @@ module('Acceptance | console layouts', function (hooks) {
                 await settled();
 
                 assert.true(currentRouteName().startsWith('console.iam'), `${currentRouteName()} — ${requestLog(this)}`);
-                assert.dom(iam).hasClass('is-active', 'the current module is marked');
+                // Re-query: an older dock re-renders its buttons on a route change, leaving `iam` detached.
+                assert.dom(dockItem('IAM')).hasClass('is-active', 'the current module is marked');
                 assert.dom('#fb-dock-flyout').isVisible('the flyout opens');
                 assert.dom('#fb-dock-flyout .fb-dock-flyout-title').hasText('IAM');
 

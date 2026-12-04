@@ -150,6 +150,34 @@ module('Unit | Service | console-layout', function (hooks) {
         assert.false(this.owner.lookup('service:console-layout').syncShell());
     });
 
+    test('the taskbar workspaces are restored only on the canvas', function (assert) {
+        let restores = 0;
+        class WorkspaceStub extends Service {
+            restore() {
+                restores++;
+            }
+        }
+        this.owner.register('service:workspace', WorkspaceStub);
+        const service = this.owner.lookup('service:console-layout');
+
+        assert.true(service.restoreWorkspace(), 'the canvas (the default) restores');
+        assert.strictEqual(restores, 1);
+
+        service.switchTo('classic');
+        assert.false(service.restoreWorkspace(), 'the classic layout has no taskbar');
+        assert.strictEqual(restores, 1);
+
+        service.switchTo('canvas');
+        assert.strictEqual(restores, 2, 'switching to the canvas restores');
+    });
+
+    test('a workspace service without restore() is left alone', function (assert) {
+        this.owner.register('service:workspace', class extends Service {});
+        const service = this.owner.lookup('service:console-layout');
+
+        assert.false(service.restoreWorkspace());
+    });
+
     test('isLayout and layoutFromTransition', function (assert) {
         assert.true(isLayout('canvas'));
         assert.false(isLayout('Canvas'));

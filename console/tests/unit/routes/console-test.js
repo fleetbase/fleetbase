@@ -5,6 +5,19 @@ import Service from '@ember/service';
 module('Unit | Route | console', function (hooks) {
     setupTest(hooks);
 
+    let restores;
+    hooks.beforeEach(function () {
+        restores = 0;
+        this.owner.register(
+            'service:workspace',
+            class WorkspaceStub extends Service {
+                restore() {
+                    restores++;
+                }
+            }
+        );
+    });
+
     test('beforeModel requires authentication then resolves the current user', async function (assert) {
         const calls = [];
 
@@ -77,6 +90,18 @@ module('Unit | Route | console', function (hooks) {
         route.didTransition();
 
         assert.deepEqual(executed, ['console:after-model', 'console:did-transition']);
+    });
+
+    test('afterModel restores the taskbar workspaces once the user is loaded', async function (assert) {
+        const route = this.owner.lookup('route:console');
+        route.hookService.execute = () => {};
+
+        await route.afterModel({}, {});
+        assert.strictEqual(restores, 1, 'the canvas restores its workspaces');
+
+        route.consoleLayout.switchTo('classic');
+        await route.afterModel({}, {});
+        assert.strictEqual(restores, 1, 'the classic layout does not');
     });
 
     test('model loads the brand record', async function (assert) {

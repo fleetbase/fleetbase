@@ -124,6 +124,26 @@ export default class ConsoleLayoutService extends Service {
         this.override = null;
         writeOverride(this.sessionStore, null);
         this.syncShell();
+        this.restoreWorkspace();
+        return true;
+    }
+
+    /**
+     * Loads the person's taskbar workspaces and tabs (ember-core's `workspace`
+     * service) once the canvas is in use; the classic layout has no taskbar and
+     * never asks. `restore()` is idempotent, so calling it again is harmless.
+     */
+    restoreWorkspace() {
+        if (!this.isCanvas) {
+            return false;
+        }
+
+        const workspace = getOwner(this).lookup('service:workspace');
+        if (typeof workspace?.restore !== 'function') {
+            return false;
+        }
+
+        workspace.restore();
         return true;
     }
 
