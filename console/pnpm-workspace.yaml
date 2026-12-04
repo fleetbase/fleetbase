@@ -6,7 +6,7 @@ publicHoistPattern:
   - "*fleetops-data*"
 overrides:
   "@fleetbase/fleetops-data": "^0.2.5"
-  "@fleetbase/ember-core": "^0.4.2"
+  "@fleetbase/ember-core": "^0.4.3"
   "@fleetbase/ember-ui": "^0.4.7"
 allowBuilds:
   "@fortawesome/fontawesome-common-types": false
@@ -16,7 +16,7 @@ allowBuilds:
   core-js: false
   fsevents: false
 minimumReleaseAgeExclude:
-  - '@fleetbase/ember-core@0.4.2'
+  - '@fleetbase/ember-core@0.4.3'
   - '@fleetbase/ember-ui@0.4.7'
   - '@fleetbase/fleetops-data@0.2.5'
   - '@fleetbase/fleetops-engine@0.7.4'
