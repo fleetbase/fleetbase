@@ -83,6 +83,23 @@ The image installs both projects:
 
 The extensions get their own layer, so a code change doesn't reinstall them. To keep extensions installed at runtime across image upgrades, put `api/extensions` on a volume. After an image upgrade, run `php artisan extensions:sync` so they resolve against the new core.
 
+### An image that ships its extensions
+
+Fleetbase Cloud, and any deployment whose containers cannot install at runtime, runs with `REGISTRY_PREINSTALLED_EXTENSIONS=true`: an install only records that an extension is switched on for an organization, so the image has to carry the extension. That takes two things, both in the API image and neither in the console:
+
+1. List the extension's server package in this folder's `composer.json` and commit the lock file. The image build installs it (step 3 above).
+2. Build the image with `REGISTRY_FETCH_ENGINES=true`. After the Composer install the build runs `php artisan registry:fetch-engines --strict`, which downloads the ready-built console files of every extension listed here, at its locked version, from the registry. The API serves them as runtime engines and the console loads them at boot.
+
+```bash
+REGISTRY_FETCH_ENGINES=true docker buildx bake -f docker-bake.hcl app
+```
+
+The console image stays stock: nothing is added to `console/package.json`, and upgrading an extension is a version change here and a new API image. The command needs registry-bridge 0.4.0 or later.
+
+- `REGISTRY_SERVICE_URL` (a bake variable and build argument) names another registry than `https://registry.fleetbase.io`.
+- Free public extensions need no token. For private or paid ones, pass the instance token as the build secret `registry_token`, or leave the build step off and set `REGISTRY_FETCH_ENGINES_ON_START=true` on the API container, which runs the same command at start with the token the instance registered with.
+- `--strict` fails the build when a listed extension has no ready-built console files on the registry.
+
 ## An instance with no extensions
 
 Without `vendor/` here, or without this folder at all, nothing extra is loaded and package discovery reads core's packages only.
