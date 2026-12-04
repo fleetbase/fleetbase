@@ -125,9 +125,9 @@ class ExtensionsMigrateManifestTest extends TestCase
             'fleetbase/loconav-integration'  => '^0.6.74',
             'fleetbase/pallet-api'    => 'v0.1.3',
         ], $manifest['require']);
-        $this->assertSame(['core-platform', 'example', 'git.example.com', 'acme', 'fleetbase-registry-service'], array_keys($manifest['repositories']), 'path repositories, the v1 registry and duplicates are not carried over');
+        $this->assertSame(['core-platform', 'fleetbase-registry-service', 'example', 'git.example.com', 'acme'], array_keys($manifest['repositories']), 'path repositories, the v1 registry and duplicates are not carried over');
         $this->assertSame(['type' => 'composer', 'url' => 'https://repo.example.com/composer'], $manifest['repositories']['example']);
-        $this->assertSame(['type' => 'composer', 'url' => 'https://registry.example.test/composer', 'canonical' => false], $manifest['repositories']['fleetbase-registry-service'], 'the Registry Service takes the v1 registry\'s place');
+        $this->assertSame(['type' => 'composer', 'url' => 'https://registry.example.test/composer', 'canonical' => false], $manifest['repositories']['fleetbase-registry-service'], 'the entry the manifest ships with is set to this instance\'s registry, which takes the v1 registry\'s place');
         $this->assertStringContainsString('"allow-plugins": {}', (string) file_get_contents($this->api . '/extensions/composer.json'));
 
         $this->assertSame([
@@ -171,6 +171,25 @@ class ExtensionsMigrateManifestTest extends TestCase
         $this->assertSame(['acme/gone-api' => '^3.1 || ^4.0', 'fleetbase/core-platform' => '*'], $this->readJsonFile($this->api . '/extensions/composer.json')['require']);
     }
 
+    public function test_the_shipped_manifest_is_the_default_and_lists_the_public_registry(): void
+    {
+        $shipped = $this->readJsonFile(dirname(__DIR__, 4) . '/extensions/composer.json');
+
+        $this->assertSame(json_decode((string) json_encode(ExtensionsMigrateManifest::defaultManifest()), true), $shipped);
+        $this->assertSame(['type' => 'composer', 'url' => 'https://registry.fleetbase.io/composer', 'canonical' => false], $shipped['repositories']['fleetbase-registry-service']);
+    }
+
+    public function test_an_instance_on_the_public_registry_keeps_the_shipped_entry(): void
+    {
+        config(['registry-bridge.registry.service_url' => 'https://registry.fleetbase.io']);
+
+        $this->artisan('extensions:migrate-manifest', ['--force' => true])->assertSuccessful();
+
+        $repositories = $this->readJsonFile($this->api . '/extensions/composer.json')['repositories'];
+        $this->assertSame(['type' => 'composer', 'url' => 'https://registry.fleetbase.io/composer', 'canonical' => false], $repositories['fleetbase-registry-service']);
+        $this->assertSame(1, count(array_filter($repositories, fn ($repository) => str_contains((string) ($repository['url'] ?? ''), 'registry.fleetbase.io'))), 'and the v1 registry is still not carried over');
+    }
+
     public function test_repositories_on_the_same_host_keep_separate_names(): void
     {
         $core                   = $this->readJsonFile($this->api . '/composer.json');
@@ -184,7 +203,7 @@ class ExtensionsMigrateManifestTest extends TestCase
         $this->artisan('extensions:migrate-manifest', ['--force' => true])->assertSuccessful();
 
         $repositories = $this->readJsonFile($this->api . '/extensions/composer.json')['repositories'];
-        $this->assertSame(['core-platform', 'github.com', 'github.com-2', 'core-platform-2', 'fleetbase-registry-service'], array_keys($repositories));
+        $this->assertSame(['core-platform', 'fleetbase-registry-service', 'github.com', 'github.com-2', 'core-platform-2'], array_keys($repositories));
         $this->assertSame('path', $repositories['core-platform']['type'], 'the manifest\'s own entry is not replaced');
         $this->assertSame('https://github.com/acme/ext-a', $repositories['github.com']['url']);
         $this->assertSame('https://github.com/acme/ext-b', $repositories['github.com-2']['url']);

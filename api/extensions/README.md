@@ -40,12 +40,9 @@ After a core upgrade or a core `composer update`, re-resolve the extensions agai
 php artisan extensions:sync           # --check resolves without writing anything
 ```
 
-To add the Registry Service's Composer repository (the installer adds it, as `fleetbase-registry-service`, on the first install from the service):
+The manifest lists the Registry Service's Composer repository as `fleetbase-registry-service`, at `https://registry.fleetbase.io/composer`, so a package published there can be required by name. Free public packages need no token. An instance that uses another registry (`REGISTRY_SERVICE_URL`) has its own URL in that entry: the installer writes it on an install from the service, and so does `extensions:migrate-manifest`. To set it by hand, edit the `url` in `composer.json` (`composer config repositories.…` rewrites the whole `repositories` block as a list).
 
-```bash
-cd api/extensions
-composer config repositories.fleetbase-registry-service '{"type": "composer", "url": "https://registry.fleetbase.io/composer", "canonical": false}'
-```
+Composer asks this repository about every package it has to look up, so `composer require` and `composer update` here need the registry to be reachable. `composer install` from the lock file does not.
 
 Paid packages need the instance token: `COMPOSER_AUTH='{"bearer": {"registry.fleetbase.io": "flbi_…"}}'`. The installer sets it for its own runs and never writes it to disk.
 
@@ -67,7 +64,7 @@ Each one goes into this manifest at the version installed now (`--keep-constrain
 
 It copies all four Composer files to `storage/app/extensions-migration/<time>/` first and puts them back if a step fails. Extra options: `--package=` moves another package (`name`, or `name:constraint` for one that is not installed), and `--keep=` leaves one in core.
 
-- The manifest gets core's repositories and the Registry Service's (`fleetbase-registry-service`), which replaces the v1 registry. A paid extension also needs the instance token in `COMPOSER_AUTH` (see above) when you run the command.
+- The manifest gets core's repositories, and its `fleetbase-registry-service` entry is set to this instance's registry, which replaces the v1 registry. A paid extension also needs the instance token in `COMPOSER_AUTH` (see above) when you run the command.
 - An extension core installs from a path repository is not moved, and the command says so. To move it, list the repository in this manifest, with the path as seen from here, and pass `--package=`.
 - If a run fails after core was reinstalled, the extensions that were only in `api/vendor` are gone from it. The command prints the `--package=name:version` options that move them on the next run, and saves the list as `moves.json` beside the copied files.
 
