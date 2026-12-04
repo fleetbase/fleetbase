@@ -100,6 +100,18 @@ The console image stays stock: nothing is added to `console/package.json`, and u
 - Free public extensions need no token. For private or paid ones, pass the instance token as the build secret `registry_token`, or leave the build step off and set `REGISTRY_FETCH_ENGINES_ON_START=true` on the API container, which runs the same command at start with the token the instance registered with.
 - `--strict` fails the build when a listed extension has no ready-built console files on the registry.
 
+### Settings for an extension that loads at runtime
+
+An engine that is built into the console reads its settings (an analytics key, a price id) from the console build's environment. Ready-built console files are built once, for every instance, so they carry none of them. An instance gives them to the engine with one variable in the **API's** environment (`api/.env`, or wherever the API container gets its environment). It is not a console build variable, and the console is not rebuilt:
+
+```bash
+REGISTRY_RUNTIME_ENGINES_CONFIG='{"@acme/widgets-engine": {"analytics": {"key": "pk_123"}, "prices": {"annual": "price_1"}}}'
+```
+
+The value is a JSON object keyed by engine package. The API merges each engine's part over the config the engine was built with, in the list of runtime engines the console reads at boot, and the engine's `config/environment` then returns the merged result. Objects merge key by key; any other value replaces the built one. The keys are the ones in the extension's own `config/environment.js`; its release notes say which.
+
+That list is public and read before sign-in, so only values a browser may see belong here: publishable keys and ids, never a secret. Restart the API after changing it. An extension with no such settings needs nothing.
+
 ## An instance with no extensions
 
 Without `vendor/` here, or without this folder at all, nothing extra is loaded and package discovery reads core's packages only.

@@ -1,35 +1,27 @@
-> v0.9.1 ~ "Images that ship their extensions load them from the registry"
+> v0.9.2 ~ "Settings for extensions that load at runtime"
 
 ---
 ## Highlights
 
-- **An image that ships its extensions no longer needs them in the console.** On an image built with `REGISTRY_PREINSTALLED_EXTENSIONS=true` (Fleetbase Cloud) nothing installs at runtime, so an extension had to be added twice: its server package to the API image and its engine to the console's `package.json`. Now it is one line:
-  - add the server package to `api/extensions/composer.json`;
-  - build the API image with `REGISTRY_FETCH_ENGINES=true`. After the Composer install, `php artisan registry:fetch-engines` downloads each extension's ready-built console files from the registry, checks them and puts them where the API serves them;
-  - the console loads them at boot, and stays the stock image.
-
-  Private and paid extensions need the instance token at build time (the `registry_token` build secret) or `REGISTRY_FETCH_ENGINES_ON_START=true`. See `api/extensions/README.md`. (registry-bridge 0.4.0, [#780](https://github.com/fleetbase/fleetbase/pull/780))
-- **On such an image, an extension loads only for the organizations that installed it.** The image carries the engine for everyone; an organization's install record decides who gets it. (ember-core 0.4.1)
-- **Extensions say why they are not available.** On an image that ships its extensions, the catalog no longer asks for a console rebuild. An extension the image does not carry reads "Not on Fleetbase Cloud yet" on the cloud. (registry-bridge 0.3.2)
-- **Private extensions stay out of Discover.** Private listings are no longer listed or searchable in the console; an organization with access opens one by its link, and it shows under Installed. On Fleetbase Cloud a company sees only the private listings granted to it. (registry-bridge 0.4.1, with Registry Service 2.0.1)
-- **Tidier Extensions pages.** A long category no longer pushes the install button out of its card, and Fleetbase Cloud drops the "Only what works with my Fleetbase" filter. (registry-bridge 0.4.1)
+- **An instance gives its runtime extensions their settings.** An extension built into the console reads values such as an analytics key or a price id from the console build's environment. Ready-built console files are built once for the registry and carry none of them, which kept such an extension from loading at runtime. The new `REGISTRY_RUNTIME_ENGINES_CONFIG`, in the API's environment, is a JSON object keyed by engine package; the API merges each engine's part over the config the engine was built with, and the console hands the result to the engine. No console rebuild. See `api/extensions/README.md`. (registry-bridge 0.4.2, ember-core 0.4.2)
+- **A runtime extension's config really is the one the API sends.** The config module inside an engine's ready-built files used to win over the config in the list of runtime engines, so nothing an instance set reached the engine. The console now defines the engine's config from that list before the engine loads. (ember-core 0.4.2)
 
 ---
 ## Component Versions
-- `registry-bridge`: `0.4.1`
-- `ember-core`: `0.4.1`
+- `registry-bridge`: `0.4.2`
+- `ember-core`: `0.4.2`
 - Works with the Registry Service `v2.0.1` and `@fleetbase/cli` `2.0.x`
 
 ---
 ## Upgrading
 
-Nothing to do for an instance that installs extensions at runtime (the Docker setup, a self-hosted install).
+Nothing to do for an instance whose extensions have no build-time settings.
 
-For an image that ships its extensions:
+For an extension that used to take settings from the console build and now loads at runtime:
 
-1. Add each extension's server package to `api/extensions/composer.json`.
-2. Build the API image with `REGISTRY_FETCH_ENGINES=true` (and `REGISTRY_SERVICE_URL` for a registry other than the default).
-3. Take those engines out of the console's `package.json` once they load at runtime. An engine the console was built with keeps winning over its runtime copy.
+1. Set `REGISTRY_RUNTIME_ENGINES_CONFIG` in the API's environment, with that extension's keys under its engine package name. Only values a browser may see: the list it goes into is public.
+2. Restart the API.
+3. Take the engine out of the console's `package.json`, and the settings out of the console build, once it loads at runtime.
 
 ---
 ## Need help?
