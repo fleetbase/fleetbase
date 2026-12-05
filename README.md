@@ -176,7 +176,9 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
 - **Works offline**: steps completed without signal are queued and sent once the driver is back online.
 - Four themes, seven languages including Arabic, sign-in by phone, email or a self-hosted instance's QR code, and white-label branding.
 
-[Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases)
+To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/sign-up?app=navigator&utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase organization and publishes Navigator as your own branded driver app in the App Store and Google Play. It gives you a live preview of a sample driver's day and store screenshots, and handles the builds and submission from your own Apple and Google accounts.
+
+[Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases) · [Launch your app](https://apphelm.fleetbase.io/sign-up?app=navigator&utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [Overview](https://fleetbase.io/platform/navigator)
 
 </td>
   </tr>
