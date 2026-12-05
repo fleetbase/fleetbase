@@ -264,6 +264,13 @@ jobs:
           pnpm build --environment production
         working-directory: ./console
 
+      # The CDN serves a file that already has an encoding as it is, so compressing here
+      # gives every browser brotli at the best quality. dist-br is uploaded with
+      # .s3deploy.brotli.yml, which marks its .js and .css files as brotli.
+      - name: Compress assets with brotli
+        run: node scripts/brotli-assets.mjs dist dist-br
+        working-directory: ./console
+
       - name: Deploy Console 🚀
         run: |
           set -u
@@ -277,4 +284,4 @@ jobs:
           # this value will come from the dotenv above
           echo "Deploying to $DEPLOY_BUCKET"
           wget -O- https://github.com/bep/s3deploy/releases/download/v2.11.0/s3deploy_2.11.0_linux-amd64.tar.gz | tar xzv -f - s3deploy
-          ./s3deploy -region ${AWS_REGION} -source console/dist -bucket ${DEPLOY_BUCKET}
+          ./s3deploy -config .s3deploy.brotli.yml -region ${AWS_REGION} -source console/dist-br -bucket ${DEPLOY_BUCKET}

@@ -1,28 +1,30 @@
-> v0.9.3 ~ "An image installs its private and paid extensions from the registry"
+> v0.9.4 ~ "Extension pages keep their details, and Docker installs can install"
 
 ---
 ## Highlights
 
-- **The image build can install private and paid extensions from the registry.** An image that ships its extensions lists them in `api/extensions`, and the build installs them. Until now that install had only a GitHub token, so a private or paid extension could not come from the Registry Service's Composer repository. The build now takes a registry token (an instance token, or a personal token with the `install` scope) as the build secret `registry_token` and sends it, as Composer's bearer token, to the registry only. The same token fetches the ready-built console files. It is mounted for those two steps and is not kept in a layer. See "An image that ships its extensions" in `api/extensions/README.md`.
-- **The extensions manifest lists the registry from the start.** `api/extensions/composer.json` now ships with the `fleetbase-registry-service` Composer repository at `https://registry.fleetbase.io/composer`, so a package published on the registry can be required with no repository to add first. Before, the entry appeared on the first install from the Extensions page. An instance set to another registry (`REGISTRY_SERVICE_URL`) still gets its own URL in that entry from the installer and from `extensions:migrate-manifest`.
-- **`docker buildx bake` passes the token.** Set `REGISTRY_TOKEN` in the environment and the `app` targets get the secret. Without it nothing changes.
-- **The deploy workflow builds such an image.** `cd.yml` passes the environment's `REGISTRY_TOKEN` secret and `REGISTRY_SERVICE_URL` variable to the build, and fetches the extensions' ready-built console files at build time.
+- **On Docker, extensions that build on another extension can be installed again.** With the stock `docker-compose.yml`, every extension that needs another one (Fleet-Ops 0.6 or later, for example) read "Not available here. This extension can't be installed on this Fleetbase.", installed ones included, and a free one showed a disabled "Not available" button instead of Get. The API looked for the console's extensions in `host-modules.json`, which lists the console's shared modules and no extensions, so it took every required extension for missing. It now reads `extensions.json`, the list every console build already serves next to `host-modules.json`, and checks the required versions against it. (registry-bridge 0.4.4)
+- **An extension the API cannot look up is unknown, not missing.** When the API can read neither the console's `extensions.json` nor its `package.json`, it no longer holds a required extension against the instance. An extension that only needs a newer Fleetbase then says so, instead of "Not available here". (registry-bridge 0.4.4)
+- **An extension's page keeps its screenshots, links, languages and version list.** On an extension's page in Extensions the screenshots, the Languages fact, the "Help and links" card and the list under What's new could disappear a moment after the page loaded. The list of other extensions in the same category, at the bottom of the page, carries none of them, and the API was sending them empty, which overwrote what the page had already loaded. v0.9.2 fixed this for the description; a list entry now sends none of the values only the page itself carries. (registry-bridge 0.4.4)
+- **Extensions no longer carry a copy of the console's translations.** Each of the ten extensions built into the console had the console's merged translations for every language in its own `engine-vendor.js`: 7.7 MB each, which the console never read but downloaded the first time an extension was opened. They are gone. The ten files go from 79,099 KB to 182 KB together, and a built console from 137,557 KB to 53,668 KB. (ember-core 0.4.3)
+- **The console's main script is over a third smaller.** `vendor.js` goes from 12,932 KB to 7,962 KB (3,508 KB to 1,910 KB gzipped). The build used to copy the English text into every other language for each string that language has not translated, and that padding was 63% of the console's translations. A string without a translation still shows in English; it is now looked up when the console runs.
+- **The console's Docker image serves its files compressed.** nginx in the image sent everything uncompressed. It now gzips scripts, styles, JSON and SVG, so `vendor.js` is 1,923 KB on the wire instead of 12,932 KB.
 
 ---
 ## Component Versions
-- No package versions change. This release changes the image build only.
+- `registry-bridge`: `0.4.4`
+- `ember-core`: `0.4.3`
 - Works with the Registry Service `v2.0.1` and `@fleetbase/cli` `2.0.x`
 
 ---
 ## Upgrading
 
-Nothing to do for an instance with no extensions in its image, or with free public ones only.
+No migrations and no configuration changes. Update the API and the console together: the version list under What's new needs the new console, everything else is fixed by the API alone.
 
-For an image that ships private or paid extensions:
-
-1. Require them in `api/extensions/composer.json` (the `fleetbase-registry-service` Composer repository is already listed) and commit the lock file.
-2. Give the build a registry token (an instance token, or a personal token with the `install` scope): `REGISTRY_TOKEN` with `docker buildx bake`, or `--secret id=registry_token,env=REGISTRY_TOKEN` with `docker build`.
-3. For a registry other than `registry.fleetbase.io`, set `REGISTRY_SERVICE_URL` to the same registry the Composer repository points at.
+- Docker: nothing to set. The API reads `extensions.json` from where `REGISTRY_HOST_MODULES_PATH` points, which is `http://console:4200/extensions.json` with the stock `docker-compose.yml`.
+- If you set `REGISTRY_HOST_MODULES_PATH` to a file path, the API looks for `extensions.json` in the same folder. Without one there, and without a console checkout beside the API, required extensions are not checked.
+- An extension installed from the registry keeps its own copy of the translations until its publisher builds and publishes it again with ember-core 0.4.3. It works as before either way.
+- An extension installed from the registry that ships English only now shows its English text to someone using another language. Before, they saw "Missing translation".
 
 ---
 ## Need help?
