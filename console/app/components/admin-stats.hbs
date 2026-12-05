@@ -1,0 +1,13 @@
+<div class="console-admin-stats" data-test-admin-stats ...attributes>
+    {{#each this.cards as |card|}}
+        <div class="console-admin-stat is-{{or card.tone 'neutral'}}" data-test-admin-stat={{card.slug}}>
+            <span class="console-admin-stat-label">{{card.label}}</span>
+            {{#if card.isLoading}}
+                <span class="console-admin-stat-value is-loading" aria-label="Loading">…</span>
+            {{else}}
+                <strong class="console-admin-stat-value">{{card.value}}</strong>
+                <span class="console-admin-stat-note">{{card.note}}</span>
+            {{/if}}
+        </div>
+    {{/each}}
+</div>

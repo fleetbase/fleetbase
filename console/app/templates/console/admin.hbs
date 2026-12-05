@@ -1,9 +1,33 @@
 {{page-title "Admin"}}
 
-<EmberWormhole @to="sidebar-menu-items">
-    <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Search Admin..." />
-</EmberWormhole>
+{{#if this.consoleLayout.isCanvas}}
+    {{! J4: on the canvas, admin brings its own navigation, a glass panel beside the page. }}
+    <div class="console-admin-canvas" data-test-admin-canvas>
+        <nav class="console-admin-nav fb-chrome-surface" aria-label="Admin">
+            <header class="console-admin-nav-header">
+                <FaIcon @icon="gear" @size="sm" aria-hidden="true" />
+                <strong>System admin</strong>
+            </header>
+            <div class="console-admin-nav-body">
+                {{! ⌘K is the command palette's on the canvas. }}
+                <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Search Admin..." @enableSearchShortcut={{false}} />
+            </div>
+        </nav>
+        <div class="console-admin-main">
+            {{#if this.showsStats}}
+                <AdminStats />
+            {{/if}}
+            <div class="console-admin-page">
+                {{outlet}}
+            </div>
+        </div>
+    </div>
+{{else}}
+    <EmberWormhole @to="sidebar-menu-items">
+        <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Search Admin..." />
+    </EmberWormhole>
 
-<Layout::Section::Container>
-    {{outlet}}
-</Layout::Section::Container>
+    <Layout::Section::Container>
+        {{outlet}}
+    </Layout::Section::Container>
+{{/if}}

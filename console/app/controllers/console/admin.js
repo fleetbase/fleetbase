@@ -6,6 +6,13 @@ export default class ConsoleAdminController extends Controller {
     @service('universe/menu-service') menuService;
     @service universe;
     @service intl;
+    @service consoleLayout;
+    @service router;
+
+    /** On the canvas, the organizations list opens with the platform's figures (J4). */
+    get showsStats() {
+        return this.router.currentRouteName === 'console.admin.organizations.index';
+    }
 
     get navigationItems() {
         return [
