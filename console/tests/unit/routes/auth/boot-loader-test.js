@@ -5,7 +5,7 @@ import { setupTest } from '@fleetbase/console/tests/helpers';
  * Every route under /auth is a landing point reached straight from a cold boot, so each
  * one tears down the index.html boot loader on activate(). The hook is identical across
  * them, so assert it once per route from a single table rather than copying the same test
- * into five files.
+ * into each route's own file.
  */
 const ROUTES_THAT_CLEAR_THE_BOOT_LOADER = [
     'route:auth/login',
@@ -14,6 +14,8 @@ const ROUTES_THAT_CLEAR_THE_BOOT_LOADER = [
     'route:auth/verify-contact',
     'route:auth/two-fa',
     'route:auth/verification',
+    'route:auth/forgot-password',
+    'route:onboard/verify-email',
 ];
 
 module('Unit | Route | auth boot loader teardown', function (hooks) {

@@ -1,31 +1,25 @@
-<div class="bg-white dark:bg-gray-800 py-8 px-4 shadow rounded-lg">
-    <div class="mb-4">
-        <LinkTo @route="console" class="flex items-center justify-center">
-            <LogoIcon @brand={{this.brand}} @size="12" class="rounded-md" />
-        </LinkTo>
-        <h2 class="text-center text-lg font-extrabold text-gray-900 dark:text-white truncate">
-            {{t "auth.confirm-email-change.title"}}
-        </h2>
-    </div>
-
-    <InfoBlock @type="info" @icon="envelope-circle-check" @iconSize="lg">
-        {{t "auth.confirm-email-change.message-text"}}
-    </InfoBlock>
-
-    <form class="mt-8 space-y-6" {{on "submit" (perform this.confirmEmailChange)}}>
-        <InputGroup @name={{t "auth.confirm-email-change.form.code.label"}} @value={{this.code}} @inputClass="form-input-lg" @helpText={{t "auth.confirm-email-change.form.code.help-text"}} />
-
-        <div class="flex space-x-2">
-            <Button
-                @icon="check"
-                @size="lg"
-                @type="primary"
-                @buttonType="submit"
-                @text={{t "auth.confirm-email-change.form.submit-button"}}
-                @onClick={{perform this.confirmEmailChange}}
-                @isLoading={{not this.confirmEmailChange.isIdle}}
-            />
-            <Button @size="lg" @buttonType="button" @text={{t "auth.confirm-email-change.form.back-button"}} @onClick={{fn (transition-to "auth.login")}} @disabled={{not this.confirmEmailChange.isIdle}} />
-        </div>
-    </form>
+<div class="fb-auth-head">
+    <h1 class="fb-auth-title is-compact">{{t "auth.confirm-email-change.title"}}</h1>
+    <p class="fb-auth-lede">{{t "auth.confirm-email-change.message-text"}}</p>
 </div>
+
+<form {{on "submit" (perform this.confirmEmailChange)}}>
+    <label class="fb-auth-field">
+        {{t "auth.confirm-email-change.form.code.label"}}
+        <span class="fb-auth-input is-code">
+            <Input @value={{this.code}} autocomplete="one-time-code" aria-describedby="confirm-email-code-help" />
+        </span>
+        <small id="confirm-email-code-help" class="fb-auth-help">{{t "auth.confirm-email-change.form.code.help-text"}}</small>
+    </label>
+
+    <button type="submit" class="fb-auth-submit" disabled={{not this.confirmEmailChange.isIdle}} data-test-confirm-email-change-submit>
+        {{#unless this.confirmEmailChange.isIdle}}
+            <Spinner />
+        {{/unless}}
+        {{t "auth.confirm-email-change.form.submit-button"}}
+    </button>
+
+    <div class="fb-auth-links">
+        <LinkTo @route="auth.login">{{t "auth.confirm-email-change.form.back-button"}}</LinkTo>
+    </div>
+</form>
