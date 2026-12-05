@@ -161,7 +161,7 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
 <table>
   <tr>
     <td width="34%" valign="top">
-      <img src=".github/assets/navigator-v3-today.png" alt="Navigator v3's Today screen: the next stop with a route map, ETA, distance and delivery window, a Navigate button, progress through the day's stops, drive time left, the vehicle's inspection status, and a planned break reminder" width="100%" />
+      <img src="https://fleetbase.io/images/screenshots/navigator-app/ios/navigator-app-home-screen.webp" alt="Navigator's Home screen: the driver's current order, with the road route to the next waypoint on the map, the distance and time to it, and Navigate to waypoint" width="100%" />
     </td>
     <td valign="top">
 
