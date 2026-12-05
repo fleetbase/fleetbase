@@ -41,6 +41,35 @@ module('Integration | Component | impersonator-tray', function (hooks) {
 
         assert.dom('#view-header-actions .locale-selector-tray').exists('the tray renders into the header');
     });
+
+    test('on the canvas it shows the impersonation banner instead (J2)', async function (assert) {
+        registerSession(this.owner, { impersonator: 'admin@fleetbase.io' });
+        this.owner.unregister('service:console-layout');
+        this.owner.register(
+            'service:console-layout',
+            class extends Service {
+                isCanvas = true;
+            }
+        );
+        this.owner.unregister('service:current-user');
+        this.owner.register(
+            'service:current-user',
+            class extends Service {
+                name = 'Mira Rahman';
+                roleName = 'Dispatcher';
+            }
+        );
+
+        await render(hbs`
+            <div id="view-header-actions"></div>
+            <ImpersonatorTray />
+        `);
+
+        assert.dom('#view-header-actions .locale-selector-tray').doesNotExist('no header tray on the canvas');
+        const banner = document.body.querySelector('[data-test-impersonation-banner]');
+        assert.dom(banner).includesText('Viewing as Mira Rahman');
+        assert.dom(banner).includesText('Dispatcher');
+    });
 });
 
 /**

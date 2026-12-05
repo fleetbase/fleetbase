@@ -9,6 +9,8 @@ export default class ImpersonatorTrayComponent extends Component {
     @service notifications;
     @service router;
     @service fetch;
+    @service consoleLayout;
+    @service currentUser;
 
     get isImpersonator() {
         return typeof this.session.data?.authenticated?.impersonator === 'string';
