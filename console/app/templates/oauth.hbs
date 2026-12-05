@@ -1,6 +1,4 @@
-<div class="flex items-center justify-center min-h-screen px-4 py-12 bg-gray-50 dark:bg-gray-900 sm:px-6 lg:px-8">
-    <div class="w-full max-w-md">
-        {{outlet}}
-        <FleetbaseAttribution />
-    </div>
-</div>
+{{! K5: the consent screen in the sign-in shell (B5). }}
+<Layout::AuthShell @label={{t "oauth.authorize.title"}}>
+    {{outlet}}
+</Layout::AuthShell>

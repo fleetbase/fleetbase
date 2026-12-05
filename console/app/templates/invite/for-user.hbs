@@ -1,36 +1,28 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col justify-center py-12">
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div class="bg-white dark:bg-gray-800 py-8 px-4 shadow sm:rounded-lg sm:px-10">
-            <div class="mb-6">
-                <Image src={{@model.logo_url}} @fallbackSrc="/images/fleetbase-logo-svg.svg" alt={{t "app.name"}} width="160" height="56" class="mx-auto mb-3" />
-                <h2 class="text-center text-base font-extrabold text-gray-900 dark:text-white truncate">
-                    {{t "invite.for-users.invitation-message" companyName=@model.name}}
-                </h2>
-            </div>
-
-            <div class="flex px-3 py-2 mb-6 rounded-md shadow-sm bg-blue-200">
-                <div>
-                    <FaIcon @icon="info-circle" class="text-blue-900 mr-4" />
-                </div>
-                <p class="flex-1 text-sm text-blue-900 dark:text-blue-900">
-                    {{t "invite.for-users.invitation-sent-message" htnmlSafe=true companyName=@model.name appName=(t "app.name")}}
-                </p>
-            </div>
-
-            <form class="space-y-6" {{on "submit" this.acceptInvite}}>
-                <div>
-                    <label for="code" class="block text-sm font-medium text-gray-700 dark:text-gray-50">
-                        {{t "invite.for-users.invitation-code-sent-text"}}
-                    </label>
-                    <div class="mt-2">
-                        <Input @value={{this.code}} id="code" name="code" @type="code" required class="form-input form-input-lg w-full" placeholder={{t "invite.for-users.invitation-code-sent-text"}} />
-                    </div>
-                </div>
-
-                <div>
-                    <Button @icon="check" @size="lg" @type="primary" @buttonType="submit" @text={{t "invite.for-users.accept-invitation-text"}} @onClick={{this.acceptInvite}} @isLoading={{this.isLoading}} />
-                </div>
-            </form>
-        </div>
+{{! K5: accepting an invitation, in the sign-in shell (B5). }}
+<Layout::AuthShell @label={{t "invite.for-users.accept-invitation-text"}}>
+    <div class="fb-auth-head">
+        <span class="fb-auth-eyebrow">{{t "invite.for-users.accept-invitation-text"}}</span>
+        <h1 class="fb-auth-title is-compact" data-test-invite-heading>{{t "invite.for-users.invitation-message" companyName=(or @model.name "an organization")}}</h1>
     </div>
-</div>
+    {{#if @model.name}}
+        <p class="fb-auth-lede">{{t "invite.for-users.invitation-sent-message" htmlSafe=true companyName=@model.name appName=(t "app.name")}}</p>
+    {{else}}
+        <p class="fb-auth-lede">Enter the invitation code from your email to join.</p>
+    {{/if}}
+
+    <form {{on "submit" this.acceptInvite}}>
+        <label class="fb-auth-field">
+            {{t "invite.for-users.invitation-code-sent-text"}}
+            <span class="fb-auth-input">
+                <Input @value={{this.code}} id="code" name="code" @type="text" autocomplete="one-time-code" required placeholder={{t "invite.for-users.invitation-code-sent-text"}} disabled={{this.isLoading}} />
+            </span>
+        </label>
+
+        <button type="submit" class="fb-auth-submit" disabled={{this.isLoading}} data-test-invite-accept>
+            {{#if this.isLoading}}
+                <Spinner />
+            {{/if}}
+            {{t "invite.for-users.accept-invitation-text"}}
+        </button>
+    </form>
+</Layout::AuthShell>

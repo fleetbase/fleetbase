@@ -28,6 +28,11 @@ export default class OauthAuthorizeController extends Controller {
     @tracked error = null;
     @tracked selectedOrganization = null;
 
+    /** The app's initial, for its avatar when it has no logo (K5). */
+    get appInitial() {
+        return (this.details?.client?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
+    }
+
     get organizations() {
         return this.details?.organizations ?? [];
     }

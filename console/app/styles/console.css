@@ -277,3 +277,282 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     height: 100%;
     min-height: 0;
 }
+
+/*
+ * System admin on the canvas (J4): a 240px glass navigation panel, and the
+ * admin page beside it.
+ */
+.console-admin-canvas {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+}
+
+.console-admin-nav {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+.console-admin-nav-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    flex-shrink: 0;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--fb-chrome-border);
+    color: var(--fb-text);
+    font-size: 13px;
+}
+
+.console-admin-nav-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.console-admin-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.console-admin-page {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.console-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.console-admin-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--fb-border);
+    border-radius: 14px;
+    background-color: var(--fb-surface);
+}
+
+.console-admin-stat-label {
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.console-admin-stat-value {
+    color: var(--fb-text);
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.console-admin-stat.is-danger .console-admin-stat-value {
+    color: var(--fb-critical);
+}
+
+.console-admin-stat.is-warning .console-admin-stat-value {
+    color: var(--fb-warn);
+}
+
+.console-admin-stat-note {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* OAuth consent in the sign-in shell (K5). */
+.console-oauth {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.console-oauth-app {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.console-oauth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--fb-accent);
+    color: var(--fb-accent-fg);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.console-oauth-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.console-oauth-app-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.console-oauth-by {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-oauth-by a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.console-oauth-badge {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+    font-weight: 600;
+}
+
+.console-oauth-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-subtle);
+    font-size: 13px;
+}
+
+.console-oauth-account-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-oauth-scopes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.console-oauth-scopes-label {
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.console-oauth-scopes ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.console-oauth-scopes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.console-oauth-scope-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.console-oauth-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.console-oauth-cancel {
+    height: 46px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.console-oauth-cancel:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.console-oauth-loading {
+    display: flex;
+    justify-content: center;
+    padding: 32px 0;
+}
+
+.fb-auth-input > select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+}
+
+/* The not-yet-configured server in the sign-in shell (K9). */
+.console-install-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.console-install-actions a {
+    text-decoration: none;
+}
+
+.console-install-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}

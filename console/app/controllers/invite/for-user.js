@@ -12,7 +12,9 @@ export default class InviteForUserController extends Controller {
     @tracked code;
     @tracked isLoading;
 
-    @action acceptInvite() {
+    @action acceptInvite(event) {
+        // Submitted from the form: stay on the page.
+        event?.preventDefault?.();
         const { code } = this;
 
         this.isLoading = true;
