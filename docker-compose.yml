@@ -77,6 +77,11 @@ services:
     depends_on:
       - database
       - cache
+      # Not for queue itself: both mount the api_extensions volume, which Docker seeds from the image when the
+      # first container that uses it is created. Created at the same time, the two copies collide ("failed to
+      # mkdir …/api_extensions/_data/core-platform: file exists") and a first `docker compose up` fails. With
+      # this, queue is created first, then scheduler, then application (which depends on queue).
+      - queue
 
   queue:
     image: fleetbase/fleetbase-api:latest

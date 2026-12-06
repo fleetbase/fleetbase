@@ -10,11 +10,16 @@ module.exports = function (/* environment */) {
          * It's meant as safety net when warnings are enabled.
          * When enabled along with `errorOnMissingTranslations` any fallback attempts will result in an error.
          *
+         * Off on purpose. No locale has more than 57% of the English keys, so padding every
+         * locale with English at build time made up 63% of the translations in vendor.js.
+         * The fallback happens at runtime instead: app/services/intl.js keeps `en-us` as the
+         * last entry of the active locales, and ember-intl looks a key up in each in turn.
+         *
          * @property fallbackLocale
          * @type {String?}
          * @default "null"
          */
-        fallbackLocale: 'en-US',
+        fallbackLocale: null,
 
         /**
          * Path where translations are stored.  This is relative to the project root.
