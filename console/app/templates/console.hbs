@@ -10,9 +10,11 @@
 {{else if this.consoleLayout.isCanvas}}
     <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="canvas">
         <:default>
-            <Layout::Section class="console-canvas-section fb-canvas-passthrough">
-                {{outlet}}
-            </Layout::Section>
+            <Layout::Window>
+                <Layout::Section class="console-canvas-section fb-canvas-passthrough">
+                    {{outlet}}
+                </Layout::Section>
+            </Layout::Window>
             <ResourceContextPanel />
             <DocsPanel />
         </:default>
