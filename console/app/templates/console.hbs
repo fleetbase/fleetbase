@@ -14,8 +14,9 @@
                 <Layout::Section class="console-canvas-section fb-canvas-passthrough">
                     {{outlet}}
                 </Layout::Section>
+                {{! The record stack opens in the window, so a record opened from a record stays with its page. }}
+                <ResourceContextPanel />
             </Layout::Window>
-            <ResourceContextPanel />
             <DocsPanel />
         </:default>
         <:chrome>
