@@ -33,6 +33,8 @@ esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 API="$ROOT/api"
 STACKS="$ROOT/.github/stacks"
+# Expanded as ${EXTRA[@]+"${EXTRA[@]}"}: under 'set -u', bash before 4.4 (macOS ships 3.2) treats a bare
+# "${EXTRA[@]}" of an empty array as an unbound variable.
 # shellcheck disable=SC2206
 EXTRA=(${STACK_COMPOSER_ARGS:-})
 
@@ -70,7 +72,7 @@ for stack in "${names[@]}"; do
   php "$API/scripts/extensions-core-platform.php" "$API" "$work" > /dev/null
 
   if [[ "$MODE" == "refresh" ]]; then
-    composer update fleetbase/core-platform --no-install --no-scripts --no-plugins --no-interaction --no-progress --working-dir="$work" "${EXTRA[@]}"
+    composer update fleetbase/core-platform --no-install --no-scripts --no-plugins --no-interaction --no-progress --working-dir="$work" ${EXTRA[@]+"${EXTRA[@]}"}
     if cmp -s "$work/composer.lock" "$source_dir/composer.lock"; then
       echo "$relative/composer.lock is current with core."
     else
@@ -100,7 +102,7 @@ for stack in "${names[@]}"; do
       ok=0
     fi
     # The stack's extensions accept this core.
-    composer update fleetbase/core-platform --dry-run --no-dev --no-scripts --no-plugins --no-interaction --no-progress --working-dir="$work" "${EXTRA[@]}" || {
+    composer update fleetbase/core-platform --dry-run --no-dev --no-scripts --no-plugins --no-interaction --no-progress --working-dir="$work" ${EXTRA[@]+"${EXTRA[@]}"} || {
       echo "::error file=$relative/composer.json::The extensions of stack '$stack' do not resolve against this core."
       ok=0
     }
