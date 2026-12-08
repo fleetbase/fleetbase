@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8f8d3fe75b46d1b0baf91aca82eb34e7",
+    "content-hash": "7273c3eb460f0092608cb6c922881466",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2123,16 +2123,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.6",
+            "version": "2.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352"
+                "reference": "fcbf81bc8e42556b8d842359df00c8c51c976bb9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352",
-                "reference": "6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/fcbf81bc8e42556b8d842359df00c8c51c976bb9",
+                "reference": "fcbf81bc8e42556b8d842359df00c8c51c976bb9",
                 "shasum": ""
             },
             "require": {
@@ -2155,7 +2155,7 @@
                 "innoge/laravel-msgraph-mail": "^2.0",
                 "intervention/image": "^3.11",
                 "jdorn/sql-formatter": "^1.2",
-                "laravel-notification-channels/apn": "^5.5",
+                "laravel-notification-channels/apn": "^5.5|^6.2",
                 "laravel-notification-channels/fcm": "^5.1",
                 "laravel-notification-channels/twilio": "^4.1",
                 "laravel/sanctum": "^4.0",
@@ -2232,9 +2232,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.6"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.0.7"
             },
-            "time": "2026-12-02T13:57:55+00:00"
+            "time": "2026-12-08T14:14:00+00:00"
         },
         {
             "name": "fleetbase/countries",

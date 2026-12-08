@@ -1,30 +1,30 @@
-> v0.9.4 ~ "Extension pages keep their details, and Docker installs can install"
+> v0.9.5 ~ "Update notices, a production stack, and the API image on PHP 8.4"
 
 ---
 ## Highlights
 
-- **On Docker, extensions that build on another extension can be installed again.** With the stock `docker-compose.yml`, every extension that needs another one (Fleet-Ops 0.6 or later, for example) read "Not available here. This extension can't be installed on this Fleetbase.", installed ones included, and a free one showed a disabled "Not available" button instead of Get. The API looked for the console's extensions in `host-modules.json`, which lists the console's shared modules and no extensions, so it took every required extension for missing. It now reads `extensions.json`, the list every console build already serves next to `host-modules.json`, and checks the required versions against it. (registry-bridge 0.4.4)
-- **An extension the API cannot look up is unknown, not missing.** When the API can read neither the console's `extensions.json` nor its `package.json`, it no longer holds a required extension against the instance. An extension that only needs a newer Fleetbase then says so, instead of "Not available here". (registry-bridge 0.4.4)
-- **An extension's page keeps its screenshots, links, languages and version list.** On an extension's page in Extensions the screenshots, the Languages fact, the "Help and links" card and the list under What's new could disappear a moment after the page loaded. The list of other extensions in the same category, at the bottom of the page, carries none of them, and the API was sending them empty, which overwrote what the page had already loaded. v0.9.2 fixed this for the description; a list entry now sends none of the values only the page itself carries. (registry-bridge 0.4.4)
-- **Extensions no longer carry a copy of the console's translations.** Each of the ten extensions built into the console had the console's merged translations for every language in its own `engine-vendor.js`: 7.7 MB each, which the console never read but downloaded the first time an extension was opened. They are gone. The ten files go from 79,099 KB to 182 KB together, and a built console from 137,557 KB to 53,668 KB. (ember-core 0.4.3)
-- **The console's main script is over a third smaller.** `vendor.js` goes from 12,932 KB to 7,962 KB (3,508 KB to 1,910 KB gzipped). The build used to copy the English text into every other language for each string that language has not translated, and that padding was 63% of the console's translations. A string without a translation still shows in English; it is now looked up when the console runs.
-- **The console's Docker image serves its files compressed.** nginx in the image sent everything uncompressed. It now gzips scripts, styles, JSON and SVG, so `vendor.js` is 1,923 KB on the wire instead of 12,932 KB.
+- **Administrators are told when a newer Fleetbase release exists.** The console shows a notice on Home and on the admin overview when the instance is behind. It only informs: nothing is blocked. A newer release shows as a note that can be dismissed; a version older than the oldest supported one shows as a warning, and one missing a security fix as a critical notice, and those two stay until the upgrade. The API checks once a day against the public release list at `https://api.fleetbase.io/__/releases/manifest` and sends nothing about the install. (core-api 2.0.7)
+- **A production stack for one server.** `deploy/production` runs Fleetbase over HTTPS behind Caddy with only ports 80 and 443 public, images pinned by digest, a maintenance page, and a `verify.sh` that checks the result. `init.sh` writes the configuration and the secrets; see `deploy/production/README.md`.
+- **Each release publishes a signed upgrade manifest.** `upgrade.yml` says what a release asks of whoever upgrades to it. After the images are pushed, CI adds their digests and the stack's hash and signs the result.
+- **The API image runs PHP 8.4.** `fleetbase/fleetbase-api` is built on `dunglas/frankenphp:1.13.2-php8.4-bookworm` (PHP 8.4.27). PHP 8.4 is what the APNs packages without security advisories require (`laravel-notification-channels/apn` 6, `edamov/pushok` 0.19, `web-token/jwt-library` 4), and core-api 2.0.7 accepts them.
+- **The Docker install gives the queue and the scheduler their settings.** `scripts/docker-install.sh` now passes the database, app key, mail and storage settings to the `queue` and `scheduler` services too, so jobs and scheduled tasks use the same configuration as the API.
+- **A deploy no longer fails when the registry cannot be reached.** `api/deploy.sh` carries on when the Extensions Registry does not answer.
+- **Onboarding accepts a claim token from the setup link.** An instance set up with `--claim-token` creates its first organization only from `/onboard?claim=<token>`; the console sends the token with the onboarding request.
+- **`fleetbase:user-delete` handles rows that reference the rows it deletes**, such as chat history, instead of failing and rolling back. (core-api 2.0.7)
 
 ---
 ## Component Versions
-- `registry-bridge`: `0.4.4`
-- `ember-core`: `0.4.3`
-- Works with the Registry Service `v2.0.1` and `@fleetbase/cli` `2.0.x`
+- `core-api`: `2.0.7`
 
 ---
 ## Upgrading
 
-No migrations and no configuration changes. Update the API and the console together: the version list under What's new needs the new console, everything else is fixed by the API alone.
+No migrations. Update the API and the console together: the update notice needs both.
 
-- Docker: nothing to set. The API reads `extensions.json` from where `REGISTRY_HOST_MODULES_PATH` points, which is `http://console:4200/extensions.json` with the stock `docker-compose.yml`.
-- If you set `REGISTRY_HOST_MODULES_PATH` to a file path, the API looks for `extensions.json` in the same folder. Without one there, and without a console checkout beside the API, required extensions are not checked.
-- An extension installed from the registry keeps its own copy of the translations until its publisher builds and publishes it again with ember-core 0.4.3. It works as before either way.
-- An extension installed from the registry that ships English only now shows its English text to someone using another language. Before, they saw "Missing translation".
+- **Docker:** pull the new images. The API image is on PHP 8.4; there is nothing to set.
+- **Source installs:** the API still accepts PHP 8.2 and later, and `composer install` works from the lock on each. The APNs packages without security advisories need PHP 8.4.
+- **Update check:** on by default. `UPDATE_CHECK_ENABLED=false` in the API's environment turns it off, and `UPDATE_MANIFEST_URL` points it at a mirror. An instance that cannot reach `api.fleetbase.io` shows no notice.
+- An extension that builds an `ApnMessage` itself should read the core-api 2.0.7 notes before moving to `laravel-notification-channels/apn` 6.
 
 ---
 ## Need help?
