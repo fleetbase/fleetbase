@@ -29,7 +29,8 @@ export default class UpdateNoticeComponent extends Component {
     @service currentUser;
 
     @tracked status = null;
-    @tracked dismissed = false;
+    // Set from storage when the status loads, so it takes no initial value.
+    @tracked dismissed;
 
     constructor() {
         super(...arguments);
