@@ -46,9 +46,7 @@ jobs:
       # The root repo has no manifest of its own. The version lives in two places that
       # drift independently — as of this writing docker/Dockerfile still says 0.7.53
       # while console/package.json says 0.7.54, and nothing catches that today.
-      # release-manifest.json is what installs read to learn a newer release exists, so a
-      # release that forgets to bump it would never be announced to them.
-      version-files: console/package.json,docker/Dockerfile=FLEETBASE_VERSION,release-manifest.json
+      version-files: console/package.json,docker/Dockerfile=FLEETBASE_VERSION
       version: ${{ github.event.inputs.version || '' }}
     secrets: inherit
 
