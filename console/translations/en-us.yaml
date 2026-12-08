@@ -517,6 +517,16 @@ component:
     message: To enhance the security of your account, your organization requires Two-Factor Authentication (2FA). Enable 2FA in your account settings for an additional layer of protection.
     button-text: Setup 2FA
 
+  update-notice:
+    info-message: Fleetbase {latest} is available. This install is running {current}.
+    warning-message: Fleetbase {current} is no longer supported. Upgrade to {latest} to keep receiving fixes.
+    critical-message: Fleetbase {current} is missing a security fix. Upgrade to {latest} as soon as you can.
+    advisory: 'Fixed in {version}:'
+    advisory-link: Advisory
+    release-notes: Release notes
+    upgrade-guide: Upgrade guide
+    dismiss: Dismiss
+
   comment-thread:
     publish-comment-button-text: Publish comment
     publish-reply-button-text: Publish reply
