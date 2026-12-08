@@ -1,0 +1,39 @@
+{{#if this.shouldRender}}
+    <InfoBlock @icon={{this.tone.icon}} class="update-notice border-2 rounded-lg py-3.5 px-5 mb-4 {{this.tone.block}}" data-level={{this.status.level}}>
+        <div class="flex flex-row justify-between">
+            <div class="flex-1 pr-2 text-sm {{this.tone.text}}">
+                <p class="update-notice-message mb-2">
+                    {{#if this.isCritical}}
+                        {{t "component.update-notice.critical-message" current=this.status.current latest=this.status.latest}}
+                    {{else if this.isWarning}}
+                        {{t "component.update-notice.warning-message" current=this.status.current latest=this.status.latest}}
+                    {{else}}
+                        {{t "component.update-notice.info-message" current=this.status.current latest=this.status.latest}}
+                    {{/if}}
+                </p>
+                {{#each this.status.security_advisories as |advisory|}}
+                    <p class="update-notice-advisory mb-2">
+                        {{t "component.update-notice.advisory" version=advisory.fixed_in}}
+                        {{advisory.summary}}
+                        {{#if advisory.url}}
+                            <a href={{advisory.url}} target="_blank" rel="noopener noreferrer" class="underline">{{t "component.update-notice.advisory-link"}}</a>
+                        {{/if}}
+                    </p>
+                {{/each}}
+                <div class="update-notice-links flex flex-row space-x-4">
+                    {{#if this.status.release_notes_url}}
+                        <a href={{this.status.release_notes_url}} target="_blank" rel="noopener noreferrer" class="update-notice-release-notes underline">{{t "component.update-notice.release-notes"}}</a>
+                    {{/if}}
+                    {{#if this.status.upgrade_guide_url}}
+                        <a href={{this.status.upgrade_guide_url}} target="_blank" rel="noopener noreferrer" class="update-notice-upgrade-guide underline">{{t "component.update-notice.upgrade-guide"}}</a>
+                    {{/if}}
+                </div>
+            </div>
+            {{#if this.dismissible}}
+                <div class="flex-shrink-0">
+                    <Button id="update-notice-dismiss-button" @text={{t "component.update-notice.dismiss"}} @icon="times" @buttonType="button" @onClick={{this.dismiss}} />
+                </div>
+            {{/if}}
+        </div>
+    </InfoBlock>
+{{/if}}
