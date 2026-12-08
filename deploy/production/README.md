@@ -21,7 +21,7 @@ Fleetbase on one server, over HTTPS, with pinned images and nothing public excep
 ## Run it
 
 ```bash
-./init.sh --domain fleet.example.com --version v0.7.76
+./init.sh --domain fleet.example.com --version v0.9.5
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env exec -T application ./deploy.sh
 ./verify.sh /opt/fleetbase
