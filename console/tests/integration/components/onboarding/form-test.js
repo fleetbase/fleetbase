@@ -465,4 +465,24 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         await component.onboard.perform();
         assert.false(this.posted.at(-1).payload.hosted_routing, 'the admin turned it off');
     });
+
+    test('the claim token from the setup link is sent with the account', async function (assert) {
+        const component = await this.build();
+        this.fillValidly(component);
+
+        await component.onboard.perform();
+        assert.false('claim_token' in this.posted.at(-1).payload, 'nothing is sent without a claim in the address');
+
+        const original = window.location.href;
+        const claimed = new URL(original);
+        claimed.searchParams.set('claim', 'claim_abc');
+        window.history.replaceState(window.history.state, '', claimed);
+        try {
+            await component.onboard.perform();
+        } finally {
+            window.history.replaceState(window.history.state, '', original);
+        }
+
+        assert.strictEqual(this.posted.at(-1).payload.claim_token, 'claim_abc', 'the token goes with the request');
+    });
 });
