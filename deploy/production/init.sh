@@ -12,14 +12,13 @@
 #   --home DIR           server folder (default: /opt/fleetbase)
 #   --tls MODE           auto, internal or own (default: auto)
 #   --database-url URL   use an external database instead of the bundled one
-#   --claim-token TOKEN  require this token to create the first organization
 #   --telemetry          send usage statistics (default: off)
 #   --http-port N        host port for HTTP (default: 80)
 #   --https-port N       host port for HTTPS (default: 443)
 set -euo pipefail
 
 DOMAIN="" API_DOMAIN="" VERSION="" HOME_DIR="/opt/fleetbase" TLS_MODE="auto"
-DATABASE_URL="" CLAIM_TOKEN="" TELEMETRY_DISABLED="true" HTTP_PORT="80" HTTPS_PORT="443"
+DATABASE_URL="" TELEMETRY_DISABLED="true" HTTP_PORT="80" HTTPS_PORT="443"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -29,7 +28,6 @@ while [[ $# -gt 0 ]]; do
     --home) HOME_DIR="$2"; shift 2 ;;
     --tls) TLS_MODE="$2"; shift 2 ;;
     --database-url) DATABASE_URL="$2"; shift 2 ;;
-    --claim-token) CLAIM_TOKEN="$2"; shift 2 ;;
     --telemetry) TELEMETRY_DISABLED="false"; shift ;;
     --http-port) HTTP_PORT="$2"; shift 2 ;;
     --https-port) HTTPS_PORT="$2"; shift 2 ;;
@@ -109,8 +107,6 @@ OSRM_HOST=https://router.project-osrm.org
 REGISTRY_HOST=https://registry.fleetbase.io
 REGISTRY_PREINSTALLED_EXTENSIONS=true
 TELEMETRY_DISABLED=$TELEMETRY_DISABLED
-ONBOARD_ALLOW_REGISTRATION=false
-ONBOARD_CLAIM_TOKEN=$CLAIM_TOKEN
 ENV
 
 cat > "$SOCKET_ENV_FILE" <<ENV

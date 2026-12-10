@@ -27,7 +27,7 @@ docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env exec -T
 ./verify.sh /opt/fleetbase
 ```
 
-Then open the console and create your organization. If you passed `--claim-token`, open it as `https://fleet.example.com/onboard?claim=<token>`, because the first organization can't be created without it.
+Then open the console and create your organization.
 
 ## What goes where
 
@@ -60,10 +60,6 @@ rm /opt/fleetbase/run/maintenance
 ```
 
 While the file exists, the console shows `site/maintenance.html`, and the API answers with a JSON 503. No restart is needed.
-
-## Sign-ups
-
-`init.sh` sets `ONBOARD_ALLOW_REGISTRATION=false`, so once your first organization exists, people join by invitation only.
 
 ## Telemetry
 
