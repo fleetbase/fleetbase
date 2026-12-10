@@ -199,7 +199,7 @@ jobs:
         if: ${{ steps.stack.outputs.enabled == 'true' }}
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           tools: composer:v2
           coverage: none
 

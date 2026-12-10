@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8f8d3fe75b46d1b0baf91aca82eb34e7",
+    "content-hash": "d6fe0a7b215eaefceaa46a4a7eaf35ae",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -1734,16 +1734,16 @@
         },
         {
             "name": "edamov/pushok",
-            "version": "0.18.1",
+            "version": "0.19.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/edamov/pushok.git",
-                "reference": "f404cbcb5479b88d2d121ef174e34862491ffc42"
+                "reference": "34e97101ab4ead13ef3154cb389bca4d46dc0cba"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/edamov/pushok/zipball/f404cbcb5479b88d2d121ef174e34862491ffc42",
-                "reference": "f404cbcb5479b88d2d121ef174e34862491ffc42",
+                "url": "https://api.github.com/repos/edamov/pushok/zipball/34e97101ab4ead13ef3154cb389bca4d46dc0cba",
+                "reference": "34e97101ab4ead13ef3154cb389bca4d46dc0cba",
                 "shasum": ""
             },
             "require": {
@@ -1752,8 +1752,8 @@
                 "ext-openssl": "*",
                 "lib-curl": ">=7.46.0",
                 "lib-openssl": ">=1.0.2.5",
-                "php": "^8.1",
-                "web-token/jwt-library": "^3.0"
+                "php": "^8.2",
+                "web-token/jwt-library": "^4.0"
             },
             "require-dev": {
                 "php-coveralls/php-coveralls": "^2.0",
@@ -1793,9 +1793,9 @@
             ],
             "support": {
                 "issues": "https://github.com/edamov/pushok/issues",
-                "source": "https://github.com/edamov/pushok/tree/0.18.1"
+                "source": "https://github.com/edamov/pushok/tree/0.19.1"
             },
-            "time": "2025-04-24T20:54:55+00:00"
+            "time": "2026-05-13T05:40:15+00:00"
         },
         {
             "name": "egulias/email-validator",
@@ -2123,16 +2123,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.6",
+            "version": "2.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352"
+                "reference": "fcbf81bc8e42556b8d842359df00c8c51c976bb9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352",
-                "reference": "6d6f7e8fda45fd5564642c0c5fb583a1ed0ca352",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/fcbf81bc8e42556b8d842359df00c8c51c976bb9",
+                "reference": "fcbf81bc8e42556b8d842359df00c8c51c976bb9",
                 "shasum": ""
             },
             "require": {
@@ -2155,7 +2155,7 @@
                 "innoge/laravel-msgraph-mail": "^2.0",
                 "intervention/image": "^3.11",
                 "jdorn/sql-formatter": "^1.2",
-                "laravel-notification-channels/apn": "^5.5",
+                "laravel-notification-channels/apn": "^5.5|^6.2",
                 "laravel-notification-channels/fcm": "^5.1",
                 "laravel-notification-channels/twilio": "^4.1",
                 "laravel/sanctum": "^4.0",
@@ -2232,9 +2232,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.6"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.0.7"
             },
-            "time": "2026-12-02T13:57:55+00:00"
+            "time": "2026-12-08T14:14:00+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2373,16 +2373,16 @@
         },
         {
             "name": "fleetbase/fleetops-api",
-            "version": "0.7.4",
+            "version": "0.7.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/fleetops.git",
-                "reference": "c689a09402da0011cdb06bf2170034357d09bfdb"
+                "reference": "a672cd15f38199ae8f32e392a54e08c24999613f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/c689a09402da0011cdb06bf2170034357d09bfdb",
-                "reference": "c689a09402da0011cdb06bf2170034357d09bfdb",
+                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/a672cd15f38199ae8f32e392a54e08c24999613f",
+                "reference": "a672cd15f38199ae8f32e392a54e08c24999613f",
                 "shasum": ""
             },
             "require": {
@@ -2460,9 +2460,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/fleetops/issues",
-                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.4"
+                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.5"
             },
-            "time": "2026-12-03T05:08:21+00:00"
+            "time": "2026-12-10T05:15:55+00:00"
         },
         {
             "name": "fleetbase/laravel-mysql-spatial",
@@ -2609,16 +2609,16 @@
         },
         {
             "name": "fleetbase/registry-bridge",
-            "version": "0.4.4",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/registry-bridge.git",
-                "reference": "9056351a3710b8e20e66cf0e837a22ed386f07ce"
+                "reference": "86db1f8131d7d993c3161ffc8d32d453f7a1bb4d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/registry-bridge/zipball/9056351a3710b8e20e66cf0e837a22ed386f07ce",
-                "reference": "9056351a3710b8e20e66cf0e837a22ed386f07ce",
+                "url": "https://api.github.com/repos/fleetbase/registry-bridge/zipball/86db1f8131d7d993c3161ffc8d32d453f7a1bb4d",
+                "reference": "86db1f8131d7d993c3161ffc8d32d453f7a1bb4d",
                 "shasum": ""
             },
             "require": {
@@ -2683,29 +2683,29 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/registry-bridge/issues",
-                "source": "https://github.com/fleetbase/registry-bridge/tree/v0.4.4"
+                "source": "https://github.com/fleetbase/registry-bridge/tree/v0.5.0"
             },
-            "time": "2026-12-04T13:35:02+00:00"
+            "time": "2026-12-09T05:24:47+00:00"
         },
         {
             "name": "fleetbase/storefront-api",
-            "version": "0.5.0",
+            "version": "0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/storefront.git",
-                "reference": "64a1df2443727246f7750855f7e84dac2fe6a6ea"
+                "reference": "1b6c0b07a850e8253ec6609632b9af8165a0c3f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/storefront/zipball/64a1df2443727246f7750855f7e84dac2fe6a6ea",
-                "reference": "64a1df2443727246f7750855f7e84dac2fe6a6ea",
+                "url": "https://api.github.com/repos/fleetbase/storefront/zipball/1b6c0b07a850e8253ec6609632b9af8165a0c3f5",
+                "reference": "1b6c0b07a850e8253ec6609632b9af8165a0c3f5",
                 "shasum": ""
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
                 "fleetbase/fleetops-api": "^0.7.0",
                 "geocoder-php/google-maps-places-provider": "^1.4",
-                "laravel-notification-channels/apn": "^5.5",
+                "laravel-notification-channels/apn": "^5.5|^6.2",
                 "laravel-notification-channels/fcm": "^5.1",
                 "laravel-notification-channels/twilio": "^4.1",
                 "milon/barcode": "^13.0",
@@ -2767,9 +2767,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/storefront/issues",
-                "source": "https://github.com/fleetbase/storefront/tree/v0.5.0"
+                "source": "https://github.com/fleetbase/storefront/tree/v0.5.1"
             },
-            "time": "2026-11-17T07:37:45+00:00"
+            "time": "2026-12-10T04:05:24+00:00"
         },
         {
             "name": "fleetbase/twilio",
@@ -5554,32 +5554,31 @@
         },
         {
             "name": "laravel-notification-channels/apn",
-            "version": "v5.5.0",
+            "version": "v6.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel-notification-channels/apn.git",
-                "reference": "4ed67d59640fb93a2e100ba354d54cfe3e2d5fd2"
+                "reference": "b792e056452311b279a6ad8395b05711a9ebedf4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel-notification-channels/apn/zipball/4ed67d59640fb93a2e100ba354d54cfe3e2d5fd2",
-                "reference": "4ed67d59640fb93a2e100ba354d54cfe3e2d5fd2",
+                "url": "https://api.github.com/repos/laravel-notification-channels/apn/zipball/b792e056452311b279a6ad8395b05711a9ebedf4",
+                "reference": "b792e056452311b279a6ad8395b05711a9ebedf4",
                 "shasum": ""
             },
             "require": {
-                "edamov/pushok": "^0.18",
-                "illuminate/cache": "^9.0|^10.0|^11.0|^12.0",
-                "illuminate/config": "^9.0|^10.0|^11.0|^12.0",
-                "illuminate/events": "^9.0|^10.0|^11.0|^12.0",
-                "illuminate/notifications": "^9.0|^10.0|^11.0|^12.0",
-                "illuminate/support": "^9.0|^10.0|^11.0|^12.0",
-                "nesbot/carbon": "^2.66|^3.0",
-                "php": "^8.1"
+                "edamov/pushok": "^0.18|^0.19",
+                "illuminate/cache": "^12.0|^13.0",
+                "illuminate/config": "^12.0|^13.0",
+                "illuminate/events": "^12.0|^13.0",
+                "illuminate/notifications": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.4"
             },
             "require-dev": {
-                "mockery/mockery": "^1.5.1",
-                "phpunit/phpunit": "^10.0",
-                "squizlabs/php_codesniffer": "^3.5"
+                "laravel/pint": "^1.25",
+                "mockery/mockery": "^1.6.0",
+                "phpunit/phpunit": "^12.0"
             },
             "type": "library",
             "extra": {
@@ -5587,9 +5586,6 @@
                     "providers": [
                         "NotificationChannels\\Apn\\ApnServiceProvider"
                     ]
-                },
-                "branch-alias": {
-                    "dev-master": "0.2-dev"
                 }
             },
             "autoload": {
@@ -5612,9 +5608,9 @@
             "homepage": "https://github.com/laravel-notification-channels/apn",
             "support": {
                 "issues": "https://github.com/laravel-notification-channels/apn/issues",
-                "source": "https://github.com/laravel-notification-channels/apn/tree/v5.5.0"
+                "source": "https://github.com/laravel-notification-channels/apn/tree/v6.5.0"
             },
-            "time": "2025-02-10T21:43:00+00:00"
+            "time": "2026-08-05T22:48:08+00:00"
         },
         {
             "name": "laravel-notification-channels/fcm",
@@ -8931,102 +8927,6 @@
                 "source": "https://github.com/paragonie/random_compat"
             },
             "time": "2020-10-15T08:29:30+00:00"
-        },
-        {
-            "name": "paragonie/sodium_compat",
-            "version": "v2.5.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/paragonie/sodium_compat.git",
-                "reference": "3246b36803c177847e677862fedeb7f937869adb"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/paragonie/sodium_compat/zipball/3246b36803c177847e677862fedeb7f937869adb",
-                "reference": "3246b36803c177847e677862fedeb7f937869adb",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.1",
-                "php-64bit": "*"
-            },
-            "require-dev": {
-                "infection/infection": "^0",
-                "nikic/php-fuzzer": "^0",
-                "phpunit/phpunit": "^7|^8|^9|^10|^11",
-                "vimeo/psalm": "^4|^5|^6"
-            },
-            "suggest": {
-                "ext-sodium": "Better performance, password hashing (Argon2i), secure memory management (memzero), and better security."
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "2.0.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "autoload.php"
-                ],
-                "psr-4": {
-                    "ParagonIE\\Sodium\\": "namespaced/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "ISC"
-            ],
-            "authors": [
-                {
-                    "name": "Paragon Initiative Enterprises",
-                    "email": "security@paragonie.com"
-                },
-                {
-                    "name": "Frank Denis",
-                    "email": "jedisct1@pureftpd.org"
-                }
-            ],
-            "description": "Pure PHP implementation of libsodium; uses the PHP extension if it exists",
-            "keywords": [
-                "Authentication",
-                "BLAKE2b",
-                "ChaCha20",
-                "ChaCha20-Poly1305",
-                "Chapoly",
-                "Curve25519",
-                "Ed25519",
-                "EdDSA",
-                "Edwards-curve Digital Signature Algorithm",
-                "Elliptic Curve Diffie-Hellman",
-                "Poly1305",
-                "Pure-PHP cryptography",
-                "RFC 7748",
-                "RFC 8032",
-                "Salpoly",
-                "Salsa20",
-                "X25519",
-                "XChaCha20-Poly1305",
-                "XSalsa20-Poly1305",
-                "Xchacha20",
-                "Xsalsa20",
-                "aead",
-                "cryptography",
-                "ecdh",
-                "elliptic curve",
-                "elliptic curve cryptography",
-                "encryption",
-                "libsodium",
-                "php",
-                "public-key cryptography",
-                "secret-key cryptography",
-                "side-channel resistant"
-            ],
-            "support": {
-                "issues": "https://github.com/paragonie/sodium_compat/issues",
-                "source": "https://github.com/paragonie/sodium_compat/tree/v2.5.2"
-            },
-            "time": "2026-08-18T23:46:48+00:00"
         },
         {
             "name": "php-http/discovery",
@@ -13349,189 +13249,6 @@
             "time": "2026-11-02T10:56:49+00:00"
         },
         {
-            "name": "symfony/http-client",
-            "version": "v7.4.23",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/http-client.git",
-                "reference": "ed012bfca0f7b45d97016efcdf9b0639c52a1722"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client/zipball/ed012bfca0f7b45d97016efcdf9b0639c52a1722",
-                "reference": "ed012bfca0f7b45d97016efcdf9b0639c52a1722",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.2",
-                "psr/log": "^1|^2|^3",
-                "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/http-client-contracts": "~3.4.4|^3.5.2",
-                "symfony/polyfill-php83": "^1.29",
-                "symfony/service-contracts": "^2.5|^3"
-            },
-            "conflict": {
-                "amphp/amp": "<2.5",
-                "amphp/socket": "<1.1",
-                "php-http/discovery": "<1.15",
-                "symfony/http-foundation": "<6.4"
-            },
-            "provide": {
-                "php-http/async-client-implementation": "*",
-                "php-http/client-implementation": "*",
-                "psr/http-client-implementation": "1.0",
-                "symfony/http-client-implementation": "3.0"
-            },
-            "require-dev": {
-                "amphp/http-client": "^4.2.1|^5.0",
-                "amphp/http-tunnel": "^1.0|^2.0",
-                "guzzlehttp/promises": "^1.4|^2.0",
-                "nyholm/psr7": "^1.0",
-                "php-http/httplug": "^1.0|^2.0",
-                "psr/http-client": "^1.0",
-                "symfony/amphp-http-client-meta": "^1.0|^2.0",
-                "symfony/cache": "^6.4|^7.0|^8.0",
-                "symfony/dependency-injection": "^6.4|^7.0|^8.0",
-                "symfony/http-kernel": "^6.4|^7.0|^8.0",
-                "symfony/messenger": "^6.4|^7.0|^8.0",
-                "symfony/process": "^6.4|^7.0|^8.0",
-                "symfony/rate-limiter": "^6.4|^7.0|^8.0",
-                "symfony/stopwatch": "^6.4|^7.0|^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\HttpClient\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Nicolas Grekas",
-                    "email": "p@tchwork.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Provides powerful methods to fetch HTTP resources synchronously or asynchronously",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "http"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/http-client/tree/v7.4.23"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-11-04T08:27:22+00:00"
-        },
-        {
-            "name": "symfony/http-client-contracts",
-            "version": "v3.8.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/http-client-contracts.git",
-                "reference": "f9f94260f787446c6fd430b2ae1969fe41ae1ba8"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client-contracts/zipball/f9f94260f787446c6fd430b2ae1969fe41ae1ba8",
-                "reference": "f9f94260f787446c6fd430b2ae1969fe41ae1ba8",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1"
-            },
-            "type": "library",
-            "extra": {
-                "thanks": {
-                    "url": "https://github.com/symfony/contracts",
-                    "name": "symfony/contracts"
-                },
-                "branch-alias": {
-                    "dev-main": "3.8-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Contracts\\HttpClient\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Test/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Nicolas Grekas",
-                    "email": "p@tchwork.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Generic abstractions related to HTTP clients",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "abstractions",
-                "contracts",
-                "decoupling",
-                "interfaces",
-                "interoperability",
-                "standards"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/http-client-contracts/tree/v3.8.1"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-10-04T15:04:25+00:00"
-        },
-        {
             "name": "symfony/http-foundation",
             "version": "v7.4.23",
             "source": {
@@ -16670,33 +16387,26 @@
         },
         {
             "name": "web-token/jwt-library",
-            "version": "3.4.13",
+            "version": "4.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-token/jwt-library.git",
-                "reference": "fecebca3c2ef78188fada955f3b67da52f0012fc"
+                "reference": "f04599474d46d782106b9656f3d4a89aa8868794"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/fecebca3c2ef78188fada955f3b67da52f0012fc",
-                "reference": "fecebca3c2ef78188fada955f3b67da52f0012fc",
+                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/f04599474d46d782106b9656f3d4a89aa8868794",
+                "reference": "f04599474d46d782106b9656f3d4a89aa8868794",
                 "shasum": ""
             },
             "require": {
-                "brick/math": "^0.9|^0.10|^0.11|^0.12",
-                "ext-json": "*",
-                "ext-mbstring": "*",
-                "paragonie/constant_time_encoding": "^2.6|^3.0",
-                "paragonie/sodium_compat": "^1.20|^2.0",
-                "php": ">=8.1",
-                "psr/cache": "^2.0|^3.0",
+                "brick/math": "^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
+                "php": ">=8.2",
                 "psr/clock": "^1.0",
-                "psr/http-client": "^1.0",
-                "psr/http-factory": "^1.0",
                 "spomky-labs/pki-framework": "^1.2.1",
-                "symfony/console": "^5.4|^6.0|^7.0",
-                "symfony/http-client": "^5.4|^6.0|^7.0",
-                "symfony/polyfill-mbstring": "^1.12"
+                "symfony/deprecation-contracts": "^2.5|^3.0",
+                "web-token/jwt-rsa15": "^4.3",
+                "web-token/jwt-unsecured": "^4.3"
             },
             "conflict": {
                 "spomky-labs/jose": "*"
@@ -16707,7 +16417,8 @@
                 "ext-openssl": "For key management (creation, optimization, etc.) and some algorithms (AES, RSA, ECDSA, etc.)",
                 "ext-sodium": "Sodium is required for OKP key creation, EdDSA signature algorithm and ECDH-ES key encryption with OKP keys",
                 "paragonie/sodium_compat": "Sodium is required for OKP key creation, EdDSA signature algorithm and ECDH-ES key encryption with OKP keys",
-                "spomky-labs/aes-key-wrap": "For all Key Wrapping algorithms (A128KW, A192KW, A256KW, A128GCMKW, A192GCMKW, A256GCMKW, PBES2-HS256+A128KW, PBES2-HS384+A192KW, PBES2-HS512+A256KW...)",
+                "spomky-labs/aes-key-wrap": "For all Key Wrapping algorithms (AxxxKW, AxxxGCMKW, PBES2-HSxxx+AyyyKW...)",
+                "symfony/console": "Needed to use console commands",
                 "symfony/http-client": "To enable JKU/X5U support."
             },
             "type": "library",
@@ -16751,7 +16462,7 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/web-token/jwt-library/tree/3.4.13"
+                "source": "https://github.com/web-token/jwt-library/tree/4.3.1"
             },
             "funding": [
                 {
@@ -16763,7 +16474,133 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-11-08T10:34:16+00:00"
+            "time": "2026-12-04T08:34:22+00:00"
+        },
+        {
+            "name": "web-token/jwt-rsa15",
+            "version": "4.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/web-token/jwt-rsa15.git",
+                "reference": "a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/web-token/jwt-rsa15/zipball/a5b6ab912f9d9d775a09612e504a9d97c98bb644",
+                "reference": "a5b6ab912f9d9d775a09612e504a9d97c98bb644",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "web-token/jwt-library": "^4.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Jose\\Rsa15\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
+                    "homepage": "https://github.com/web-token/jwt-framework/contributors"
+                }
+            ],
+            "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
+            "homepage": "https://github.com/web-token",
+            "keywords": [
+                "JOSE",
+                "JWE",
+                "JWK",
+                "JWKSet",
+                "JWS",
+                "Jot",
+                "RFC7515",
+                "RFC7516",
+                "RFC7517",
+                "RFC7518",
+                "RFC7519",
+                "RFC7520",
+                "bundle",
+                "jwa",
+                "jwt",
+                "symfony"
+            ],
+            "support": {
+                "source": "https://github.com/web-token/jwt-rsa15/tree/4.3.1"
+            },
+            "time": "2026-08-29T19:33:34+00:00"
+        },
+        {
+            "name": "web-token/jwt-unsecured",
+            "version": "4.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/web-token/jwt-unsecured.git",
+                "reference": "0e092afc284993f80d57f7645385c212bb04f929"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/web-token/jwt-unsecured/zipball/0e092afc284993f80d57f7645385c212bb04f929",
+                "reference": "0e092afc284993f80d57f7645385c212bb04f929",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "web-token/jwt-library": "^4.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Jose\\Unsecured\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
+                    "homepage": "https://github.com/web-token/jwt-framework/contributors"
+                }
+            ],
+            "description": "Unsecured JWS (the \"none\" algorithm) for the JWT Framework.",
+            "homepage": "https://github.com/web-token",
+            "keywords": [
+                "JOSE",
+                "JWE",
+                "JWK",
+                "JWKSet",
+                "JWS",
+                "Jot",
+                "RFC7515",
+                "RFC7516",
+                "RFC7517",
+                "RFC7518",
+                "RFC7519",
+                "RFC7520",
+                "bundle",
+                "jwa",
+                "jwt",
+                "symfony"
+            ],
+            "support": {
+                "source": "https://github.com/web-token/jwt-unsecured/tree/4.3.1"
+            },
+            "time": "2026-11-08T12:30:03+00:00"
         },
         {
             "name": "webit/eval-math",
