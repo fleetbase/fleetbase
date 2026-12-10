@@ -47,11 +47,11 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/registry-bridge-engine':
-        specifier: ^0.4.4
-        version: 0.4.4(bffd95f1ee8fa5c6dc085f568b2e0221)
-      '@fleetbase/storefront-engine':
         specifier: ^0.5.0
         version: 0.5.0(bffd95f1ee8fa5c6dc085f568b2e0221)
+      '@fleetbase/storefront-engine':
+        specifier: ^0.5.1
+        version: 0.5.1(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/valhalla-engine':
         specifier: ^0.1.0
         version: 0.1.0(bffd95f1ee8fa5c6dc085f568b2e0221)
@@ -1612,14 +1612,14 @@ packages:
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/registry-bridge-engine@0.4.4':
-    resolution: {integrity: sha512-1yEs/x2TSI++Rj48Mzba5M/X4D8dMhRAdb/VzRjTin/gj7JHQR74e6FZEtSSEjcntZpsE22mOR0mBqd0pOW+Ig==}
+  '@fleetbase/registry-bridge-engine@0.5.0':
+    resolution: {integrity: sha512-X1w2xloPWSdkw4Y6Iql0A1cdlQuzQMNjvgT0GXxOMXf/GBc4/OuB63FecBIdY6G7BNRmw7W//9T6gvfJkhpUcw==}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/storefront-engine@0.5.0':
-    resolution: {integrity: sha512-sT2SnLJlLuH/EIV2u9ISmVABf9NnMvPlocu03P7ad0SrNKJUqAtIkF8BBF75K41iHMpV/ayRlb9v6bbeI+GtdQ==}
+  '@fleetbase/storefront-engine@0.5.1':
+    resolution: {integrity: sha512-jFn7A02qo7LH4yBz/KkkBZG+oQTY5nVL2WqXuE3uc+ySSPiQJ/XmZ9kzXGTY0fgqoYIYA0LSILOTOCrHV+RadA==}
     engines: {node: '>= 18'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -11452,7 +11452,7 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/registry-bridge-engine@0.4.4(bffd95f1ee8fa5c6dc085f568b2e0221)':
+  '@fleetbase/registry-bridge-engine@0.5.0(bffd95f1ee8fa5c6dc085f568b2e0221)':
     dependencies:
       '@babel/core': 7.29.7
       '@fleetbase/ember-core': 0.4.3(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
@@ -11494,7 +11494,7 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/storefront-engine@0.5.0(bffd95f1ee8fa5c6dc085f568b2e0221)':
+  '@fleetbase/storefront-engine@0.5.1(bffd95f1ee8fa5c6dc085f568b2e0221)':
     dependencies:
       '@babel/core': 7.29.7
       '@fleetbase/ember-core': 0.4.3(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
