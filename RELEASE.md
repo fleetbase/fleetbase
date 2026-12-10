@@ -10,12 +10,14 @@
 - **The API image runs PHP 8.4.** `fleetbase/fleetbase-api` is built on `dunglas/frankenphp:1.13.2-php8.4-bookworm` (PHP 8.4.27). PHP 8.4 is what the APNs packages without security advisories require, and the API now installs them: `laravel-notification-channels/apn` 6.5.0, `edamov/pushok` 0.19.1 and `web-token/jwt-library` 4.3.1, in place of 5.5.0, 0.18.1 and 3.4.13. (core-api 2.0.7, storefront 0.5.1)
 - **The Docker install gives the queue and the scheduler their settings.** `scripts/docker-install.sh` now passes the database, app key, mail and storage settings to the `queue` and `scheduler` services too, so jobs and scheduled tasks use the same configuration as the API.
 - **A deploy no longer fails when the registry cannot be reached.** `api/deploy.sh` carries on when the Extensions Registry does not answer.
-- **Onboarding accepts a claim token from the setup link.** An instance set up with `--claim-token` creates its first organization only from `/onboard?claim=<token>`; the console sends the token with the onboarding request.
+- **Saving a driver from the console no longer fails with `Column 'rating_count' cannot be null`.** The console sent a driver's rating figures back empty on every save and the API wrote them. They are worked out from customers' ratings, so creating or updating a driver now leaves them alone. (fleetops 0.7.5, fleetops-data 0.2.6)
 - **`fleetbase:user-delete` handles rows that reference the rows it deletes**, such as chat history, instead of failing and rolling back. (core-api 2.0.7)
 
 ---
 ## Component Versions
 - `core-api`: `2.0.7`
+- `fleetops`: `0.7.5`
+- `fleetops-data`: `0.2.6`
 - `registry-bridge`: `0.5.0`
 - `storefront`: `0.5.1`
 - Self-registration needs the Registry Service `v2.2.0` or later
