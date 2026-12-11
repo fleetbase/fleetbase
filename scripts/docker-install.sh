@@ -666,6 +666,26 @@ docker compose up -d
 success "Deployment complete"
 
 ###############################################################################
+# STEP 13b — First account
+###############################################################################
+# Created now, so the sign-up page isn't left open to whoever opens the console first.
+ADMIN_CREATED=false
+if ! $NON_INTERACTIVE; then
+  section "First Account"
+  read -rp "Create the first account now? Otherwise the first person to open the console signs up. (Y/n): " ADMIN_YN
+  if [[ ! "$(lower "${ADMIN_YN:-y}")" =~ ^n ]]; then
+    ADMIN_ARGS=()
+    $CONFIG_MAIL && ADMIN_ARGS+=(--notify)
+    if bash "$PROJECT_ROOT/deploy/production/create-admin.sh" ${ADMIN_ARGS[@]+"${ADMIN_ARGS[@]}"}; then
+      ADMIN_CREATED=true
+      success "First account created"
+    else
+      warn "No first account was created. Create it on the console's sign-up page."
+    fi
+  fi
+fi
+
+###############################################################################
 # STEP 14 — Post-install summary
 ###############################################################################
 CONFIGURED_ITEMS=()
@@ -711,8 +731,12 @@ fi
 echo
 echo "  🔐  Next Steps"
 echo "      1. Open the Console URL in your browser."
-echo "      2. Complete the onboarding wizard to create your"
-echo "         initial organization and administrator account."
+if $ADMIN_CREATED; then
+  echo "      2. Sign in with the first account you just created."
+else
+  echo "      2. Complete the onboarding wizard to create your"
+  echo "         initial organization and administrator account."
+fi
 if [[ ${#SKIPPED_ITEMS[@]} -gt 0 ]]; then
   echo "      3. To configure skipped options, edit"
   echo "         docker-compose.override.yml and run:"
