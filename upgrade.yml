@@ -5,6 +5,8 @@
 #   risk: safe | review | action
 #   stop: true means every upgrade must land on this release on its way through
 #   steps: things to know or do. kind: before-upgrade | after-upgrade, ack: read | setting
+#   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
+#   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
 version: v0.9.6
 min_from: v0.9.5
