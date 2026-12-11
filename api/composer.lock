@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d6fe0a7b215eaefceaa46a4a7eaf35ae",
+    "content-hash": "06b8f1cb5f24d090f6e0c186e82b24f0",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2123,16 +2123,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.7",
+            "version": "2.0.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "fcbf81bc8e42556b8d842359df00c8c51c976bb9"
+                "reference": "7e06d9c47c8ea7fc0a12c7858be93df46d2dcc04"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/fcbf81bc8e42556b8d842359df00c8c51c976bb9",
-                "reference": "fcbf81bc8e42556b8d842359df00c8c51c976bb9",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/7e06d9c47c8ea7fc0a12c7858be93df46d2dcc04",
+                "reference": "7e06d9c47c8ea7fc0a12c7858be93df46d2dcc04",
                 "shasum": ""
             },
             "require": {
@@ -2232,9 +2232,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.7"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.0.8"
             },
-            "time": "2026-12-08T14:14:00+00:00"
+            "time": "2026-12-11T10:33:14+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2531,21 +2531,21 @@
         },
         {
             "name": "fleetbase/ledger-api",
-            "version": "0.1.1",
+            "version": "0.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/ledger.git",
-                "reference": "159c6df8bcdf06ddf332cb6baac4538706894d7a"
+                "reference": "a2621691315e45a962f794b2939fea5ef6900d65"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/ledger/zipball/159c6df8bcdf06ddf332cb6baac4538706894d7a",
-                "reference": "159c6df8bcdf06ddf332cb6baac4538706894d7a",
+                "url": "https://api.github.com/repos/fleetbase/ledger/zipball/a2621691315e45a962f794b2939fea5ef6900d65",
+                "reference": "a2621691315e45a962f794b2939fea5ef6900d65",
                 "shasum": ""
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.0",
+                "fleetbase/fleetops-api": "^0.7.5",
                 "guzzlehttp/guzzle": "^7.0",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
@@ -2603,9 +2603,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/ledger/issues",
-                "source": "https://github.com/fleetbase/ledger/tree/v0.1.1"
+                "source": "https://github.com/fleetbase/ledger/tree/v0.1.2"
             },
-            "time": "2026-12-02T14:27:34+00:00"
+            "time": "2026-12-11T10:33:18+00:00"
         },
         {
             "name": "fleetbase/registry-bridge",
