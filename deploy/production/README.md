@@ -22,18 +22,25 @@ Fleetbase on one server, over HTTPS, with pinned images and nothing public excep
 
 ```bash
 ./init.sh --domain fleet.example.com --version v0.9.6
-docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d
+docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d   # builds the console the first time
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env exec -T application ./deploy.sh
 ./verify.sh /opt/fleetbase
 ```
 
 Then open the console and create your organization.
 
+The first `up` builds the console for your addresses, which takes about 5 to 10 minutes and around 3 GB of memory. The console reads its API address when it's built, not when it runs, so after changing `API_DOMAIN` or `HTTPS_PORT` rebuild it:
+
+```bash
+docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env build console
+docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d console
+```
+
 ## What goes where
 
 ```
 /opt/fleetbase/
-  config/    stack.env and the console's config. No secrets
+  config/    stack.env. No secrets
   secrets/   app key and passwords. Readable only by root
   data/      mysql, valkey, storage (uploaded files) and caddy (certificates)
   certs/     fullchain.pem and privkey.pem, for --tls own

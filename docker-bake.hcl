@@ -18,7 +18,7 @@ group "default" {
 }
 
 group "release" {
-  targets = ["fleetbase-console", "fleetbase-api", "fleetbase-socket"]
+  targets = ["fleetbase-console", "fleetbase-console-builder", "fleetbase-api", "fleetbase-socket"]
 }
 
 target "app" {
@@ -79,6 +79,20 @@ target "fleetbase-console" {
 
   tags = notequal("", REGISTRY) ? formatlist(
     "${REGISTRY}/fleetbase-console:%s",
+    compact(["latest", VERSION])
+  ) : []
+}
+
+// The console's source with its dependencies installed: the production stack builds the console from
+// it on each server, because a production console takes its API address at build time.
+target "fleetbase-console-builder" {
+  context    = "./console"
+  dockerfile = "Dockerfile"
+  target     = "builder"
+  platforms  = ["linux/amd64"]
+
+  tags = notequal("", REGISTRY) ? formatlist(
+    "${REGISTRY}/fleetbase-console-builder:%s",
     compact(["latest", VERSION])
   ) : []
 }
