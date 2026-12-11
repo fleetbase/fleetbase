@@ -24,10 +24,13 @@ Fleetbase on one server, over HTTPS, with pinned images and nothing public excep
 ./init.sh --domain fleet.example.com --version v0.9.5
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d   # builds the console the first time
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env exec -T application ./deploy.sh
+./create-admin.sh -f compose.yml --env-file /opt/fleetbase/config/stack.env
 ./verify.sh /opt/fleetbase
 ```
 
-Then open the console and create your organization.
+`create-admin.sh` asks for your name, email, organization and a password, and creates the first account. Then open the console and sign in. Add `--notify` as its first argument once email works: you get a sign-in link, and you can leave the password empty to get a link to set one instead.
+
+If you skip `create-admin.sh`, the first person to open the console signs up and becomes the administrator, so do that straight away.
 
 The first `up` builds the console for your addresses, which takes about 5 to 10 minutes and around 3 GB of memory. The console reads its API address when it's built, not when it runs, so after changing `API_DOMAIN` or `HTTPS_PORT` rebuild it:
 
