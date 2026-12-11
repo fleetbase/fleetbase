@@ -97,9 +97,13 @@ jobs:
             --home "$STACK_HOME" \
             --tls internal
 
-      # Until a release has published the builder image, build it from this checkout.
+      # Until a release has published the builder image, build it from this checkout. Both this step and the
+      # console build use Docker's own builder: the Buildx container builder can't see images in the local
+      # store, so the console build would look for the builder on Docker Hub, as it does on a fresh server.
       - name: Get the console builder image
         if: steps.auth.outputs.available == 'true'
+        env:
+          BUILDX_BUILDER: default
         run: |
           docker pull --quiet "$FLEETBASE_CONSOLE_BUILDER_IMAGE" \
             || docker build --file console/Dockerfile --target builder --tag "$FLEETBASE_CONSOLE_BUILDER_IMAGE" console
@@ -107,6 +111,8 @@ jobs:
       - name: Build the console for this stack's addresses
         if: steps.auth.outputs.available == 'true'
         working-directory: deploy/production
+        env:
+          BUILDX_BUILDER: default
         run: docker compose -f compose.yml --env-file "$STACK_HOME/config/stack.env" build console
 
       - name: Start the stack
