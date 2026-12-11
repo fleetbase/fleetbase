@@ -2,9 +2,9 @@
 """Checks upgrade.yml, and builds the signed release manifest from it.
 
   release-manifest.py check upgrade.yml
-  release-manifest.py build upgrade.yml VERSION API CONSOLE SOCKET STACK_URL STACK_SHA256 > manifest.yml
+  release-manifest.py build upgrade.yml VERSION API CONSOLE CONSOLE_BUILDER SOCKET STACK_URL STACK_SHA256 > manifest.yml
 
-API, CONSOLE and SOCKET are image references pinned by digest. Signing happens separately, over the
+API, CONSOLE, CONSOLE_BUILDER and SOCKET are image references pinned by digest. Signing happens separately, over the
 exact bytes this prints. The engine's own check is gantry's internal/manifest: keep the two in step.
 """
 import re
@@ -84,8 +84,18 @@ def unreviewed(version):
     }
 
 
-def build(path, version, api, console, socket, stack_url, stack_sha):
-    for name, ref in (("api", api), ("console", console), ("socket", socket)):
+# The first engine that builds the console on the server from images.console_builder. An older engine
+# can't read a manifest with that field, so every release that has it asks for at least this one.
+CONSOLE_BUILD_ENGINE = (1, 1, 0)
+
+
+def at_least(engine, floor):
+    have = tuple(int(n) for n in str(engine).split("."))
+    return engine if have >= floor else ".".join(str(n) for n in floor)
+
+
+def build(path, version, api, console, console_builder, socket, stack_url, stack_sha):
+    for name, ref in (("api", api), ("console", console), ("console_builder", console_builder), ("socket", socket)):
         if not PINNED.match(ref):
             sys.exit(f"{name} image must be pinned by digest: {ref}")
     if not stack_url.startswith("https://"):
@@ -105,7 +115,8 @@ def build(path, version, api, console, socket, stack_url, stack_sha):
         sys.exit("upgrade.yml:\n  " + "\n  ".join(found))
     # The engine requires this field, so an empty list stays explicit rather than absent.
     doc.setdefault("steps", [])
-    doc["images"] = {"api": api, "console": console, "socket": socket}
+    doc["engine_min"] = at_least(doc["engine_min"], CONSOLE_BUILD_ENGINE)
+    doc["images"] = {"api": api, "console": console, "console_builder": console_builder, "socket": socket}
     doc["stack"] = {"url": stack_url, "sha256": stack_sha}
     yaml.safe_dump(doc, sys.stdout, sort_keys=False)
 
@@ -117,7 +128,7 @@ def main():
         if found:
             sys.exit("upgrade.yml:\n  " + "\n  ".join(found))
         print("upgrade.yml is good")
-    elif len(sys.argv) == 9 and sys.argv[1] == "build":
+    elif len(sys.argv) == 10 and sys.argv[1] == "build":
         build(*sys.argv[2:])
     else:
         sys.exit(__doc__)

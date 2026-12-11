@@ -55,12 +55,20 @@ services:
       - console
       - socket
 
+  # Built on this server, because the console takes its API address at build time. `up` builds it
+  # the first time; after changing API_DOMAIN or HTTPS_PORT, run `build console` and `up -d console`.
   console:
-    image: ${FLEETBASE_CONSOLE_IMAGE:-fleetbase/fleetbase-console:${FLEETBASE_VERSION}}
+    image: fleetbase-local/console:${FLEETBASE_VERSION}
+    build:
+      context: ./console
+      args:
+        CONSOLE_BUILDER: ${FLEETBASE_CONSOLE_BUILDER_IMAGE:-fleetbase/fleetbase-console-builder:${FLEETBASE_VERSION}}
+        CONSOLE_IMAGE: ${FLEETBASE_CONSOLE_IMAGE:-fleetbase/fleetbase-console:${FLEETBASE_VERSION}}
+        API_HOST: https://${API_DOMAIN}:${HTTPS_PORT:-443}
+        SOCKETCLUSTER_HOST: ${API_DOMAIN}
+        SOCKETCLUSTER_PORT: ${HTTPS_PORT:-443}
     restart: unless-stopped
     logging: *logging
-    volumes:
-      - ${FLEETBASE_HOME}/config/fleetbase.config.json:/usr/share/nginx/html/fleetbase.config.json:ro
 
   application:
     <<: *api

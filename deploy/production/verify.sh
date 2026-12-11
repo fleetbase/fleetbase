@@ -43,9 +43,11 @@ page="$(request "$CONSOLE_DOMAIN" /)"
 echo "$page" | grep -qi '<html' || fail "Console serves its page"
 pass "Console serves its page"
 
-config="$(request "$CONSOLE_DOMAIN" /fleetbase.config.json)"
-echo "$config" | grep -q "$API_DOMAIN" || fail "Console config points at the API (got: $config)"
-pass "Console config points at the API"
+# The API address is built into the console's own script, so that's what has to name it.
+bundle="$(echo "$page" | grep -o '/assets/@fleetbase/console-[0-9a-f]*\.js' | head -1)"
+[[ -n "$bundle" ]] || fail "Console page loads its script"
+request "$CONSOLE_DOMAIN" "$bundle" | grep -q "https://$API_DOMAIN" || fail "Console was built for https://$API_DOMAIN"
+pass "Console was built for the API address"
 
 migrations="$(compose exec -T application php artisan migrate:status 2>&1)"
 echo "$migrations" | grep -qi 'pending' && fail "No pending migrations"

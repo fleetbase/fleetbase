@@ -2,8 +2,9 @@ name: Production Stack Smoke Test
 
 # Proves deploy/production works from a fresh server folder: every service up, HTTPS through the
 # proxy, a real job through the queue, the scheduler reaching the database, a socket connection
-# and the maintenance page. Builds the API and socket from this checkout. The console comes from
-# the last published image, because building it takes far longer and only its config is under test.
+# and the maintenance page. Builds the API and socket from this checkout. The console is built by the
+# stack itself, as on a server, from the last published builder image: it's the stack's console build
+# and the address baked into it that are under test here, not the console's source.
 
 on:
   push:
@@ -16,6 +17,7 @@ on:
       - 'api/**'
       - 'docker/**'
       - 'socket/**'
+      - 'console/Dockerfile'
       - '.github/workflows/stack-smoke.yml'
   pull_request:
     branches: [main, 'release/v*']
@@ -24,6 +26,7 @@ on:
       - 'api/**'
       - 'docker/**'
       - 'socket/**'
+      - 'console/Dockerfile'
       - '.github/workflows/stack-smoke.yml'
   workflow_dispatch:
 
@@ -45,6 +48,7 @@ jobs:
       FLEETBASE_API_IMAGE: stack-smoke/fleetbase-api:ci
       FLEETBASE_SOCKET_IMAGE: stack-smoke/fleetbase-socket:ci
       FLEETBASE_CONSOLE_IMAGE: fleetbase/fleetbase-console:latest
+      FLEETBASE_CONSOLE_BUILDER_IMAGE: fleetbase/fleetbase-console-builder:latest
       STACK_HOME: ${{ github.workspace }}/.stack
 
     steps:
@@ -92,6 +96,18 @@ jobs:
             --version ci \
             --home "$STACK_HOME" \
             --tls internal
+
+      # Until a release has published the builder image, build it from this checkout.
+      - name: Get the console builder image
+        if: steps.auth.outputs.available == 'true'
+        run: |
+          docker pull --quiet "$FLEETBASE_CONSOLE_BUILDER_IMAGE" \
+            || docker build --file console/Dockerfile --target builder --tag "$FLEETBASE_CONSOLE_BUILDER_IMAGE" console
+
+      - name: Build the console for this stack's addresses
+        if: steps.auth.outputs.available == 'true'
+        working-directory: deploy/production
+        run: docker compose -f compose.yml --env-file "$STACK_HOME/config/stack.env" build console
 
       - name: Start the stack
         if: steps.auth.outputs.available == 'true'

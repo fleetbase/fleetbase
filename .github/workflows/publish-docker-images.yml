@@ -42,12 +42,13 @@ jobs:
                   username: ${{ secrets.DOCKER_HUB_USERNAME }}
                   password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
-            - name: Build and Push Console, API & Socket Images
+            - name: Build and Push Console, Console Builder, API & Socket Images
               uses: docker/bake-action@v2
               with:
                   push: true
                   targets: |
                       fleetbase-console
+                      fleetbase-console-builder
                       fleetbase-api
                       fleetbase-socket
                   files: |
@@ -107,7 +108,7 @@ jobs:
                   tar --sort=name --mtime='2020-01-01 00:00Z' --owner=0 --group=0 --numeric-owner \
                     -C deploy/production -cf - . | gzip -n > fleetbase-stack.tar.gz
                   python3 scripts/release-manifest.py build upgrade.yml "$TAG" \
-                    "$(pin fleetbase-api)" "$(pin fleetbase-console)" "$(pin fleetbase-socket)" \
+                    "$(pin fleetbase-api)" "$(pin fleetbase-console)" "$(pin fleetbase-console-builder)" "$(pin fleetbase-socket)" \
                     "https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/fleetbase-stack.tar.gz" \
                     "$(sha256sum fleetbase-stack.tar.gz | cut -d' ' -f1)" > manifest.yml
                   umask 077
