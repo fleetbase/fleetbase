@@ -21,19 +21,29 @@ Fleetbase on one server, over HTTPS, with pinned images and nothing public excep
 ## Run it
 
 ```bash
-./init.sh --domain fleet.example.com --version v0.9.5
-docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d
+./init.sh --domain fleet.example.com --version v0.9.6
+docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d   # builds the console the first time
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env exec -T application ./deploy.sh
+./create-admin.sh -f compose.yml --env-file /opt/fleetbase/config/stack.env
 ./verify.sh /opt/fleetbase
 ```
 
-Then open the console and create your organization.
+`create-admin.sh` asks for your name, email, organization and a password, and creates the first account. Then open the console and sign in. Add `--notify` as its first argument once email works: you get a sign-in link, and you can leave the password empty to get a link to set one instead.
+
+If you skip `create-admin.sh`, the first person to open the console signs up and becomes the administrator, so do that straight away.
+
+The first `up` builds the console for your addresses, which takes about 5 to 10 minutes and around 3 GB of memory. The console reads its API address when it's built, not when it runs, so after changing `API_DOMAIN` or `HTTPS_PORT` rebuild it:
+
+```bash
+docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env build console
+docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d console
+```
 
 ## What goes where
 
 ```
 /opt/fleetbase/
-  config/    stack.env and the console's config. No secrets
+  config/    stack.env. No secrets
   secrets/   app key and passwords. Readable only by root
   data/      mysql, valkey, storage (uploaded files) and caddy (certificates)
   certs/     fullchain.pem and privkey.pem, for --tls own

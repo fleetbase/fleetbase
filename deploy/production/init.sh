@@ -3,7 +3,7 @@
 # config. Safe to run again: existing secrets are kept, because changing the app key would make
 # encrypted data unreadable.
 #
-#   ./init.sh --domain fleet.example.com --version v0.9.5
+#   ./init.sh --domain fleet.example.com --version v0.9.6
 #
 # Options:
 #   --domain NAME        console address (required)
@@ -117,17 +117,6 @@ SOCKETCLUSTER_OPTIONS={"origins":"$DOMAIN:*,$API_DOMAIN:*"}
 ENV
 
 umask 022
-cat > "$HOME_DIR/config/fleetbase.config.json" <<JSON
-{
-  "API_HOST": "$API_URL",
-  "API_SECURE": true,
-  "SOCKETCLUSTER_HOST": "$API_DOMAIN",
-  "SOCKETCLUSTER_PORT": "$HTTPS_PORT",
-  "SOCKETCLUSTER_PATH": "/socketcluster/",
-  "SOCKETCLUSTER_SECURE": true
-}
-JSON
-
 cat > "$HOME_DIR/config/stack.env" <<ENV
 FLEETBASE_HOME=$HOME_DIR
 FLEETBASE_VERSION=$VERSION
