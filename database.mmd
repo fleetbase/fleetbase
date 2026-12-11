@@ -1452,6 +1452,171 @@ erDiagram
     TIMESTAMP updated_at
   }
 
+  fleetbase_ledger_accounting_connections {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid UK
+    VARCHAR provider UK
+    VARCHAR status
+    CHAR credential_uuid
+    VARCHAR external_id
+    VARCHAR external_name
+    VARCHAR country
+    CHAR currency
+    JSON settings
+    JSON provider_options
+    JSON provider_state
+    JSON pending_tenants
+    CHAR connected_by_uuid
+    TIMESTAMP connected_at
+    TIMESTAMP last_synced_at
+    TIMESTAMP last_pulled_at
+    TIMESTAMP paused_until
+    TEXT last_error
+    TIMESTAMP last_error_at
+    TIMESTAMP last_notified_at
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_credentials {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    VARCHAR provider
+    VARCHAR kind
+    VARCHAR subject
+    TEXT access_token
+    TEXT refresh_token
+    TEXT secrets
+    TIMESTAMP expires_at
+    TIMESTAMP refresh_expires_at
+    TIMESTAMP refreshed_at
+    JSON scopes
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_links {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR connection_uuid UK
+    VARCHAR local_type UK
+    CHAR local_uuid UK
+    VARCHAR external_type
+    VARCHAR external_id
+    VARCHAR external_number
+    TEXT external_url
+    VARCHAR payload_hash
+    TIMESTAMP external_updated_at
+    VARCHAR origin
+    VARCHAR state
+    TEXT state_reason
+    JSON data
+    TIMESTAMP last_synced_at
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_mappings {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR connection_uuid UK
+    VARCHAR kind UK
+    VARCHAR local_key UK
+    VARCHAR external_id
+    VARCHAR external_code
+    VARCHAR label
+    BIT is_default
+    JSON data
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_oauth_states {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR token_hash UK
+    CHAR company_uuid
+    CHAR user_uuid
+    VARCHAR provider
+    VARCHAR redirect_to
+    TIMESTAMP expires_at
+    TIMESTAMP consumed_at
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_reference {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR connection_uuid UK
+    VARCHAR kind UK
+    VARCHAR external_id UK
+    VARCHAR code
+    VARCHAR name
+    VARCHAR type
+    JSON data
+    BIT active
+    TIMESTAMP fetched_at
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_sync_jobs {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid
+    CHAR connection_uuid
+    VARCHAR action
+    VARCHAR local_type
+    CHAR local_uuid
+    VARCHAR state
+    INTUNSIGNED attempts
+    TIMESTAMP next_attempt_at
+    VARCHAR idempotency_key
+    VARCHAR error_class
+    VARCHAR error_code
+    TEXT error_message
+    VARCHAR triggered_by
+    CHAR triggered_by_uuid
+    TIMESTAMP started_at
+    TIMESTAMP finished_at
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_accounting_sync_logs {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR connection_uuid
+    CHAR sync_job_uuid
+    VARCHAR level
+    VARCHAR summary
+    INTUNSIGNED attempt
+    SMALLINTUNSIGNED provider_status
+    TEXT provider_body
+    VARCHAR correlation_id
+    INTUNSIGNED duration_ms
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
   fleetbase_ledger_accounts {
     INTUNSIGNED id PK, UK
     VARCHAR _key
