@@ -107,6 +107,15 @@ target "fleetbase-api" {
     "${REGISTRY}/fleetbase-api:%s",
     compact(["latest", VERSION])
   ) : []
+
+  // The same registry inputs as the "app" targets, so a release-style image can ship its extensions too.
+  // Their defaults match docker/Dockerfile's, so the published image is built as before.
+  args = {
+    REGISTRY_FETCH_ENGINES = "${REGISTRY_FETCH_ENGINES}"
+    REGISTRY_SERVICE_URL   = "${REGISTRY_SERVICE_URL}"
+  }
+
+  secret = notequal("", REGISTRY_TOKEN) ? ["id=registry_token,env=REGISTRY_TOKEN"] : []
 }
 
 target "fleetbase-socket" {

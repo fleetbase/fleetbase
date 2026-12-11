@@ -232,7 +232,7 @@ There are three ways to run Fleetbase:
 
 ### Quickstart
 
-You need Docker with Docker Compose v2, Git, Node.js 18 or newer, and at least 4 GB of RAM allocated to Docker. Then install the Fleetbase CLI and run the interactive installer:
+You need Docker with Docker Compose v2, Git, Node.js 20.10 or newer (for the Fleetbase CLI), and at least 4 GB of RAM allocated to Docker. Then install the Fleetbase CLI and run the interactive installer:
 
 ```bash
 npm install -g @fleetbase/cli

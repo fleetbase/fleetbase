@@ -579,6 +579,9 @@ export function enableModule(root, moduleName, options = {}) {
         moduleState.npm ??= {
             packageName: module.frontend,
             originalRange: originalNpmRange(consolePackage.dependencies[module.frontend], modulePackage),
+            // Nothing to restore: disabling removes the dependency again instead of writing a registry range
+            // for a package that may not be published.
+            addedByLinker: consolePackage.dependencies[module.frontend] === undefined,
         };
         consolePackage.dependencies[module.frontend] = linkPathForHost(module.dir);
         ensureWorkspaceEntry(workspace, workspacePath);
@@ -591,6 +594,7 @@ export function enableModule(root, moduleName, options = {}) {
             originalRange: apiComposer.require[module.backend] ?? packageVersionRange(readJson(path.join(module.dir, 'composer.json'), null)),
             originalRepository: null,
             project: project.dir,
+            addedByLinker: apiComposer.require[module.backend] === undefined,
         };
         apiComposer.require[module.backend] = moduleState.composer.originalRange;
         linkPathRepository(apiComposer, module.dir, project);
@@ -632,11 +636,19 @@ export function disableModule(root, moduleName) {
     const workspacePath = workspacePathForPackage(module.dir);
 
     if (module.frontend && consolePackage.dependencies?.[module.frontend]) {
-        consolePackage.dependencies[module.frontend] = moduleState.npm?.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'package.json'), null));
+        if (moduleState.npm?.addedByLinker) {
+            delete consolePackage.dependencies[module.frontend];
+        } else {
+            consolePackage.dependencies[module.frontend] = moduleState.npm?.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'package.json'), null));
+        }
     }
 
     if (module.backend && apiComposer.require?.[module.backend]) {
-        apiComposer.require[module.backend] = moduleState.composer?.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'composer.json'), null));
+        if (moduleState.composer?.addedByLinker) {
+            delete apiComposer.require[module.backend];
+        } else {
+            apiComposer.require[module.backend] = moduleState.composer?.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'composer.json'), null));
+        }
     }
 
     if (module.backend) {
@@ -668,6 +680,7 @@ export function enableSharedPackage(root, packageName, options = {}) {
         originalRange: originalNpmRange(consolePackage.dependencies?.[module.frontend], readJson(path.join(module.dir, 'package.json'), null)),
         originalOverride,
         workspacePath,
+        addedByLinker: consolePackage.dependencies?.[module.frontend] === undefined,
     };
 
     consolePackage.dependencies ??= {};
@@ -705,6 +718,7 @@ export function enableSharedBackendPackage(root, packageName) {
         originalRange: apiComposer.require?.[module.backend] ?? packageVersionRange(readJson(path.join(module.dir, 'composer.json'), null)),
         originalRepository: findPathRepository(apiComposer, module.dir, CORE_PROJECT),
         packageDir: path.basename(module.dir),
+        addedByLinker: apiComposer.require?.[module.backend] === undefined,
     };
 
     apiComposer.require ??= {};
@@ -734,7 +748,11 @@ export function disableSharedPackage(root, packageName) {
     const workspacePath = workspacePathForPackage(module.dir);
 
     if (consolePackage.dependencies?.[module.frontend]) {
-        consolePackage.dependencies[module.frontend] = sharedState.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'package.json'), null));
+        if (sharedState.addedByLinker) {
+            delete consolePackage.dependencies[module.frontend];
+        } else {
+            consolePackage.dependencies[module.frontend] = sharedState.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'package.json'), null));
+        }
     }
 
     if (workspace.overrides?.[module.frontend]) {
@@ -766,7 +784,11 @@ export function disableSharedBackendPackage(root, packageName) {
     const sharedState = state.shared[module.backend] ?? {};
 
     if (apiComposer.require?.[module.backend]) {
-        apiComposer.require[module.backend] = sharedState.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'composer.json'), null));
+        if (sharedState.addedByLinker) {
+            delete apiComposer.require[module.backend];
+        } else {
+            apiComposer.require[module.backend] = sharedState.originalRange ?? packageVersionRange(readJson(path.join(module.dir, 'composer.json'), null));
+        }
     }
 
     unlinkPathRepository(apiComposer, module.dir, CORE_PROJECT, sharedState.originalRepository);

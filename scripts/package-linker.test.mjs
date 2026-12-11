@@ -226,7 +226,7 @@ test('runCli can enable and disable multiple extensions in one command', () => {
     state = readJson(path.join(root, STATE_FILE));
 
     assert.equal(packageJson.dependencies['@fleetbase/fleetops-engine'], '^0.6.48');
-    assert.equal(packageJson.dependencies['@fleetbase/manifest-extension-engine'], '^1.0.0');
+    assert.equal(packageJson.dependencies['@fleetbase/manifest-extension-engine'], undefined, 'the console did not depend on it before');
     assert.equal(packageJson.dependencies['@fleetbase/ember-ui'], 'workspace:*');
     assert.equal(composerJson.repositories.some((repository) => repository.type === 'path' && repository.url === '../packages/fleetops'), false);
     assert.equal(composerJson.repositories.some((repository) => repository.type === 'path' && repository.url === '../packages/manifest-extension'), false);
@@ -325,7 +325,7 @@ test('resetLinks restores all extension and shared package links', () => {
         ['fleetops', 'manifest-extension', 'ember-core', 'ember-ui', 'fleetops-data', 'core-api']
     );
     assert.equal(packageJson.dependencies['@fleetbase/fleetops-engine'], '^0.6.48');
-    assert.equal(packageJson.dependencies['@fleetbase/manifest-extension-engine'], '^1.0.0');
+    assert.equal(packageJson.dependencies['@fleetbase/manifest-extension-engine'], undefined, 'the console did not depend on it before');
     assert.equal(packageJson.dependencies['@fleetbase/ember-core'], '^0.3.19');
     assert.equal(packageJson.dependencies['@fleetbase/ember-ui'], '^0.3.29');
     assert.equal(packageJson.dependencies['@fleetbase/fleetops-data'], '^0.1.32');
@@ -519,4 +519,46 @@ test('an extension core still requires (installed before the manifest) stays lin
 
     assert.ok(readJson(path.join(root, 'api', 'composer.json')).repositories.some((repository) => repository.url === '../packages/manifest-extension'));
     assert.equal(readJson(path.join(root, 'api', 'extensions', 'composer.json')).require['fleetbase/manifest-extension-api'], undefined);
+});
+
+test('disable and reset remove a dependency the linker added, rather than restoring a registry range', () => {
+    const root = createFixture();
+    const packageBefore = readJson(path.join(root, 'console', 'package.json'));
+    const composerBefore = readJson(path.join(root, 'api', 'composer.json'));
+
+    enableModule(root, 'manifest-extension');
+    assert.equal(readJson(path.join(root, 'console', 'package.json')).dependencies['@fleetbase/manifest-extension-engine'], 'link:../packages/manifest-extension');
+    assert.equal(readJson(path.join(root, 'api', 'composer.json')).require['fleetbase/manifest-extension-api'], '^1.0.0');
+
+    disableModule(root, 'manifest-extension');
+    assert.deepEqual(readJson(path.join(root, 'console', 'package.json')).dependencies, packageBefore.dependencies);
+    assert.deepEqual(readJson(path.join(root, 'api', 'composer.json')).require, composerBefore.require);
+
+    enableModule(root, 'manifest-extension');
+    enableModule(root, 'fleetops');
+    resetLinks(root);
+    const packageAfter = readJson(path.join(root, 'console', 'package.json'));
+    const composerAfter = readJson(path.join(root, 'api', 'composer.json'));
+    assert.equal(packageAfter.dependencies['@fleetbase/manifest-extension-engine'], undefined);
+    assert.equal(composerAfter.require['fleetbase/manifest-extension-api'], undefined);
+    assert.equal(packageAfter.dependencies['@fleetbase/fleetops-engine'], '^0.6.48', 'a dependency that was there keeps its range');
+    assert.equal(composerAfter.require['fleetbase/fleetops-api'], '^0.6.48');
+});
+
+test('disabling a shared package the console did not depend on removes it again', () => {
+    const root = createFixture();
+    const packageJson = readJson(path.join(root, 'console', 'package.json'));
+    delete packageJson.dependencies['@fleetbase/ember-ui'];
+    writeJson(path.join(root, 'console', 'package.json'), packageJson);
+    const composerJson = readJson(path.join(root, 'api', 'composer.json'));
+    delete composerJson.require['fleetbase/core-api'];
+    writeJson(path.join(root, 'api', 'composer.json'), composerJson);
+
+    enableSharedDependency(root, 'ember-ui');
+    enableSharedDependency(root, 'core-api');
+    disableSharedDependency(root, 'ember-ui');
+    disableSharedDependency(root, 'core-api');
+
+    assert.equal(readJson(path.join(root, 'console', 'package.json')).dependencies['@fleetbase/ember-ui'], undefined);
+    assert.equal(readJson(path.join(root, 'api', 'composer.json')).require['fleetbase/core-api'], undefined);
 });
