@@ -172,15 +172,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout fleetbase/fleetbase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
+          persist-credentials: false
           repository: fleetbase/fleetbase
           ref: ${{ steps.stack.outputs.fleetbase_ref || inputs.fleetbase-ref }}
           submodules: recursive
           token: ${{ secrets._GITHUB_AUTH_TOKEN }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v3.12.0
 
       # A stack is resolved into the root lock BEFORE the image is built, so the image is a
       # fresh install of the whole train. The Dockerfile installs from the lock before it
@@ -188,7 +189,7 @@ jobs:
       # so linking packages into a running container afterwards cannot move the framework.
       - name: Checkout calling repository for the stack
         if: ${{ steps.stack.outputs.enabled == 'true' && inputs.overlay-package != '' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           repository: ${{ github.repository }}
           ref: ${{ github.sha }}
@@ -197,7 +198,7 @@ jobs:
 
       - name: Set up PHP for the stack
         if: ${{ steps.stack.outputs.enabled == 'true' }}
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.40.0
         with:
           php-version: '8.4'
           tools: composer:v2
@@ -433,8 +434,9 @@ jobs:
       # checks out the module branch under review rather than fleetbase/fleetbase.
       - name: Checkout calling repository for overlay
         if: ${{ inputs.overlay-package != '' && steps.stack.outputs.enabled != 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
+          persist-credentials: false
           repository: ${{ github.repository }}
           ref: ${{ github.sha }}
           token: ${{ secrets._GITHUB_AUTH_TOKEN }}
@@ -609,7 +611,7 @@ jobs:
           exit 1
 
       - name: Run Postman contract
-        uses: ./.github/actions/postman-contract
+        uses: $/.github/actions/postman-contract
         with:
           collections: ${{ inputs.collections }}
           postman-ref: ${{ inputs.postman-ref }}
