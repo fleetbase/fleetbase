@@ -2,6 +2,13 @@ import translations from 'ember-intl/translations';
 import { all } from 'rsvp';
 
 const isBrowser = typeof window !== 'undefined';
+
+/**
+ * The zone the browser's own Intl reports, read when this module loads: before
+ * the polyfill replaces Intl.DateTimeFormat, whose own default is UTC.
+ */
+/* istanbul ignore next -- a browser always has Intl */
+const BROWSER_TIME_ZONE = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
 const isValidLang = (lang) => typeof lang === 'string' && /^[a-z]{2,3}$/i.test(lang);
 
 // The only caller maps over ember-intl's translation manifest, so a tag is always
@@ -46,6 +53,41 @@ export function pinDefaultLocale(lang, intl = Intl) {
     }
 }
 
+/**
+ * The zone the browser's clock runs in, as an IANA name. Intl's own answer,
+ * unless it disagrees with the clock (a browser can report UTC while its clock
+ * runs elsewhere): then the clock's whole-hour offset as an Etc/GMT zone, whose
+ * sign is inverted by convention.
+ */
+export function clockTimeZone(reported = BROWSER_TIME_ZONE, now = new Date()) {
+    const offset = -now.getTimezoneOffset();
+    const isUTC = !reported || /^(Etc\/)?(UTC|GMT|UCT|Zulu|Universal)$/i.test(reported);
+    if (!isUTC || offset === 0) {
+        return reported ?? 'UTC';
+    }
+
+    return offset % 60 === 0 ? `Etc/GMT${offset > 0 ? '-' : '+'}${Math.abs(offset / 60)}` : reported;
+}
+
+/**
+ * The DateTimeFormat polyfill formats in UTC unless told otherwise, so every
+ * date the console shows without an explicit zone would be in UTC. Pins it to
+ * the zone the browser's clock runs in, falling back to UTC for a zone it has
+ * no data for. A native constructor has no __setDefaultTimeZone and is left alone.
+ */
+export function pinDefaultTimeZone(timeZone, intl = Intl) {
+    const constructor = intl.DateTimeFormat;
+    if (typeof constructor?.__setDefaultTimeZone !== 'function' || !timeZone) {
+        return;
+    }
+
+    try {
+        constructor.__setDefaultTimeZone(timeZone);
+    } catch {
+        constructor.__setDefaultTimeZone(undefined);
+    }
+}
+
 async function loadLocaleData(lang) {
     // initialize() already filters the language list through isValidLang, so this is a
     // second line of defence that the initializer itself can never trigger.
@@ -73,8 +115,11 @@ export function initialize(application) {
 
     (async () => {
         await loadBasePolyfills();
-        await all(langs.map(loadLocaleData));
+        // Every IANA zone, so a date can be shown in whichever zone a user picked: without
+        // the data the polyfill knows only UTC and throws for any other zone.
+        await all([import('@formatjs/intl-datetimeformat/add-all-tz'), ...langs.map(loadLocaleData)]);
         pinDefaultLocale(preferredLanguage(langs, window.navigator.languages));
+        pinDefaultTimeZone(clockTimeZone());
         application.advanceReadiness();
     })();
 }
