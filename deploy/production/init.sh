@@ -3,7 +3,7 @@
 # config. Safe to run again: existing secrets are kept, because changing the app key would make
 # encrypted data unreadable.
 #
-#   ./init.sh --domain fleet.example.com --version v0.9.6
+#   ./init.sh --domain fleet.example.com --version v0.9.7
 #
 # Options:
 #   --domain NAME        console address (required)
