@@ -165,6 +165,8 @@ jobs:
           set_env THROTTLE_UNLIMITED_API_KEYS ''
           set_env MAIL_MAILER log
           set_env MAIL_FROM_ADDRESS ci-k6@fleetbase.local
+          # A CI stack must not register itself with the extensions registry (a new instance on every run)
+          set_env REGISTRY_AUTO_REGISTER false
           grep '^THROTTLE_' api/.env
 
           bash scripts/docker-install.sh --non-interactive

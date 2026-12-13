@@ -90,8 +90,11 @@ jobs:
       - name: Run non-interactive installer
         if: steps.auth.outputs.available == 'true'
         run: |
-          # The installer creates the api/.env the compose file mounts; do not pre-seed
-          # it here so the smoke test takes the same path a fresh clone does.
+          # The installer keeps an existing api/.env and writes everything else itself, so
+          # this one line is the only thing a fresh clone does not have. A CI stack must not
+          # register itself with the extensions registry: every run is a new database, a new
+          # instance key and a new runner address, so each run would add an instance there.
+          printf 'REGISTRY_AUTO_REGISTER=false\n' > api/.env
           bash scripts/docker-install.sh --non-interactive
 
       - name: Assert migrations ran
