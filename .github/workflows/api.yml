@@ -11,7 +11,7 @@ on:
     tags:
       - 'v*'
   pull_request:
-    branches: [main, 'dev-v*', 'release/v*']
+    branches: [main, 'dev-v*', 'release/v*', feature/extensions-registry-v2]
 
 permissions:
   contents: read
@@ -72,7 +72,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           extensions: mbstring, xml, gd, zip, pdo_mysql, redis, sockets, intl, bcmath, gmp, geos
           coverage: xdebug
 
@@ -109,6 +109,34 @@ jobs:
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
+
+      # The extensions (api/extensions) are a Composer project of their own, resolved against the packages
+      # core installs (fleetbase/core-platform, see api/extensions/README.md). A core lock change that an
+      # extension in the shipped extensions lock does not accept fails here, not on an instance.
+      - name: Check the extensions lock resolves against core
+        run: |
+          composer validate --no-check-publish --no-check-all --working-dir=extensions
+          php scripts/extensions-core-platform.php
+          composer update fleetbase/core-platform --dry-run --no-dev --no-interaction --no-progress --working-dir=extensions
+
+      # Core's post-install-cmd and post-update-cmd run extensions:sync, which brings the extensions lock up
+      # to date with core. A committed lock that is behind would be rewritten on every instance's next
+      # `composer install`, leaving a modified tracked file there, so the committed one (not the working
+      # copy, which the install above may already have updated) must match the core just installed.
+      - name: Check the committed extensions lock is current with core
+        run: |
+          git show HEAD:api/extensions/composer.lock > "$RUNNER_TEMP/extensions.composer.lock"
+          if ! php -r 'require "app/Support/Extensions/CorePlatform.php"; exit(App\Support\Extensions\CorePlatform::lockIsCurrent(getcwd(), $argv[1]) ? 0 : 1);' "$RUNNER_TEMP/extensions.composer.lock"; then
+            echo "::error file=api/extensions/composer.lock::api/extensions/composer.lock is behind core's composer.lock. Run 'composer install' in api/ (its post-install-cmd runs extensions:sync) and commit api/extensions/composer.lock."
+            exit 1
+          fi
+
+      # Fleetbase Cloud's stacks build their images with their own extensions manifest and lock
+      # (.github/stacks/<stack>/extensions), which record core the same way. A release that changes a
+      # core package has to refresh them too, or the deploy that follows the release would install
+      # extensions resolved against the previous core.
+      - name: Check the stacks' extensions locks are current with core
+        run: ../.github/scripts/stack-extensions.sh check
 
       - name: Run tests
         run: composer test:unit
@@ -201,7 +229,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           extensions: mbstring, xml, gd, zip, pdo_mysql, redis, sockets, intl, bcmath, gmp, geos
           coverage: none
 
@@ -226,6 +254,14 @@ jobs:
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
+
+      # Installed extensions are their own Composer project in api/extensions (the core modules, Fleet-Ops,
+      # Storefront, ..., stay in core's composer.json; the shipped manifest is empty). Install it as an instance
+      # does, so mysql:createdb, migrate and sandbox:migrate also see whatever the manifest lists.
+      - name: Install extensions
+        run: |
+          php scripts/extensions-core-platform.php
+          composer install --prefer-dist --no-progress --no-interaction --working-dir=extensions
 
       - name: Generate app key
         run: php artisan key:generate --force

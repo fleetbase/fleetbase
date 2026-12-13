@@ -2,8 +2,10 @@
 # Base stage
 # laravel/octane sets a minimum FrankenPHP version and enforces it at startup, so this tag and the
 # Octane range in api/composer.json move together. The build fails below when they don't match.
-# 1.13.2 ships PHP 8.2.35, which fixes PHP2Shell (CVE-2026-109618, CVE-2026-109619). Don't go below it.
-FROM dunglas/frankenphp:1.13.2-php8.2-bookworm AS base
+# 1.13.2 ships PHP 8.4.27, which fixes PHP2Shell (CVE-2026-109618, CVE-2026-109619). Don't go below it.
+# PHP 8.4, not 8.2: the only APNs dependency chain without security advisories
+# (laravel-notification-channels/apn 6, edamov/pushok 0.19, web-token/jwt-library 4) needs it.
+FROM dunglas/frankenphp:1.13.2-php8.4-bookworm AS base
 
 # Install packages
 # default-mysql-client provides mysqldump (MariaDB's), which db:backup runs. Without it every
@@ -73,12 +75,12 @@ RUN curl -fsSL -o php-geos.zip \
 # Update PHP configurations
 # post_max_size is bounded (it was 0, unlimited) and session upload progress is off: both narrow the
 # PHP2Shell attack paths (https://www.php.net/archive/2026.php#2026-10-21-5). The version check fails
-# the build if the base image ever ships a PHP 8.2 without the fix.
+# the build if the base image ever ships a PHP 8.4 without the fix.
 RUN sed -e 's/^expose_php.*/expose_php = Off/' "$PHP_INI_DIR/php.ini-production" > "$PHP_INI_DIR/php.ini" \
   && sed -i -e 's/^upload_max_filesize.*/upload_max_filesize = 600M/' -e 's/^post_max_size.*/post_max_size = 610M/' \
   -e 's/^memory_limit.*/memory_limit = 600M/' "$PHP_INI_DIR/php.ini" \
   && printf 'session.upload_progress.enabled = 0\n' > "$PHP_INI_DIR/conf.d/zz-fleetbase-security.ini" \
-  && php -r 'if (version_compare(PHP_VERSION, "8.2.35", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " is vulnerable to PHP2Shell; need 8.2.35+\n"); exit(1); }' \
+  && php -r 'if (version_compare(PHP_VERSION, "8.4.27", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " is vulnerable to PHP2Shell; need 8.4.27+\n"); exit(1); }' \
   && php -r 'if (ini_get("session.upload_progress.enabled")) { fwrite(STDERR, "session.upload_progress.enabled is still on\n"); exit(1); }'
 
 # Install global node modules
@@ -106,7 +108,7 @@ ENV OCTANE_SERVER=frankenphp
 # its "develop" default it roughly doubled every request's time and disabled the OPcache
 # JIT in every image built from here, production included.
 ENV XDEBUG_MODE=off
-ENV FLEETBASE_VERSION=0.8.3
+ENV FLEETBASE_VERSION=0.9.6
 
 # Set environment
 ARG ENVIRONMENT=production
@@ -149,6 +151,21 @@ RUN su www-data -s /bin/sh -c "composer install --no-scripts --optimize-autoload
 RUN --mount=type=bind,source=docker/scripts/assert-frankenphp-version.php,target=/tmp/assert-frankenphp-version.php \
   php /tmp/assert-frankenphp-version.php /fleetbase/api/vendor/autoload.php
 
+# Install the extensions (api/extensions, a Composer project of its own; see api/extensions/README.md).
+# extensions-core-platform.php first describes the packages core just installed as fleetbase/core-platform,
+# so this installs only what the extensions add. Its own layer: changing core code does not reinstall them.
+COPY --chown=www-data:www-data ./api/extensions/composer.json ./api/extensions/composer.lock /fleetbase/api/extensions/
+COPY --chown=www-data:www-data ./api/scripts/extensions-core-platform.php /fleetbase/api/scripts/
+COPY --chown=www-data:www-data ./api/app/Support/Extensions/CorePlatform.php /fleetbase/api/app/Support/Extensions/
+# Credentials for this install (docker/scripts/extensions-composer-auth.php): core's GitHub token, which Composer
+# would not read from another project's auth.json, and the build secret `registry_token` as a bearer token for
+# the Registry Service, which private and paid extensions need. REGISTRY_SERVICE_URL names another registry
+# than registry.fleetbase.io. The token is mounted for this step only and is not kept in a layer.
+ARG REGISTRY_SERVICE_URL=
+RUN --mount=type=secret,id=registry_token,mode=0444,required=false \
+    --mount=type=bind,source=docker/scripts/extensions-composer-auth.php,target=/tmp/extensions-composer-auth.php \
+  su www-data -s /bin/sh -c 'auth="$(php /tmp/extensions-composer-auth.php)" || exit 1; if [ -n "$auth" ]; then export COMPOSER_AUTH="$auth"; fi; php scripts/extensions-core-platform.php && composer install --working-dir=extensions --no-scripts --optimize-autoloader --no-dev --no-cache'
+
 # Setup application
 COPY --chown=www-data:www-data ./api /fleetbase/api
 
@@ -164,6 +181,20 @@ RUN mkdir -p /fleetbase/api/storage/logs/ && touch /fleetbase/api/storage/logs/l
 RUN chown -R www-data:www-data /fleetbase/api/storage
 RUN chmod -R 755 /fleetbase/api/storage
 
+# Optional, for an image that ships its extensions (REGISTRY_PREINSTALLED_EXTENSIONS=true at runtime, see
+# api/extensions/README.md): fetch the ready-built console files of the extensions api/extensions requires, so
+# this API serves them as runtime engines and the console loads them without being rebuilt. Off by default.
+# REGISTRY_SERVICE_URL (declared above) names another registry than registry.fleetbase.io. Free public
+# extensions need no token; for private or paid ones pass the instance token as the build secret
+# `registry_token`, the one the extensions install uses. --strict fails the build when an extension has no
+# ready-built console files, rather than shipping an image without its console half.
+ARG REGISTRY_FETCH_ENGINES=false
+RUN --mount=type=secret,id=registry_token,mode=0444,required=false \
+  if [ "$REGISTRY_FETCH_ENGINES" = "true" ]; then \
+    if [ -z "$REGISTRY_SERVICE_URL" ]; then unset REGISTRY_SERVICE_URL; fi; \
+    su www-data -s /bin/sh -c 'if [ -s /run/secrets/registry_token ]; then REGISTRY_INSTANCE_TOKEN="$(cat /run/secrets/registry_token)"; export REGISTRY_INSTANCE_TOKEN; fi; php artisan registry:fetch-engines --strict'; \
+  fi
+
 # Set permissions for deploy script
 RUN chmod +x /fleetbase/api/deploy.sh
 
@@ -171,6 +202,11 @@ RUN chmod +x /fleetbase/api/deploy.sh
 RUN curl -L https://github.com/webdevops/go-crond/releases/download/23.12.0/go-crond.linux.amd64 > /usr/local/bin/go-crond && chmod +x /usr/local/bin/go-crond
 COPY docker/crontab ./crontab
 RUN chmod 0600 ./crontab
+
+# The API's start command: Octane, plus optionally extensions:sync and the registry installer's worker
+# (docker/scripts/start-api.sh).
+COPY docker/scripts/start-api.sh ./start-api.sh
+RUN chmod 0755 ./start-api.sh
 
 # Scheduler dev stage
 FROM base AS scheduler-dev
@@ -195,14 +231,14 @@ CMD ["php", "artisan", "queue:work"]
 # Application dev stage
 FROM base AS app-dev
 ENTRYPOINT ["docker-php-entrypoint"]
-CMD ["sh", "-c", "php artisan octane:frankenphp --max-requests=1000 --port=8000 --host=0.0.0.0 --watch"]
+CMD ["sh", "./start-api.sh", "--watch"]
 
 # Application release stage
 FROM base AS app-release
 ENTRYPOINT ["docker-php-entrypoint"]
-CMD ["sh", "-c", "php artisan octane:frankenphp --max-requests=1000 --port=8000 --host=0.0.0.0"] 
+CMD ["sh", "./start-api.sh"]
 
 # Application stage
 FROM base AS app
 ENTRYPOINT ["/sbin/ssm-parent", "-c", ".ssm-parent.yaml", "run", "--", "docker-php-entrypoint"]
-CMD ["sh", "-c", "php artisan octane:frankenphp --max-requests=1000 --port=8000 --host=0.0.0.0"]
+CMD ["sh", "./start-api.sh"]

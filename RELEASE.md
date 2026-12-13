@@ -1,52 +1,27 @@
-> v0.8.3 ~ "App Review sign-in for customer apps"
+> v0.9.6 ~ "The console built for your address, and the first account made during the install"
 
 ---
 ## Highlights
 
-- **App Review sign-in for customer apps.** Apps that customers sign in to through Fleet-Ops' customer API, such as the Passenger app, send a texted code, and Apple's and Google's reviewers can't receive one. Fleet-Ops → Settings → **Customer Apps** now turns App Review sign-in on and off for an organization, the way Settings → Navigator App does for Navigator.
-  - Reviewers sign in with **+1 202 555 0145** and a six-digit code the Console shows once. The number is from the range reserved for fiction and is never texted. It differs from Navigator's (+1 202 555 0144), because a customer and a driver are different accounts.
-  - The organization's code signs in as its review customer, **App Reviewer**, and only in that organization's apps. Orders it places get `meta.app_review = true`.
-- **Two App Review types can share a model.** Navigator and the customer apps are both registered on the organization, and core now keeps each type's number, code and access apart.
+- **The production console is built on your server, for your API's address.** The published console image ran with runtime configuration turned off, so a production install sent its requests to its own host instead of the API. `deploy/production` now builds the console on the server from `fleetbase/fleetbase-console-builder`, with the API host from `stack.env` built in. `fleetbase.config.json` is no longer written, and `verify.sh` checks that the built console points at the API. A build takes 10 to 20 minutes on a 4-core server and about 3 GB of memory. (#809)
+- **The first account can be made during the install.** `deploy/production/create-admin.sh` asks for your name, email, organization and a password, and creates the organization and its administrator, so the sign-up page isn't left open to whoever finds a new server first. `scripts/docker-install.sh` offers it after deploying, and Gantry asks for it before it installs. With email set up, the password can be left empty to get a link to set one, valid for 24 hours; a password is never sent by email. Skipping it leaves the sign-up page as before. (core-api 2.0.8, #810)
+- **Ledger 0.1.2: extension points and accounting sync.** Other extensions can add pages, tabs, form fields, table columns, payment methods and gateways to Ledger. Invoices can be voided from the API, payments carry the day they were received and where they came from, and invoice and payment events can go to webhooks. Settings > Accounting sync connects an accounting system through a provider extension; nothing changes until one is installed. (ledger 0.1.2)
 
 ---
 ## Component Versions
-- `console`: `0.8.3`
-- `core-api`: `2.0.5`
-- `fleetops`: `0.7.3`
-- `storefront`: `0.5.0`
-- `ledger`: `0.1.0`
-- `customer-portal`: `0.1.0`
-- `registry-bridge`: `0.2.1`
-- `ai`: `0.1.0`
-- `valhalla`: `0.1.0`
-- `vroom`: `0.1.0`
-- `dev-engine`: `0.2.18`
-- `ember-ui`: `0.4.7`
-- `ember-core`: `0.3.27`
-- `fleetops-data`: `0.2.4`
-- `iam-engine`: `0.1.13`
+- `core-api`: `2.0.8`
+- `ledger-api` and `ledger-engine`: `0.1.2`
 
 ---
-## Core API `2.0.5`
-- **A second App Review type on the same model is read and changed as itself.** Before, `AppReview::typeOf()` returned the first registered type whose model matched, so any other type on `Company` was treated as Navigator's.
-  - `accessFor()`, `isEnabledFor()`, `acceptsCode()`, `update()` and `status()` take an optional `?string $type` as their last argument. Left out, it is `typeOf($subject)`, so existing callers behave as before.
-  - New `AppReview::resolveType($subject, $type)` gives the type a subject is checked as.
-  - The Console endpoint (`/int/v1/review-access/{type}/{id}`) and the OAuth endpoint (`/oauth/v1/review-access/{type}/{id}`) pass the route's `{type}` through.
+## Upgrading
 
-## Fleet-Ops `0.7.3`
-- **Settings → Customer Apps:** turn App Review sign-in for customer apps on and off, see the review number, and show or replace the code.
-- **Customer API:**
-  - With access on, `customers/request-code`, `customers/login-with-sms` and `customers/request-creation-code` (SMS) answer for the review number as if a code were sent, and send nothing. With access off, they answer 422 and say where to turn it on.
-  - With the organization's code, `customers/verify-code` and `POST customers` sign in as the organization's review customer and return the same response as any sign-in, never `new_customer`. A wrong code, or another organization's, is refused.
-- **Permissions:** `fleet-ops view customer-app-settings` and `fleet-ops update customer-app-settings`, a **CustomerAppSettingsManager** policy and a **Customer App Manager** role. Administrators have them already.
-
----
-## Upgrade Steps
-- Pull the new images and restart the API, queue, scheduler and events containers. There's no new migration.
-- Run `php artisan fleetbase:create-permissions` (or your usual permission sync) so Fleet-Ops' new permissions, the **CustomerAppSettingsManager** policy and the **Customer App Manager** role exist.
-- No configuration changes are needed. Customer app review sign-in is off until an organization turns it on.
+- **Docker images:** pull the new images. Nothing to set.
+- **Production stack (`deploy/production`):** the console is now built during the upgrade, while the current version keeps running. Make sure the server has about 3 GB of free memory. Upgrading with Gantry needs engine 1.1.0 or later (`gantry self-update`).
+- **Ledger:** the upgrade runs its migrations (eight `ledger_accounting_*` tables). New permissions `ledger void invoice`, `ledger view accounting-sync` and `ledger manage accounting-sync` are added to the Ledger roles; grant them to custom roles that need them.
+- **Creating the first account on an existing install:** not needed. `fleetbase:create-admin` refuses once an organization exists.
 
 ---
 ## Need help?
 - [GitHub Discussions](https://github.com/fleetbase/fleetbase/discussions)
 - [Discord](https://discord.gg/HnTqQ6zAVn)
+---

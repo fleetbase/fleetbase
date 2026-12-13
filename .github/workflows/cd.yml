@@ -50,6 +50,20 @@ jobs:
           echo "VERSION=${SHORT_COMMIT}" >> $GITHUB_ENV
           echo "STACK=$(basename $GITHUB_REF)" >> $GITHUB_ENV
 
+      # A stack that has its own extensions (.github/stacks/<stack>/extensions) builds its image with
+      # them: its manifest and lock take the place of api/extensions' before the image build reads them.
+      # See .github/stacks/README.md.
+      - name: Use the stack's extensions
+        run: |
+          set -euo pipefail
+          SRC=".github/stacks/${STACK}/extensions"
+          if [[ -f "$SRC/composer.json" && -f "$SRC/composer.lock" ]]; then
+            cp "$SRC/composer.json" "$SRC/composer.lock" api/extensions/
+            echo "Building with the extensions of ${SRC}."
+          else
+            echo "No ${SRC}; building with api/extensions as committed."
+          fi
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -68,6 +82,14 @@ jobs:
           VERSION: ${{ env.VERSION }}
           GITHUB_AUTH_KEY: ${{ env.GITHUB_AUTH_KEY }}
           CACHE: type=gha
+          # The image ships its extensions (api/extensions), installed from the Registry Service:
+          # REGISTRY_TOKEN is this environment's registry token (an instance token, or a personal token
+          # with the install scope), for private and paid extensions;
+          # REGISTRY_SERVICE_URL names the registry when it is not registry.fleetbase.io (QA's);
+          # and the build fetches their ready-built console files, failing when one has none.
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          REGISTRY_SERVICE_URL: ${{ vars.REGISTRY_SERVICE_URL }}
+          REGISTRY_FETCH_ENGINES: "true"
         with:
           push: true
           files: |
@@ -208,20 +230,27 @@ jobs:
           fi
         working-directory: ./console
 
+      # A stack that has its own console build values (.github/stacks/<stack>/console.env) builds the
+      # console with them in place of environments/.env.production. Values from the step
+      # "Get infra-provided configuration" are in the environment already and still win over the file.
+      - name: Use the stack's console environment
+        run: |
+          set -euo pipefail
+          SRC=".github/stacks/${STACK}/console.env"
+          if [[ -f "$SRC" ]]; then
+            cp "$SRC" console/environments/.env.production
+            echo "Building the console with ${SRC}."
+          else
+            echo "No ${SRC}; building with console/environments/.env.production as committed."
+          fi
+
       - name: Set Env Variables
         run: |
           # ensure file ends with a newline
           printf '\n' >> ./environments/.env.production
           
           echo "EXTENSIONS=${{ secrets.EXTENSIONS }}" >> ./environments/.env.production
-          echo "LOGROCKET_APP_ID=${{ secrets.LOGROCKET_APP_ID }}" >> ./environments/.env.production
           echo "STRIPE_KEY=${{ secrets.STRIPE_KEY }}" >> ./environments/.env.production
-          echo "STRIPE_PRICE_LICENSE_ANNUAL_ID=${{ secrets.STRIPE_PRICE_LICENSE_ANNUAL_ID }}" >> ./environments/.env.production
-          echo "STRIPE_PRICE_LICENSE_MONTHLY_ID=${{ secrets.STRIPE_PRICE_LICENSE_MONTHLY_ID }}" >> ./environments/.env.production
-          echo "STRIPE_PRICE_LICENSE_MAJOR_ID=${{ secrets.STRIPE_PRICE_LICENSE_MAJOR_ID }}" >> ./environments/.env.production
-          echo "STRIPE_PRICE_LICENSE_MINOR_ID=${{ secrets.STRIPE_PRICE_LICENSE_MINOR_ID }}" >> ./environments/.env.production
-          echo "STRIPE_PRICE_INSTALLATION_FULL_ID=${{ secrets.STRIPE_PRICE_INSTALLATION_FULL_ID }}" >> ./environments/.env.production
-          echo "STRIPE_PRICE_INSTALLATION_ASSISTED_ID=${{ secrets.STRIPE_PRICE_INSTALLATION_ASSISTED_ID }}" >> ./environments/.env.production
         working-directory: ./console
 
       - name: Install dependencies
@@ -233,6 +262,13 @@ jobs:
           set -eu
 
           pnpm build --environment production
+        working-directory: ./console
+
+      # The CDN serves a file that already has an encoding as it is, so compressing here
+      # gives every browser brotli at the best quality. dist-br is uploaded with
+      # .s3deploy.brotli.yml, which marks its .js and .css files as brotli.
+      - name: Compress assets with brotli
+        run: node scripts/brotli-assets.mjs dist dist-br
         working-directory: ./console
 
       - name: Deploy Console 🚀
@@ -248,4 +284,4 @@ jobs:
           # this value will come from the dotenv above
           echo "Deploying to $DEPLOY_BUCKET"
           wget -O- https://github.com/bep/s3deploy/releases/download/v2.11.0/s3deploy_2.11.0_linux-amd64.tar.gz | tar xzv -f - s3deploy
-          ./s3deploy -region ${AWS_REGION} -source console/dist -bucket ${DEPLOY_BUCKET}
+          ./s3deploy -config .s3deploy.brotli.yml -region ${AWS_REGION} -source console/dist-br -bucket ${DEPLOY_BUCKET}

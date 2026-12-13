@@ -460,6 +460,44 @@ runs:
           echo "| --- | --- | ---: | ---: | ---: | ---: |"
         } >> "$GITHUB_STEP_SUMMARY"
 
+        # The SMS login routes keep their own limit, throttle:5,1,fleetops-sms (five a
+        # minute per IP), which THROTTLE_ENABLED=false does not turn off. A contract run
+        # makes more than five SMS requests a minute, all from this one runner IP, so the
+        # later ones answered 429 "Too many requests." That limit is unchanged in
+        # production; here, CI only, a background loop clears those throttle counters
+        # (the keys containing fleetops-sms, and their :timer keys) in the stack's Redis
+        # every second while the collections run. No other key is touched.
+        #
+        # It can never fail the job: everything in it is `|| true` with its output
+        # discarded, and it runs in its own subshell. The EXIT trap kills it on every
+        # path out of this step, including the `exit 1`s below.
+        SMS_THROTTLE_PID=""
+        stop_sms_throttle_reset() {
+          if [[ -n "${SMS_THROTTLE_PID:-}" ]]; then
+            kill "$SMS_THROTTLE_PID" 2>/dev/null || true
+            wait "$SMS_THROTTLE_PID" 2>/dev/null || true
+            SMS_THROTTLE_PID=""
+          fi
+        }
+        trap stop_sms_throttle_reset EXIT
+        if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+          (
+            set +e
+            while :; do
+              # `cache` is the stack's Redis service, addressed through compose like the
+              # `application` container above. Laravel's cache and limiter DBs vary by
+              # config, so DBs 0-3 are scanned.
+              docker compose exec -T cache sh -c '
+                for db in 0 1 2 3; do
+                  redis-cli -n "$db" --scan --pattern "*fleetops-sms*" \
+                    | xargs -r redis-cli -n "$db" del
+                done' >/dev/null 2>&1 </dev/null || true
+              sleep 1 || true
+            done
+          ) >/dev/null 2>&1 </dev/null &
+          SMS_THROTTLE_PID=$!
+        fi
+
         while IFS= read -r raw; do
           name="$(echo "$raw" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           [[ -z "$name" ]] && continue
@@ -623,6 +661,10 @@ runs:
         # returns non-zero before the body runs, so a single-line COLLECTIONS (what
         # every module caller passes) silently iterated zero times and exited green.
         done < <(printf '%s\n' "$COLLECTIONS" | tr ',' '\n')
+
+        # Every collection has run; stop clearing the SMS throttle (the trap covers any
+        # earlier exit).
+        stop_sms_throttle_reset
 
         if [[ -s postman-results/details.md ]]; then
           cat postman-results/details.md >> "$GITHUB_STEP_SUMMARY"

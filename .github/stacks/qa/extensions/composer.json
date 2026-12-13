@@ -1,0 +1,43 @@
+{
+    "name": "fleetbase/extensions",
+    "description": "Extensions installed on this Fleetbase instance. Core packages are in ../composer.json; see README.md.",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "fleetbase/billing-api": "^0.2.3",
+        "fleetbase/core-platform": "*",
+        "fleetbase/flespi-integration": "^0.2.2",
+        "fleetbase/internals-api": "^0.1.5",
+        "fleetbase/loconav-integration": "^0.1.2",
+        "fleetbase/samsara-api": "^0.1.2",
+        "fleetbase/solid-api": "^0.1.2"
+    },
+    "repositories": {
+        "core-platform": {
+            "type": "path",
+            "url": "core-platform",
+            "options": {
+                "symlink": false
+            }
+        },
+        "fleetbase-registry-service": {
+            "type": "composer",
+            "url": "https://registry.qa.fleetbase.io/composer",
+            "canonical": false
+        }
+    },
+    "config": {
+        "autoloader-suffix": "FleetbaseExtensions",
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {}
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php ../artisan package:discover --ansi"
+        ]
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

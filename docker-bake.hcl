@@ -4,13 +4,21 @@ variable "VERSION" { default = "latest" }
 variable "CACHE" { default = "" }
 variable "GCP" { default = false }
 variable "GITHUB_AUTH_KEY" { default = "" }
+// For an image that ships its extensions: "true" fetches their ready-built console files in the API image
+// (docker/Dockerfile, REGISTRY_FETCH_ENGINES). REGISTRY_SERVICE_URL names another registry than the default.
+variable "REGISTRY_FETCH_ENGINES" { default = "false" }
+variable "REGISTRY_SERVICE_URL" { default = "" }
+// The registry token an image needs when api/extensions requires private or paid extensions (an instance
+// token, or a personal token with the install scope), in the REGISTRY_TOKEN environment variable. It reaches the build as the secret `registry_token`
+// (never as a build argument); this variable only tells whether there is one to pass.
+variable "REGISTRY_TOKEN" { default = "" }
 
 group "default" {
   targets = ["app", "app-httpd"]
 }
 
 group "release" {
-  targets = ["fleetbase-console", "fleetbase-api", "fleetbase-socket"]
+  targets = ["fleetbase-console", "fleetbase-console-builder", "fleetbase-api", "fleetbase-socket"]
 }
 
 target "app" {
@@ -42,8 +50,12 @@ target "app" {
   ) : []
 
   args = {
-    GITHUB_AUTH_KEY = "${GITHUB_AUTH_KEY}"
+    GITHUB_AUTH_KEY        = "${GITHUB_AUTH_KEY}"
+    REGISTRY_FETCH_ENGINES = "${REGISTRY_FETCH_ENGINES}"
+    REGISTRY_SERVICE_URL   = "${REGISTRY_SERVICE_URL}"
   }
+
+  secret = notequal("", REGISTRY_TOKEN) ? ["id=registry_token,env=REGISTRY_TOKEN"] : []
 
   cache-from = notequal("", CACHE) ? ["${CACHE}"] : []
   cache-to   = notequal("", CACHE) ? ["${CACHE},mode=max,ignore-error=true"] : []
@@ -67,6 +79,20 @@ target "fleetbase-console" {
 
   tags = notequal("", REGISTRY) ? formatlist(
     "${REGISTRY}/fleetbase-console:%s",
+    compact(["latest", VERSION])
+  ) : []
+}
+
+// The console's source with its dependencies installed: the production stack builds the console from
+// it on each server, because a production console takes its API address at build time.
+target "fleetbase-console-builder" {
+  context    = "./console"
+  dockerfile = "Dockerfile"
+  target     = "builder"
+  platforms  = ["linux/amd64"]
+
+  tags = notequal("", REGISTRY) ? formatlist(
+    "${REGISTRY}/fleetbase-console-builder:%s",
     compact(["latest", VERSION])
   ) : []
 }

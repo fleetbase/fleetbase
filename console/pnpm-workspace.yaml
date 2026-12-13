@@ -11,7 +11,7 @@ publicHoistPattern:
   - "*ember-ui*"
   - "*fleetops-data*"
 overrides:
-  "@fleetbase/fleetops-data": "^0.2.4"
+  "@fleetbase/fleetops-data": "^0.2.6"
   "@fleetbase/ember-core": "workspace:*"
   "@fleetbase/ember-ui": "workspace:*"
 allowBuilds:
@@ -22,13 +22,15 @@ allowBuilds:
   core-js: false
   fsevents: false
 minimumReleaseAgeExclude:
-  - '@fleetbase/fleetops-data@0.2.4'
-  - '@fleetbase/fleetops-engine@0.7.3'
-  - '@fleetbase/storefront-engine@0.5.0'
-  - '@fleetbase/ledger-engine@0.1.0'
+  - '@fleetbase/ember-core@0.4.3'
+  - '@fleetbase/ember-ui@0.4.7'
+  - '@fleetbase/fleetops-data@0.2.6'
+  - '@fleetbase/fleetops-engine@0.7.5'
+  - '@fleetbase/storefront-engine@0.5.1'
+  - '@fleetbase/ledger-engine@0.1.2'
   - '@fleetbase/customer-portal-engine@0.1.0'
   - '@fleetbase/dev-engine@0.2.18'
-  - '@fleetbase/registry-bridge-engine@0.2.1'
+  - '@fleetbase/registry-bridge-engine@0.5.0'
   - '@fleetbase/valhalla-engine@0.1.0'
-  - '@fleetbase/vroom-engine@0.1.0'
+  - '@fleetbase/vroom-engine@0.1.1'
   - '@fleetbase/ai-engine@0.1.0'
