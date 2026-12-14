@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48dcd24c776720ddd0b3f17b35e80e3f",
+    "content-hash": "462d24cd6c5a330972819bf83740d399",
     "packages": [
         {
             "name": "easyrdf/easyrdf",
@@ -1063,6 +1063,76 @@
                 "quickbooks"
             ],
             "time": "2026-12-14T10:14:30+00:00"
+        },
+        {
+            "name": "fleetbase/rentals-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/rentals-api/0.1.0.tar",
+                "reference": "3832cf0b71896c1f9478a7cbe288bb3493abfb16334ff6eccb0eda30a6e93b7a",
+                "shasum": "0f81132b0b0a33c09a665651ddd67317af005487"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/fleetops-api": "^0.7.4",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "illuminate/encryption": "^12.0",
+                "illuminate/translation": "^12.0",
+                "illuminate/validation": "^12.0",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "suggest": {
+                "fleetbase/ledger-api": "Raises the rental invoice and takes payment. Without it a rental closes with a statement of charges."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Rentals\\Providers\\RentalsServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Rentals\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Rentals\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Vehicle rental management for Fleet-Ops: bookings, handovers and invoicing",
+            "keywords": [
+                "bookings",
+                "fleet",
+                "fleetbase",
+                "fleetbase-extension",
+                "leasing",
+                "rental",
+                "vehicles"
+            ],
+            "time": "2026-12-14T12:08:38+00:00"
         },
         {
             "name": "fleetbase/samsara-api",
