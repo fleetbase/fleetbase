@@ -1,0 +1,969 @@
+app:
+  name: Fleetbase
+
+common:
+  new: 新規
+  create: 作成
+  add: 追加
+  edit: 編集
+  update: 更新
+  save: 保存
+  save-changes: 変更を保存
+  close-and-save: 保存して閉じる
+  delete: 削除
+  delete-selected: 選択項目を削除
+  delete-selected-count: 選択した{count}件を削除
+  your-profile: プロフィール
+  date-of-birth: 生年月日
+  organization: 組織
+  two-factor: 二要素認証
+  remove: 削除
+  cancel: キャンセル
+  confirm: 確認
+  close: 閉じる
+  open: 開く
+  view: 表示
+  preview: プレビュー
+  upload: アップロード
+  download: ダウンロード
+  import: インポート
+  export: エクスポート
+  print: 印刷
+  duplicate: 複製
+  copy: コピー
+  paste: 貼り付け
+  share: 共有
+  refresh: 更新
+  reset: リセット
+  retry: 再試行
+  back: 戻る
+  next: 次へ
+  previous: 前へ
+  submit: 送信
+  apply: 適用
+  continue: 続行
+  proceed: 進む
+  select: 選択
+  deselect: 選択解除
+  search: 検索
+  filter: フィルター
+  sort: 並べ替え
+  view-all: すべて表示
+  clear: クリア
+  done: 完了
+  finish: 完了
+  skip: スキップ
+  method: 方法
+  bulk-delete: 一括削除
+  bulk-delete-resource: "{resource}を一括削除"
+  bulk-cancel: 一括キャンセル
+  bulk-cancel-resource: "{resource}を一括キャンセル"
+  bulk-actions: 一括操作
+  column: 列
+  row: 行
+  table: テーブル
+  list: リスト
+  grid: グリッド
+  form: フォーム
+  field: フィールド
+  section: セクション
+  panel: パネル
+  card: カード
+  tab: タブ
+  modal: モーダル
+  dialog: ダイアログ
+  menu: メニュー
+  dropdown: ドロップダウン
+  tooltip: ツールチップ
+  sidebar: サイドバー
+  toolbar: ツールバー
+  footer: フッター
+  header: ヘッダー
+  title: タイトル
+  subtitle: サブタイトル
+  description: 説明
+  placeholder: プレースホルダー
+  label: ラベル
+  button: ボタン
+  icon: アイコン
+  avatar: アバター
+  link: リンク
+  badge: バッジ
+  tag: タグ
+  banner: バナー
+  step: ステップ
+  progress: 進行状況
+  map: マップ
+  board: ボード
+  loading: 読み込み中
+  loading-resource: "{resource}を読み込み中"
+  saving: 保存中
+  processing: 処理中
+  fetching: 取得中
+  updating: 更新中
+  uploading: アップロード中
+  completed: 完了
+  success: 成功
+  failed: 失敗
+  error: エラー
+  warning: 警告
+  info: 情報
+  ready: 準備完了
+  activity: アクティビティ
+  active: 有効
+  inactive: 無効
+  enabled: 有効
+  disabled: 無効
+  online: オンライン
+  offline: オフライン
+  pending: 保留中
+  archived: アーカイブ済み
+  hidden: 非表示
+  visible: 表示
+  empty: 空
+  not-found: 見つかりません
+  no-results: 結果がありません
+  try-again: もう一度試す
+  are-you-sure: よろしいですか？
+  changes-saved: 変更を保存しました。
+  saved-successfully: 変更を保存しました。
+  field-saved: >-
+    {field}を保存しました。
+  changes-discarded: 変更を破棄しました。
+  delete-confirm: この項目を削除してもよろしいですか？
+  action-successful: 操作が完了しました。
+  action-failed: 操作に失敗しました。もう一度お試しください。
+  something-went-wrong: 問題が発生しました。
+  please-wait: しばらくお待ちください...
+  sign-in: サインイン
+  sign-out: サインアウト
+  sign-up: サインアップ
+  log-in: ログイン
+  log-out: ログアウト
+  register: 登録
+  forgot-password: パスワードをお忘れの場合
+  reset-password: パスワードをリセット
+  change-password: パスワードを変更
+  authentication: 認証
+  password: パスワード
+  confirm-password: パスワードの確認
+  email: メールアドレス
+  phone: 電話番号
+  username: ユーザー名
+  remember-me: サインイン状態を保持する
+  welcome: ようこそ
+  welcome-back: おかえりなさい
+  profile: プロフィール
+  account: アカウント
+  settings: 設定
+  preferences: 環境設定
+  record: レコード
+  records: レコード
+  item: 項目
+  items: 項目
+  entry: エントリー
+  entries: エントリー
+  id: ID
+  name: 名前
+  type: 種類
+  category: カテゴリー
+  overview: 概要
+  value: 値
+  amount: 金額
+  price: 価格
+  quantity: 数量
+  status: ステータス
+  date: 日付
+  date-created: 作成日
+  date-updated: 更新日
+  time: 時刻
+  created-at: 作成日時
+  updated-at: 更新日時
+  expired-at: 有効期限
+  last-seen-at: 最終確認日時
+  last-modified: 最終更新
+  last-modified-data: >-
+    最終更新：{date}
+  actions: アクション
+  details: 詳細
+  notes: メモ
+  reference: 参照
+  filter-by: 絞り込み
+  filter-by-field: "{field}で絞り込み"
+  sort-by: 並べ替え
+  ascending: 昇順
+  descending: 降順
+  all: すべて
+  none: なし
+  select-all: すべて選択
+  deselect-all: すべて選択解除
+  show-more: もっと見る
+  show-less: 表示を減らす
+  page: ページ
+  of: /
+  total: 合計
+  items-per-page: 1 ページあたりの件数
+  showing: 表示中
+  to: 〜
+  results: 結果
+  load-more: さらに読み込む
+  no-more-results: これ以上結果はありません
+  today: 今日
+  yesterday: 昨日
+  tomorrow: 明日
+  day: 日
+  week: 週
+  month: 月
+  year: 年
+  date-range: 期間
+  start-date: 開始日
+  end-date: 終了日
+  time-zone: タイムゾーン
+  system: システム
+  dashboard: ダッシュボード
+  home: ホーム
+  analytics: 分析
+  reports: レポート
+  logs: ログ
+  help: ヘルプ
+  support: サポート
+  contact: お問い合わせ
+  documentation: ドキュメント
+  language: 言語
+  timezone: タイムゾーン
+  version: バージョン
+  theme: テーマ
+  light-mode: ライトモード
+  dark-mode: ダークモード
+  update-available: アップデートがあります
+  install-update: アップデートをインストール
+  maintenance-mode: メンテナンスモード
+  notification: 通知
+  notifications: 通知
+  mark-as-read: 既読にする
+  mark-all-as-read: すべて既読にする
+  clear-notifications: 通知をクリア
+  company: 会社
+  companies: 会社
+  user: ユーザー
+  users: ユーザー
+  role: ロール
+  roles: ロール
+  permission: 権限
+  permissions: 権限
+  group: グループ
+  groups: グループ
+  unauthorized: 認証が必要です
+  forbidden: アクセスが禁止されています
+  resource-not-found: リソースが見つかりません
+  server-error: サーバーエラー
+  validation-error: 検証エラー
+  timeout-error: リクエストがタイムアウトしました
+  network-error: ネットワークエラー
+  unknown-error: 不明なエラー
+  file: ファイル
+  files: ファイル
+  folder: フォルダー
+  folders: フォルダー
+  upload-file: ファイルをアップロード
+  upload-files: ファイルをアップロード
+  upload-image: 画像をアップロード
+  upload-image-supported: PNG、JPEG、GIF に対応しています
+  choose-file: ファイルを選択
+  choose-files: ファイルを選択
+  drag-and-drop: ドラッグ＆ドロップ
+  download-file: ファイルをダウンロード
+  file-size: ファイルサイズ
+  file-type: ファイルの種類
+  confirm-delete: 削除の確認
+  confirm-action: 操作の確認
+  confirm-exit: 終了の確認
+  confirm-and-save-changes: 確認して変更を保存
+  are-you-sure-exit: 終了してもよろしいですか？
+  unsaved-changes-warning: 保存されていない変更があります。
+  connected: 接続済み
+  disconnected: 切断されました
+  reconnecting: 再接続中
+  connection-lost: 接続が切断されました
+  connection-restored: 接続が回復しました
+  show: 表示
+  hide: 非表示
+  expand: 展開
+  collapse: 折りたたむ
+  enable: 有効にする
+  disable: 無効にする
+  minimize: 最小化
+  maximize: 最大化
+  restore: 元に戻す
+  zoom-in: 拡大
+  zoom-out: 縮小
+  fullscreen: 全画面表示
+  exit-fullscreen: 全画面表示を終了
+  yes: はい
+  no: いいえ
+  ok: OK
+  none-available: 利用できるものがありません
+  default: デフォルト
+  custom: カスタム
+  general: 一般
+  advanced: 詳細設定
+  placeholder-text: ここにテキストを入力...
+  learn-more: 詳細を見る
+  view-resource: "{resource}を表示"
+  view-resource-details: "{resource}の詳細を表示"
+  create-a-new-resource: 新しい{resource}を作成
+  create-new-resource: 新しい{resource}を作成
+  search-resource: "{resource}を検索"
+  new-resource: 新しい{resource}
+  update-resource: "{resource}を更新"
+  save-resource-changes: "{resource}の変更を保存"
+  creating-resource: "{resource}を作成中"
+  cancel-resource: "{resource}をキャンセル"
+  delete-resource: "{resource}を削除"
+  delete-resource-name: >-
+    削除：{resourceName}
+  resource-actions: >-
+    {resource}のアクション
+  resource-location: >-
+    {resource}の場所
+  delete-resource-named: "{resource} ({resourceName}) を削除"
+  delete-resource-prompt: この操作は取り消せません。削除すると、レコードは完全に削除されます。
+  delete-cannot-be-undone: この操作は取り消せません。削除すると、レコードは完全に削除されます。
+  create-resource: "{resource}を作成"
+  edit-resource: "{resource}を編集"
+  edit-resource-details: "{resource}の詳細を編集"
+  edit-resource-type-name: >-
+    {resource}を編集：{resourceName}
+  edit-resource-name: >-
+    編集：{resourceName}
+  config: 設定
+  select-field: "{field}を選択"
+  columns: 列
+  metadata: メタデータ
+  meta: メタ
+  resource-created-success: 新しい{resource}を作成しました。
+  resource-created-success-name: 新しい{resource} ({resourceName}) を作成しました。
+  resource-updated-success: >-
+    {resource} ({resourceName}) を更新しました。
+  resource-action-success: >-
+    {resource} ({resourceName}) を{action}しました。
+  resource-deleted-success: >-
+    {resource} ({resourceName}) を削除しました。
+  resource-deleted: >-
+    {resource} ({resourceName}) を削除しました。
+  continue-without-saving: 保存せずに続行しますか？
+  continue-without-saving-prompt: この{resource}に保存されていない変更があります。続行すると変更は破棄されます。続行するには「続行」をクリックしてください。
+  changelog: 変更履歴
+  reload: 再読み込み
+
+resource:
+  alert: アラート
+  alerts: アラート
+  brand: ブランド
+  brands: ブランド
+  category: カテゴリー
+  categories: カテゴリー
+  chat-attachment: チャット添付ファイル
+  chat-attachments: チャット添付ファイル
+  chat-channel: チャットチャンネル
+  chat-channels: チャットチャンネル
+  chat-log: チャットログ
+  chat-logs: チャットログ
+  chat-message: チャットメッセージ
+  chat-messages: チャットメッセージ
+  chat-participant: チャット参加者
+  chat-participants: チャット参加者
+  chat-receipt: チャット既読通知
+  chat-receipts: チャット既読通知
+  comment: コメント
+  comments: コメント
+  company: 会社
+  companies: 会社
+  custom-field-value: カスタムフィールドの値
+  custom-field-values: カスタムフィールドの値
+  custom-field: カスタムフィールド
+  custom-fields: カスタムフィールド
+  dashboard-widget: ダッシュボードウィジェット
+  dashboard-widgets: ダッシュボードウィジェット
+  dashboard: ダッシュボード
+  dashboards: ダッシュボード
+  extension: 拡張機能
+  extensions: 拡張機能
+  file: ファイル
+  files: ファイル
+  group: グループ
+  groups: グループ
+  notification: 通知
+  notifications: 通知
+  permission: 権限
+  permissions: 権限
+  policy: ポリシー
+  policies: ポリシー
+  report: レポート
+  reports: レポート
+  role: ロール
+  roles: ロール
+  setting: 設定
+  settings: 設定
+  transaction: 取引
+  transactions: 取引
+  user-device: ユーザーデバイス
+  user-devices: ユーザーデバイス
+  user: ユーザー
+  users: ユーザー
+  country: 国
+
+dropzone:
+  file: ファイル
+  drop-to-upload: ドロップしてアップロード
+  invalid: 無効
+  files-ready-for-upload: >-
+    {numOfFiles}をアップロードできます。
+  upload-images-videos: 画像と動画をアップロード
+  upload-documents: ドキュメントをアップロード
+  upload-documents-files: ドキュメントとファイルをアップロード
+  upload-avatar-files: カスタムアバターをアップロード
+  dropzone-supported-images-videos: 画像や動画のファイルをこのエリアにドラッグ＆ドロップしてください
+  dropzone-supported-avatars: SVG または PNG ファイルをドラッグ＆ドロップしてください
+  dropzone-supported-files: ファイルをこのエリアにドラッグ＆ドロップしてください
+  or-select-button-text: またはアップロードするファイルを選択
+  upload-queue: アップロードキュー
+  uploading: アップロード中...
+
+two-fa-enforcement-alert:
+  message: アカウントのセキュリティを強化するため、組織では二要素認証 (2FA) が必須となっています。保護をさらに強化するため、アカウント設定で 2FA を有効にしてください。
+  button-text: 2FA を設定
+
+comment-thread:
+  publish-comment-button-text: コメントを投稿
+  publish-reply-button-text: 返信を投稿
+  reply-comment-button-text: 返信
+  edit-comment-button-text: 編集
+  delete-comment-button-text: 削除
+  comment-published-ago: >-
+    {createdAgo}前
+  comment-input-placeholder: 新しいコメントを入力...
+  comment-reply-placeholder: 返信を入力...
+  comment-input-empty-notification: 空のコメントは投稿できません...
+  comment-min-length-notification: コメントは 2 文字以上で入力してください
+
+dashboard:
+  select-dashboard: ダッシュボードを選択
+  create-new-dashboard: 新しいダッシュボードを作成
+  create-a-new-dashboard: 新しいダッシュボードを作成
+  confirm-create-dashboard: ダッシュボードを作成！
+  edit-layout: レイアウトを編集
+  add-widgets: ウィジェットを追加
+  delete-dashboard: ダッシュボードを削除
+  save-dashboard: ダッシュボードを保存
+  you-cannot-delete-this-dashboard: このダッシュボードは削除できません。
+  are-you-sure-you-want-delete-dashboard: ダッシュボード「{dashboardName}」を削除してもよろしいですか？
+
+dashboard-widget-panel:
+  widget-name: >-
+    {widgetName}ウィジェット
+  select-widgets: ウィジェットを選択
+  close-and-save: 保存して閉じる
+  filter-widgets: ウィジェットを検索…
+  no-widgets-match: 条件に一致するウィジェットはありません。
+  tab-all: すべて
+  tab-default: おすすめ
+  tab-added: ダッシュボードに追加済み
+  badge-default: デフォルト
+  add: 追加
+  add-another: さらに追加
+
+filters-picker:
+  filters: フィルター
+  filter-data: データを絞り込み
+
+visible-column-picker:
+  select-viewable-columns: 表示する列を選択
+  customize-columns: 列をカスタマイズ
+
+component:
+  file:
+    dropdown-label: ファイルの操作
+
+  import-modal:
+    loading-message: インポートを処理中...
+    drop-upload: ドロップしてアップロード
+    invalid: 無効
+    ready-upload: をアップロードできます。
+    upload-spreadsheets: スプレッドシートをアップロード
+    drag-drop: スプレッドシートのファイルをこのエリアにドラッグ＆ドロップしてください
+    button-text: またはアップロードするスプレッドシートを選択
+    spreadsheets: スプレッドシート
+    upload-queue: アップロードキュー
+
+  dropzone:
+    file: ファイル
+    drop-to-upload: ドロップしてアップロード
+    invalid: 無効
+    files-ready-for-upload: >-
+      {numOfFiles}をアップロードできます。
+    upload-images-videos: 画像と動画をアップロード
+    upload-documents: ドキュメントをアップロード
+    upload-documents-files: ドキュメントとファイルをアップロード
+    upload-avatar-files: カスタムアバターをアップロード
+    dropzone-supported-images-videos: 画像や動画のファイルをこのエリアにドラッグ＆ドロップしてください
+    dropzone-supported-avatars: SVG または PNG ファイルをドラッグ＆ドロップしてください
+    dropzone-supported-files: ファイルをこのエリアにドラッグ＆ドロップしてください
+    or-select-button-text: またはアップロードするファイルを選択
+    upload-queue: アップロードキュー
+    uploading: アップロード中...
+
+  two-fa-enforcement-alert:
+    message: アカウントのセキュリティを強化するため、組織では二要素認証 (2FA) が必須となっています。保護をさらに強化するため、アカウント設定で 2FA を有効にしてください。
+    button-text: 2FA を設定
+
+  update-notice:
+    info-message: Fleetbase {latest}が利用可能です。このインストールでは{current}が動作しています。
+    warning-message: Fleetbase {current}はサポートが終了しました。修正を引き続き受け取るには、{latest}にアップグレードしてください。
+    critical-message: Fleetbase {current}にはセキュリティ修正が含まれていません。できるだけ早く{latest}にアップグレードしてください。
+    advisory: "{version}で修正済み："
+    advisory-link: アドバイザリー
+    release-notes: リリースノート
+    upgrade-guide: アップグレードガイド
+    dismiss: 閉じる
+
+  comment-thread:
+    publish-comment-button-text: コメントを投稿
+    publish-reply-button-text: 返信を投稿
+    reply-comment-button-text: 返信
+    edit-comment-button-text: 編集
+    delete-comment-button-text: 削除
+    comment-published-ago: >-
+      {createdAgo}前
+    comment-input-placeholder: 新しいコメントを入力...
+    comment-reply-placeholder: 返信を入力...
+    comment-input-empty-notification: 空のコメントは投稿できません...
+    comment-min-length-notification: コメントは 2 文字以上で入力してください
+
+  dashboard:
+    select-dashboard: ダッシュボードを選択
+    create-new-dashboard: 新しいダッシュボードを作成
+    create-a-new-dashboard: 新しいダッシュボードを作成
+    confirm-create-dashboard: ダッシュボードを作成！
+    edit-layout: レイアウトを編集
+    add-widgets: ウィジェットを追加
+    delete-dashboard: ダッシュボードを削除
+    save-dashboard: ダッシュボードを保存
+    you-cannot-delete-this-dashboard: このダッシュボードは削除できません。
+    are-you-sure-you-want-delete-dashboard: ダッシュボード「{dashboardName}」を削除してもよろしいですか？
+    create-to-customize-hint: ウィジェットをカスタマイズするには、ダッシュボードを作成してください。
+
+  dashboard-widget-panel:
+    widget-name: >-
+      {widgetName}ウィジェット
+    select-widgets: ウィジェットを選択
+    close-and-save: 保存して閉じる
+
+services:
+  dashboard-service:
+    create-dashboard-success-notification: 新しいダッシュボード `{dashboardName}` を作成しました。
+    delete-dashboard-success-notification: ダッシュボード `{dashboardName}` を削除しました。
+
+auth:
+  verification:
+    header-title: アカウントの確認
+    title: メールアドレスを確認してください
+    message-text: <strong>あと少しです！</strong><br> メールに届いた確認コードをご確認ください。
+    verification-code-text: メールで受け取った確認コードを入力してください。
+    verification-input-label: 確認コード
+    verify-button-text: 確認して続行
+    didnt-receive-a-code: まだコードが届いていませんか？
+    not-sent:
+      message: まだコードが届いていませんか？
+      alternative-choice: 下の別の方法でアカウントを確認してください。
+      resend-email: メールを再送信
+      send-by-sms: SMS で送信
+
+  two-fa:
+    verify-code:
+      verification-code: 確認コード
+      check-title: メールまたは電話をご確認ください
+      check-subtitle: 確認コードを送信しました。サインインを完了するには、下にコードを入力してください。
+      expired-help-text: 2FA の認証コードの有効期限が切れました。時間が必要な場合は、新しいコードをリクエストできます。
+      resend-code: コードを再送信
+      verify-code: コードを確認
+      cancel-two-factor: 二要素認証をキャンセル
+      invalid-session-error-notification: セッションが無効です。もう一度お試しください。
+      verification-successful-notification: 確認に成功しました！
+      verification-code-expired-notification: 確認コードの有効期限が切れました。新しいコードをリクエストしてください。
+      verification-code-failed-notification: 確認に失敗しました。もう一度お試しください。
+      too-many-attempts-notification: 誤ったコードの入力が多すぎます。もう一度サインインしてください。
+      authenticator-title: 認証アプリを開いてください
+      authenticator-subtitle: このアカウントについて認証アプリに表示されている 6 桁のコードを入力してください。
+      recovery-code-title: リカバリーコードを入力してください
+      recovery-code-subtitle: 認証アプリの設定時に保存したリカバリーコードのいずれかを使用してください。各コードは 1 回だけ使用できます。
+      use-recovery-code: リカバリーコードを使用
+      use-authenticator-code: 認証アプリを使用
+      send-code-instead: 代わりにコードを送信
+
+    resend-code: 
+      verification-code-resent-notification: 新しい確認コードを送信しました。
+      verification-code-resent-error-notification: 確認コードの再送信中にエラーが発生しました。もう一度お試しください。
+
+  forgot-password:
+    success-message: メールをご確認のうえ、続行してください！
+    is-sent:  
+      title: あと少しです！
+      message: <strong>メールをご確認ください！</strong><br> パスワードをリセットするためのマジックリンクをメールで送信しました。リンクの有効期限は 15 分です。
+    not-sent:
+      title: パスワードをお忘れですか？
+      message: <strong>ご安心ください。</strong><br> {appName}へのサインインに使用しているメールアドレスを入力してください。パスワードをリセットするための安全なリンクをお送りします。
+    form:
+      email-label: メールアドレス
+      submit-button: マジックリンクを送信
+      nevermind-button: キャンセル
+
+  login:
+    title: アカウントにサインイン
+    no-identity-notification: メールアドレスの入力を忘れていませんか？
+    no-password-notification: パスワードの入力を忘れていませんか？
+    unverified-notification: 続行するには、アカウントの確認が必要です。
+    password-reset-required: 続行するには、パスワードのリセットが必要です。
+    failed-attempt:
+      message: <strong>パスワードをお忘れですか？</strong><br> 下のボタンをクリックしてパスワードをリセットしてください。
+      button-text: リセットする
+
+    form:
+      email-label: メールアドレス
+      password-label: パスワード
+      remember-me-label: サインイン状態を保持する
+      forgot-password-label: パスワードをお忘れですか？
+      sign-in-button: サインイン
+      create-account-button: 新しいアカウントを作成
+    oauth:
+      divider: または次の方法で続行
+      continue-with: "{provider}で続行"
+      signing-in: サインインしています...
+      finish-signup: 続行するには、Fleetbase アカウントの設定を完了してください。
+      connected-accounts: 連携済みアカウント
+      connected-accounts-help: パスワードの代わりにプロバイダーでサインインできます。複数のプロバイダーを連携できます。
+      linked-heading: 連携済み
+      available-heading: 連携可能
+      link-button: 連携
+      unlink-button: 連携を解除
+      unlink-title: "{provider}の連携を解除しますか？"
+      unlink-body: "{provider}でサインインできなくなります。後からもう一度連携できます。"
+      linked: プロバイダーをアカウントに連携しました。
+      auto-linked: "{provider}がアカウントに連携されました。今後はこの連携を使ってサインインできます。"
+      existing-account: すでにアカウントをお持ちのため、サインインしました。
+      unlinked: "{provider}の連携を解除しました。"
+      errors:
+        generic: サインインを完了できませんでした。もう一度お試しください。
+        access-denied: サインインがキャンセルされました。
+        provider-error: サインインプロバイダーで問題が発生しました。もう一度お試しください。
+        provider-disabled: そのサインイン方法は利用できません。
+        invalid-state: そのサインインリンクは無効になりました。もう一度お試しください。
+        exchange-failed: サインインプロバイダーに接続できませんでした。もう一度お試しください。
+        expired: そのサインインセッションの有効期限が切れました。もう一度お試しください。
+        hosted-domain: お使いのアカウントは許可されたドメインに属していません。
+        registration-disabled: 新規サインアップは利用できません。
+        link-required: このメールアドレスのアカウントはすでに存在します。サインインしてから、アカウント設定でこのプロバイダーを連携してください。
+        customer-account: 顧客アカウントは、カスタマーポータルからサインインしてください。
+        not-verified: 続行するには、アカウントの確認が必要です。
+        rate-limited: 試行回数が多すぎます。しばらくしてからもう一度お試しください。
+        already-linked: そのプロバイダーはすでにアカウントに連携されています。
+        identity-already-linked: そのアカウントはすでに別の Fleetbase ユーザーに連携されています。
+        last-credential: 先にパスワードを設定するか、別のプロバイダーを連携してください。そうしないとサインインできなくなります。
+        link-failed: そのプロバイダーを連携できませんでした。もう一度お試しください。
+    slow-connection-message: 接続に問題が発生しています。
+
+  reset-password:
+    success-message: パスワードをリセットしました。サインインして続行してください。
+    invalid-verification-code: このパスワードリセットのリンクは無効か、有効期限が切れています。
+    title: パスワードをリセット
+    form:
+      code:
+        label: リセットコード
+        help-text: メールで受け取った確認コードです。
+      password:
+        label: 新しいパスワード
+        help-text: 続行するには、6 文字以上のパスワードを入力してください。
+      confirm-password:
+        label: 新しいパスワードの確認
+        help-text: 続行するには、6 文字以上のパスワードを入力してください。
+      submit-button: パスワードをリセット
+      back-button: 戻る
+
+  confirm-email-change:
+    success-message: メールアドレスを更新しました。
+    invalid-verification-code: このメールアドレス変更のリンクは無効か、有効期限が切れています。
+    title: メールアドレスの変更を確認
+    message-text: この変更を確認すると、Fleetbase アカウントのサインイン用メールアドレスが更新されます。
+    form:
+      code:
+        label: 確認コード
+        help-text: メールに記載されている確認コードです。
+      submit-button: メールアドレスの変更を確認
+      back-button: 戻る
+  verify-contact:
+    invalid-link: この確認リンクは無効か、有効期限が切れています。
+    email-title: メールアドレスを確認してください
+    phone-title: 電話番号を確認してください
+    email-message: このメールアドレスがご自身のものであることを確認してください。
+    phone-message: この電話番号がご自身のものであることを確認してください。
+    email-verified: メールアドレスを確認しました。
+    phone-verified: 電話番号を確認しました。
+    continue-button: 続行
+    form:
+      code:
+        label: 確認コード
+        help-text: メールまたはテキストメッセージで受け取った確認コードです。
+      submit-button: 確認
+      back-button: 戻る
+
+console:
+  create-or-join-organization:
+    modal-title: 組織の作成または参加
+    join-success-notification: 新しい組織に参加しました。
+    create-success-notification: 新しい組織を作成しました。
+
+  switch-organization:
+    modal-title: 組織を{organizationName}に切り替えてもよろしいですか？
+    modal-body: 確認してもアカウントはサインインしたままですが、プライマリ組織が切り替わります。
+    modal-accept-button-text: はい、組織を切り替えます
+    success-notification: 組織を切り替えました
+
+  account:
+    index: 
+      upload-new: 新規アップロード
+      phone: お客様の電話番号です。
+      photos: 写真
+      timezone: タイムゾーンを選択してください。
+
+  admin:
+    menu:
+      overview: 概要
+      organizations: 組織
+      branding: ブランディング
+      2fa-config: 二要素認証
+      platform-api-token: プラットフォーム API トークン
+      schedule-monitor: スケジュールモニター
+      services: サービス
+      mail: メール
+      filesystem: ファイルシステム
+      queue: キュー
+      socket: ソケット
+      oauth: OAuth サインイン
+      oauth-apps: OAuth アプリ
+      push-notifications: プッシュ通知
+    schedule-monitor:
+      schedule-monitor: スケジュールモニター
+      task-logs-for: >-
+        タスクログ：
+      showing-last-count: 直近{count}件のログを表示中
+      name: 名前
+      type: 種類
+      timezone: タイムゾーン
+      last-started: 最終開始
+      last-finished: 最終完了
+      last-failure: 最終失敗
+      date: 日付
+      memory: メモリ
+      runtime: 実行時間
+      output: 出力
+      no-output: 出力なし
+    config:
+      database:
+        title: データベース設定
+      filesystem:
+        title: ファイルシステム設定
+      oauth:
+        title: OAuth サインイン設定
+      mail:
+        title: メール設定
+      notification-channels: 
+        title: プッシュ通知設定
+      queue:
+        title: キュー設定
+      services:
+        title: サービス設定
+      socket:
+        title: ソケット設定
+    platform-api-token:
+      title: プラットフォーム API トークン
+      description: 組織ディレクトリなど、保護されたプラットフォームのエンドポイントにアクセスするために信頼できる連携が使用する、プラットフォーム API トークンを管理します。
+      loading: プラットフォーム API トークンの状態を読み込み中...
+      status: ステータス
+      configured: 設定済み
+      not-configured: 未設定
+      last-rotated: 最終ローテーション
+      last-used: 最終使用
+      never: なし
+      generate-token: トークンを生成
+      rotate-token: トークンをローテーション
+      revoke-token: トークンを失効
+      one-time-warning: 今すぐこのトークンをコピーしてください。再び表示されることはありません。
+      rotate-confirm-title: プラットフォーム API トークンをローテーションしますか？
+      rotate-warning: このトークンをローテーションすると、以前のトークンを使用している連携はただちに無効になります。
+      revoke-confirm-title: プラットフォーム API トークンを失効しますか？
+      revoke-warning: 失効すると、プラットフォームトークンによる保護されたプラットフォームのエンドポイントへのアクセスが無効になります。
+      generated: プラットフォーム API トークンを生成しました。
+      rotated: プラットフォーム API トークンをローテーションしました。
+      revoked: プラットフォーム API トークンを失効しました。
+      copied: プラットフォーム API トークンをクリップボードにコピーしました。
+    branding:
+      title: ブランディング
+      icon-text: アイコン
+      upload-new: 新規アップロード
+      reset-default: デフォルトに戻す
+      logo-text: ロゴ
+      theme: デフォルトのテーマ
+    index:
+      total-users: ユーザー総数
+      total-organizations: 組織の総数
+      total-transactions: 取引の総数
+    notifications:
+      title: 通知
+      notification-settings: 通知設定
+    organizations:
+      index:
+        title: 組織
+        owner-name-column: オーナー
+        owner-phone-column: オーナーの電話番号
+        owner-email-column: オーナーのメールアドレス
+        users-count-column: ユーザー
+        phone-column: 電話番号
+        email-column: メールアドレス
+      users:
+        title: ユーザー
+
+  settings:
+    index:
+      title: 組織設定
+      organization-name: 組織名
+      organization-description: 組織の説明
+      organization-phone: 組織の電話番号
+      organization-currency: 組織の通貨
+      organization-id: 組織 ID
+      organization-branding: 組織のブランディング
+      logo: ロゴ
+      logo-help-text: 組織のロゴです。
+      upload-new-logo: 新しいロゴをアップロード
+      backdrop: 背景画像
+      backdrop-help-text: 組織のバナーまたは背景画像です（任意）。
+      upload-new-backdrop: 新しい背景画像をアップロード
+      organization-timezone: 組織のデフォルトのタイムゾーンを選択してください。
+      select-timezone: タイムゾーンを選択してください。
+
+  extensions:
+    title: 拡張機能は近日公開予定です！
+    message: 拡張機能のリポジトリとマーケットプレイスの公開準備を進めています。今後のバージョンをお待ちください。
+
+  notifications:
+    select-all: すべて選択
+    mark-as-read: 既読にする
+    received: >-
+      受信日時：
+    message: 表示する通知はありません。
+
+modals:
+  set-password:
+    message: お客様のアカウントは招待から作成されたため、まだパスワードが設定されていません。アカウントを安全にするため、今すぐ設定してください。
+    new-password: 新しいパスワード
+    confirm-password: パスワードの確認
+    help-text: 続行するには、6 文字以上のパスワードを入力してください。
+
+invite:
+  for-users:
+    invitation-message: "{companyName}に招待されています"
+    invitation-sent-message: "{appName}の組織「{companyName}」に招待されました。招待を承諾するには、メールで届いた招待コードを入力して「続行」をクリックしてください。"
+    invitation-code-sent-text: 招待コード
+    accept-invitation-text: 招待を承諾
+
+oauth:
+  authorize:
+    title: Fleetbase で続行
+    loading: リクエストを確認しています...
+    heading: "{app}が Fleetbase アカウントへのアクセスを求めています"
+    official: Fleetbase 提供
+    signed-in-as: "{email}でサインイン中"
+    not-you: ご本人ではありませんか？
+    organization-label: 共有する組織
+    organization-help: アプリはこの組織のみを閲覧および変更できます。アクセス権はいつでも、アカウント → 認証から削除できます。
+    not-admin: 管理者のみ共有できます
+    no-organization: 共有できる組織の管理者ではありません。組織の管理者にアプリの連携を依頼してください。
+    your-organization: お客様の組織
+    will-be-able-to: "{app}ができること："
+    allow: 許可
+    cancel: キャンセル
+    footnote: 共有先は{app}であり、Fleetbase ではありません。
+    privacy: プライバシーポリシー
+    terms: 利用規約
+    reauthenticate: 続行するには、もう一度サインインしてください...
+    errors:
+      generic: このリクエストを完了できませんでした。
+      invalid-client: このアプリは Fleetbase に登録されていないか、無効になっています。
+      invalid-request: アプリからのリンクが無効です。アプリに戻ってもう一度お試しください。
+      invalid-scope: アプリが許可されていないアクセスを要求しました。
+      no-organization: このアプリと共有する、管理している組織を選択してください。
+      go-back: このページを閉じて、アプリに戻ってください。
+  connected-apps:
+    title: 連携アプリ
+    help: Fleetbase アカウントでサインインしたアプリと、各アプリができることの一覧です。アプリを削除すると、そのアプリからサインアウトされ、アクセスもただちに停止します。
+    organization: "{organization}へのアクセス権があります"
+    sign-in-only: サインインのみ
+    last-used: 最終使用：{date}
+    never-used: 未使用
+    remove-button: アクセス権を削除
+    remove-title: "{app}を削除しますか？"
+    remove-body: "{app}はサインアウトされ、ただちにアクセス権を失います。再び使用するには、もう一度承認してください。"
+    removed: "{app}のアクセス権を削除しました。"
+onboard:
+  index:
+    title: アカウントを作成
+    welcome-title: <strong>{companyName}へようこそ！</strong><br />
+    welcome-text: 始めるには、以下の必要事項を入力してください。
+    full-name: 氏名
+    full-name-help-text: お客様の氏名です
+    your-email: メールアドレス
+    your-email-help-text: お客様のメールアドレスです
+    phone: 電話番号
+    phone-help-text: お客様の電話番号です
+    organization-name: 組織名
+    organization-help-text: 組織名です。すべてのサービスとリソースはこの組織の下で管理されます。後から必要な数だけ組織を作成できます。
+    password: パスワードを入力
+    password-help-text: パスワードです。推測されにくいものを設定してください。
+    confirm-password: パスワードの確認
+    confirm-password-help-text: 上で入力したパスワードの確認用です。
+    oauth-verified: 本人確認が完了しました。パスワードは不要です。プロバイダーでサインインします。
+    oauth-divider: またはメールアドレスでサインアップ
+    continue-button-text: 続行
+    hosted-routing-label: Fleetbase ホスト型ルーティングを使用（無料）
+    hosted-routing-help-text: Fleetbase のルーティングサービスによる道路距離、到着予定時刻、マップ上のルートを無料でご利用いただけます。1 日 500 ルートまで、送信されるメールで確認すると 2,500 ルートまで利用できます。この設定により、お客様のメールアドレスとこのインストールのアドレスを使って、このインストールが Fleetbase Cloud に登録されます。また、ルートの計算時にルートの座標がシンガポールにある Fleetbase のサーバーへ送信されます。座標は記録されません。後から、管理者 → Fleet-Ops → ルーティングで、オフにしたり独自のサーバーを使用したりできます。
+  verify-email:
+    header-title: アカウントの確認
+    title: メールアドレスを確認してください
+    message-text: <strong>あと少しです！</strong><br> メールに届いた確認コードをご確認ください。
+    verification-code-text: メールで受け取った確認コードを入力してください。
+    verification-input-label: 確認コード
+    verify-button-text: 確認して続行
+    didnt-receive-a-code: まだコードが届いていませんか？
+    not-sent:
+      message: まだコードが届いていませんか？
+      alternative-choice: 下の別の方法でアカウントを確認してください。
+      resend-email: メールを再送信
+      send-by-sms: SMS で送信
+
+install:
+  not-configured-title: Fleetbase はインストールまたは設定されていません
+  not-configured-message: Fleetbase CLI またはアプリケーションコンテナーからセットアップを完了し、データベース、マイグレーション、シードデータの準備ができたら、このページを再読み込みしてください。
+  running-locally-docs: ローカル実行のドキュメントを見る
+  cloud-docs: クラウドデプロイのドキュメントを見る
+  refreshing: インストールが完了しました。再読み込みしています...
+
+layout:
+  header:
+    menus:
+      organization:
+        settings: 組織設定
+        create-or-join: 組織の作成または参加
+        explore-extensions: 拡張機能を探す
+      user:
+        view-profile: プロフィールを表示
+        keyboard-shortcuts: キーボードショートカットを表示
+        changelog: 変更履歴

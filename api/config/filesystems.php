@@ -60,6 +60,15 @@ return [
             'storage_api_uri' => env('GOOGLE_CLOUD_STORAGE_API_URI', env('AWS_URL')),
             'visibility_handler' => \League\Flysystem\GoogleCloudStorage\UniformBucketLevelAccessVisibility::class,
         ],
+
+        'azure' => [
+            'driver' => 'azure-storage-blob',
+            'credential' => 'shared_key',
+            'account_name' => env('AZURE_STORAGE_ACCOUNT_NAME'),
+            'account_key' => env('AZURE_STORAGE_ACCOUNT_KEY'),
+            'container' => env('AZURE_STORAGE_CONTAINER'),
+            'url' => env('AZURE_STORAGE_URL'),
+        ],
     ],
 
     /*

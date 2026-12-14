@@ -17,13 +17,7 @@ The only non-extension packages supported for shared dependency linking are `@fl
 
 ### Install as a Global CLI
 
-From the repository root:
-
-```sh
-npm link
-```
-
-Or from this directory:
+The CLI's `package.json` is in this directory (the repository root has none), so link it from here:
 
 ```sh
 cd scripts
@@ -122,7 +116,7 @@ flb-package-linker enable-shared core-api
 flb-package-linker install core-api
 ```
 
-Disable local links and restore saved registry ranges:
+Disable local links and restore saved registry ranges (a dependency the linker added, because the host did not have it before, is removed instead):
 
 ```sh
 flb-package-linker disable fleetops pallet
@@ -147,7 +141,7 @@ Depending on the command, `flb-package-linker` may update:
 - `api/extensions/composer.json` (every other extension backend, when the extensions manifest exists; see `api/extensions/README.md`)
 - `.fleetbase-dev-links.json`
 
-The `.fleetbase-dev-links.json` file stores original dependency ranges, and the Composer project each backend was linked in, so links can be reversed. It is ignored by git.
+The `.fleetbase-dev-links.json` file stores original dependency ranges, whether a dependency was there before the link, and the Composer project each backend was linked in, so links can be reversed. It is ignored by git.
 
 Path repositories are relative to the project they are written to: `../packages/<pkg>` in `api/composer.json`, `../../packages/<pkg>` in `api/extensions/composer.json`. `install` and the printed next steps run `composer update` in each project that has linked packages; in `api/extensions` it also updates `fleetbase/core-platform`, so a core-api link is picked up.
 
@@ -171,7 +165,7 @@ bash scripts/docker-install.sh --non-interactive
 
 The script expects Docker, Docker Compose v2, git, and OpenSSL to be available. It warns when common Fleetbase ports are already in use but does not treat that as a hard failure.
 
-It runs on Linux, on macOS's stock `/bin/bash` 3.2, and on Windows in Git Bash. It also creates an empty `api/.env` (bind-mounted by `docker-compose.yml`) when one does not exist.
+It runs on Linux, on macOS's stock `/bin/bash` 3.2, and on Windows in Git Bash. It also creates an empty `api/.env` (bind-mounted by `docker-compose.yml`) when one does not exist. If an earlier `docker compose up` ran without it, Docker left an empty directory there: the installer removes it and recreates the containers that mounted it.
 
 ## Validation
 
