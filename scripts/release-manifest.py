@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Checks upgrade.yml, and builds the signed release manifest from it.
 
-  release-manifest.py check upgrade.yml
+  release-manifest.py check upgrade.yml [RELEASE.md]
   release-manifest.py build upgrade.yml VERSION API CONSOLE CONSOLE_BUILDER SOCKET STACK_URL STACK_SHA256 > manifest.yml
 
 API, CONSOLE, CONSOLE_BUILDER and SOCKET are image references pinned by digest. Signing happens separately, over the
 exact bytes this prints. The engine's own check is gantry's internal/manifest: keep the two in step.
+
+Given RELEASE.md as well, check also fails when the notes for the same version contradict `migrations`.
 """
 import re
 import sys
@@ -68,6 +70,32 @@ def problems(doc):
     return out
 
 
+NOTES_VERSION = re.compile(r"^>\s*(v\d+\.\d+\.\d+)\b")
+NO_MIGRATIONS = re.compile(r"\bno (?:new )?(?:database )?migrations?\b", re.IGNORECASE)
+MIGRATION = re.compile(r"\bmigrations?\b", re.IGNORECASE)
+
+
+def notes_problems(doc, notes):
+    """Where RELEASE.md, for the version upgrade.yml is for, says the opposite about migrations.
+
+    The upgrade notice and automatic upgrades read `migrations`; people read the notes. Notes for another
+    version (not written yet) are skipped.
+    """
+    first = notes.lstrip().splitlines()[0] if notes.strip() else ""
+    match = NOTES_VERSION.match(first)
+    if not match:
+        return ["RELEASE.md must start with the release, like: > v1.2.3 ~ \"Title\""]
+    if not isinstance(doc, dict) or match.group(1) != doc.get("version"):
+        print(f"::warning::RELEASE.md is for {match.group(1)}, upgrade.yml for {doc.get('version') if isinstance(doc, dict) else '?'}: migrations not compared", file=sys.stderr)
+        return []
+    says_none = bool(NO_MIGRATIONS.search(notes))
+    if doc.get("migrations") is True and says_none:
+        return ["migrations is true, but RELEASE.md says there are no migrations: correct whichever is wrong"]
+    if doc.get("migrations") is False and MIGRATION.search(notes) and not says_none:
+        return ["migrations is false, but RELEASE.md mentions migrations: correct whichever is wrong"]
+    return []
+
+
 def unreviewed(version):
     """What a release gets when nobody updated upgrade.yml. It blocks automation."""
     return {
@@ -122,9 +150,13 @@ def build(path, version, api, console, console_builder, socket, stack_url, stack
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "check":
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "check":
         with open(sys.argv[2]) as f:
-            found = problems(yaml.safe_load(f))
+            doc = yaml.safe_load(f)
+        found = problems(doc)
+        if len(sys.argv) == 4:
+            with open(sys.argv[3]) as f:
+                found += notes_problems(doc, f.read())
         if found:
             sys.exit("upgrade.yml:\n  " + "\n  ".join(found))
         print("upgrade.yml is good")

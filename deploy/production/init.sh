@@ -104,7 +104,7 @@ MAIL_MAILER=log
 MAIL_FROM_ADDRESS=hello@$DOMAIN
 MAIL_FROM_NAME=Fleetbase
 OSRM_HOST=https://router.project-osrm.org
-REGISTRY_HOST=https://registry.fleetbase.io
+REGISTRY_SERVICE_URL=https://registry.fleetbase.io
 REGISTRY_PREINSTALLED_EXTENSIONS=true
 TELEMETRY_DISABLED=$TELEMETRY_DISABLED
 ENV

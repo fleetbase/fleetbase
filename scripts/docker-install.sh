@@ -578,15 +578,26 @@ success "Console configuration files updated"
 # STEP 10b — Ensure api/.env exists
 ###############################################################################
 # docker-compose.yml bind-mounts ./api/.env into the application container. When the
-# file is missing Docker creates a *directory* at that path and Laravel cannot boot.
+# file is missing Docker creates an empty *directory* at that path (owned by root on
+# Linux), and the API gets a directory where Laravel expects its .env file.
 # Values set in docker-compose.override.yml take precedence over this file, so an
 # empty file with a comment header is the correct default.
 API_ENV_FILE="api/.env"
+RECREATE_CONTAINERS=""
 if [[ -d "$API_ENV_FILE" ]]; then
-  error "$API_ENV_FILE is a directory (left behind by an earlier 'docker compose up' before the file existed)."
-  error "Remove it and re-run the installer:  sudo rm -rf $API_ENV_FILE"
-  exit 1
-elif [[ ! -f "$API_ENV_FILE" ]]; then
+  # Left behind by an earlier 'docker compose up' before the file existed. An empty
+  # directory can be removed without root (it needs write access to api/ only).
+  if rmdir "$API_ENV_FILE" 2>/dev/null; then
+    warn "Removed the empty $API_ENV_FILE directory an earlier 'docker compose up' left behind."
+    # Containers started then still mount the directory: start them again below.
+    RECREATE_CONTAINERS="--force-recreate"
+  else
+    error "$API_ENV_FILE is a directory (left behind by an earlier 'docker compose up' before the file existed)."
+    error "Remove it and re-run the installer:  sudo rm -rf $API_ENV_FILE"
+    exit 1
+  fi
+fi
+if [[ ! -f "$API_ENV_FILE" ]]; then
   mkdir -p "$(dirname "$API_ENV_FILE")"
   cat > "$API_ENV_FILE" <<'ENV_API'
 # Fleetbase API environment overrides.
@@ -603,7 +614,7 @@ fi
 ###############################################################################
 section "Starting Fleetbase Containers"
 echo "  This may take a few minutes on first run..."
-docker compose up -d
+docker compose up -d $RECREATE_CONTAINERS
 
 ###############################################################################
 # STEP 12 — Wait for database

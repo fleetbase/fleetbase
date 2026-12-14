@@ -146,7 +146,8 @@ services:
       MAIL_FROM_NAME: Fleetbase
       APP_NAME: Fleetbase
       LOG_CHANNEL: daily
-      REGISTRY_HOST: https://registry.fleetbase.io
+      # The Registry Service extensions are installed from (registry-bridge reads it; this is its default).
+      REGISTRY_SERVICE_URL: https://registry.fleetbase.io
       # Installs from the registry run here: the installer's queue worker starts beside Octane and reloads
       # its workers after each install. Backend packages go to the api_extensions volume, prebuilt console
       # engines to storage/app/registry-runtime-engines, which this API serves to the console (no rebuild).
