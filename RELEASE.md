@@ -62,7 +62,9 @@ This release takes module releases that fix five published advisories. Upgrade e
   - Dropdown action buttons respect permissions.
   - URL query values are no longer encoded twice.
   - Event payloads carry the organization ID.
+  - Map markers show on nested routes such as Storefront → Trucks ([#818](https://github.com/fleetbase/fleetbase/pull/818), thanks @aamirtechs).
 - **Ledger:** the gateway form shows each field's hint, and test orders use each driver's own currency.
+- **Queued jobs survive a deploy:** the queue has its own Redis database (`REDIS_QUEUE_DB`, 1 in Docker and the production stack), so `cache:clear` no longer deletes queued or delayed jobs ([#713](https://github.com/fleetbase/fleetbase/pull/713), thanks @MatrixNeoKozak).
 - **Install and setup** ([#817](https://github.com/fleetbase/fleetbase/pull/817)):
   - `docker-compose.yml` and the production `init.sh` set `REGISTRY_SERVICE_URL`. `REGISTRY_HOST` was never read.
   - The installer removes the empty `api/.env` directory an earlier `docker compose up` left behind.
@@ -99,6 +101,10 @@ This release takes module releases that fix five published advisories. Upgrade e
   - List endpoints are now limited to the caller's organization.
   - A filter class that should list more must define `queryForInternal` (or `queryForPublic`).
   - Changes an `onBefore*` hook makes to `&$input` are now saved.
+- **Queue database:**
+  - On Docker and production installs the queue moves to Redis database 1.
+  - Jobs still waiting at upgrade time aren't run; the deploy's `cache:clear` removed them before this release too.
+  - On Redis Cluster, leave `REDIS_QUEUE_DB` unset.
 - **Predis** only runs when `REDIS_CLIENT=predis` is set. The default client is `phpredis`.
 - Existing production installs keep their env file. The leftover `REGISTRY_HOST` line in it does nothing.
 
