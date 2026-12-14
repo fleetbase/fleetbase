@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5c844b7135025fe8e1b2ceb7e88ee282",
+    "content-hash": "48dcd24c776720ddd0b3f17b35e80e3f",
     "packages": [
         {
             "name": "easyrdf/easyrdf",
@@ -992,6 +992,79 @@
             "time": "2026-12-06T11:36:07+00:00"
         },
         {
+            "name": "fleetbase/quickbooks-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/quickbooks-api/0.1.0.tar",
+                "reference": "ca79a8190890d78888e8104d4fc38314cb414fe52bda01112a21df3756d4bd79",
+                "shasum": "8df4742a2e21045cb4bcf20381278e911a9cc2d8"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/ledger-api": ">=0.1.2",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\QuickBooks\\Providers\\QuickBooksServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                },
+                "fleetbase/quickbooks-api": {
+                    "excludes": [
+                        "addon",
+                        "app",
+                        "assets",
+                        "config",
+                        "tests",
+                        "vendor"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\QuickBooks\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\QuickBooks\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "QuickBooks Online accounting sync for Fleetbase Ledger: invoices, customers and payments",
+            "keywords": [
+                "accounting",
+                "fleetbase",
+                "fleetbase-extension",
+                "invoicing",
+                "ledger",
+                "quickbooks"
+            ],
+            "time": "2026-12-14T09:15:36+00:00"
+        },
+        {
             "name": "fleetbase/samsara-api",
             "version": "0.1.2",
             "dist": {
@@ -1129,6 +1202,79 @@
                 "solid-protocol"
             ],
             "time": "2026-12-06T11:34:25+00:00"
+        },
+        {
+            "name": "fleetbase/xero-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/xero-api/0.1.0.tar",
+                "reference": "92c162c8639b7f94471a58bd6c859d58140a728efce6ed2cf05dd9e0867f1cd7",
+                "shasum": "cc3365a435eb3595bd0b322f1707700a1def3a2b"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/ledger-api": "^0.1.2",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Xero\\Providers\\XeroServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                },
+                "fleetbase/xero-api": {
+                    "excludes": [
+                        "addon",
+                        "app",
+                        "assets",
+                        "config",
+                        "tests",
+                        "vendor"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Xero\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Xero\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Xero accounting sync for Fleetbase Ledger: invoices, contacts and payments",
+            "keywords": [
+                "accounting",
+                "fleetbase",
+                "fleetbase-extension",
+                "invoicing",
+                "ledger",
+                "xero"
+            ],
+            "time": "2026-12-14T09:08:34+00:00"
         },
         {
             "name": "laravel/cashier",
