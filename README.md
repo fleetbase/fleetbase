@@ -30,7 +30,7 @@
     <a href="https://discord.gg/V7RVWRQ2Wm" rel="nofollow">Discord</a>
   </p>
   <p align="center" dir="auto">
-    <a href="https://gantry.fleetbase.io/install?source=readme"><img src="https://gantry.fleetbase.io/install-button.svg" alt="One-click install Fleetbase with Gantry" width="346" height="40"></a>
+    <a href="https://gantry.fleetbase.io/install?source=readme"><img src="https://gantry.fleetbase.io/install-button.svg" alt="One-click install Fleetbase with Gantry" width="321" height="40"></a>
   </p>
   <hr />
 </div>
