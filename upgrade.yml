@@ -8,12 +8,12 @@
 #   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
 #   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
-version: v0.9.7
+version: v0.9.8
 min_from: v0.9.5
 engine_min: 1.1.0
 risk: safe
 stop: false
 migrations: false
 downtime_minutes: 2
-notes: Security fixes for organization data, customer accounts and extension installs. Users who are not admins now need the Extensions permissions to install, update, uninstall or buy extensions. No migrations.
+notes: FleetOps uses Fleetbase Hosted Routing for VROOM route optimization when no VROOM key is set, and fixes a TypeError when the VROOM endpoint mode is unset. Only one sidebar item is highlighted at a time. No migrations.
 steps: []

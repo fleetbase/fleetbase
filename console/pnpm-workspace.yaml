@@ -7,7 +7,7 @@ publicHoistPattern:
 overrides:
   "@fleetbase/fleetops-data": "^0.2.6"
   "@fleetbase/ember-core": "^0.4.4"
-  "@fleetbase/ember-ui": "^0.4.8"
+  "@fleetbase/ember-ui": "^0.4.9"
 allowBuilds:
   "@fortawesome/fontawesome-common-types": false
   "@fortawesome/fontawesome-svg-core": false
@@ -17,9 +17,9 @@ allowBuilds:
   fsevents: false
 minimumReleaseAgeExclude:
   - '@fleetbase/ember-core@0.4.4'
-  - '@fleetbase/ember-ui@0.4.8'
+  - '@fleetbase/ember-ui@0.4.9'
   - '@fleetbase/fleetops-data@0.2.6'
-  - '@fleetbase/fleetops-engine@0.7.6'
+  - '@fleetbase/fleetops-engine@0.7.7'
   - '@fleetbase/storefront-engine@0.5.1'
   - '@fleetbase/ledger-engine@0.1.3'
   - '@fleetbase/customer-portal-engine@0.1.0'
