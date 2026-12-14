@@ -30,7 +30,7 @@
     <a href="https://discord.gg/V7RVWRQ2Wm" rel="nofollow">Discord</a>
   </p>
   <p align="center" dir="auto">
-    <a href="https://gantry.fleetbase.io/install?source=readme"><img src="https://gantry.fleetbase.io/install-button.svg" alt="Install with Gantry" width="196" height="40"></a>
+    <a href="https://gantry.fleetbase.io/install?source=readme"><img src="https://gantry.fleetbase.io/install-button.svg" alt="One-click install Fleetbase with Gantry" width="346" height="40"></a>
   </p>
   <hr />
 </div>
@@ -229,12 +229,12 @@ To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbas
 
 There are four ways to run Fleetbase:
 
-- **[Install with Gantry](https://gantry.fleetbase.io/install?source=readme)**: the official installer, from the Fleetbase team. It sets up Fleetbase on your own server or cloud account from the browser, then keeps it backed up and upgraded.
+- **[One-click install Fleetbase with Gantry](https://gantry.fleetbase.io/install?source=readme)**: the official installer, from the Fleetbase team. It sets up Fleetbase on your own server or cloud account from the browser, then keeps it backed up and upgraded.
 - **[Fleetbase Cloud](https://www.fleetbase.io/docs/platform/quickstart/cloud-quickstart)**: fully managed, with nothing to install. [Start a free trial](https://console.fleetbase.io/onboard).
 - **[Run locally](https://www.fleetbase.io/docs/platform/quickstart/running-locally)**: self-host with Docker on your own machine or server.
 - **[Deploy in your cloud](https://www.fleetbase.io/docs/platform/quickstart/deploy-in-cloud)**: run production workloads on AWS, GCP, Azure, or any other provider.
 
-[![Install with Gantry](https://gantry.fleetbase.io/install-button.svg)](https://gantry.fleetbase.io/install?source=readme)
+[![One-click install Fleetbase with Gantry](https://gantry.fleetbase.io/install-button.svg)](https://gantry.fleetbase.io/install?source=readme)
 
 ### Quickstart
 
