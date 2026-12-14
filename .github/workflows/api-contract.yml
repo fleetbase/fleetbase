@@ -396,6 +396,8 @@ jobs:
           set_env STOREFRONT_REVIEW_ACCOUNTS '+15555550123,ci-customer@fleetbase.local'
           set_env MAIL_MAILER log
           set_env MAIL_FROM_ADDRESS ci-contract@fleetbase.local
+          # A CI stack must not register itself with the extensions registry (a new instance on every run)
+          set_env REGISTRY_AUTO_REGISTER false
           echo "Mail transport: log (from ci-contract@fleetbase.local)"
 
           # The OAuth provider's signing keys (core-api OAuthKeys). Nothing in the image or the
