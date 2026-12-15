@@ -1,4 +1,6 @@
 import Controller from '@ember/controller';
+import EmberObject from '@ember/object';
+import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { later } from '@ember/runloop';
@@ -133,66 +135,64 @@ export default class ConsoleAccountOrganizationsController extends Controller {
         });
     }
 
-    @action editOrganization(organization) {
-        this.modalsManager.show('modals/edit-organization', {
-            title: 'Edit Organization',
-            acceptButtonText: 'Save Changes',
-            acceptButtonIcon: 'save',
-            isOwner: this.currentUser.id === organization.owner_uuid,
-            organization,
-            confirm: async (modal) => {
-                modal.startLoading();
+    /**
+     * The organization open in the sheet (`OrganizationSheet`): `{ organization, isNew }`, or null.
+     *
+     * @type {Object|null}
+     */
+    @tracked sheet = null;
 
-                try {
-                    await organization.save();
-                    return this.router.refresh();
-                } catch (error) {
-                    this.notifications.serverError(error);
-                }
-            },
-        });
+    @action editOrganization(organization) {
+        this.sheet = { organization, isNew: false, title: 'Edit organization' };
     }
 
     @action createOrganization() {
-        const currency = this.currentUser.currency;
-        const country = this.currentUser.country;
+        const { currency, country } = this.currentUser;
+        this.sheet = {
+            organization: EmberObject.create({ name: null, description: null, phone: null, currency, country, timezone: null }),
+            isNew: true,
+            title: 'Create organization',
+        };
+    }
 
-        this.modalsManager.show('modals/edit-organization', {
-            title: 'Create Organization',
-            acceptButtonText: this.intl.t('common.confirm'),
-            acceptButtonIcon: 'check',
-            acceptButtonIconPrefix: 'fas',
-            organization: {
-                name: null,
-                decription: null,
-                phone: null,
-                currency,
-                country,
-                timezone: null,
-            },
-            confirm: async (modal) => {
-                modal.startLoading();
+    /** Closing the sheet drops unsaved edits to an existing organization. */
+    @action closeSheet() {
+        const organization = this.sheet?.organization;
+        if (this.sheet && !this.sheet.isNew && typeof organization?.rollbackAttributes === 'function' && !organization.isSaving) {
+            organization.rollbackAttributes();
+        }
+        this.sheet = null;
+    }
 
-                const organization = modal.getOption('organization');
-                const { name, description, phone, currency, country, timezone } = organization;
+    /**
+     * Saves the sheet's organization: a new one through `auth/create-organization`.
+     *
+     * @return {Promise<boolean>} whether it saved; the sheet stays open when it did not
+     */
+    @action async saveOrganization(organization) {
+        if (!this.sheet?.isNew) {
+            try {
+                await organization.save();
+                this.sheet = null;
+                this.router.refresh();
+                return true;
+            } catch (error) {
+                this.notifications.serverError(error);
+                return false;
+            }
+        }
 
-                try {
-                    await this.fetch.post('auth/create-organization', {
-                        name,
-                        description,
-                        phone,
-                        currency,
-                        country,
-                        timezone,
-                    });
-                    this.fetch.flushRequestCache('auth/organizations');
-                    this.notifications.success(this.intl.t('console.create-or-join-organization.create-success-notification'));
-                    return this.router.refresh();
-                } catch (error) {
-                    modal.stopLoading();
-                    return this.notifications.serverError(error);
-                }
-            },
-        });
+        const { name, description, phone, currency, country, timezone } = organization;
+        try {
+            await this.fetch.post('auth/create-organization', { name, description, phone, currency, country, timezone });
+            this.fetch.flushRequestCache('auth/organizations');
+            this.notifications.success(this.intl.t('console.create-or-join-organization.create-success-notification'));
+            this.sheet = null;
+            this.router.refresh();
+            return true;
+        } catch (error) {
+            this.notifications.serverError(error);
+            return false;
+        }
     }
 }

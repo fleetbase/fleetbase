@@ -2,18 +2,15 @@
 <Layout::Section::Header @title={{@model.title}} />
 
 {{#if this.isFullBleed}}
+    {{! An extension page that scrolls itself fills the panel. }}
     <Layout::Section::Body class={{this.bodyClass}}>
         <div class={{this.wrapperClass}}>
             {{component (lazy-engine-component @model.component) params=@model.componentParams controller=this}}
         </div>
     </Layout::Section::Body>
 {{else}}
-    <Layout::Section::Body class={{this.bodyClass}}>
-        <div class={{this.containerClass}}>
-            <div class={{this.wrapperClass}}>
-                {{component (lazy-engine-component @model.component) params=@model.componentParams controller=this}}
-            </div>
-        </div>
-        <Spacer @height="300px" />
-    </Layout::Section::Body>
+    {{! The others are settings pages (B1): the column, their panels in the settings look (@legacy). }}
+    <Settings::Page @legacy={{true}} @class={{@model.wrapperClass}}>
+        {{component (lazy-engine-component @model.component) params=@model.componentParams controller=this}}
+    </Settings::Page>
 {{/if}}

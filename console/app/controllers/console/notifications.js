@@ -50,6 +50,13 @@ export default class NotificationsController extends Controller {
     @service router;
 
     /**
+     * The console layout: the canvas pages the list from its taskbar.
+     *
+     * @memberof ConsoleNotificationsController
+     */
+    @service consoleLayout;
+
+    /**
      * Queryable parameters for this controller's model
      *
      * @var {Array}

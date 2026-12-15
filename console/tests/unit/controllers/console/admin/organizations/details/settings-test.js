@@ -77,41 +77,42 @@ module('Unit | Controller | console/admin/organizations/details/settings', funct
         };
     });
 
-    test('editOrganization opens the edit modal against the loaded organization', function (assert) {
+    test('editOrganization opens the organization in the sheet; closing it drops unsaved edits', function (assert) {
         const controller = this.build();
+        let rolledBack = 0;
+        controller.model.rollbackAttributes = () => rolledBack++;
 
         controller.editOrganization();
+        assert.true(controller.isEditing);
 
-        const { name, options } = this.modals().shown[0];
-        assert.strictEqual(name, 'modals/edit-organization');
-        assert.strictEqual(options.title, 'Edit Organization');
-        assert.strictEqual(options.acceptButtonText, 'Save Changes');
-        assert.strictEqual(options.organization, controller.model, 'the modal edits the loaded record');
+        controller.closeEdit();
+        assert.false(controller.isEditing);
+        assert.strictEqual(rolledBack, 1);
     });
 
-    test('confirming the edit saves the organization and reloads', async function (assert) {
+    test('saving the sheet saves the organization and reloads', async function (assert) {
         const controller = this.build();
         controller.editOrganization();
-        const modal = this.modal();
 
-        await this.modals().shown[0].options.confirm(modal);
+        assert.true(await controller.saveOrganization(controller.model));
 
         assert.strictEqual(this.saved, 1);
-        assert.deepEqual(modal.calls, ['startLoading']);
         assert.deepEqual(this.notifications().successes, ['Organization updated.']);
         assert.strictEqual(this.refreshes, 1);
+        assert.false(controller.isEditing);
     });
 
-    test('a failed edit is reported and nothing reloads', async function (assert) {
+    test('a failed edit is reported, nothing reloads and the sheet stays open', async function (assert) {
         const failure = new Error('save rejected');
         this.saveRejectsWith = failure;
         const controller = this.build();
         controller.editOrganization();
 
-        await this.modals().shown[0].options.confirm(this.modal());
+        assert.false(await controller.saveOrganization(controller.model));
 
         assert.deepEqual(this.notifications().serverErrors, [failure]);
         assert.strictEqual(this.refreshes, 0);
+        assert.true(controller.isEditing);
     });
 
     test('setStatus asks for confirmation naming the new status', function (assert) {

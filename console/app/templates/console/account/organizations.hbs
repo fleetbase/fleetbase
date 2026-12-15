@@ -1,37 +1,48 @@
 {{page-title "Organizations"}}
-<Layout::Section::Header @title="Organizations" />
+<Settings::Page @title="Organizations">
+    <Settings::Section @title="Your organizations" @count={{@model.length}}>
+        <:actions>
+            <Button @size="xs" @type="primary" @icon="plus" @text="Create organization" @onClick={{this.createOrganization}} />
+        </:actions>
+        <:default>
+            {{#each @model as |organization|}}
+                {{#let (eq organization.owner_uuid this.currentUser.id) (eq this.currentUser.companyId organization.id) as |isOwner isCurrent|}}
+                    <Settings::Row @sub="Member since {{format-date organization.joined_at}}">
+                        <:label>
+                            {{organization.name}}
+                            {{#if isCurrent}}
+                                <span class="console-tag is-accent">Current</span>
+                            {{/if}}
+                            {{#if isOwner}}
+                                <span class="console-tag">Owner</span>
+                            {{/if}}
+                        </:label>
+                        <:default>
+                            {{#unless isCurrent}}
+                                <Button @size="xs" @icon="shuffle" @text="Switch" @onClick={{fn this.switchOrganization organization}} />
+                            {{/unless}}
+                            {{#if isOwner}}
+                                <Button @size="xs" @icon="pencil" @text="Edit" @onClick={{fn this.editOrganization organization}} />
+                            {{/if}}
+                            <Button @size="xs" @icon="person-walking-arrow-right" @text="Leave" @onClick={{fn this.leaveOrganization organization}} />
+                            {{#if isOwner}}
+                                <Button @size="xs" @type="danger" @icon="trash" @helpText="Delete" @onClick={{fn this.deleteOrganization organization}} />
+                            {{/if}}
+                        </:default>
+                    </Settings::Row>
+                {{/let}}
+            {{/each}}
+        </:default>
+    </Settings::Section>
+</Settings::Page>
 
-<Layout::Section::Body class="overflow-y-scroll h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-4">
-            <div class="flex flex-row justify-end">
-                <Button @type="primary" @icon="plus" @text="Create Organization" @onClick={{this.createOrganization}} />
-            </div>
-            <ContentPanel @title="Your Organizations" @open={{true}} @wrapperClass="bordered-classic">
-                <div class="space-y-2">
-                    {{#each @model as |organization|}}
-                        <div class="grid grid-cols-3 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-lg px-3 py-2 items-center">
-                            <div>
-                                <div class="font-semibold">{{organization.name}}</div>
-                                <div>Member Since: {{format-date organization.joined_at}}</div>
-                            </div>
-                            <div class="col-span-2 flex flex-row items-center justify-end space-x-2">
-                                {{#let (eq organization.owner_uuid this.currentUser.id) as |isOwner|}}
-                                    <Button @type="danger" @size="xs" @icon="person-walking-arrow-right" @text="Leave" @onClick={{fn this.leaveOrganization organization}} />
-                                    {{#unless (eq this.currentUser.companyId organization.id)}}
-                                        <Button @size="xs" @icon="shuffle" @text="Switch" @onClick={{fn this.switchOrganization organization}} />
-                                    {{/unless}}
-                                    {{#if isOwner}}
-                                        <Button @size="xs" @icon="pencil" @text="Edit" @onClick={{fn this.editOrganization organization}} />
-                                        <Button @type="danger" @size="xs" @icon="trash" @text="Delete" @onClick={{fn this.deleteOrganization organization}} />
-                                    {{/if}}
-                                {{/let}}
-                            </div>
-                        </div>
-                    {{/each}}
-                </div>
-            </ContentPanel>
-        </div>
-    </div>
-    <Spacer @height="300px" />
-</Layout::Section::Body>
+{{#if this.sheet}}
+    <OrganizationSheet
+        @organization={{this.sheet.organization}}
+        @title={{this.sheet.title}}
+        @saveText={{if this.sheet.isNew (t "common.confirm")}}
+        @saveIcon={{if this.sheet.isNew "check"}}
+        @onSave={{this.saveOrganization}}
+        @onClose={{this.closeSheet}}
+    />
+{{/if}}

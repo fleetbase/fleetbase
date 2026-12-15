@@ -5,35 +5,35 @@
         </div>
     {{else}}
         <div class="space-y-6">
-            <div class="rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-blue-900 dark:border-blue-900 dark:bg-blue-900 dark:text-blue-100">
+            <div class="rounded-md border border-info bg-info-subtle px-4 py-3 text-info">
                 <div class="flex items-start">
-                    <FaIcon @icon="circle-info" class="mt-0.5 mr-2 text-blue-600 dark:text-blue-200" />
+                    <FaIcon @icon="circle-info" class="mt-0.5 mr-2 text-accent" />
                     <p class="text-sm leading-5">{{t "console.admin.platform-api-token.description"}}</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div class="rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-                    <div class="text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">{{t "console.admin.platform-api-token.status"}}</div>
-                    <div class="mt-2 flex items-center text-sm font-semibold {{if this.isConfigured 'text-green-600 dark:text-green-300' 'text-yellow-600 dark:text-yellow-300'}}">
+                <div class="rounded-md border border-border bg-surface px-3 py-2">
+                    <div class="text-xs font-semibold uppercase text-muted">{{t "console.admin.platform-api-token.status"}}</div>
+                    <div class="mt-2 flex items-center text-sm font-semibold {{if this.isConfigured 'text-ok' 'text-warn'}}">
                         <FaIcon @icon={{if this.isConfigured "circle-check" "triangle-exclamation"}} class="mr-2" />
                         {{if this.isConfigured (t "console.admin.platform-api-token.configured") (t "console.admin.platform-api-token.not-configured")}}
                     </div>
                 </div>
-                <div class="rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-                    <div class="text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">{{t "console.admin.platform-api-token.last-rotated"}}</div>
-                    <div class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">{{this.rotatedAt}}</div>
+                <div class="rounded-md border border-border bg-surface px-3 py-2">
+                    <div class="text-xs font-semibold uppercase text-muted">{{t "console.admin.platform-api-token.last-rotated"}}</div>
+                    <div class="mt-2 text-sm font-medium text-text">{{this.rotatedAt}}</div>
                 </div>
-                <div class="rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-                    <div class="text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">{{t "console.admin.platform-api-token.last-used"}}</div>
-                    <div class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">{{this.lastUsedAt}}</div>
+                <div class="rounded-md border border-border bg-surface px-3 py-2">
+                    <div class="text-xs font-semibold uppercase text-muted">{{t "console.admin.platform-api-token.last-used"}}</div>
+                    <div class="mt-2 text-sm font-medium text-text">{{this.lastUsedAt}}</div>
                 </div>
             </div>
 
             {{#if this.token}}
-                <div class="rounded-md border border-yellow-300 bg-yellow-50 p-4 text-yellow-900 dark:border-yellow-700 dark:bg-yellow-900 dark:text-yellow-100">
+                <div class="rounded-md border border-warn bg-warn-subtle p-4 text-yellow-900">
                     <div class="flex items-start">
-                        <FaIcon @icon="triangle-exclamation" class="mt-0.5 mr-2 text-yellow-600 dark:text-yellow-200" />
+                        <FaIcon @icon="triangle-exclamation" class="mt-0.5 mr-2 text-warn" />
                         <div class="w-full space-y-3">
                             <p class="text-sm font-semibold">{{t "console.admin.platform-api-token.one-time-warning"}}</p>
                             <div class="flex flex-col gap-2 md:flex-row md:items-center">

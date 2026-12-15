@@ -239,34 +239,48 @@ module('Unit | Controller | console/account/organizations', function (hooks) {
         assert.strictEqual(this.refreshed, 1);
     });
 
-    test('editOrganization saves the record and refreshes', async function (assert) {
+    test('editOrganization opens the organization in the sheet; saving it saves the record and refreshes', async function (assert) {
         const org = organization();
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
 
         this.controller.editOrganization(org);
 
-        const options = this.modals.lastOptions;
-        assert.strictEqual(options.title, 'Edit Organization');
-        assert.true(options.isOwner);
+        assert.strictEqual(this.controller.sheet.organization, org);
+        assert.false(this.controller.sheet.isNew);
+        assert.strictEqual(this.controller.sheet.title, 'Edit organization');
 
-        await options.confirm(fakeModal());
+        assert.true(await this.controller.saveOrganization(org));
         assert.deepEqual(org.calls.at(-1), ['save']);
         assert.strictEqual(this.refreshed, 1);
+        assert.strictEqual(this.controller.sheet, null, 'the sheet closes');
     });
 
-    test('createOrganization posts the new organization and refreshes', async function (assert) {
+    test('createOrganization opens a new organization in the sheet; saving it posts it and refreshes', async function (assert) {
         this.controller.createOrganization();
 
-        const options = this.modals.lastOptions;
-        options.organization.name = 'New Co';
+        const { organization: draft, isNew } = this.controller.sheet;
+        assert.true(isNew);
+        draft.set('name', 'New Co');
 
-        // this confirm handler reads the edited organization back via modal.getOption()
-        await options.confirm(fakeModal(options));
-
+        assert.true(await this.controller.saveOrganization(draft));
         assert.strictEqual(this.posted[0].path, 'auth/create-organization');
         assert.strictEqual(this.posted[0].payload.name, 'New Co');
         assert.deepEqual(this.posted[1], { flushed: 'auth/organizations' });
         assert.strictEqual(this.refreshed, 1);
+    });
+
+    test('closing the sheet drops unsaved edits to an existing organization', function (assert) {
+        let rolledBack = 0;
+        const org = organization({ rollbackAttributes: () => rolledBack++ });
+
+        this.controller.editOrganization(org);
+        this.controller.closeSheet();
+        assert.strictEqual(rolledBack, 1);
+        assert.strictEqual(this.controller.sheet, null);
+
+        this.controller.createOrganization();
+        this.controller.closeSheet();
+        this.controller.closeSheet();
+        assert.strictEqual(rolledBack, 1, 'a new organization has nothing to roll back');
     });
 
     test('switchOrganization reports a server error without reloading', async function (assert) {
@@ -403,27 +417,29 @@ module('Unit | Controller | console/account/organizations | failures', function 
         assert.strictEqual(this.refreshed, 0, 'the page is left alone so the error stays visible');
     });
 
-    test('a failed edit save is reported without refreshing', async function (assert) {
+    test('a failed edit save is reported without refreshing, and the sheet stays open', async function (assert) {
         const failure = new Error('save rejected');
         const org = organization({ save: () => Promise.reject(failure) });
 
         this.controller.editOrganization(org);
-        await this.modals.lastOptions.confirm(fakeModal());
+        assert.false(await this.controller.saveOrganization(org));
 
         assert.deepEqual(this.notifications.errors, [failure]);
         assert.strictEqual(this.refreshed, 0);
+        assert.strictEqual(this.controller.sheet.organization, org);
     });
 
-    test('a failed create stops the modal loading and reports the error', async function (assert) {
+    test('a failed create is reported and the sheet stays open to retry', async function (assert) {
         const failure = new Error('create rejected');
         this.postRejectsWith = failure;
 
         this.controller.createOrganization();
-        const modal = fakeModal({ organization: { name: 'New Co' } });
-        await this.modals.lastOptions.confirm(modal);
+        const { organization: draft } = this.controller.sheet;
+        draft.set('name', 'New Co');
+        assert.false(await this.controller.saveOrganization(draft));
 
         assert.deepEqual(this.notifications.errors, [failure]);
-        assert.false(modal.loading, 'the modal is released so the user can retry');
+        assert.true(this.controller.sheet.isNew, 'the sheet is left open so the user can retry');
         assert.strictEqual(this.refreshed, 0);
     });
 });

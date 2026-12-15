@@ -96,6 +96,24 @@ export default class ConsoleAccountIndexController extends Controller {
     }
 
     /**
+     * The settings bar's Save (B1).
+     *
+     * @memberof ConsoleAccountIndexController
+     */
+    @task *saveSettings() {
+        yield this.saveProfile.perform();
+    }
+
+    /**
+     * The settings bar's Discard: the profile as it was saved.
+     *
+     * @memberof ConsoleAccountIndexController
+     */
+    @action discardSettings() {
+        this.user.rollbackAttributes();
+    }
+
+    /**
      * Load all available timezones from lookup.
      *
      * @memberof ConsoleAccountIndexController

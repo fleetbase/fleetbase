@@ -32,18 +32,6 @@ class ModalsManagerStub extends Service {
     }
 }
 
-function fakeModal() {
-    return {
-        loading: false,
-        startLoading() {
-            this.loading = true;
-        },
-        stopLoading() {
-            this.loading = false;
-        },
-    };
-}
-
 function organization(attrs = {}) {
     return {
         public_id: 'pub_1',
@@ -263,18 +251,19 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         assert.strictEqual(this.refreshed, 1);
     });
 
-    test('editOrganization saves the organization and refreshes', async function (assert) {
+    test('editOrganization opens the sheet; saving it saves the organization and refreshes', async function (assert) {
         const org = organization();
         this.controller.model = org;
 
         this.controller.editOrganization();
-        assert.strictEqual(this.modals.shown.at(-1), 'modals/edit-organization');
+        assert.true(this.controller.isEditing);
 
-        await this.modals.lastOptions.confirm(fakeModal());
+        assert.true(await this.controller.saveOrganization(org));
 
         assert.strictEqual(org.saved, 1);
         assert.deepEqual(this.notifications.successes.at(-1), 'Organization updated.');
         assert.strictEqual(this.refreshed, 1);
+        assert.false(this.controller.isEditing);
     });
 
     test('a failed save is reported and does not refresh', async function (assert) {
@@ -283,10 +272,22 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         });
 
         this.controller.editOrganization();
-        await this.modals.lastOptions.confirm(fakeModal());
+        assert.false(await this.controller.saveOrganization(this.controller.model));
 
         assert.strictEqual(this.notifications.errors.length, 1);
         assert.strictEqual(this.refreshed, 0);
+        assert.true(this.controller.isEditing, 'the sheet stays open');
+    });
+
+    test('closing the sheet drops unsaved edits', function (assert) {
+        let rolledBack = 0;
+        this.controller.model = organization({ rollbackAttributes: () => rolledBack++ });
+
+        this.controller.editOrganization();
+        this.controller.closeEdit();
+
+        assert.false(this.controller.isEditing);
+        assert.strictEqual(rolledBack, 1);
     });
 
     test('runRegisteredAction prefers onClick, then a route', function (assert) {

@@ -74,8 +74,9 @@ export default class ConsoleSettingsTwoFaController extends Controller {
      */
     @action load() {
         this.loadSystemTwoFaConfig.perform();
+        // Only the organization's settings: the user's own (loadUserTwoFaSettings) would
+        // replace them in the form, and Save would then store them as the organization's.
         this.loadCompanyTwoFaSettings.perform();
-        this.loadUserTwoFaSettings.perform();
     }
 
     /**
@@ -124,6 +125,24 @@ export default class ConsoleSettingsTwoFaController extends Controller {
      */
     @action saveTwoFactor() {
         this.saveTwoFactorSettingsForCompany.perform(this.twoFaSettings);
+    }
+
+    /**
+     * Saves the organization's 2FA settings: the settings bar's Save (B1).
+     *
+     * @method saveSettings
+     */
+    @task *saveSettings() {
+        yield this.saveTwoFactorSettingsForCompany.perform(this.twoFaSettings);
+    }
+
+    /**
+     * Reloads the saved organization 2FA settings: the settings bar's Discard (B1).
+     *
+     * @method discardSettings
+     */
+    @task *discardSettings() {
+        yield this.loadCompanyTwoFaSettings.perform();
     }
 
     /**

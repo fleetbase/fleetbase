@@ -2,25 +2,25 @@
     <ContentPanel @title="Backup Status" @open={{true}} @wrapperClass="bordered-classic">
         <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
             <div data-test-last-success>
-                <div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Last successful backup</div>
-                <div class="mt-1 font-semibold text-gray-900 dark:text-gray-100">{{or this.lastSuccessLabel "Never"}}</div>
+                <div class="text-xs uppercase tracking-wide text-muted">Last successful backup</div>
+                <div class="mt-1 font-semibold text-text">{{or this.lastSuccessLabel "Never"}}</div>
             </div>
             <div data-test-last-run>
-                <div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Last run</div>
+                <div class="text-xs uppercase tracking-wide text-muted">Last run</div>
                 {{#if this.lastRun}}
                     <div class="mt-1 flex items-center space-x-2">
                         <Badge @status={{this.lastRun.status}} data-test-last-run-status={{this.lastRun.status}} />
-                        <span class="text-gray-700 dark:text-gray-300">{{this.lastRunLabel}}</span>
+                        <span class="text-text">{{this.lastRunLabel}}</span>
                     </div>
                 {{else}}
-                    <div class="mt-1 font-semibold text-gray-900 dark:text-gray-100">None yet</div>
+                    <div class="mt-1 font-semibold text-text">None yet</div>
                 {{/if}}
             </div>
         </div>
 
         {{#if this.lastRunFailed}}
             <div
-                class="mt-4 flex items-start rounded-md border border-red-400 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-100"
+                class="mt-4 flex items-start rounded-md border border-critical bg-critical-subtle px-3 py-2 text-xs text-critical"
                 data-test-failed-warning
             >
                 <FaIcon @icon="triangle-exclamation" class="mr-2 mt-0.5" />
@@ -30,7 +30,7 @@
 
         {{#if this.isStale}}
             <div
-                class="mt-4 flex items-center rounded-md border border-yellow-400 bg-yellow-50 px-3 py-2 text-xs text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900 dark:text-yellow-100"
+                class="mt-4 flex items-center rounded-md border border-warn bg-warn-subtle px-3 py-2 text-xs text-warn"
                 data-test-stale-warning
             >
                 <FaIcon @icon="triangle-exclamation" class="mr-2" />
@@ -93,7 +93,7 @@
                 {{#each this.connectionOptions as |option|}}
                     <Checkbox @label={{option.name}} @value={{option.checked}} @onToggle={{fn this.toggleConnection option.name}} data-test-connection={{option.name}} />
                 {{else}}
-                    <p class="text-xs text-gray-500 dark:text-gray-400">No database connections are available.</p>
+                    <p class="text-xs text-muted">No database connections are available.</p>
                 {{/each}}
             </div>
         </InputGroup>
@@ -190,7 +190,7 @@
     {{! Flush body: the runs table spans the panel edge to edge; the toolbar pads itself. }}
     <ContentPanel @title="Recent Runs" @open={{true}} @wrapperClass="bordered-classic" @panelBodyClass="p-0i" @panelBodyWrapperClass="p-0i">
         <div class="flex items-center justify-between px-4 py-4">
-            <p class="text-sm text-gray-600 dark:text-gray-400">The 25 most recent backup runs, newest first.</p>
+            <p class="text-sm text-muted">The 25 most recent backup runs, newest first.</p>
             <div class="flex items-center space-x-2">
                 <Button @size="sm" @icon="arrows-rotate" @text="Refresh" @onClick={{perform this.loadRuns}} @isLoading={{this.loadRuns.isRunning}} data-test-refresh-runs />
                 <Button
@@ -207,11 +207,11 @@
         </div>
 
         {{#if this.runRows.length}}
-            <div class="border-t border-gray-200 dark:border-gray-700" data-test-runs-table>
+            <div class="border-t border-border" data-test-runs-table>
                 <Table @rows={{this.runRows}} @columns={{this.runColumns}} />
             </div>
         {{else}}
-            <p class="border-t border-gray-200 px-4 py-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400" data-test-no-runs>No backups have run yet.</p>
+            <p class="border-t border-border px-4 py-4 text-sm text-muted" data-test-no-runs>No backups have run yet.</p>
         {{/if}}
     </ContentPanel>
 </div>

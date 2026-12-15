@@ -325,10 +325,27 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     min-height: 0;
 }
 
+/* The page: one panel beside the navigation (J4), headed by its 52px header. */
 .console-admin-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 16px;
+    background-color: var(--fb-surface);
+}
+
+.console-admin-page > .next-view-section-body,
+.console-admin-page > .fb-settings-page {
     flex: 1;
     min-height: 0;
-    overflow: auto;
+}
+
+/* A settings page under the panel's header: the header names it. */
+.console-admin-page > .fb-settings-page {
+    height: auto;
 }
 
 .console-admin-stats {
@@ -555,4 +572,345 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     align-items: center;
     justify-content: center;
     gap: 8px;
+}
+
+/* ── Console settings and account pages (Settings::Page, B1) ─────────────── */
+
+.console-settings-virtual {
+    --fb-settings-page-column: 860px;
+}
+
+.console-settings-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    cursor: copy;
+}
+
+.console-settings-image {
+    width: 160px;
+    height: 48px;
+    object-fit: contain;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+}
+
+.console-settings-avatar {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-settings-upload {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* Rows in a wrapper that only groups them (a test hook): they stay the card's rows, separated alike. */
+.console-settings-rows,
+.console-settings-form {
+    display: contents;
+}
+
+.console-settings-rows + .console-settings-rows > .fb-settings-row:first-child {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-settings-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 16px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-settings-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.console-settings-identity-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-settings-identity-logo {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.console-settings-scopes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.console-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.console-tag.is-accent {
+    background-color: var(--fb-accent-subtle, var(--fb-info-subtle));
+    color: var(--fb-accent);
+}
+
+.console-tag.is-ok {
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.console-tag.is-warn {
+    background-color: var(--fb-warn-subtle);
+    color: var(--fb-warn);
+}
+
+.console-tag.is-critical {
+    background-color: var(--fb-critical-subtle);
+    color: var(--fb-critical);
+}
+
+.console-two-fa-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.console-two-fa-method {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.console-two-fa-method.is-selected {
+    border-color: var(--fb-accent);
+    box-shadow: 0 0 0 3px var(--fb-focus-ring-soft);
+}
+
+.console-two-fa-method > input {
+    margin-top: 3px;
+}
+
+.console-two-fa-method-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.console-two-fa-method-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fb-text);
+    font-weight: 500;
+}
+
+.console-two-fa-method-description {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* ── Form sheets (an organization) ── */
+
+.console-sheet-title {
+    color: var(--fb-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.console-sheet-form {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+}
+
+.console-sheet-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ── Notifications (a window) ── */
+
+.console-notifications {
+    overflow-y: auto;
+}
+
+.console-notifications-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.console-notification {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--fb-border);
+    color: var(--fb-text);
+    font-size: 13px;
+}
+
+.console-notification:hover {
+    background-color: var(--fb-row-hover, var(--fb-subtle));
+}
+
+.console-notification.is-selected {
+    background-color: var(--fb-info-subtle);
+}
+
+.console-notification-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.console-notification-icon {
+    flex: none;
+    color: var(--fb-muted);
+}
+
+.console-notification.is-unread .console-notification-icon {
+    color: var(--fb-accent);
+}
+
+.console-notification-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-notification-subject {
+    overflow: hidden;
+    color: var(--fb-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-notification.is-unread .console-notification-subject {
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-notification-message {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-notification-time {
+    flex: none;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.console-notifications-empty {
+    padding: 48px 20px;
+    color: var(--fb-muted);
+    text-align: center;
+}
+
+.console-settings-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* ── A scheduled task's logs (a sheet) ── */
+
+.console-task-logs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.console-task-logs-count {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-task-log {
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-surface);
+    font-size: 12px;
+}
+
+.console-task-log-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 12px;
+    margin: 0 0 8px;
+}
+
+.console-task-log-meta dt {
+    color: var(--fb-muted);
+}
+
+.console-task-log-meta dd {
+    margin: 0;
+    color: var(--fb-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.console-task-log-label {
+    margin-bottom: 4px;
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.console-task-log-output {
+    max-height: 240px;
+    margin: 0;
+    overflow: auto;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
 }

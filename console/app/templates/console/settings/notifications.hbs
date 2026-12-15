@@ -1,48 +1,53 @@
-{{page-title "Notifications"}}
-<Layout::Section::Header @title={{t "common.notifications"}}>
-     <Button @type="primary" @size="sm" @icon="save" @text={{t "common.save-changes"}} @onClick={{perform this.saveSettings}} @disabled={{this.saveSettings.isRunning}} @isLoading={{or this.saveSettings.isRunning this.getSettings.isRunning}} />
-</Layout::Section::Header>
+{{page-title (t "common.notifications")}}
+<Settings::Page @title={{t "common.notifications"}} @isLoading={{this.getSettings.isRunning}}>
+    <:actions>
+        <Button @type="primary" @icon="save" @text={{t "common.save-changes"}} @onClick={{perform this.saveSettings}} @isLoading={{this.saveSettings.isRunning}} />
+    </:actions>
+    <:default>
+        {{#each-in this.groupedNotifications as |groupName notifications|}}
+            <Settings::Section
+                @title={{concat (smart-humanize groupName) " " (t "console.admin.notifications.notification-settings")}}
+                @tip="Who receives each notification, by email and SMS."
+            >
+                {{#each notifications as |notification|}}
+                    <Settings::Row @label={{titleize notification.name}} @tip={{notification.description}} @stacked={{true}}>
+                        <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                            <PowerSelectMultiple
+                                @searchEnabled={{true}}
+                                @options={{this.notifiables}}
+                                @selected={{get this.notificationSettings (concat (get-notification-key notification.definition notification.name) ".notifiables")}}
+                                @onChange={{fn this.onSelectNotifiable notification}}
+                                @placeholder="Select notifiables..."
+                                @triggerClass="form-select form-input flex-1"
+                                as |notifiable|
+                            >
+                                {{notifiable.label}}
+                            </PowerSelectMultiple>
+                        </div>
+                    </Settings::Row>
+                {{/each}}
+            </Settings::Section>
+        {{/each-in}}
 
-<Layout::Section::Body class="overflow-y-scroll h-full">
-    <div class="container mx-auto h-screen">
-        <div class="max-w-3xl my-10 mx-auto space-y-4">
-            {{#each-in this.groupedNotifications as |groupName notifications|}}
-                <ContentPanel @title={{concat (smart-humanize groupName) " " (t "console.admin.notifications.notification-settings") }} @open={{true}} @wrapperClass="bordered-classic">
-                    {{#each notifications as |notification|}}
-                        <InputGroup @name={{titleize notification.name}} @helpText={{notification.description}}>
-                            <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
-                                <PowerSelectMultiple
-                                    @searchEnabled={{true}}
-                                    @options={{this.notifiables}}
-                                    @selected={{get this.notificationSettings (concat (get-notification-key notification.definition notification.name) ".notifiables")}}
-                                    @onChange={{fn this.onSelectNotifiable notification}}
-                                    @placeholder="Select notifiables..."
-                                    @triggerClass="form-select form-input flex-1"
-                                    as |notifiable|
-                                >
-                                    {{notifiable.label}}
-                                </PowerSelectMultiple>
-                            </div>
-                        </InputGroup>
-                    {{/each}}
-                </ContentPanel>
-            {{/each-in}}
-
-            <ContentPanel @title="SMS Notification Settings" @open={{true}} @wrapperClass="bordered-classic">
-                <Toggle @isToggled={{this.company.options.alpha_numeric_sender_id_enabled}} @onToggle={{this.toggleAlphaNumericSenderId}} @label="Enable Alpha-Numeric Sender ID" @wrapperClass="mb-4" />
-                <InputGroup @name="Alpha-Numeric Sender ID" @value={{this.company.options.alpha_numeric_sender_id}} @helpText="Set the custom alphanumeric name that will appear as the sender for all SMS sent by your organization. Up to 11 letters or numbers. Not supported in all countries." @disabled={{not this.company.options.alpha_numeric_sender_id_enabled}} />
-                <div class="space-y-2 mb-3">
-                    <InfoBlock>
-                        <p>Alphanumeric Sender IDs allow your organization to replace a traditional phone number with a custom text-based sender name when sending SMS notifications (e.g., Fleetbase, MyStore, DispatchHQ). This can improve brand recognition, increase message trust, and enhance deliverability in regions where numeric senders are restricted by local carriers.</p>
-                        <p>When enabled, Fleetbase will use this sender ID for all outbound SMS messages sent on behalf of your organization, including order updates, verification codes, driver notifications, and other automated alerts. Sender IDs can contain up to 11 characters using letters and numbers.</p>
-                        <p>Some countries require or enforce specific messaging rules, and certain carriers may only support alphanumeric senders. Using a Sender ID can significantly improve message delivery in these regions.</p>
-                    </InfoBlock>
-                    <InfoBlock @type="warning">
-                        <p>Delivery of SMS using Alphanumeric Sender IDs depends on local carrier policies. Some regions may restrict or block numeric senders or require the use of alphanumeric senders for successful delivery. While Fleetbase will attempt to deliver all messages using your configured Sender ID, message delivery cannot be guaranteed in countries with carrier-level filtering or regulatory restrictions. Your organization is responsible for ensuring compliance with local messaging regulations in the countries you send SMS to.</p>
-                    </InfoBlock>
-                </div>
-            </ContentPanel>
-        </div>
-    </div>
-    <Spacer @height="300px" />
-</Layout::Section::Body>
+        <Settings::Section
+            @title="SMS"
+            @tip="A sender name such as your brand in place of a phone number, for every SMS sent for your organization. Delivery depends on local carriers: some regions require one, some block it, and you are responsible for local messaging rules."
+        >
+            <Settings::Row @label="Alphanumeric sender ID" @sub="Replaces the number shown as the SMS sender">
+                <Toggle @isToggled={{this.company.options.alpha_numeric_sender_id_enabled}} @onToggle={{this.toggleAlphaNumericSenderId}} aria-label="Alphanumeric sender ID" />
+            </Settings::Row>
+            {{#if this.company.options.alpha_numeric_sender_id_enabled}}
+                <Settings::Row @label="Sender ID" @sub="Up to 11 letters or numbers" @indent={{true}}>
+                    <input
+                        type="text"
+                        class="form-input"
+                        maxlength="11"
+                        value={{this.company.options.alpha_numeric_sender_id}}
+                        aria-label="Sender ID"
+                        {{on "input" this.setAlphaNumericSenderId}}
+                    />
+                </Settings::Row>
+            {{/if}}
+        </Settings::Section>
+    </:default>
+</Settings::Page>

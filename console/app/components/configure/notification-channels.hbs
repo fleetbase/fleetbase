@@ -8,10 +8,10 @@
     <InputGroup @wrapperClass="flex flex-row items-center">
         <UploadButton @name="apn-key" @accept="text/plain,application/x-pem-file,application/x-pkcs12,application/x-x509-ca-cert,.p12,.pem,.p8" @onFileAdded={{this.uploadApnKey}} @buttonText="Upload P8 Key File" @icon="upload" class="w-auto m-0i mt-0i" />
         {{#if this.apn.private_key_file}}
-            <div class="ml-2.5 text-sm dark:text-white text-black flex flex-row items-center border border-blue-500 rounded-lg px-2 py-0.5 -mt-1">
-                <FaIcon @icon="file-text" @size="sm" class="mr-2 dark:text-white text-black" />
+            <div class="ml-2.5 text-sm text-text flex flex-row items-center border border-accent rounded-lg px-2 py-0.5 -mt-1">
+                <FaIcon @icon="file-text" @size="sm" class="mr-2 text-text" />
                 <span>{{this.apn.private_key_file.original_filename}}</span>
-                <a href="javascript:;" class="text-red-500 ml-2" {{on "click" this.removeApnFile}}><FaIcon @icon="times" class="text-red-500" /></a>
+                <a href="javascript:;" class="text-critical ml-2" {{on "click" this.removeApnFile}}><FaIcon @icon="times" class="text-critical" /></a>
             </div>
         {{/if}}
     </InputGroup>
@@ -24,10 +24,10 @@
     <InputGroup @wrapperClass="flex flex-row items-center mb-0i">
         <UploadButton @name="firebase-service-account" @accept="text/plain,text/javascript,application/json" @onFileAdded={{this.uploadFirebaseCredentials}} @buttonText="Upload Service Account JSON" @icon="upload" class="w-auto m-0i mt-0i" />
         {{#if this.firebase.credentials_file}}
-            <div class="ml-2.5 text-sm dark:text-white text-black flex flex-row items-center border border-blue-500 rounded-lg px-2 py-0.5 -mt-1">
-                <FaIcon @icon="file-text" @size="sm" class="mr-2 dark:text-white text-black" />
+            <div class="ml-2.5 text-sm text-text flex flex-row items-center border border-accent rounded-lg px-2 py-0.5 -mt-1">
+                <FaIcon @icon="file-text" @size="sm" class="mr-2 text-text" />
                 <span>{{this.firebase.credentials_file.original_filename}}</span>
-                <a href="javascript:;" class="text-red-500 ml-2" {{on "click" this.removeFirebaseCredentialsFile}}><FaIcon @icon="times" class="text-red-500" /></a>
+                <a href="javascript:;" class="text-critical ml-2" {{on "click" this.removeFirebaseCredentialsFile}}><FaIcon @icon="times" class="text-critical" /></a>
             </div>
         {{/if}}
     </InputGroup>
