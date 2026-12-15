@@ -12,7 +12,8 @@ function virtualPage(route, item, group = null) {
     return { id: `${route}:${item.slug}:${item.view ?? ''}`, title: item.title, icon: item.icon, route, slug: item.slug, view: item.view, group };
 }
 
-function registryPages(menuService, registry, route) {
+function registryPages(appInstance, registry, route) {
+    const menuService = appInstance.lookup('service:universe/menu-service');
     const items = (menuService.getMenuItems(registry) || []).filter((item) => !item._isPanelItem).map((item) => virtualPage(route, item));
     const panels = (menuService.getMenuPanels(registry) || []).flatMap((panel) => (panel.items || []).map((item) => virtualPage(route, item, panel.title)));
     return [...items, ...panels];
@@ -20,7 +21,9 @@ function registryPages(menuService, registry, route) {
 
 export function initialize(appInstance) {
     const intl = appInstance.lookup('service:intl');
-    const menuService = appInstance.lookup('service:universe/menu-service');
+    // The menu service is looked up when the rail reads its pages, never here: looking it up now builds the
+    // universe services before `set-application-instance` runs, and ember-core then patches engine booting on
+    // the wrong owner, so every engine entered by a full page load boots without its service dependencies.
 
     registerSettingsScope('console.settings', {
         // Read on every render, so they follow the locale.
@@ -32,7 +35,7 @@ export function initialize(appInstance) {
             { id: 'two-fa', title: intl.t('common.two-factor'), route: 'console.settings.two-fa', icon: 'shield-halved' },
             { id: 'auth', title: intl.t('common.authentication'), route: 'console.settings.auth', icon: 'key' },
             { id: 'notifications', title: intl.t('common.notifications'), route: 'console.settings.notifications', icon: 'bell' },
-            ...registryPages(menuService, 'console:settings', 'console.settings.virtual'),
+            ...registryPages(appInstance, 'console:settings', 'console.settings.virtual'),
         ],
     });
 
@@ -44,7 +47,7 @@ export function initialize(appInstance) {
             { id: 'profile', title: intl.t('common.profile'), route: 'console.account.index', icon: 'user' },
             { id: 'auth', title: 'Sign-in & security', route: 'console.account.auth', icon: 'key' },
             { id: 'organizations', title: 'Organizations', route: 'console.account.organizations', icon: 'building' },
-            ...registryPages(menuService, 'console:account', 'console.account.virtual'),
+            ...registryPages(appInstance, 'console:account', 'console.account.virtual'),
         ],
     });
 }
