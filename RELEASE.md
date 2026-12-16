@@ -1,24 +1,31 @@
-> v0.9.6 ~ "The console built for your address, and the first account made during the install"
+> v0.9.8 ~ "VROOM route optimization with Fleetbase Hosted Routing, and a sidebar fix"
 
 ---
-## Highlights
+## Fixed
 
-- **The production console is built on your server, for your API's address.** The published console image ran with runtime configuration turned off, so a production install sent its requests to its own host instead of the API. `deploy/production` now builds the console on the server from `fleetbase/fleetbase-console-builder`, with the API host from `stack.env` built in. `fleetbase.config.json` is no longer written, and `verify.sh` checks that the built console points at the API. A build takes 10 to 20 minutes on a 4-core server and about 3 GB of memory. (#809)
-- **The first account can be made during the install.** `deploy/production/create-admin.sh` asks for your name, email, organization and a password, and creates the organization and its administrator, so the sign-up page isn't left open to whoever finds a new server first. `scripts/docker-install.sh` offers it after deploying, and Gantry asks for it before it installs. With email set up, the password can be left empty to get a link to set one, valid for 24 hours; a password is never sent by email. Skipping it leaves the sign-up page as before. (core-api 2.0.8, #810)
-- **Ledger 0.1.2: extension points and accounting sync.** Other extensions can add pages, tabs, form fields, table columns, payment methods and gateways to Ledger. Invoices can be voided from the API, payments carry the day they were received and where they came from, and invoice and payment events can go to webhooks. Settings > Accounting sync connects an accounting system through a provider extension; nothing changes until one is installed. (ledger 0.1.2)
+- **VROOM orchestration works with Fleetbase Hosted Routing**: FleetOps v0.7.7, [fleetbase/fleetops#453](https://github.com/fleetbase/fleetops/pull/453).
+  - An install registered for hosted routing (during onboarding, with Gantry, or with `php artisan routing:register`) can now optimize with VROOM even when no VROOM key is set. Before, Valhalla worked with the hosted key but VROOM did not.
+  - With no VROOM host set, FleetOps uses `https://vroom.routing.fleetbase.io`, as the VROOM extension does. A host in the VROOM settings, `vroom.base_uri` or `VROOM_HOST` still wins.
+  - With no VROOM key set, it sends the install's hosted routing key. It sends that key only to the hosted service, and never sends a key for your own Valhalla server.
+  - With no endpoint mode set, it uses `binary` for the hosted service and `saas` for any other host. This also fixes a TypeError when the VROOM extension is installed and `VROOM_ENDPOINT_MODE` isn't set.
+- **Only one sidebar item is highlighted**: ember-ui v0.4.9, [fleetbase/ember-ui#206](https://github.com/fleetbase/ember-ui/pull/206).
+  - In Ledger, opening **Settings → Accounting sync** no longer also highlights **Accounting Settings**.
+  - A menu item is active for its own route and that route's child routes. Another route whose name starts with the same letters no longer activates it.
 
 ---
-## Component Versions
-- `core-api`: `2.0.8`
-- `ledger-api` and `ledger-engine`: `0.1.2`
+## Module versions
+
+| Package | Version |
+| --- | --- |
+| FleetOps (API and engine) | 0.7.7 |
+| ember-ui | 0.4.9 |
+| core-api | 2.0.9 (unchanged) |
 
 ---
 ## Upgrading
 
-- **Docker images:** pull the new images. Nothing to set.
-- **Production stack (`deploy/production`):** the console is now built during the upgrade, while the current version keeps running. Make sure the server has about 3 GB of free memory. Upgrading with Gantry needs engine 1.1.0 or later (`gantry self-update`).
-- **Ledger:** the upgrade runs its migrations (eight `ledger_accounting_*` tables). New permissions `ledger void invoice`, `ledger view accounting-sync` and `ledger manage accounting-sync` are added to the Ledger roles; grant them to custom roles that need them.
-- **Creating the first account on an existing install:** not needed. `fleetbase:create-admin` refuses once an organization exists.
+- No migrations and no new settings.
+- The orchestrator's default allocation engine is still `greedy`. To optimize with VROOM, choose it in **Fleet-Ops → Orchestrator Settings**.
 
 ---
 ## Need help?

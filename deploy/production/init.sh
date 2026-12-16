@@ -3,7 +3,7 @@
 # config. Safe to run again: existing secrets are kept, because changing the app key would make
 # encrypted data unreadable.
 #
-#   ./init.sh --domain fleet.example.com --version v0.9.6
+#   ./init.sh --domain fleet.example.com --version v0.9.8
 #
 # Options:
 #   --domain NAME        console address (required)
@@ -104,7 +104,7 @@ MAIL_MAILER=log
 MAIL_FROM_ADDRESS=hello@$DOMAIN
 MAIL_FROM_NAME=Fleetbase
 OSRM_HOST=https://router.project-osrm.org
-REGISTRY_HOST=https://registry.fleetbase.io
+REGISTRY_SERVICE_URL=https://registry.fleetbase.io
 REGISTRY_PREINSTALLED_EXTENSIONS=true
 TELEMETRY_DISABLED=$TELEMETRY_DISABLED
 ENV

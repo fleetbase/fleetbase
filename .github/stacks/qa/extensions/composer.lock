@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12d13e346a5c2298e575157e5095f66e",
+    "content-hash": "6e3ee95f6c27ecef3714930ea10d6242",
     "packages": [
         {
             "name": "easyrdf/easyrdf",
@@ -172,7 +172,7 @@
             "dist": {
                 "type": "path",
                 "url": "core-platform",
-                "reference": "097e03f04af902456580cb7b7c695a71984d89fc"
+                "reference": "ec6e23c11a91a57f42dbd78901eb5b427c2da298"
             },
             "require": {
                 "php": ">=8.2 <8.5"
@@ -183,6 +183,11 @@
                 "aws/aws-crt-php": "*",
                 "aws/aws-sdk-php": "*",
                 "aws/aws-sdk-php-laravel": "*",
+                "azure-oss/identity": "*",
+                "azure-oss/storage-blob": "*",
+                "azure-oss/storage-blob-flysystem": "*",
+                "azure-oss/storage-blob-laravel": "*",
+                "azure-oss/storage-common": "*",
                 "barryvdh/laravel-dompdf": "*",
                 "beste/clock": "*",
                 "beste/in-memory-cache": "*",
@@ -190,8 +195,8 @@
                 "brick/geo": "*",
                 "brick/math": "*",
                 "carbonphp/carbon-doctrine-types": "*",
+                "caseyamcl/guzzle_retry_middleware": "*",
                 "cknow/laravel-money": "*",
-                "colinodell/json5": "*",
                 "composer/pcre": "*",
                 "composer/semver": "*",
                 "cuyz/valinor": "*",
@@ -461,6 +466,11 @@
                 "aws/aws-crt-php": "1.2.7.0",
                 "aws/aws-sdk-php": "3.404.0.0",
                 "aws/aws-sdk-php-laravel": "3.11.0.0",
+                "azure-oss/identity": "1.0.4.0",
+                "azure-oss/storage-blob": "2.3.1.0",
+                "azure-oss/storage-blob-flysystem": "2.2.2.0",
+                "azure-oss/storage-blob-laravel": "2.2.1.0",
+                "azure-oss/storage-common": "2.2.1.0",
                 "barryvdh/laravel-dompdf": "3.1.2.0",
                 "beste/clock": "3.1.0.0",
                 "beste/in-memory-cache": "1.4.0.0",
@@ -468,8 +478,8 @@
                 "brick/geo": "0.7.2.0",
                 "brick/math": "0.12.3.0",
                 "carbonphp/carbon-doctrine-types": "3.2.1.0",
+                "caseyamcl/guzzle_retry_middleware": "2.13.0.0",
                 "cknow/laravel-money": "8.5.0.0",
-                "colinodell/json5": "2.3.0.0",
                 "composer/pcre": "3.4.0.0",
                 "composer/semver": "3.6.0.0",
                 "cuyz/valinor": "2.7.0.0",
@@ -490,13 +500,13 @@
                 "fig/http-message-util": "1.1.5.0",
                 "firebase/php-jwt": "7.2.1.0",
                 "fleetbase/ai": "0.1.0.0",
-                "fleetbase/core-api": "2.0.8.0",
-                "fleetbase/countries": "0.9.0.0",
+                "fleetbase/core-api": "2.0.9.0",
+                "fleetbase/countries": "0.9.1.0",
                 "fleetbase/customer-portal-api": "0.1.0.0",
-                "fleetbase/fleetops-api": "0.7.5.0",
+                "fleetbase/fleetops-api": "0.7.7.0",
                 "fleetbase/laravel-mysql-spatial": "2.0.0.0",
-                "fleetbase/ledger-api": "0.1.2.0",
-                "fleetbase/registry-bridge": "0.5.0.0",
+                "fleetbase/ledger-api": "0.1.3.0",
+                "fleetbase/registry-bridge": "0.5.1.0",
                 "fleetbase/storefront-api": "0.5.1.0",
                 "fleetbase/twilio": "6.0.0.0",
                 "fleetbase/valhalla-api": "0.1.0.0",
@@ -527,7 +537,7 @@
                 "grpc/grpc": "1.85.0.0",
                 "guzzlehttp/guzzle": "7.16.2.0",
                 "guzzlehttp/promises": "2.6.0.0",
-                "guzzlehttp/psr7": "2.13.3.0",
+                "guzzlehttp/psr7": "2.13.7.0",
                 "guzzlehttp/uri-template": "1.0.11.0",
                 "http-interop/http-factory-guzzle": "1.2.1.0",
                 "igorw/get-in": "1.0.3.0",
@@ -589,7 +599,7 @@
                 "laravel/socialite": "5.32.0.0",
                 "laravel/tinker": "2.11.1.0",
                 "lcobucci/clock": "3.3.1.0",
-                "lcobucci/jwt": "5.6.1.0",
+                "lcobucci/jwt": "5.7.0.0",
                 "league/commonmark": "2.10.7.0",
                 "league/config": "1.2.0.0",
                 "league/event": "2.3.0.0",
@@ -617,7 +627,7 @@
                 "mossadal/math-parser": "1.3.16.0",
                 "mtdowling/cron-expression": "^1.0",
                 "mtdowling/jmespath.php": "2.9.4.0",
-                "nesbot/carbon": "3.15.1.0",
+                "nesbot/carbon": "3.15.2.0",
                 "nette/caching": "3.4.3.0",
                 "nette/schema": "1.4.0.0",
                 "nette/utils": "4.1.6.0",
@@ -636,13 +646,13 @@
                 "php-units-of-measure/php-units-of-measure": "2.2.0.0",
                 "phpoffice/phpspreadsheet": "1.30.8.0",
                 "phpoption/phpoption": "1.10.0.0",
-                "phpseclib/phpseclib": "4.0.3.0",
+                "phpseclib/phpseclib": "4.0.4.0",
                 "phrity/net-stream": "1.3.0.0",
                 "phrity/net-uri": "1.3.0.0",
                 "phrity/util-errorhandler": "1.2.2.0",
                 "phrity/websocket": "1.7.3.0",
                 "pragmarx/google2fa": "8.0.3.0",
-                "predis/predis": "2.4.1.0",
+                "predis/predis": "3.8.1.0",
                 "psr/cache": "3.0.0.0",
                 "psr/cache-implementation": "2.0 || 3.0",
                 "psr/clock": "1.0.0.0",
@@ -688,7 +698,7 @@
                 "spatie/laravel-sluggable": "3.8.1.0",
                 "spatie/once": "*",
                 "spatie/temporary-directory": "2.4.0.0",
-                "spomky-labs/pki-framework": "1.6.3.0",
+                "spomky-labs/pki-framework": "1.6.4.0",
                 "sqids/sqids": "0.4.1.0",
                 "stripe/stripe-php": "17.6.1.0",
                 "symfony/cache": "7.4.23.0",
@@ -706,7 +716,7 @@
                 "symfony/finder": "7.4.23.0",
                 "symfony/http-foundation": "7.4.23.0",
                 "symfony/http-kernel": "7.4.23.0",
-                "symfony/mailer": "7.4.22.0",
+                "symfony/mailer": "7.4.26.0",
                 "symfony/mailgun-mailer": "7.4.18.0",
                 "symfony/mime": "7.4.22.0",
                 "symfony/options-resolver": "7.4.22.0",
@@ -728,7 +738,7 @@
                 "symfony/property-info": "7.4.23.0",
                 "symfony/psr-http-message-bridge": "7.4.21.0",
                 "symfony/routing": "7.4.23.0",
-                "symfony/serializer": "7.4.23.0",
+                "symfony/serializer": "7.4.26.0",
                 "symfony/service-contracts": "3.8.1.0",
                 "symfony/string": "7.4.22.0",
                 "symfony/translation": "7.4.23.0",
@@ -982,6 +992,149 @@
             "time": "2026-12-06T12:12:59+00:00"
         },
         {
+            "name": "fleetbase/quickbooks-api",
+            "version": "0.1.1",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/quickbooks-api/0.1.1.tar",
+                "reference": "2886b03c57a3db50b09f43bd3b5772feec20c6fe2110e456748c1fcf655dcceb",
+                "shasum": "7d683ece1b844133996957265b1dd74afe193db9"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/ledger-api": ">=0.1.2",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\QuickBooks\\Providers\\QuickBooksServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                },
+                "fleetbase/quickbooks-api": {
+                    "excludes": [
+                        "addon",
+                        "app",
+                        "assets",
+                        "config",
+                        "tests",
+                        "vendor"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\QuickBooks\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\QuickBooks\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "QuickBooks Online accounting sync for Fleetbase Ledger: invoices, customers and payments",
+            "keywords": [
+                "accounting",
+                "fleetbase",
+                "fleetbase-extension",
+                "invoicing",
+                "ledger",
+                "quickbooks"
+            ],
+            "time": "2026-12-14T10:23:37+00:00"
+        },
+        {
+            "name": "fleetbase/rentals-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/rentals-api/0.1.0.tar",
+                "reference": "3832cf0b71896c1f9478a7cbe288bb3493abfb16334ff6eccb0eda30a6e93b7a",
+                "shasum": "0f81132b0b0a33c09a665651ddd67317af005487"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/fleetops-api": "^0.7.4",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "illuminate/encryption": "^12.0",
+                "illuminate/translation": "^12.0",
+                "illuminate/validation": "^12.0",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "suggest": {
+                "fleetbase/ledger-api": "Raises the rental invoice and takes payment. Without it a rental closes with a statement of charges."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Rentals\\Providers\\RentalsServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Rentals\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Rentals\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Vehicle rental management for Fleet-Ops: bookings, handovers and invoicing",
+            "keywords": [
+                "bookings",
+                "fleet",
+                "fleetbase",
+                "fleetbase-extension",
+                "leasing",
+                "rental",
+                "vehicles"
+            ],
+            "time": "2026-12-14T12:08:46+00:00"
+        },
+        {
             "name": "fleetbase/samsara-api",
             "version": "0.1.2",
             "dist": {
@@ -1045,12 +1198,12 @@
         },
         {
             "name": "fleetbase/solid-api",
-            "version": "0.1.2",
+            "version": "0.1.3",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/solid-api/0.1.2.tar",
-                "reference": "3f889dfd94138cbb96a534c580a52593539c3df8d51d93aaf360d38c77ccafaa",
-                "shasum": "db9e6cac6a051ce6b4d020914f42e23de88d68ef"
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/solid-api/0.1.3.tar",
+                "reference": "bb9d2c9bf696e0e0a1320e2a5b9cde02da376ad0d4d6288508c2f952eea367c6",
+                "shasum": "2f4e2634ee684ccbcb8ffc466301e812fc7909d2"
             },
             "require": {
                 "easyrdf/easyrdf": "^1.1",
@@ -1118,7 +1271,80 @@
                 "solid",
                 "solid-protocol"
             ],
-            "time": "2026-12-06T12:13:30+00:00"
+            "time": "2026-12-14T13:20:14+00:00"
+        },
+        {
+            "name": "fleetbase/xero-api",
+            "version": "0.1.1",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.qa.fleetbase.io/composer/dist/fleetbase/xero-api/0.1.1.tar",
+                "reference": "e0afa680577491b8bd6d56e49cfad54d40244dc5718f16129aab32b5552eb4b2",
+                "shasum": "9337bf9268becbed27f1de02da727a97ec874c5e"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.0",
+                "fleetbase/ledger-api": "^0.1.2",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "nunomaduro/collision": "^8.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Xero\\Providers\\XeroServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                },
+                "fleetbase/xero-api": {
+                    "excludes": [
+                        "addon",
+                        "app",
+                        "assets",
+                        "config",
+                        "tests",
+                        "vendor"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Xero\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Xero\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Xero accounting sync for Fleetbase Ledger: invoices, contacts and payments",
+            "keywords": [
+                "accounting",
+                "fleetbase",
+                "fleetbase-extension",
+                "invoicing",
+                "ledger",
+                "xero"
+            ],
+            "time": "2026-12-14T10:13:50+00:00"
         },
         {
             "name": "laravel/cashier",

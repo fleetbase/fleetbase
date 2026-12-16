@@ -96,6 +96,8 @@ jobs:
             --version ci \
             --home "$STACK_HOME" \
             --tls internal
+          # A CI stack must not register itself with the extensions registry (a new instance on every run)
+          echo 'REGISTRY_AUTO_REGISTER=false' >> "$STACK_HOME/secrets/app.env"
 
       # Until a release has published the builder image, build it from this checkout. Both this step and the
       # console build use Docker's own builder: the Buildx container builder can't see images in the local
