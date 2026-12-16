@@ -914,3 +914,52 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     font-size: 12px;
     white-space: pre-wrap;
 }
+
+/*
+ * The update notice on the canvas: the dashboard window is see-through and runs
+ * under the floating top bars, so the notice takes the dashboard's own inset
+ * (below the bars, in line with its cards) and the dashboard closes up beneath
+ * it. Its tone comes from the theme's status tokens instead of fixed light tints.
+ */
+body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .update-notice {
+    /* 10px: the dashboard's grid items sit 6px outside its 16px padding */
+    margin: calc(var(--fb-inset-top) + 16px) 10px 0;
+    border-width: 1px;
+    border-radius: 12px;
+    box-shadow: var(--fb-shadow-chrome);
+}
+
+body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .next-view-section-body:has(> .update-notice) > .fb-dashboard-canvas {
+    padding-top: 18px;
+}
+
+.fb-canvas .update-notice[data-level] {
+    --notice-fg: var(--fb-info);
+    --notice-bg: var(--fb-info-subtle);
+    border-color: color-mix(in srgb, var(--notice-fg) 30%, var(--notice-bg));
+    background-color: var(--notice-bg);
+    color: var(--notice-fg);
+}
+
+.fb-canvas .update-notice[data-level='warning'] {
+    --notice-fg: var(--fb-warn);
+    --notice-bg: var(--fb-warn-subtle);
+}
+
+.fb-canvas .update-notice[data-level='critical'] {
+    --notice-fg: var(--fb-critical);
+    --notice-bg: var(--fb-critical-subtle);
+}
+
+.fb-canvas .update-notice[data-level] .update-notice-message,
+.fb-canvas .update-notice[data-level] .update-notice-advisory,
+.fb-canvas .update-notice[data-level] a,
+.fb-canvas .update-notice[data-level] svg {
+    color: var(--notice-fg);
+}
+
+/* The notice's row (message, then Dismiss) spans the block, so Dismiss sits at the far end */
+.update-notice .ui-input-info-block-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
