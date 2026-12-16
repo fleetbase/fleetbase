@@ -8,12 +8,20 @@
 #   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
 #   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
-version: v0.9.8
+version: v0.9.9
 min_from: v0.9.5
 engine_min: 1.1.0
 risk: safe
 stop: false
 migrations: false
 downtime_minutes: 2
-notes: FleetOps uses Fleetbase Hosted Routing for VROOM route optimization when no VROOM key is set, and fixes a TypeError when the VROOM endpoint mode is unset. Only one sidebar item is highlighted at a time. No migrations.
-steps: []
+notes: Security release with core-api 2.0.10 and FleetOps 0.7.8, fixing ten published advisories. Personal sign-in tokens reach the public API only for drivers and administrators, and photo URLs are fetched only from public addresses. No migrations.
+steps:
+  - id: v1-personal-tokens
+    kind: after-upgrade
+    ack: read
+    text: Integrations that call /v1 with a console member's or customer's own sign-in token, instead of an API key, now get 403 unless that person is a driver or an administrator. Switch them to an API key (console, Developers, API Keys).
+  - id: photo-url-limits
+    kind: after-upgrade
+    ack: read
+    text: Photo URLs are fetched only from public http(s) addresses on ports 80 and 443, and must be images. Set fleetbase.file_resolver in core-api's config to allow extra hosts or ports.
