@@ -96,6 +96,56 @@ export function patchRouterRefresh(application) {
 }
 
 /**
+ * Prunes default-valued query params from router service transitions, the way
+ * `<LinkTo>` and `Route#transitionTo` already do.
+ *
+ * Ember's `RouterService#transitionTo` / `replaceWith` call `_doTransition` with
+ * `_fromRouterService = true`, which makes `_prepareQueryParams` hydrate every
+ * unsupplied QP of the target hierarchy to its sticky value (usually its default)
+ * and then skip `_pruneDefaultQueryParamValues`. The router's current state never
+ * holds default-valued QPs (`finalizeQueryParamChange` drops them), so router_js
+ * diffs `{}` against `{ page: '1', limit: '40', sort: '-id' }` and reports every
+ * defaulted QP as changed. Any route with `refreshModel: true` on those QPs then
+ * calls `refresh()` mid-transition: a wasted model reload, or — when the target is
+ * a child with a dynamic segment passed as a model (an engine list opening its
+ * details sheet with `hostRouter.transitionTo('...index.view', record)`) — a refresh
+ * intent that cannot fill the child's segment and rejects with "You didn't provide
+ * enough string/numeric parameters ...".
+ *
+ * Pruning changes nothing else: the URL is built from the finalized visible QPs,
+ * which exclude defaults anyway, and a QP moving from a non-default value back to
+ * its default still shows up as a change (as a removal). The only other use of the
+ * flag is a dev-only assertion about passing an aliased QP by its prop name.
+ *
+ * Checked against ember-source 5.4 (router.js `_doTransition` / `_prepareQueryParams`).
+ *
+ * @param {Application} application - The Ember application instance
+ */
+export function patchRouterServiceDefaultQueryParams(application) {
+    if (!application || typeof application.lookup !== 'function') {
+        return;
+    }
+
+    try {
+        const router = application.lookup('router:main');
+
+        if (!router || typeof router._doTransition !== 'function' || router._fleetbaseDefaultQueryParamsPatched) {
+            return;
+        }
+
+        const doTransition = router._doTransition;
+        router._doTransition = function (targetRouteName, models, queryParams /* , _fromRouterService */) {
+            return doTransition.call(this, targetRouteName, models, queryParams, false);
+        };
+        router._fleetbaseDefaultQueryParamsPatched = true;
+
+        debug('[Fleetbase Router Patch] Router service transitions now prune default query params');
+    } catch (error) {
+        debug('[Fleetbase Router Patch] Failed to patch router service query params: ' + error.message);
+    }
+}
+
+/**
  * Alternative error suppression approach for cases where patching fails
  * @param {Application} application - The Ember application instance
  */
@@ -149,6 +199,10 @@ export default function applyRouterFix(application, options = {}) {
     const { suppressErrors = true } = options;
 
     debug('[Fleetbase Router Patch] Applying Ember router refresh bug fix...');
+
+    // Stop router service transitions reporting defaulted QPs as changed (the cause of
+    // the spurious mid-transition refresh that the patch below works around)
+    patchRouterServiceDefaultQueryParams(application);
 
     // Apply the main patch
     patchRouterRefresh(application);
