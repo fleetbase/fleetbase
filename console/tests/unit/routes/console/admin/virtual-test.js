@@ -23,4 +23,19 @@ module('Unit | Route | console/admin/virtual', function (hooks) {
         assert.strictEqual(route.model({ slug: 'reports' }, transition), 'menu-item');
         assert.deepEqual(lookedUp, ['console:admin', 'reports', 'config']);
     });
+
+    test('a page no admin panel registers is a 404 for the error state, not a blank page', function (assert) {
+        const route = this.owner.lookup('route:console/admin/virtual');
+        route.universe.getViewFromTransition = (t) => t.to.queryParams.view ?? null;
+        route.menuService.lookupMenuItem = () => null;
+
+        assert.throws(
+            () => route.model({ slug: 'registry-config' }, { to: { queryParams: {} } }),
+            (error) => error.status === 404 && error.message === 'No admin page "registry-config"'
+        );
+        assert.throws(
+            () => route.model({ slug: 'extension-registry' }, { to: { queryParams: { view: 'nope' } } }),
+            (error) => error.status === 404 && error.message === 'No admin page "extension-registry?view=nope"'
+        );
+    });
 });
