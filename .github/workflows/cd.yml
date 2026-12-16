@@ -149,7 +149,8 @@ jobs:
               --container_name "${CONTAINER_NAME}" \
               ./deploy.sh
 
-          # Deploy services
+          # Deploy services. The socket service is not deployed here: Pulumi (fleetbase/infra) owns its
+          # task definition and pins its image. See "Socket server" in .github/stacks/README.md.
           ./ecs-tool deploy \
               --image_tag '{container_name}-${{ env.VERSION }}' \
               --cluster "${CLUSTER}" \

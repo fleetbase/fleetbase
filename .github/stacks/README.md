@@ -65,6 +65,29 @@ the stack's SSM build parameter (`/actions/<project>/<stack>/configuration`). Va
 are in the build's environment and win over the file. `cd.yml` then appends `EXTENSIONS` and
 `STRIPE_KEY` from the environment's secrets.
 
+## Socket server
+
+`cd.yml` deploys the API, scheduler and events services and the console. It does not deploy the socket
+service (`socketcluster` in each stack's cluster): that service runs the published
+`fleetbase/fleetbase-socket` image at a released tag, and Pulumi owns it, in
+[fleetbase/infra](https://github.com/fleetbase/infra) (`infra/fleetbase`, config `socket_image_tag`).
+
+Why Pulumi and not this workflow:
+
+- The task definition holds more than an image: the shared socket key (from SSM), the internal listener
+  on 8001, its security groups and its private DNS name. A revision registered here would drift from
+  Pulumi's and be put back by the next `pulumi up`.
+- `ecs-tool deploy` swaps the tag of images built by `docker-bake.hcl` and pushed to the stack's ECR.
+  The socket image is not built here; it is published to Docker Hub with each release.
+- The socket server changes far less often than the API and console, and socket auth's switch, mode
+  and origins are runtime settings (Admin → Configure → Socket) that it polls from the API, so a
+  release does not need to restart it.
+
+To move a stack to another socket server release, change `socket_image_tag` in
+`infra/fleetbase/Pulumi.<stack>.yaml`, preview and apply it for `qa`, check it, then do the same for
+`production`. When a release changes what the API and the socket server exchange (`/publish`, `/stats`,
+`int/v1/socket/authorize` or `int/v1/socket/config`), bump the tag in the same rollout as the release.
+
 ## Deploying
 
 - **A release.** Merging a `release/v*` branch into `main` tags the release (`release.yml`), then deploys
