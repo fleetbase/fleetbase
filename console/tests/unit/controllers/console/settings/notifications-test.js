@@ -7,7 +7,6 @@ module('Unit | Controller | console/settings/notifications', function (hooks) {
     setupTest(hooks);
 
     hooks.beforeEach(function () {
-        // Constructor auto-performs getSettings; stub fetch so lookup settles deterministically.
         class FetchStub extends Service {
             get() {
                 return Promise.resolve({ notificationSettings: {} });
@@ -95,9 +94,16 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
         this.notifications = () => this.owner.lookup('service:notifications');
     });
 
-    test('it loads the saved notification settings on construction', async function (assert) {
+    test('building the controller loads nothing', async function (assert) {
+        this.build();
+        await settled();
+
+        assert.deepEqual(this.requests, [], 'the controller may be built before the user is authenticated');
+    });
+
+    test('getSettings loads the saved notification settings', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
 
         assert.deepEqual(this.requests, [{ method: 'get', path: 'notifications/get-settings' }]);
         assert.deepEqual(controller.notificationSettings, this.getResponse.notificationSettings);
@@ -108,14 +114,14 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
         const failure = new Error('settings unavailable');
         this.getRejectsWith = failure;
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
 
         assert.deepEqual(this.notifications().serverErrors, [failure]);
     });
 
     test('toggling the alphanumeric sender id keeps the other company options', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.company = this.withCompany({ existing: 'kept' });
 
         controller.toggleAlphaNumericSenderId(true);
@@ -125,7 +131,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
 
     test('setting the alphanumeric sender id keeps the other company options', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.company = this.withCompany({ existing: 'kept' });
 
         controller.setAlphaNumericSenderId({ target: { value: 'FLEETBASE' } });
@@ -135,7 +141,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
 
     test('a company with no options yet starts from an empty set', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.company = this.withCompany(undefined);
 
         controller.toggleAlphaNumericSenderId(false);
@@ -145,7 +151,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
 
     test('saveSettings posts the settings, saves the company and reports success', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.company = this.withCompany({});
 
         await controller.saveSettings.perform();
@@ -157,7 +163,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
 
     test('saveSettings sends an empty object when nothing has been configured', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.notificationSettings = null;
 
         await controller.saveSettings.perform();
@@ -169,7 +175,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
         const failure = new Error('save rejected');
         this.postRejectsWith = failure;
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
 
         await controller.saveSettings.perform();
 
@@ -179,7 +185,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
 
     test('saving company options is skipped when there is no company loaded', async function (assert) {
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.company = null;
 
         await controller.saveCompanyOptions.perform();
@@ -192,7 +198,7 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
         const failure = new Error('company save rejected');
         this.saveRejectsWith = failure;
         const controller = this.build();
-        await controller.getSettings.last;
+        await controller.getSettings.perform();
         controller.company = this.withCompany({});
 
         await controller.saveCompanyOptions.perform();

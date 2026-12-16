@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import { FALLBACK_LOCALE, withFallbackLocale } from '@fleetbase/console/services/intl';
+import { canFormat } from '@fleetbase/console/utils/intl-polyfills';
 
 module('Unit | Service | intl', function (hooks) {
     setupTest(hooks);
@@ -21,20 +22,21 @@ module('Unit | Service | intl', function (hooks) {
         assert.deepEqual(withFallbackLocale(undefined), ['en-us']);
     });
 
-    test('setLocale adds the fallback and keeps the primary locale', function (assert) {
-        this.intl.setLocale(['de-de']);
+    test('setLocale adds the fallback and keeps the primary locale', async function (assert) {
+        // Resolves at once when Intl formats the locale already, else once its data has loaded.
+        await this.intl.setLocale(['de-de']);
 
         assert.deepEqual(this.intl.locale, ['de-de', 'en-us']);
         assert.strictEqual(this.intl.primaryLocale, 'de-de');
 
-        this.intl.setLocale('en-US');
+        await this.intl.setLocale('en-US');
 
         assert.deepEqual(this.intl.locale, ['en-us']);
         assert.strictEqual(this.intl.primaryLocale, 'en-us');
     });
 
-    test('a key the active locale lacks renders in English', function (assert) {
-        this.intl.setLocale(['de-de']);
+    test('a key the active locale lacks renders in English', async function (assert) {
+        await this.intl.setLocale(['de-de']);
 
         assert.strictEqual(this.intl.t('fallback-test.both'), 'Deutsch', 'the locale wins where it has the key');
         assert.strictEqual(this.intl.t('fallback-test.english-only', { name: 'Ada' }), 'Only English, Ada');
@@ -53,5 +55,33 @@ module('Unit | Service | intl', function (hooks) {
 
         assert.ok(others.length > 0, 'other locales are bundled');
         assert.ok(sparse.length > 0, 'a build that pads with English gives every locale every English key');
+    });
+
+    test('a locale Intl cannot format yet switches once its data has loaded', async function (assert) {
+        await this.intl.setLocale('en-us');
+        const switching = this.intl.setLocale('mn-mn');
+
+        if (!canFormat('mn')) {
+            assert.deepEqual(this.intl.locale, ['en-us'], 'the current locale stays active while the data loads');
+        }
+        await switching;
+
+        assert.deepEqual(this.intl.locale, ['mn-mn', 'en-us']);
+        assert.true(canFormat('mn'), 'Mongolian numbers and dates format now');
+        assert.strictEqual(this.intl.formatNumber(1234.5), new Intl.NumberFormat('mn').format(1234.5));
+    });
+
+    test('a later switch wins over one still loading', async function (assert) {
+        await this.intl.setLocale('mn-mn');
+        const slow = this.intl.setLocale('uz-uz');
+        await this.intl.setLocale('en-us');
+        await slow;
+
+        assert.deepEqual(this.intl.locale, ['en-us'], 'the Uzbek switch, finishing last, does not undo the English one');
+    });
+
+    test('missing locale data for a locale that is not active is not an error', function (assert) {
+        assert.strictEqual(this.intl.onIntlError({ code: 'MISSING_DATA' }), undefined);
+        assert.throws(() => this.intl.onIntlError(new Error('real failure')), 'other errors still surface');
     });
 });

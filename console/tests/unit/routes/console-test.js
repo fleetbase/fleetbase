@@ -36,10 +36,14 @@ module('Unit | Route | console', function (hooks) {
         const route = this.owner.lookup('route:console');
         const executed = [];
         route.hookService.execute = (name) => executed.push(name);
+        route.store.findRecord = (type, id) => {
+            calls.push(['findRecord', type, id]);
+            return Promise.resolve(`${type}:${id}`);
+        };
 
         const result = await route.beforeModel({});
 
-        assert.deepEqual(calls, [['requireAuthentication', 'auth.login'], ['promiseCurrentUser']]);
+        assert.deepEqual(calls, [['requireAuthentication', 'auth.login'], ['findRecord', 'brand', 1], ['promiseCurrentUser']], 'the branding loads alongside the user');
         assert.strictEqual(result, 'current-user');
         assert.deepEqual(executed, ['console:before-model'], 'the before-model hook fires');
     });
@@ -102,6 +106,42 @@ module('Unit | Route | console', function (hooks) {
         route.consoleLayout.switchTo('classic');
         await route.afterModel({}, {});
         assert.strictEqual(restores, 1, 'the classic layout does not');
+    });
+
+    test('model takes the branding request beforeModel started, once', async function (assert) {
+        class SessionStub extends Service {
+            isAuthenticated = true;
+            requireAuthentication() {}
+            promiseCurrentUser() {}
+        }
+        this.owner.register('service:session', SessionStub);
+        const route = this.owner.lookup('route:console');
+        route.hookService.execute = () => {};
+        let requests = 0;
+        route.store.findRecord = (type, id) => Promise.resolve(`${type}:${id}:${++requests}`);
+
+        await route.beforeModel({});
+        assert.strictEqual(requests, 1, 'requested before the user resolves');
+
+        assert.strictEqual(await route.model(), 'brand:1:1', 'the same request, not a second one');
+        assert.strictEqual(await route.model(), 'brand:1:2', 'a later model() (a refresh) asks again');
+    });
+
+    test('a branding request that fails early is not an unhandled rejection', async function (assert) {
+        class SessionStub extends Service {
+            isAuthenticated = true;
+            requireAuthentication() {}
+            promiseCurrentUser() {}
+        }
+        this.owner.register('service:session', SessionStub);
+        const route = this.owner.lookup('route:console');
+        route.hookService.execute = () => {};
+        route.store.findRecord = () => Promise.reject(new Error('brand unavailable'));
+
+        await route.beforeModel({});
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        await assert.rejects(route.model(), /brand unavailable/, 'model() still reports it');
     });
 
     test('model loads the brand record', async function (assert) {
