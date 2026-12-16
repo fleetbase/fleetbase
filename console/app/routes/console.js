@@ -32,6 +32,13 @@ export default class ConsoleRoute extends Route {
         this.hookService.execute('console:before-model', this.session, this.router, transition);
 
         if (this.session.isAuthenticated) {
+            // Branding does not depend on the user, so it loads alongside it; `model()`
+            // picks the request up.
+            this.#brandRequest = this.store.findRecord('brand', 1);
+            this.#brandRequest.catch(() => {
+                // Reported by model(), if it is still wanted then.
+            });
+
             return this.session.promiseCurrentUser(transition);
         }
     }
@@ -74,6 +81,12 @@ export default class ConsoleRoute extends Route {
      * @memberof ConsoleRoute
      */
     model() {
-        return this.store.findRecord('brand', 1);
+        const request = this.#brandRequest ?? this.store.findRecord('brand', 1);
+        this.#brandRequest = null;
+
+        return request;
     }
+
+    /** The branding request `beforeModel` started, until `model()` takes it. */
+    #brandRequest = null;
 }

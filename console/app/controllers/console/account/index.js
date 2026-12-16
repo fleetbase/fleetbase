@@ -42,11 +42,6 @@ export default class ConsoleAccountIndexController extends Controller {
      */
     @tracked timezones = [];
 
-    constructor() {
-        super(...arguments);
-        this.loadTimezones.perform();
-    }
-
     /**
      * Handle upload of new photo
      *

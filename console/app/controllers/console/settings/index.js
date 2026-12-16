@@ -48,11 +48,6 @@ export default class ConsoleSettingsIndexController extends Controller {
      */
     @tracked timezones = [];
 
-    constructor() {
-        super(...arguments);
-        this.loadTimezones.perform();
-    }
-
     /**
      * Save the organization settings.
      *

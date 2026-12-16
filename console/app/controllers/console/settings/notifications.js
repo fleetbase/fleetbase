@@ -15,13 +15,11 @@ export default class ConsoleSettingsNotificationsController extends Controller {
     @tracked company;
 
     /**
-     * Creates an instance of ConsoleSettingsNotificationsController.
-     * @memberof ConsoleSettingsNotificationsController
+     * Whether the route has asked for the saved settings yet (it does on the first visit).
+     *
+     * @type {Boolean}
      */
-    constructor() {
-        super(...arguments);
-        this.getSettings.perform();
-    }
+    settingsRequested = false;
 
     /**
      * Toggles the "Alphanumeric Sender ID" feature for the current company.
