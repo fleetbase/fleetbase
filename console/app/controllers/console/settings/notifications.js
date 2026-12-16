@@ -129,6 +129,17 @@ export default class ConsoleSettingsNotificationsController extends Controller {
     }
 
     /**
+     * Discard unsaved changes (the settings bar's Discard): the company's options
+     * go back to their saved values and the notification settings are reloaded.
+     *
+     * @memberof ConsoleSettingsNotificationsController
+     */
+    @task *discardSettings() {
+        this.company?.rollbackAttributes?.();
+        yield this.getSettings.perform();
+    }
+
+    /**
      * Saves the updated company options to the backend.
      *
      * This ember-concurrency task attempts to persist the company's modified
