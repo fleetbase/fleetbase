@@ -1,27 +1,26 @@
 import Controller from '@ember/controller';
+import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 
 /**
- * The scheduled tasks: a list in the admin panel (J4); a task's logs open in a sheet over it.
+ * MA2: Maintenance › Jobs and schedule. Three tabs (Schedule, Failed jobs,
+ * Queues) kept in `?tab=`; a task's logs open in a sheet over the list.
  */
 export default class ConsoleAdminScheduleMonitorController extends Controller {
-    @service intl;
     @service router;
+    @tracked tab = null;
+    queryParams = ['tab'];
 
-    get columns() {
-        const t = (key) => this.intl.t(`console.admin.schedule-monitor.${key}`);
-        return [
-            { label: t('name'), valuePath: 'name', width: '300px', resizable: true },
-            { label: t('type'), valuePath: 'type', width: '110px' },
-            { label: t('timezone'), valuePath: 'timezone', width: '110px' },
-            { label: t('last-started'), valuePath: 'last_started_at_fmt' },
-            { label: t('last-finished'), valuePath: 'last_finished_at_fmt' },
-            { label: t('last-failure'), valuePath: 'last_failed_at_fmt' },
-        ];
+    @action setTab(tab) {
+        this.tab = tab === 'schedule' ? null : tab;
     }
 
     @action openLogs(task) {
         return this.router.transitionTo('console.admin.schedule-monitor.logs', task);
+    }
+
+    @action refresh() {
+        return this.router.refresh('console.admin.schedule-monitor');
     }
 }

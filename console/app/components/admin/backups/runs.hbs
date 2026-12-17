@@ -1,0 +1,83 @@
+{{! MA1: the runs, newest first; a completed run offers Download, Verify and Restore…. }}
+<div class="console-admin-ops-tabbed" data-test-backup-runs>
+    {{#if this.callout}}
+        <div class="console-admin-ops-bar">
+            <div class="console-admin-ops-callout is-{{this.callout.tone}}" role="status" data-test-backups-callout>
+                <FaIcon @icon="triangle-exclamation" @size="sm" />
+                <span>
+                    {{this.callout.text}}
+                    {{#if this.callout.link}}
+                        <button type="button" {{on "click" (fn this.follow this.callout.go)}} data-test-backups-callout-link>{{this.callout.link}}</button>
+                    {{/if}}
+                </span>
+            </div>
+        </div>
+    {{/if}}
+    {{#if (and @loaded (eq this.rows.length 0))}}
+        <div class="console-admin-pending">
+            <EmptyState @icon="database" @tone="neutral" @title="No backups have run yet" @description="Run backup now makes one; Schedule and storage sets when they run." />
+        </div>
+    {{else}}
+        <div class="console-admin-table-wrap">
+            <table class="console-admin-table console-admin-ops-table" data-test-backups-table>
+                <thead>
+                    <tr>
+                        <th class="console-admin-ops-col-16">Started</th>
+                        <th class="console-admin-ops-col-14">Database</th>
+                        <th class="console-admin-ops-col-10 is-end">Size</th>
+                        <th class="console-admin-ops-col-10 is-end">Took</th>
+                        <th class="console-admin-ops-col-14">Status</th>
+                        <th class="is-end"><span class="console-admin-ops-sr">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.rows as |row|}}
+                        <tr class={{if (eq row.run this.restoring) "is-selected"}} data-test-backup-run={{row.id}}>
+                            <td>{{row.started}}</td>
+                            <td><strong>{{row.database}}</strong></td>
+                            <td class="is-numeric">{{row.size}}</td>
+                            <td class="is-numeric">{{row.took}}</td>
+                            <td><span title={{row.statusTitle}}><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></span></td>
+                            <td class="is-end">
+                                {{#if row.isRestorable}}
+                                    <span class="console-admin-ops-actions">
+                                        <span title={{this.downloadNote}}>
+                                            <button
+                                                type="button"
+                                                class="console-admin-ops-action"
+                                                disabled={{or (not this.canDownload) this.download.isRunning}}
+                                                {{on "click" (perform this.download row.run)}}
+                                                data-test-backup-download={{row.id}}
+                                            >Download</button>
+                                        </span>
+                                        <span title={{this.verifyNote}}>
+                                            <button
+                                                type="button"
+                                                class="console-admin-ops-action"
+                                                disabled={{or (not this.canVerify) this.verify.isRunning}}
+                                                {{on "click" (perform this.verify row.run)}}
+                                                data-test-backup-verify={{row.id}}
+                                            >Verify</button>
+                                        </span>
+                                        <span title={{this.restoreNote}}>
+                                            <button
+                                                type="button"
+                                                class="console-admin-ops-action"
+                                                disabled={{not this.canRestore}}
+                                                {{on "click" (fn this.restore row.run)}}
+                                                data-test-backup-restore={{row.id}}
+                                            >Restore…</button>
+                                        </span>
+                                    </span>
+                                {{/if}}
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    {{/if}}
+</div>
+{{#each this.restoringList key="id" as |run|}}
+    <Admin::Backups::Restore @run={{run}} @runs={{@runs}} @onClose={{this.closeRestore}} @onRestoreRun={{this.restoreRun}} />
+{{/each}}

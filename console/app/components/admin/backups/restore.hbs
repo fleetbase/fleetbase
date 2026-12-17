@@ -1,0 +1,112 @@
+{{! MR1: restore a backup with every safeguard, then its steps as they run. }}
+<Admin::Flow
+    @id="backup-restore"
+    @title={{this.title}}
+    @icon="clock-rotate-left"
+    @tone="critical"
+    @detailsLabel="Choose"
+    @canContinue={{this.canContinue}}
+    @phrase={{this.phrase}}
+    @phraseLabel={{concat 'Type "' this.phrase '"'}}
+    @confirmNote={{this.confirmNote}}
+    @confirmTone="critical"
+    @submitText={{concat "Restore " this.connection}}
+    @onSubmit={{this.submit}}
+    @onClose={{@onClose}}
+>
+    <:details>
+        <div class="console-admin-ops-stack" data-test-restore-choose>
+            <div class="console-admin-ops-field">
+                <span>Database in this run</span>
+                <div class="console-admin-ops-rows">
+                    <div class="console-admin-ops-row">
+                        <div class="console-admin-ops-row-text">
+                            <strong>{{this.connection}} · {{this.database}}</strong>
+                            <span>{{this.runLine}}</span>
+                        </div>
+                        <Admin::Pill @tone="ok" @dot={{true}}>Completed</Admin::Pill>
+                    </div>
+                </div>
+            </div>
+            <div class="console-admin-ops-field">
+                <span>Restore into</span>
+                <div class="console-admin-segments" role="radiogroup" aria-label="Restore into">
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={{if this.isNew "false" "true"}}
+                        class="console-admin-segment {{unless this.isNew 'is-active'}}"
+                        {{on "click" (fn this.setTarget "this")}}
+                        data-test-restore-target="this"
+                    >This instance</button>
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={{if this.isNew "true" "false"}}
+                        class="console-admin-segment {{if this.isNew 'is-active'}}"
+                        {{on "click" (fn this.setTarget "new")}}
+                        data-test-restore-target="new"
+                    >A new database (inspect first)</button>
+                </div>
+            </div>
+            {{#if this.isNew}}
+                <label class="console-admin-ops-field">
+                    <span>New database name</span>
+                    <input
+                        type="text"
+                        class="form-input console-admin-mono"
+                        autocomplete="off"
+                        spellcheck="false"
+                        value={{this.databaseName}}
+                        {{on "input" this.setDatabaseName}}
+                        data-test-restore-database
+                    />
+                </label>
+            {{/if}}
+            <div class="console-admin-ops-callout is-{{this.check.tone}}" role="status" data-test-restore-check={{this.check.tone}}>
+                <FaIcon @icon={{this.check.icon}} @size="sm" @spin={{eq this.check.icon "spinner"}} />
+                <span>{{this.check.text}}</span>
+            </div>
+        </div>
+    </:details>
+    <:preview>
+        <div class="console-admin-ops-stack" data-test-restore-safeguards>
+            <div class="console-admin-ops-rows">
+                <div class="console-admin-ops-row">
+                    <div class="console-admin-ops-row-text">
+                        <strong>Back up now first</strong>
+                        <span>A fresh backup of today, kept until you delete it</span>
+                    </div>
+                    <Toggle @isToggled={{true}} @disabled={{true}} title="Always on for a restore" />
+                </div>
+                <div class="console-admin-ops-row">
+                    <div class="console-admin-ops-row-text">
+                        <strong>Maintenance mode</strong>
+                        <span>Everyone is signed out; the API answers 503 while restoring</span>
+                    </div>
+                    <Toggle @isToggled={{true}} @disabled={{true}} title="Always on for a restore" />
+                </div>
+                <div class="console-admin-ops-row">
+                    <div class="console-admin-ops-row-text">
+                        <strong>Pause the scheduler and queues</strong>
+                        <span>No jobs write during the restore</span>
+                    </div>
+                    <Toggle @isToggled={{true}} @disabled={{true}} title="Always on for a restore" />
+                </div>
+            </div>
+            <div class="console-admin-ops-rows">
+                {{#if this.isNew}}
+                    <div class="console-admin-ops-row is-compact"><span class="console-admin-ops-row-text">Restored into</span><b class="console-admin-mono">{{this.databaseName}}</b></div>
+                    <div class="console-admin-ops-row is-compact"><span class="console-admin-ops-row-text">This instance's data</span><b>kept</b></div>
+                {{else}}
+                    <div class="console-admin-ops-row is-compact"><span class="console-admin-ops-row-text">Data written after {{this.lostSince}}</span><b>lost</b></div>
+                {{/if}}
+                <div class="console-admin-ops-row is-compact"><span class="console-admin-ops-row-text">People signed out</span><b>all</b></div>
+                <div class="console-admin-ops-row is-compact"><span class="console-admin-ops-row-text">Estimated time</span><b>{{this.estimate}}</b></div>
+            </div>
+        </div>
+    </:preview>
+    <:result as |result|>
+        <Admin::Backups::RestoreProgress @restore={{result.restore}} @safetyRun={{this.safetyRun}} @onRestoreRun={{@onRestoreRun}} />
+    </:result>
+</Admin::Flow>

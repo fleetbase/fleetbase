@@ -1,0 +1,146 @@
+{{! MA2, Failed jobs: inspect, retry, delete and flush. }}
+{{#if this.isLive}}
+    <div class="console-admin-ops-tabbed" data-test-jobs-failed>
+        <div class="console-admin-toolbar">
+            <label class="console-admin-filter">
+                <FaIcon @icon="magnifying-glass" @size="xs" />
+                <input type="search" placeholder="Search jobs" aria-label="Search failed jobs" value={{this.query}} {{on "input" (perform this.search)}} />
+            </label>
+            <div class="console-admin-toolbar-end">
+                <Button
+                    @size="sm"
+                    @icon="rotate-right"
+                    @text="Retry all"
+                    @onClick={{perform this.retryAll}}
+                    @isLoading={{this.retryAll.isRunning}}
+                    @disabled={{eq this.jobs.length 0}}
+                    data-test-jobs-retry-all
+                />
+                <Button @size="sm" @type="danger" @icon="trash" @text="Flush" @onClick={{this.startFlush}} @disabled={{eq this.jobs.length 0}} data-test-jobs-flush />
+            </div>
+        </div>
+        {{#if this.failed}}
+            <div class="console-admin-pending">
+                <EmptyState @icon="triangle-exclamation" @tone="warning" @title="Failed jobs could not be loaded" @description="Try again in a moment." />
+            </div>
+        {{else if (and (not this.load.isRunning) (eq this.rows.length 0))}}
+            <div class="console-admin-pending">
+                <EmptyState
+                    @icon="circle-check"
+                    @tone="neutral"
+                    @title={{if this.query "No failed jobs match" "No failed jobs"}}
+                    @description="A job that throws after its last attempt is kept here to inspect and retry."
+                />
+            </div>
+        {{else}}
+            <div class="console-admin-table-wrap">
+                <table class="console-admin-table console-admin-ops-table" data-test-jobs-failed-table>
+                    <thead>
+                        <tr>
+                            <th class="console-admin-ops-col-28">Job</th>
+                            <th class="console-admin-ops-col-12">Queue</th>
+                            <th class="console-admin-ops-col-14">Failed</th>
+                            <th>Exception</th>
+                            <th class="console-admin-ops-col-16 is-end"><span class="console-admin-ops-sr">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.rows as |row|}}
+                            <tr class="is-clickable {{if (eq row.id this.selected.id) 'is-selected'}}" data-test-jobs-failed-row={{row.id}} {{on "click" (perform this.open row)}}>
+                                <td title={{row.className}}><button type="button" class="console-admin-cell-button console-admin-mono">{{row.name}}</button></td>
+                                <td>{{row.queue}}</td>
+                                <td>{{row.failedAt}}</td>
+                                <td class="console-admin-muted" title={{row.exception}}>{{row.exception}}</td>
+                                <td class="is-end">
+                                    <span class="console-admin-ops-actions">
+                                        <button
+                                            type="button"
+                                            class="console-admin-ops-action"
+                                            disabled={{this.retry.isRunning}}
+                                            {{on "click" (perform this.retry row)}}
+                                            data-test-jobs-retry={{row.id}}
+                                        >Retry</button>
+                                        <button
+                                            type="button"
+                                            class="console-admin-ops-action"
+                                            disabled={{this.remove.isRunning}}
+                                            {{on "click" (perform this.remove row)}}
+                                            data-test-jobs-delete={{row.id}}
+                                        >Delete</button>
+                                    </span>
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                {{#if this.hasMore}}
+                    <div class="console-admin-table-more">
+                        <Button @size="xs" @text="Show more" @isLoading={{this.load.isRunning}} @onClick={{this.more}} />
+                    </div>
+                {{/if}}
+            </div>
+        {{/if}}
+    </div>
+    {{#if this.selected}}
+        <Sheet @title={{this.selected.name}} @width="md" @onClose={{this.close}} class="console-admin-sheet" data-test-jobs-failed-sheet>
+            <:header>
+                <div class="console-admin-sheet-head">
+                    <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon="triangle-exclamation" /></span>
+                    <div class="console-admin-sheet-titles">
+                        <h2 class="console-admin-sheet-title console-admin-mono">{{this.selected.name}}</h2>
+                        <div class="console-admin-sheet-badges">
+                            <Admin::Pill @tone="crit" @dot={{true}}>Failed</Admin::Pill>
+                            <Admin::Pill>{{this.selected.queue}}</Admin::Pill>
+                        </div>
+                        <span class="console-admin-sheet-meta console-admin-mono">{{this.selected.className}}</span>
+                        <span class="console-admin-sheet-meta">Failed {{this.selected.failedAt}}{{if this.detail.connection (concat " · " this.detail.connection)}}</span>
+                    </div>
+                </div>
+            </:header>
+            <:body>
+                <div class="console-admin-sheet-body">
+                    <div class="console-admin-ops-buttons">
+                        <Button @size="sm" @icon="rotate-right" @text="Retry" @onClick={{perform this.retry this.selected}} @isLoading={{this.retry.isRunning}} />
+                        <Button @size="sm" @icon="trash" @text="Delete" @onClick={{perform this.remove this.selected}} @isLoading={{this.remove.isRunning}} />
+                    </div>
+                    {{#if this.open.isRunning}}
+                        <div class="console-admin-ops-loading"><Spinner /></div>
+                    {{else}}
+                        <h3 class="console-admin-subhead">Exception</h3>
+                        <pre class="console-admin-ops-pre" data-test-jobs-failed-exception>{{or this.detail.exception this.selected.exception}}</pre>
+                        {{#if this.payload}}
+                            <h3 class="console-admin-subhead">Payload</h3>
+                            <pre class="console-admin-ops-pre">{{this.payload}}</pre>
+                        {{/if}}
+                    {{/if}}
+                </div>
+            </:body>
+        </Sheet>
+    {{/if}}
+    {{#if this.flushing}}
+        <Admin::Flow
+            @id="jobs-flush"
+            @title="Flush failed jobs"
+            @icon="trash"
+            @tone="critical"
+            @hasDetails={{false}}
+            @hasPreview={{false}}
+            @phrase="flush failed jobs"
+            @phraseLabel="Type “flush failed jobs”"
+            @confirmNote={{concat "Every failed job is deleted" (if @count (concat " (" @count ")") "") ". They cannot be retried afterwards."}}
+            @confirmTone="critical"
+            @submitText="Flush"
+            @onSubmit={{this.flush}}
+            @onClose={{this.closeFlush}}
+        >
+            <:result>
+                <div class="console-admin-ops-callout is-ok" role="status">
+                    <FaIcon @icon="circle-check" @size="sm" />
+                    <span>Failed jobs flushed.</span>
+                </div>
+            </:result>
+        </Admin::Flow>
+    {{/if}}
+{{else}}
+    <Admin::Pending @feature="jobs" @icon="triangle-exclamation" @title="Failed jobs are counted, not listed yet" @description={{this.pendingDescription}} />
+{{/if}}

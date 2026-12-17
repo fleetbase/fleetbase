@@ -217,11 +217,13 @@ export const CORE_PANEL_PAGES = {
             icon: 'database',
             priority: 10,
             description: 'Database backups, their schedule and storage, and restore',
-            keywords: ['backup', 'restore', 'dump', 'mysql', 's3', 'retention'],
+            keywords: ['backup', 'restore', 'dump', 'mysql', 's3', 'retention', 'download', 'verify', 'maintenance mode'],
             settings: [
-                { label: 'Backup schedule', section: 'Settings', keywords: ['daily', 'frequency'] },
-                { label: 'Backup storage disk', section: 'Settings', keywords: ['s3'] },
-                { label: 'Restore a backup', section: 'Runs' },
+                { label: 'Backup schedule', section: 'Schedule and storage', keywords: ['daily', 'frequency'] },
+                { label: 'Backup storage disk', section: 'Schedule and storage', keywords: ['s3', 'bucket'] },
+                { label: 'Backup retention', section: 'Schedule and storage', keywords: ['keep', 'prune'] },
+                { label: 'Download a backup', section: 'Runs', keywords: ['signed url'] },
+                { label: 'Restore a backup', section: 'Runs', keywords: ['rollback'] },
             ],
         },
         {

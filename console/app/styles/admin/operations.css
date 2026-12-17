@@ -1,0 +1,408 @@
+/* System admin: operations. Overview (OV1), Backups and restore (MA1, MR1), Jobs and schedule (MA2). */
+
+.console-admin-ops {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 18px 18px;
+}
+
+/* The figures (OV1). */
+.console-admin-ops-strip {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-surface);
+}
+
+.console-admin-ops-figure {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 9px 14px;
+    border-left: 1px solid var(--fb-border);
+}
+
+.console-admin-ops-figure:first-child {
+    border-left: 0;
+}
+
+.console-admin-ops-figure span,
+.console-admin-ops-figure small {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-ops-figure strong {
+    color: var(--fb-text);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* Cards side by side (OV1). */
+.console-admin-ops-columns {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.console-admin-ops-card {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-surface);
+}
+
+.console-admin-ops-card.is-wide {
+    flex: 1.25;
+}
+
+.console-admin-ops-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--fb-border);
+    font-size: 12px;
+}
+
+.console-admin-ops-card-head h2 {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.console-admin-ops-card-end {
+    margin-left: auto;
+}
+
+.console-admin-ops-card-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 9px 14px;
+    border-top: 1px solid var(--fb-border);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-ops-card-foot svg {
+    margin-top: 2px;
+}
+
+.console-admin-ops-loading,
+.console-admin-ops-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 14px;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+}
+
+.console-admin-ops-empty svg {
+    color: var(--fb-ok);
+}
+
+/* Compact tables: 34px rows, as on the boards' card tables. */
+.console-admin-ops-table {
+    table-layout: fixed;
+}
+
+.console-admin-ops-table td {
+    height: 34px;
+}
+
+.console-admin-ops-table td.is-end {
+    max-width: none;
+    padding-right: 8px;
+    padding-left: 4px;
+}
+
+.console-admin-ops-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.console-admin-table th.is-end,
+.console-admin-table td.is-end {
+    text-align: right;
+}
+
+.console-admin-ops-col-10 {
+    width: 10%;
+}
+
+.console-admin-ops-col-12 {
+    width: 12%;
+}
+
+.console-admin-ops-col-14 {
+    width: 14%;
+}
+
+.console-admin-ops-col-16 {
+    width: 16%;
+}
+
+.console-admin-ops-col-18 {
+    width: 18%;
+}
+
+.console-admin-ops-col-20 {
+    width: 20%;
+}
+
+.console-admin-ops-col-22 {
+    width: 22%;
+}
+
+.console-admin-ops-col-28 {
+    width: 28%;
+}
+
+.console-admin-ops-col-38 {
+    width: 38%;
+}
+
+.console-admin-ops-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* A row's quiet action (the boards' ghost buttons). */
+.console-admin-ops-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.console-admin-ops-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.console-admin-ops-action:hover:not(:disabled) {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.console-admin-ops-action.is-critical {
+    color: var(--fb-critical);
+}
+
+.console-admin-ops-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.console-admin-ops-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Callouts: a banner naming a cause, with a link to it (MA1, MA2, MR1). */
+.console-admin-ops-callout {
+    --callout: var(--fb-info);
+    --callout-bg: var(--fb-info-subtle);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid color-mix(in srgb, var(--callout) 18%, transparent);
+    border-radius: 10px;
+    background-color: var(--callout-bg);
+    color: var(--callout);
+    font-size: 12px;
+}
+
+.console-admin-ops-callout svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.console-admin-ops-callout.is-crit {
+    --callout: var(--fb-critical);
+    --callout-bg: var(--fb-critical-subtle);
+}
+
+.console-admin-ops-callout.is-warn {
+    --callout: var(--fb-warn);
+    --callout-bg: var(--fb-warn-subtle);
+}
+
+.console-admin-ops-callout.is-ok {
+    --callout: var(--fb-ok);
+    --callout-bg: var(--fb-ok-subtle);
+}
+
+.console-admin-ops-callout button {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.console-admin-ops-bar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 18px 0;
+}
+
+.console-admin-ops-bar + .console-admin-table-wrap,
+.console-admin-ops-bar + .console-admin-toolbar {
+    margin-top: 10px;
+}
+
+.console-admin-ops-tabbed {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 10px;
+}
+
+.console-admin-ops-tabbed > .console-admin-ops-bar {
+    padding-top: 0;
+}
+
+/* Settings below tabs take their own scroll. */
+.console-admin-ops-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* The restore flow (MR1). */
+.console-admin-ops-rows {
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+}
+
+.console-admin-ops-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 34px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--fb-border);
+    font-size: 12.5px;
+}
+
+.console-admin-ops-row:first-child {
+    border-top: 0;
+}
+
+.console-admin-ops-row.is-compact {
+    padding: 7px 12px;
+}
+
+.console-admin-ops-row-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.console-admin-ops-row-text strong {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-ops-row-text span {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-ops-row > b {
+    font-weight: 700;
+}
+
+.console-admin-ops-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.console-admin-ops-field > span {
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.console-admin-ops-field input {
+    height: 30px;
+    font-size: 12.5px;
+}
+
+.console-admin-ops-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.console-admin-ops-kv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+    font-size: 12.5px;
+}
+
+.console-admin-ops-kv span {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-ops-pre {
+    max-height: 260px;
+    margin: 0;
+    padding: 10px 12px;
+    overflow: auto;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}

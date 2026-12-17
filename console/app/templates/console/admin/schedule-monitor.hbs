@@ -1,16 +1,3 @@
-{{page-title (t "console.admin.schedule-monitor.schedule-monitor")}}
-{{! The admin panel (J4) frames the list, so it claims no window of its own. }}
-<Layout::Resource::Tabular
-    @title={{t "console.admin.schedule-monitor.schedule-monitor"}}
-    @data={{@model}}
-    @columns={{this.columns}}
-    @selectable={{false}}
-    @canSelectAll={{false}}
-    @pagination={{false}}
-    @hideColumnsPicker={{true}}
-    @searchDisabled={{true}}
-    @onRowClick={{this.openLogs}}
-    @claimWindow={{false}}
-    @persistKey="console:admin:schedule-monitor"
-/>
+{{page-title "Jobs and schedule"}}
+<Admin::Jobs @tasks={{@model}} @tab={{this.tab}} @onTab={{this.setTab}} @onOpenLogs={{this.openLogs}} @onRefresh={{this.refresh}} />
 {{outlet}}

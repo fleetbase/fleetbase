@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { next } from '@ember/runloop';
 import { task } from 'ember-concurrency';
 
 /**
@@ -24,6 +25,15 @@ export default class AdminFlowComponent extends Component {
     @tracked code = '';
     @tracked error = null;
     @tracked result = null;
+
+    constructor() {
+        super(...arguments);
+        // A flow that opens on Confirm asks for the admin's code at once (email and SMS methods send one);
+        // after the render, so the challenge's state is not changed while it is being read.
+        if (this.step === 'confirm' && this.twoFa) {
+            next(() => this.adminConfirm.start());
+        }
+    }
 
     get steps() {
         const steps = [];

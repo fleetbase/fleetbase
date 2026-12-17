@@ -1,0 +1,52 @@
+{{! MA2, Queues: the worker's heartbeat and the depth of each queue. }}
+{{#if this.isLive}}
+    <div class="console-admin-ops-tabbed" data-test-jobs-queues>
+        {{#if this.heartbeat}}
+            <div class="console-admin-ops-bar">
+                <div class="console-admin-ops-callout is-{{this.heartbeat.tone}}" role="status" data-test-jobs-worker={{this.heartbeat.tone}}>
+                    <FaIcon @icon={{this.heartbeat.icon}} @size="sm" />
+                    <span>{{this.heartbeat.text}}</span>
+                </div>
+            </div>
+        {{/if}}
+        {{#if this.failed}}
+            <div class="console-admin-pending">
+                <EmptyState @icon="triangle-exclamation" @tone="warning" @title="Queues could not be loaded" @description="Try again in a moment." />
+            </div>
+        {{else if (and this.loaded (eq this.rows.length 0))}}
+            <div class="console-admin-pending">
+                <EmptyState @icon="layer-group" @tone="neutral" @title="No queues reported" @description="The sync queue runs jobs as they are made, so it has no depth." />
+            </div>
+        {{else}}
+            <div class="console-admin-table-wrap">
+                <table class="console-admin-table console-admin-ops-table" data-test-jobs-queues-table>
+                    <thead>
+                        <tr>
+                            <th class="console-admin-ops-col-38">Queue</th>
+                            <th class="console-admin-ops-col-22">Connection</th>
+                            <th class="console-admin-ops-col-18 is-end">Waiting</th>
+                            <th class="is-end">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.rows as |row|}}
+                            <tr data-test-jobs-queue={{row.name}}>
+                                <td class="console-admin-mono">{{row.name}}</td>
+                                <td>{{row.connection}}</td>
+                                <td class="is-numeric">{{row.size}}</td>
+                                <td class="is-end"><Admin::Pill @tone={{row.state.tone}} @dot={{true}}>{{row.state.label}}</Admin::Pill></td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{/if}}
+    </div>
+{{else}}
+    <Admin::Pending
+        @feature="jobs"
+        @icon="layer-group"
+        @title="Queue depth is not reported yet"
+        @description="Each queue will show how many jobs wait in it, with the worker's last heartbeat."
+    />
+{{/if}}
