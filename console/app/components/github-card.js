@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { inject as service } from '@ember/service';
 import { computed } from '@ember/object';
 import { isArray } from '@ember/array';
 import { isBlank } from '@ember/utils';
@@ -14,6 +15,7 @@ const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximum
 
 export default class GithubCardComponent extends Component {
     @storageFor('local-cache') localCache;
+    @service intl;
     @tracked data = {
         owner: {
             avatar_url: 'https://avatars.githubusercontent.com/u/38091894?v=4',
@@ -24,22 +26,33 @@ export default class GithubCardComponent extends Component {
     repositoryUrl = REPOSITORY_URL;
 
     /**
+     * The repository's own description, or a fallback while it has not loaded.
+     */
+    get description() {
+        return this.data.description || this.intl.t('component.github-card.default-description');
+    }
+
+    /**
      * The repository counters shown in the card's footer, compacted (e.g. 3.9K).
      */
     get stats() {
-        const stat = (label, icon, count, path) => ({
-            label,
-            icon,
-            url: `${REPOSITORY_URL}${path}`,
-            value: typeof count === 'number' ? compactNumber.format(count) : '-',
-            title: typeof count === 'number' ? `${count.toLocaleString()} ${label.toLowerCase()}` : label,
-        });
+        const stat = (key, icon, count, path) => {
+            const label = this.intl.t(`component.github-card.${key}`);
+
+            return {
+                label,
+                icon,
+                url: `${REPOSITORY_URL}${path}`,
+                value: typeof count === 'number' ? compactNumber.format(count) : '-',
+                title: typeof count === 'number' ? `${count.toLocaleString()} ${label}` : label,
+            };
+        };
 
         return [
-            stat('Stars', 'star', this.data.stargazers_count, '/stargazers'),
-            stat('Watchers', 'eye', this.data.subscribers_count, '/watchers'),
-            stat('Forks', 'code-fork', this.data.forks_count, '/forks'),
-            stat('Issues', 'circle-dot', this.data.open_issues_count, '/issues'),
+            stat('stars', 'star', this.data.stargazers_count, '/stargazers'),
+            stat('watchers', 'eye', this.data.subscribers_count, '/watchers'),
+            stat('forks', 'code-fork', this.data.forks_count, '/forks'),
+            stat('issues', 'circle-dot', this.data.open_issues_count, '/issues'),
         ];
     }
 
