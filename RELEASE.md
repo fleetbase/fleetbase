@@ -1,4 +1,4 @@
-> v0.9.10 ~ "Security release: PHP 8.4.28 and FrankenPHP 1.14.1"
+> v0.9.10 ~ "Security release: PHP 8.4.28 and FrankenPHP 1.14.1, and sign-in works again"
 
 ---
 ## Security
@@ -16,13 +16,16 @@ FrankenPHP 1.13.5 and 1.14.1 fix security issues in the server itself, including
 **Why the image fell behind.** The image was based on `dunglas/frankenphp:1.13.2-php8.4-bookworm`. FrankenPHP stops rebuilding a version's tags once the next version ships, so that tag stayed on PHP 8.4.27. The base image is now `dunglas/frankenphp:1.14.1-php8.4.28-bookworm`, which names the PHP patch, and the build fails on any PHP 8.4 older than 8.4.28.
 
 ---
-## Module versions
+## Fixes
 
-No module changes from v0.9.9.
+**Sign-in works again** (core-api 2.0.11). v0.9.9 couldn't sign anyone in: the login page showed "A password is required." The console finishes signing in with a second login request that sends the verified token instead of the password, and core-api 2.0.10 refused any login request without a password. core-api 2.0.11 requires a password only when no token is sent. A token that's refused still falls back to the password check, which refuses an empty password with the usual "These credentials do not match our records."
+
+---
+## Module versions
 
 | Package | Version |
 | --- | --- |
-| core-api | 2.0.10 |
+| core-api | 2.0.10 → **2.0.11** |
 | FleetOps (API and engine) | 0.7.8 |
 
 ---

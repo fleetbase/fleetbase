@@ -15,5 +15,5 @@ risk: safe
 stop: false
 migrations: false
 downtime_minutes: 2
-notes: Security release. The API image moves to FrankenPHP 1.14.1 with PHP 8.4.28, which fixes critical PHP vulnerabilities, some allowing remote code execution, and FrankenPHP's own security fixes since 1.13.2. No code or module changes and no migrations.
+notes: Security release, and sign-in works again. The API image moves to FrankenPHP 1.14.1 with PHP 8.4.28, which fixes critical PHP vulnerabilities, some allowing remote code execution, and FrankenPHP's own security fixes since 1.13.2. core-api 2.0.11 fixes v0.9.9's "A password is required." error at sign-in. No migrations.
 steps: []
