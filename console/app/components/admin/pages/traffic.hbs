@@ -14,9 +14,7 @@
                 <Admin::ApiConsumers />
             </div>
         {{else if (eq tab "sms-guard")}}
-            <Settings::Page @legacy={{true}} @wide={{true}} class="console-admin-settings">
-                <Admin::SmsGuard />
-            </Settings::Page>
+            <Admin::SmsGuardSettings />
         {{else}}
             <Admin::RateLimitSettings />
         {{/if}}

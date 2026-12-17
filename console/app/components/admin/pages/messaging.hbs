@@ -12,9 +12,7 @@
         {{#if (eq tab "sms")}}
             <Admin::SmsSettings />
         {{else if (eq tab "push")}}
-            <Settings::Page @legacy={{true}} class="console-admin-settings">
-                <Configure::NotificationChannels />
-            </Settings::Page>
+            <Admin::PushSettings />
         {{else}}
             <Admin::MailSettings />
         {{/if}}

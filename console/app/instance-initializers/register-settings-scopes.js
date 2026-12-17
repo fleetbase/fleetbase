@@ -103,6 +103,8 @@ export function initialize(appInstance) {
     registerSettingsScope('console.admin', {
         title: 'System admin',
         heading: 'System admin',
+        // Each admin page saves on its own (a save bar, a sheet's Done): no unsaved-changes bar from the canvas.
+        ownSaveBar: true,
         // Looked up on render, like the menu service above; badges (Overview's, the scheduler's) are tracked there.
         pages: () => {
             const navigation = appInstance.lookup('service:admin-navigation');

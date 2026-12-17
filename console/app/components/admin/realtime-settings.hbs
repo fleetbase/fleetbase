@@ -1,0 +1,220 @@
+{{! Infrastructure › Realtime: the socket server's status, its settings as rows, recent denials and the test console. }}
+<Settings::Page @isLoading={{this.isFirstLoad}} @loadingLabel="Loading socket settings" class="console-admin-settings" data-test-admin-realtime ...attributes>
+    <Settings::Section @title="Socket server">
+        <Settings::Row @label="Status" @sub={{this.statusSub}} data-test-socket-reachable={{if this.status "yes" "no"}}>
+            <Admin::Pill @tone={{if this.reachable "ok" "crit"}} @dot={{true}}>{{if this.reachable "Reachable" "Not reachable"}}</Admin::Pill>
+            <Button @size="xs" @icon="arrows-rotate" @text="Refresh" @onClick={{this.refresh}} @isLoading={{this.load.isRunning}} data-test-socket-refresh />
+        </Settings::Row>
+        {{#unless this.status}}
+            <div class="console-sp-card-pad" data-test-socket-status-error>
+                <div class="console-sp-callout is-warn">
+                    <FaIcon @icon="triangle-exclamation" @size="sm" />
+                    <span>The internal stats endpoint needs SOCKETCLUSTER_AUTH_KEY on the API and the socket server, and the API must reach the socket server's internal port.</span>
+                </div>
+            </div>
+        {{/unless}}
+        <Settings::Row @label="Connections" @sub="Sockets connected now" data-test-socket-connections>
+            <span class="console-sp-value">{{this.connectionsLabel}}</span>
+        </Settings::Row>
+        <Settings::Row @label="Running" @sub={{this.runningSub}} data-test-socket-running>
+            <span class="console-sp-value">{{this.runningLabel}}</span>
+        </Settings::Row>
+        <Settings::Row @label="Last config sync" @sub="It polls the API every 30 seconds" data-test-socket-last-sync>
+            <span class="console-sp-value">{{this.lastSyncValue}}</span>
+        </Settings::Row>
+        {{#if this.serverConfig.last_sync_error}}
+            <div class="console-sp-card-pad" data-test-socket-sync-error>
+                <div class="console-sp-callout is-critical">
+                    <FaIcon @icon="triangle-exclamation" @size="sm" />
+                    <span>The socket server's last config poll failed ({{this.serverConfig.last_sync_error}}). It keeps running its last good config.</span>
+                </div>
+            </div>
+        {{/if}}
+        {{#if this.isOutOfSync}}
+            <div class="console-sp-card-pad" data-test-socket-out-of-sync>
+                <div class="console-sp-callout is-warn">
+                    <FaIcon @icon="clock" @size="sm" />
+                    <span>The socket server is not running these settings yet. It polls the API every 30 seconds; refresh to check again.</span>
+                </div>
+            </div>
+        {{/if}}
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Authentication"
+        @tip="Settings saved here override the environment on the API and the socket server, which picks them up within about 30 seconds, without a restart. Use environment clears an override."
+    >
+        <Settings::Row @label="Auth key" @sub="SOCKETCLUSTER_AUTH_KEY, never stored or shown here" data-test-socket-key>
+            <Admin::Pill @tone={{if this.keyConfigured "ok" "warn"}} @dot={{true}}>{{if this.keyConfigured "Configured" "Not configured"}}</Admin::Pill>
+        </Settings::Row>
+        <Settings::Row
+            @label="Socket authentication"
+            @sub={{if this.keyConfigured "Verify socket tokens and authorize subscriptions" "Set SOCKETCLUSTER_AUTH_KEY on the API and the socket server first"}}
+            data-test-socket-effective-enabled
+        >
+            {{#if this.inherits.enabled}}
+                <span class="console-sp-value">{{this.effective.enabled}}</span>
+                <Admin::Pill>Environment</Admin::Pill>
+                <Button @size="xs" @text="Override" @onClick={{fn this.override "enabled"}} data-test-socket-inherit="enabled" />
+            {{else}}
+                <Toggle
+                    @isToggled={{this.enabled}}
+                    @onToggle={{this.toggleEnabled}}
+                    @disabled={{or this.isBusy (not this.keyConfigured)}}
+                    aria-label="Socket authentication"
+                    data-test-socket-enabled
+                />
+                <Button @size="xs" @icon="rotate-left" @text="Use environment" @onClick={{fn this.useEnvironment "enabled"}} />
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Mode" @sub={{this.modeSub}} @for="socket-mode" data-test-socket-effective-mode>
+            {{#if this.inherits.mode}}
+                <span class="console-sp-value">{{this.effective.mode}}</span>
+                <Admin::Pill>Environment</Admin::Pill>
+                <Button @size="xs" @text="Override" @onClick={{fn this.override "mode"}} data-test-socket-inherit="mode" />
+            {{else}}
+                <select id="socket-mode" class="form-select form-input console-infra-short" disabled={{this.isBusy}} {{on "change" this.selectMode}} data-test-socket-mode>
+                    {{#each this.modeOptions as |choice|}}
+                        <option value={{choice.value}} selected={{eq choice.value this.mode}}>{{choice.label}}</option>
+                    {{/each}}
+                </select>
+                <Button @size="xs" @icon="rotate-left" @text="Use environment" @onClick={{fn this.useEnvironment "mode"}} />
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Token lifetime" @sub="60 to 3600 seconds; clients refresh before expiry" @for="socket-token-ttl">
+            {{#if this.inherits.token_ttl}}
+                <span class="console-sp-value">{{this.effective.token_ttl}}</span>
+                <Admin::Pill>Environment</Admin::Pill>
+                <Button @size="xs" @text="Override" @onClick={{fn this.override "token_ttl"}} data-test-socket-inherit="token_ttl" />
+            {{else}}
+                <Settings::Unit @unit="s">
+                    <input
+                        id="socket-token-ttl"
+                        type="number"
+                        min="60"
+                        max="3600"
+                        placeholder="900"
+                        class="fb-settings-unit-input"
+                        value={{this.tokenTtl}}
+                        disabled={{this.isBusy}}
+                        {{on "input" (fn this.set "tokenTtl")}}
+                        data-test-socket-token-ttl
+                    />
+                </Settings::Unit>
+                <Button @size="xs" @icon="rotate-left" @text="Use environment" @onClick={{fn this.useEnvironment "token_ttl"}} />
+            {{/if}}
+        </Settings::Row>
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Origins"
+        @tip="SocketCluster origins are host:port patterns separated by spaces, e.g. console.example.com:*; *:* allows every origin. They apply to new connections."
+    >
+        <Settings::Row @label="Allowed origins" @sub="Which sites may open a socket" @for="socket-origins">
+            {{#if this.inherits.origins}}
+                <span class="console-sp-value console-infra-clip {{if this.settings.origins 'console-admin-mono'}}" title={{this.effective.origins}}>{{this.effective.origins}}</span>
+                <Admin::Pill>Environment</Admin::Pill>
+                <Button @size="xs" @text="Override" @onClick={{fn this.override "origins"}} data-test-socket-inherit="origins" />
+            {{else}}
+                <input
+                    id="socket-origins"
+                    class="form-input console-infra-wide"
+                    value={{this.origins}}
+                    placeholder="console.example.com:*"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "origins")}}
+                    data-test-socket-origins
+                />
+                <Button @size="xs" @icon="rotate-left" @text="Use environment" @onClick={{fn this.useEnvironment "origins"}} />
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Publisher origin" @sub="The API’s origin when it publishes; must be allowed" @for="socket-publisher-origin">
+            {{#if this.inherits.publisher_origin}}
+                <span
+                    class="console-sp-value console-infra-clip {{if this.settings.publisher_origin 'console-admin-mono'}}"
+                    title={{this.effective.publisher_origin}}
+                >{{this.effective.publisher_origin}}</span>
+                <Admin::Pill>Environment</Admin::Pill>
+                <Button @size="xs" @text="Override" @onClick={{fn this.override "publisher_origin"}} data-test-socket-inherit="publisher_origin" />
+            {{else}}
+                <input
+                    id="socket-publisher-origin"
+                    class="form-input console-infra-wide"
+                    value={{this.publisherOrigin}}
+                    placeholder="https://console.example.com"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "publisherOrigin")}}
+                    data-test-socket-publisher-origin
+                />
+                <Button @size="xs" @icon="rotate-left" @text="Use environment" @onClick={{fn this.useEnvironment "publisher_origin"}} />
+            {{/if}}
+        </Settings::Row>
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Recent denials"
+        @count={{this.denials.length}}
+        @tip="Subscriptions and client publishes the socket server refused (enforce) or would have refused (log) since it started, grouped by client, channel prefix and reason. The 50 most frequent are shown; tokens and ids never are."
+    >
+        {{#if this.denials.length}}
+            <div class="console-infra-table-wrap" data-test-socket-denials>
+                <table class="console-admin-table console-infra-table">
+                    <thead>
+                        <tr>
+                            <th class="is-client">Client</th>
+                            <th class="is-prefix">Channel prefix</th>
+                            <th>Reason</th>
+                            <th class="is-count is-numeric">Count</th>
+                            <th class="is-last">Last</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.denials as |row|}}
+                            <tr data-test-socket-denial>
+                                <td class="console-admin-mono" title={{row.client}}>{{or row.client "unknown"}}</td>
+                                <td class="console-admin-mono" title={{row.prefix}}>{{or row.prefix "(token)"}}</td>
+                                <td class="console-admin-mono" title={{row.reason}}>{{row.reason}}</td>
+                                <td class="is-numeric">{{row.count}}</td>
+                                <td class="console-admin-muted" title={{row.lastAtLabel}}>{{row.lastAtLabel}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{else}}
+            <p class="console-sp-empty" data-test-socket-no-denials>No denials reported.</p>
+        {{/if}}
+    </Settings::Section>
+
+    <Settings::Section @title="Test">
+        <Settings::Row @label="Test channel" @sub={{if this.testResult this.testResult.message (concat "Publishes to " this.channelName)}} data-test-socket-test>
+            {{#if this.testResult}}
+                <Admin::Pill @tone={{this.testResult.tone}} @dot={{true}} data-test-socket-test-message>{{this.testResult.label}}</Admin::Pill>
+            {{/if}}
+            <Button @size="xs" @icon="plug" @text="Test" @onClick={{this.testSocketConnection}} @isLoading={{this.isLoading}} data-test-socket-run-test />
+        </Settings::Row>
+        <div class="console-infra-log" aria-live="polite" data-test-socket-log>
+            {{#each this.eventRows as |event|}}
+                <div class="console-infra-log-line" data-test-socket-event>
+                    <span class="console-infra-log-dot is-{{event.tone}}" aria-hidden="true"></span>
+                    <span class="console-infra-log-time">{{event.time}}</span>
+                    {{! Escaped on purpose: channel data and refusal reasons come from the network. }}
+                    <span class="console-infra-log-text" title={{event.full}} data-test-socket-event-content>{{event.line}}</span>
+                </div>
+            {{else}}
+                <div class="console-infra-log-line is-waiting">
+                    <span class="console-infra-log-dot" aria-hidden="true"></span>
+                    <span class="console-infra-log-text">Awaiting events…</span>
+                </div>
+            {{/each}}
+        </div>
+    </Settings::Section>
+</Settings::Page>
+{{#if this.changes.length}}
+    <div class="console-admin-savebar" role="status" data-test-socket-savebar>
+        <span class="console-admin-savebar-dot" aria-hidden="true"></span>
+        <span class="console-admin-savebar-text">{{this.summary}}</span>
+        <Button @size="sm" @text="Discard" @onClick={{this.discard}} @disabled={{this.saveSettings.isRunning}} />
+        <Button @size="sm" @type="primary" @icon="check" @text="Save changes" @isLoading={{this.saveSettings.isRunning}} @onClick={{this.save}} data-test-socket-save />
+    </div>
+{{/if}}

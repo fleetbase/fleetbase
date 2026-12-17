@@ -1,0 +1,119 @@
+/* System admin: Platform › Infrastructure (Queue, Realtime, Database) and Storage. Builds on security-platform.css's `.console-sp*`. */
+
+/* A select whose options are short words (Realtime › Mode). */
+.console-sp .fb-settings-row-control > .console-infra-short {
+    width: 130px;
+}
+
+/* An input that holds a list or a URL (origins). */
+.console-sp .fb-settings-row-control > .console-infra-wide {
+    width: 260px;
+}
+
+/* A value that may be long (an origin list, a channel): one line, cut with an ellipsis. */
+.console-infra-clip {
+    display: inline-block;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* Recent denials: a compact table inside the card. */
+.console-infra-table-wrap {
+    max-height: 320px;
+    overflow: auto;
+}
+
+.console-infra-table {
+    table-layout: fixed;
+}
+
+.console-infra-table td {
+    height: 36px;
+    max-width: none;
+}
+
+.console-infra-table .is-client {
+    width: 28%;
+}
+
+.console-infra-table .is-prefix {
+    width: 18%;
+}
+
+.console-infra-table .is-count {
+    width: 64px;
+}
+
+.console-infra-table .is-last {
+    width: 22%;
+}
+
+/* The test console: one line per event, newest last. */
+.console-infra-log {
+    max-height: 220px;
+    padding: 6px 0;
+    overflow-y: auto;
+    border-top: 1px solid var(--fb-border);
+    background-color: var(--fb-subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.console-infra-log-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 0 16px;
+    color: var(--fb-text);
+}
+
+.console-infra-log-line.is-waiting {
+    color: var(--fb-muted);
+}
+
+.console-infra-log-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--fb-muted);
+}
+
+.console-infra-log-dot.is-ok {
+    background-color: var(--fb-ok);
+}
+
+.console-infra-log-dot.is-crit {
+    background-color: var(--fb-critical);
+}
+
+.console-infra-log-dot.is-info {
+    background-color: var(--fb-info);
+}
+
+.console-infra-log-time {
+    flex: none;
+    color: var(--fb-muted);
+}
+
+.console-infra-log-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Storage › GCS: the uploaded key file. */
+.console-infra-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}

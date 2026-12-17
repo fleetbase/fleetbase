@@ -5,20 +5,15 @@
     @tabs={{array (hash id="queue" label="Queue") (hash id="realtime" label="Realtime") (hash id="database" label="Database")}}
     @tab={{@controller.tab}}
     @onTab={{@controller.setTab}}
-    as |tab|
+    @class="console-sp"
 >
-    <Settings::Page @legacy={{true}} class="console-admin-settings">
+    <:default as |tab|>
         {{#if (eq tab "realtime")}}
-            <Configure::Socket />
+            <Admin::RealtimeSettings />
         {{else if (eq tab "database")}}
-            <EmptyState
-                @icon="database"
-                @tone="neutral"
-                @title="Set on the server"
-                @description="The database connection comes from the server's environment (the DB_* variables), so it can't be changed here."
-            />
+            <Admin::DatabaseSettings />
         {{else}}
-            <Configure::Queue />
+            <Admin::QueueSettings />
         {{/if}}
-    </Settings::Page>
+    </:default>
 </Admin::Page>

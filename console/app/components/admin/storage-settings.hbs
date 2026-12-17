@@ -1,0 +1,85 @@
+{{! Platform › Storage: the default disk, its fields as rows, and a test beside them. }}
+<Settings::Page @isLoading={{this.isFirstLoad}} @loadingLabel="Loading storage settings" class="console-admin-settings" data-test-admin-storage ...attributes>
+    <Settings::Section @title="Default disk" @tip="Where uploaded files, documents and photos are kept. The test writes a file to the disk chosen below, saved or not.">
+        <Settings::Row @label="Disk" @sub={{this.diskSub}} @for="storage-disk">
+            <select id="storage-disk" class="form-select form-input console-sp-select" disabled={{this.isLoading}} {{on "change" this.selectDisk}} data-test-storage-disk>
+                {{#each this.diskOptions as |choice|}}
+                    <option value={{choice.key}} selected={{eq choice.key this.driver}}>{{choice.label}}</option>
+                {{/each}}
+            </select>
+        </Settings::Row>
+        {{#if (and this.isGcs this.isGoogleCloudStorageEnvConfigued)}}
+            <div class="console-sp-card-pad" data-test-storage-gcs-env>
+                <div class="console-sp-callout is-warn">
+                    <FaIcon @icon="triangle-exclamation" @size="sm" />
+                    <span>Google Cloud Storage is already configured in the server's environment. Changing the values below may break it.</span>
+                </div>
+            </div>
+        {{/if}}
+        {{#if this.isS3}}
+            <Settings::Row @label="Credentials" @sub="AWS keys from Services" @indent={{true}}>
+                <Admin::Pill @tone={{if this.aws.configured "info" "warn"}}>{{if this.aws.configured "Shared with AWS" "No AWS keys"}}</Admin::Pill>
+                <LinkTo @route="console.admin.virtual" @model="platform" @query={{hash view="services" tab=null}} class="btn btn-default btn-xs console-admin-button">Open</LinkTo>
+            </Settings::Row>
+            <Settings::Row @label="Region" @sub="From Services › AWS" @indent={{true}}>
+                <span class="console-sp-value console-admin-mono">{{or this.aws.region "—"}}</span>
+            </Settings::Row>
+        {{/if}}
+        {{#each this.fields as |field|}}
+            <Settings::Row @label={{field.label}} @sub={{field.sub}} @indent={{true}} @for="storage-{{field.key}}">
+                <input
+                    id="storage-{{field.key}}"
+                    class="form-input"
+                    value={{field.value}}
+                    placeholder={{field.placeholder}}
+                    autocomplete="off"
+                    disabled={{this.isLoading}}
+                    {{on "input" (fn this.set field.key)}}
+                />
+            </Settings::Row>
+        {{/each}}
+        {{#if this.isGcs}}
+            <Settings::Row
+                @label="Service account key"
+                @sub={{if this.gcsCredentialsFile "JSON key file" "Upload the service account's JSON key"}}
+                @indent={{true}}
+                data-test-storage-gcs-key
+            >
+                {{#if this.gcsCredentialsFile}}
+                    <span class="console-infra-file" title={{this.gcsCredentialsFile.original_filename}}>
+                        <FaIcon @icon="file-lines" @size="sm" />
+                        <span class="console-infra-clip">{{this.gcsCredentialsFile.original_filename}}</span>
+                    </span>
+                    <Button @size="xs" @text="Remove" @onClick={{this.removeGcsCredentialsFile}} />
+                {{else}}
+                    <FileUpload
+                        @name="gcs-service-account"
+                        @accept="text/plain,text/javascript,application/json"
+                        @onFileAdded={{this.uploadGcsCredentialsFile}}
+                        @labelClass="mb-0i"
+                        as |queue|
+                    >
+                        <a tabindex={{0}} class="btn btn-xs btn-default console-sp-upload" disabled={{queue.files.length}} data-test-storage-gcs-upload>
+                            <FaIcon @icon={{if queue.files.length "spinner" "upload"}} @spin={{queue.files.length}} @size="xs" />
+                            <span>Upload JSON</span>
+                        </a>
+                    </FileUpload>
+                {{/if}}
+            </Settings::Row>
+        {{/if}}
+        <Settings::Row @label="Test" @sub={{if this.testResult this.testResult.message (concat "Writes a test file to " this.diskName)}} data-test-storage-test>
+            {{#if this.testResult}}
+                <Admin::Pill @tone={{this.testResult.tone}} @dot={{true}}>{{this.testResult.label}}</Admin::Pill>
+            {{/if}}
+            <Button @size="xs" @icon="plug" @text="Test" @isLoading={{this.runTest.isRunning}} @onClick={{perform this.runTest}} data-test-storage-run-test />
+        </Settings::Row>
+    </Settings::Section>
+</Settings::Page>
+{{#if this.changes.length}}
+    <div class="console-admin-savebar" role="status" data-test-storage-savebar>
+        <span class="console-admin-savebar-dot" aria-hidden="true"></span>
+        <span class="console-admin-savebar-text">{{this.summary}}</span>
+        <Button @size="sm" @text="Discard" @onClick={{this.discard}} @disabled={{this.saveAll.isRunning}} />
+        <Button @size="sm" @type="primary" @icon="check" @text="Save changes" @isLoading={{this.saveAll.isRunning}} @onClick={{perform this.saveAll}} data-test-storage-save />
+    </div>
+{{/if}}
