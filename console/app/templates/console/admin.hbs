@@ -1,25 +1,15 @@
 {{page-title "Admin"}}
 
 {{#if this.consoleLayout.isCanvas}}
-    {{! J4: on the canvas, admin brings its own navigation, a glass panel beside the page. }}
-    <div class="console-admin-canvas" data-test-admin-canvas>
-        <nav class="console-admin-nav fb-chrome-surface" aria-label="Admin">
-            <header class="console-admin-nav-header">
-                <FaIcon @icon="gear" @size="sm" aria-hidden="true" />
-                <strong>System admin</strong>
-            </header>
-            <div class="console-admin-nav-body">
-                {{! ⌘K is the command palette's on the canvas. }}
-                <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Search Admin..." @enableSearchShortcut={{false}} />
-            </div>
-        </nav>
+    {{! SH1: one System admin window — the grouped rail beside the page, search in the window's bar. }}
+    <Admin::ShellContext />
+    <Layout::Window::Controls @label="Search admin" @align="end">
+        <Admin::Search />
+    </Layout::Window::Controls>
+    <div class="console-admin-canvas" data-test-admin-canvas {{window-claim}}>
+        <Admin::Rail />
         <div class="console-admin-main">
-            {{#if this.showsStats}}
-                <AdminStats />
-            {{/if}}
-            <div class="console-admin-page">
-                {{outlet}}
-            </div>
+            {{outlet}}
         </div>
     </div>
 {{else}}

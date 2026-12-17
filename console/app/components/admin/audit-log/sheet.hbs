@@ -1,0 +1,55 @@
+{{! MA3: one audit entry, the change field by field. }}
+<Sheet @title={{this.title}} @width="md" @onClose={{@onClose}} class="console-admin-sheet" data-test-audit-sheet>
+    <:header>
+        <div class="console-admin-sheet-head">
+            <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon="file-lines" /></span>
+            <div class="console-admin-sheet-titles">
+                <h2 class="console-admin-sheet-title">{{this.title}}</h2>
+                <div class="console-admin-sheet-badges">
+                    {{#if this.group}}<Admin::Pill @tone="info">{{this.group}}</Admin::Pill>{{/if}}
+                    {{#if @entry.meta.confirmed}}<Admin::Pill @tone="ok">Confirmed with 2FA</Admin::Pill>{{/if}}
+                    {{#if @entry.meta.impersonation_uuid}}<Admin::Pill @tone="warn">While impersonating</Admin::Pill>{{/if}}
+                </div>
+                <span class="console-admin-sheet-meta">{{this.byline}}</span>
+            </div>
+        </div>
+    </:header>
+    <:body>
+        <div class="console-admin-sheet-body">
+            {{#if @changes.length}}
+                <div class="console-admin-table-wrap is-inline">
+                    <table class="console-admin-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Before</th>
+                                <th>After</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each @changes as |change|}}
+                                <tr data-test-audit-change={{change.field}}>
+                                    <td class="console-admin-mono">{{change.field}}</td>
+                                    <td class="console-admin-muted">{{change.before}}</td>
+                                    <td>{{change.after}}</td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            {{/if}}
+            {{#if (or @entry.reason @entry.note)}}
+                <h3 class="console-admin-subhead">Reason</h3>
+                <p class="console-admin-sheet-text">{{@entry.reason}}{{#if @entry.note}} · {{@entry.note}}{{/if}}</p>
+            {{/if}}
+            {{#if this.subject}}
+                <h3 class="console-admin-subhead">Subject</h3>
+                <p class="console-admin-sheet-text">{{this.subject}}</p>
+            {{/if}}
+            <div class="console-admin-note is-info">
+                <FaIcon @icon="circle-info" @size="sm" />
+                <span>Kept for the audit log's retention (365 days by default), apart from activity.</span>
+            </div>
+        </div>
+    </:body>
+</Sheet>

@@ -1,0 +1,20 @@
+{{#if @page.route}}
+    <LinkTo @route={{@page.route}} class="console-admin-rail-link {{if @page.isActive 'is-active'}}" aria-current={{if @page.isActive "page"}} data-test-admin-rail-link={{@page.id}}>
+        <FaIcon @icon={{@page.icon}} @prefix={{@page.iconPrefix}} @fixedWidth={{true}} class="console-admin-rail-icon" />
+        <span class="console-admin-rail-label">{{@page.title}}</span>
+        <Admin::RailBadge @badge={{@page.badge}} />
+    </LinkTo>
+{{else}}
+    <LinkTo
+        @route="console.admin.virtual"
+        @model={{@page.slug}}
+        @query={{hash view=@page.view tab=null section=null query=null}}
+        class="console-admin-rail-link {{if @page.isActive 'is-active'}}"
+        aria-current={{if @page.isActive "page"}}
+        data-test-admin-rail-link={{@page.id}}
+    >
+        <FaIcon @icon={{@page.icon}} @prefix={{@page.iconPrefix}} @fixedWidth={{true}} class="console-admin-rail-icon" />
+        <span class="console-admin-rail-label">{{@page.title}}</span>
+        <Admin::RailBadge @badge={{@page.badge}} />
+    </LinkTo>
+{{/if}}

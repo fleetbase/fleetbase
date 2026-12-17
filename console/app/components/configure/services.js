@@ -52,6 +52,23 @@ export default class ConfigureServicesComponent extends Component {
         this.loadConfigValues.perform();
     }
 
+    /**
+     * Which panels show: `@only` is "services" (AWS, Sentry, IPInfo), "maps"
+     * (Google Maps) or "sms" (SMS providers), as System admin places them; all
+     * of them without it. Saving sends every value either way.
+     */
+    get showsServices() {
+        return !this.args.only || this.args.only === 'services';
+    }
+
+    get showsMaps() {
+        return !this.args.only || this.args.only === 'maps';
+    }
+
+    get showsSms() {
+        return !this.args.only || this.args.only === 'sms';
+    }
+
     @action setConfigValues(config) {
         for (const key in config) {
             if (this[key] !== undefined) {

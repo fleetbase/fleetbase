@@ -1,0 +1,23 @@
+<Admin::Page
+    @title="Traffic and abuse"
+    @description="Rate limits, who calls the API, and SMS Guard"
+    @slot="console:admin:security:traffic"
+    @tabs={{array (hash id="rate-limits" label="Rate limits") (hash id="consumers" label="Consumers") (hash id="sms-guard" label="SMS Guard")}}
+    @tab={{@controller.tab}}
+    @onTab={{@controller.setTab}}
+    as |tab|
+>
+    {{#if (eq tab "consumers")}}
+        <div class="console-admin-scroll">
+            <Admin::ApiConsumers />
+        </div>
+    {{else}}
+        <Settings::Page @legacy={{true}} @wide={{true}} class="console-admin-settings">
+            {{#if (eq tab "sms-guard")}}
+                <Admin::SmsGuard />
+            {{else}}
+                <Admin::RateLimits />
+            {{/if}}
+        </Settings::Page>
+    {{/if}}
+</Admin::Page>

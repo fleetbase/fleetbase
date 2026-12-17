@@ -1,0 +1,28 @@
+{{! The platform's two-factor policy, on Security › Sign-in and 2FA (SA1). }}
+<Settings::Section @title="Two-factor policy" @tip="Turns two-factor authentication on for the whole platform and sets the methods users can choose from." data-test-admin-two-fa-policy>
+    {{#if this.load.isRunning}}
+        <Skeleton::WindowSettings @embedded={{true}} @label="Loading the two-factor policy" />
+    {{else}}
+        <TwoFaSettings
+            @showEnforceOption={{true}}
+            @twoFaMethods={{this.methods}}
+            @twoFaSettings={{this.twoFaSettings}}
+            @onTwoFaToggled={{this.onTwoFaToggled}}
+            @onTwoFaMethodSelected={{this.onTwoFaMethodSelected}}
+            @onTwoFaEnforcedToggled={{this.onTwoFaEnforceToggled}}
+            @isLoading={{this.save.isRunning}}
+        />
+        <div class="console-admin-row-actions">
+            <Button
+                @type="primary"
+                @size="sm"
+                @icon="save"
+                @text="Save two-factor policy"
+                @onClick={{perform this.save}}
+                @isLoading={{this.save.isRunning}}
+                @disabled={{this.save.isRunning}}
+                data-test-admin-two-fa-save
+            />
+        </div>
+    {{/if}}
+</Settings::Section>

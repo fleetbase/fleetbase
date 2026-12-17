@@ -1,0 +1,5 @@
+<Admin::Page @title="Maps and routing" @description="Map provider and keys, routing engines and live tracking" @slot="console:admin:platform:maps-and-routing">
+    <Settings::Page @legacy={{true}} class="console-admin-settings">
+        <Configure::Services @only="maps" />
+    </Settings::Page>
+</Admin::Page>

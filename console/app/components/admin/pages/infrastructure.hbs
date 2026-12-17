@@ -1,0 +1,24 @@
+<Admin::Page
+    @title="Infrastructure"
+    @description="Queue, realtime, database and cache"
+    @slot="console:admin:platform:infrastructure"
+    @tabs={{array (hash id="queue" label="Queue") (hash id="realtime" label="Realtime") (hash id="database" label="Database")}}
+    @tab={{@controller.tab}}
+    @onTab={{@controller.setTab}}
+    as |tab|
+>
+    <Settings::Page @legacy={{true}} class="console-admin-settings">
+        {{#if (eq tab "realtime")}}
+            <Configure::Socket />
+        {{else if (eq tab "database")}}
+            <EmptyState
+                @icon="database"
+                @tone="neutral"
+                @title="Set on the server"
+                @description="The database connection comes from the server's environment (the DB_* variables), so it can't be changed here."
+            />
+        {{else}}
+            <Configure::Queue />
+        {{/if}}
+    </Settings::Page>
+</Admin::Page>

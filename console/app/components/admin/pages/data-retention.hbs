@@ -1,0 +1,14 @@
+<Admin::Page @title="Data retention" @description="How long each kind of record is kept" data-test-admin-page="console:admin:maintenance:data-retention">
+    {{#if (this.adminCapabilities.has "retention")}}
+        {{! The extension sections render inside, above the save bar. }}
+        <Admin::DataRetention @slot="console:admin:maintenance:data-retention" />
+    {{else}}
+        <Admin::Pending
+            @feature="retention"
+            @icon="clock-rotate-left"
+            @title="Retention is fixed on this server"
+            @description="Each log will get its own retention here: the admin audit log keeps 365 days by default, archived organizations are purged after 30."
+        />
+        <Admin::Sections @registry="console:admin:maintenance:data-retention" />
+    {{/if}}
+</Admin::Page>

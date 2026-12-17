@@ -1,0 +1,6 @@
+<Admin::Page @title="Sign-in and 2FA" @description="Social sign-in, the two-factor policy, sessions and impersonation" @slot="console:admin:security:sign-in">
+    <Settings::Page @legacy={{true}} class="console-admin-settings">
+        <Configure::Oauth />
+        <Admin::TwoFaPolicy />
+    </Settings::Page>
+</Admin::Page>

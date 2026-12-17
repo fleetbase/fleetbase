@@ -1,0 +1,5 @@
+<Admin::Page @title="Backups" @description="Database backups, their schedule and storage, and restore" @slot="console:admin:maintenance:backups">
+    <Settings::Page @legacy={{true}} @wide={{true}} class="console-admin-settings">
+        <Admin::DatabaseBackups />
+    </Settings::Page>
+</Admin::Page>

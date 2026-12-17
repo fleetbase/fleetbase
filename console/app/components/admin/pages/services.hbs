@@ -1,0 +1,5 @@
+<Admin::Page @title="Services" @description="AWS, IPInfo, Sentry and other connected services" @slot="console:admin:platform:services">
+    <Settings::Page @legacy={{true}} class="console-admin-settings">
+        <Configure::Services @only="services" />
+    </Settings::Page>
+</Admin::Page>

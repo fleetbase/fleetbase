@@ -1,0 +1,12 @@
+<Admin::Page @title="Audit log" @description="Every admin action, with before and after" @slot="console:admin:maintenance:audit-log" @flush={{this.isFlush}}>
+    {{#if (this.adminCapabilities.has "audit_log")}}
+        <Admin::AuditLog @controller={{@controller}} />
+    {{else}}
+        <Admin::Pending
+            @feature="audit_log"
+            @icon="file-lines"
+            @title="Nothing is recorded yet"
+            @description="Every admin action will be listed here with who made it, where and the change, kept 365 days by default."
+        />
+    {{/if}}
+</Admin::Page>

@@ -1,0 +1,157 @@
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { action } from '@ember/object';
+import { inject as service } from '@ember/service';
+import { getOwner } from '@ember/application';
+import { CORE_GROUPS } from '../../../services/admin-navigation';
+
+const NAMES = {
+    fleetops: 'Fleet-Ops',
+    ai: 'AI',
+    iam: 'IAM',
+    dev: 'Developers',
+    'registry-bridge': 'Registry Bridge',
+    'customer-portal': 'Customer Portal',
+    storefront: 'Storefront',
+    ledger: 'Ledger',
+    pallet: 'Pallet',
+    rentals: 'Rentals',
+    vroom: 'VROOM',
+    valhalla: 'Valhalla',
+    billing: 'Billing',
+    solid: 'Solid',
+    quickbooks: 'QuickBooks',
+    xero: 'Xero',
+};
+
+/** "@fleetbase/fleetops-engine" → "Fleet-Ops". */
+export function extensionName(packageName = '') {
+    const key = String(packageName)
+        .replace(/^@[^/]+\//, '')
+        .replace(/-engine$/, '');
+    return NAMES[key] ?? key.replace(/(^|-)([a-z])/g, (match, dash, letter) => `${dash ? ' ' : ''}${letter.toUpperCase()}`);
+}
+
+/** The engine a registered page or section comes from. */
+function engineOf(component) {
+    if (!component) {
+        return null;
+    }
+    if (typeof component === 'string' && component.startsWith('#extension-component')) {
+        return component.split(':')[1];
+    }
+    return component.engine ?? null;
+}
+
+/** "console:admin:platform:maps-and-routing" → "Platform › Maps and routing". */
+function slotLabel(registry, pages) {
+    const match = /^console:admin:([^:]+)(?::(.+))?$/.exec(registry);
+    if (!match) {
+        return registry;
+    }
+    const [, group, page] = match;
+    const groupTitle = CORE_GROUPS.find((entry) => entry.slug === group)?.title;
+    const pageTitle = pages.find((entry) => entry.group === group && (entry.view === page || entry.id === page))?.title;
+    if (group === 'organization') {
+        return `Organization sheet › ${page}`;
+    }
+    if (group === 'dashboard') {
+        return 'Overview';
+    }
+    return [groupTitle ?? group, pageTitle ?? page].filter(Boolean).join(' › ');
+}
+
+/**
+ * Extensions › Extensions (EX1): what is installed, its version, and where each
+ * adds admin pages (its own, or ones joining a core group) and sections in core
+ * pages. A row opens the extension's sheet.
+ */
+export default class AdminPagesExtensionsComponent extends Component {
+    @service adminNavigation;
+    @service('universe/registry-service') registryService;
+    @tracked selectedName = null;
+
+    get installed() {
+        const application = getOwner(this).application;
+        return application?.extensions ?? [];
+    }
+
+    get rows() {
+        const pages = this.adminNavigation.pages;
+        return this.installed
+            .map((extension) => {
+                const ownPages = pages.filter((page) => engineOf(page.item?.component) === extension.name);
+                const sections = this.#sectionsOf(extension.name, pages);
+                const summary = [
+                    ownPages.length ? ownPages.map((page) => page.title).join(', ') : null,
+                    sections.length ? `${sections.length} section${sections.length === 1 ? '' : 's'} in core pages` : null,
+                ]
+                    .filter(Boolean)
+                    .join(' · ');
+                return {
+                    name: extension.name,
+                    title: extensionName(extension.name),
+                    version: extension.version ?? '—',
+                    pages: ownPages.map((page) => ({ ...page, path: [this.#groupTitle(page), page.title].filter(Boolean).join(' › ') })),
+                    sections,
+                    summary: summary || 'Nothing in admin',
+                };
+            })
+            .sort((a, b) => b.pages.length + b.sections.length - (a.pages.length + a.sections.length) || a.title.localeCompare(b.title));
+    }
+
+    get selected() {
+        return this.rows.find((row) => row.name === this.selectedName) ?? null;
+    }
+
+    get tabs() {
+        return [
+            { id: 'installed', label: 'Installed', count: this.installed.length },
+            { id: 'registry', label: 'Registry connection' },
+        ];
+    }
+
+    @action open(row) {
+        this.selectedName = row.name;
+        this.adminNavigation.setTrail([{ label: row.title }]);
+    }
+
+    @action close() {
+        this.selectedName = null;
+        this.adminNavigation.setTrail([]);
+    }
+
+    @action openPage(page) {
+        this.close();
+        this.adminNavigation.open(page);
+    }
+
+    willDestroy() {
+        super.willDestroy(...arguments);
+        this.adminNavigation.setTrail([]);
+    }
+
+    #groupTitle(page) {
+        const core = CORE_GROUPS.find((group) => group.slug === page.group);
+        return core ? core.title : page.groupTitle;
+    }
+
+    #sectionsOf(engine, pages) {
+        const sections = [];
+        const registries = this.registryService.registries;
+        if (!registries) {
+            return sections;
+        }
+        for (const [name, section] of registries.entries()) {
+            if (!/^console:admin|^fleet-ops:component:admin/.test(name)) {
+                continue;
+            }
+            for (const component of section?.components ?? []) {
+                if (engineOf(component) === engine) {
+                    sections.push({ registry: name, label: slotLabel(name, pages), name: component.name ?? component.path ?? null });
+                }
+            }
+        }
+        return sections;
+    }
+}

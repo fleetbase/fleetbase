@@ -1,0 +1,6 @@
+<Admin::Page @title="API access" @description="The platform token and the apps that sign in with Fleetbase" @slot="console:admin:security:api-access">
+    <Settings::Page @legacy={{true}} @wide={{true}} class="console-admin-settings">
+        <Configure::PlatformApiToken />
+        <Configure::OauthApps />
+    </Settings::Page>
+</Admin::Page>

@@ -1,0 +1,49 @@
+<Admin::Page
+    @title="Extensions"
+    @description="What is installed and where each one adds settings"
+    @slot="console:admin:extensions"
+    @tabs={{this.tabs}}
+    @tab={{@controller.tab}}
+    @onTab={{@controller.setTab}}
+    @flush={{true}}
+>
+    <:actions>
+        <LinkTo @route="console.extensions" class="btn btn-default btn-sm console-admin-button" data-test-admin-browse-registry>
+            <FaIcon @icon="store" @size="sm" />
+            <span>Browse registry</span>
+        </LinkTo>
+    </:actions>
+    <:default as |tab|>
+        {{#if (eq tab "registry")}}
+            <Settings::Page @legacy={{true}} class="console-admin-settings">
+                <Admin::Sections @registry="console:admin:extensions:registry" />
+            </Settings::Page>
+        {{else}}
+            <div class="console-admin-table-wrap">
+                <table class="console-admin-table" data-test-admin-extensions-table>
+                    <thead>
+                        <tr>
+                            <th>Extension</th>
+                            <th>Version</th>
+                            <th>Admin pages and sections</th>
+                            <th>Package</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.rows as |row|}}
+                            <tr class="is-clickable {{if (eq row.name this.selectedName) 'is-selected'}}" data-test-admin-extension-row={{row.name}} {{on "click" (fn this.open row)}}>
+                                <td><button type="button" class="console-admin-cell-button" {{on "click" (fn this.open row)}}><strong>{{row.title}}</strong></button></td>
+                                <td class="console-admin-mono">{{row.version}}</td>
+                                <td class="console-admin-muted">{{row.summary}}</td>
+                                <td class="console-admin-muted console-admin-mono">{{row.name}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{/if}}
+        {{#if this.selected}}
+            <Admin::ExtensionSheet @extension={{this.selected}} @onClose={{this.close}} @onOpenPage={{this.openPage}} />
+        {{/if}}
+    </:default>
+</Admin::Page>

@@ -279,118 +279,789 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
 }
 
 /*
- * System admin on the canvas (J4): a 240px glass navigation panel, and the
- * admin page beside it.
+ * System admin (SH1): one window, the grouped rail beside the page. Pages are
+ * Admin::Page: a header (16px title, 12px line), optional underline tabs, then
+ * the page. Tables, pills and sheets follow the admin mockups.
  */
 .console-admin-canvas {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 12px;
+    display: flex;
     height: 100%;
     min-height: 0;
-}
-
-.console-admin-nav {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    border-radius: 16px;
-}
-
-.console-admin-nav-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 48px;
-    flex-shrink: 0;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--fb-chrome-border);
-    color: var(--fb-text);
-    font-size: 13px;
-}
-
-.console-admin-nav-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 8px;
+    background-color: var(--fb-surface);
 }
 
 .console-admin-main {
+    position: relative;
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 12px;
     min-width: 0;
     min-height: 0;
-}
-
-/* The page: one panel beside the navigation (J4), headed by its 52px header. */
-.console-admin-page {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
     overflow: hidden;
-    border: 1px solid var(--fb-border);
-    border-radius: 16px;
-    background-color: var(--fb-surface);
 }
 
-.console-admin-page > .next-view-section-body,
-.console-admin-page > .fb-settings-page {
-    flex: 1;
-    min-height: 0;
-}
-
-/* A settings page under the panel's header: the header names it. */
-.console-admin-page > .fb-settings-page {
-    height: auto;
-}
-
-.console-admin-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-.console-admin-stat {
+/* The rail. */
+.console-admin-rail {
     display: flex;
+    flex: none;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px 14px;
-    border: 1px solid var(--fb-border);
-    border-radius: 14px;
+    width: 208px;
+    padding: 8px;
+    overflow-y: auto;
+    border-right: 1px solid var(--fb-border);
     background-color: var(--fb-surface);
 }
 
-.console-admin-stat-label {
+.console-admin-rail-heading {
+    margin: 10px 8px 2px;
     color: var(--fb-muted);
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 600;
 }
 
-.console-admin-stat-value {
+.console-admin-rail-link,
+.console-admin-rail-back {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 8px;
     color: var(--fb-text);
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.console-admin-rail-link:hover,
+.console-admin-rail-back:hover {
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-rail-link.is-active {
+    background-color: color-mix(in srgb, var(--fb-accent) 13%, transparent);
+    font-weight: 600;
+}
+
+.console-admin-rail-link:focus-visible,
+.console-admin-rail-back:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: -2px;
+}
+
+.console-admin-rail-icon {
+    flex: none;
+    width: 13px;
+    color: var(--fb-accent);
+    font-size: 12px;
+}
+
+.console-admin-rail-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.console-admin-rail-back {
+    color: var(--fb-accent);
+}
+
+.console-admin-rail-count {
+    margin-left: auto;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
 }
 
-.console-admin-stat.is-danger .console-admin-stat-value {
-    color: var(--fb-critical);
+.console-admin-rail-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    min-width: 18px;
+    justify-content: center;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
 }
 
-.console-admin-stat.is-warning .console-admin-stat-value {
+.console-admin-rail-badge.is-warn {
     color: var(--fb-warn);
+    background-color: var(--fb-warn-subtle);
 }
 
-.console-admin-stat-note {
+.console-admin-rail-badge.is-crit {
+    color: var(--fb-critical);
+    background-color: var(--fb-critical-subtle);
+}
+
+.console-admin-rail-badge.is-info {
+    color: var(--fb-info);
+    background-color: var(--fb-info-subtle);
+}
+
+/* Search in the window bar. */
+.console-admin-search {
+    position: relative;
+}
+
+.console-admin-search-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 230px;
+    height: 28px;
+    padding: 0 6px 0 9px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-surface);
+    color: var(--fb-muted);
+}
+
+.console-admin-search-field:focus-within {
+    border-color: var(--fb-accent);
+}
+
+.console-admin-search-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font-size: 12.5px;
+    box-shadow: none;
+    outline: none;
+}
+
+.console-admin-search-field input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.console-admin-search-field kbd {
+    padding: 0 5px;
+    border: 1px solid var(--fb-border);
+    border-radius: 4px;
+    color: var(--fb-muted);
+    font: 600 10px/16px inherit;
+}
+
+.console-admin-search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: var(--fb-z-popover);
+    width: 360px;
+    padding: 6px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+    box-shadow: var(--fb-shadow-sheet);
+}
+
+.console-admin-search-heading,
+.console-admin-search-empty {
+    padding: 4px 8px;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-search-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--fb-text);
+    text-align: left;
+}
+
+.console-admin-search-result.is-active,
+.console-admin-search-result:hover {
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-search-icon {
+    flex: none;
+    color: var(--fb-muted);
+}
+
+.console-admin-search-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-admin-search-text strong {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.console-admin-search-text span {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-search-foot {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 8px 8px 4px;
+    border-top: 1px solid var(--fb-border);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-search-foot a {
+    color: var(--fb-muted);
+}
+
+.console-admin-search-foot a:hover {
+    color: var(--fb-accent);
+}
+
+/* A page. */
+.console-admin-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.console-admin-view-head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 18px 10px;
+}
+
+.console-admin-view-titles {
+    display: flex;
+    flex: 1 1 160px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.console-admin-view-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.console-admin-view-description {
+    overflow: hidden;
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-view-actions,
+.console-admin-view-actions-legacy {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+}
+
+.console-admin-tabs {
+    display: flex;
+    flex: none;
+    gap: 18px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.console-admin-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--fb-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.console-admin-tab:hover {
+    color: var(--fb-text);
+}
+
+.console-admin-tab.is-active {
+    border-color: var(--fb-accent);
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-admin-tab-count {
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.console-admin-view-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.console-admin-view-body > .fb-settings-page {
+    flex: 1 0 auto;
+    height: auto;
+    overflow: visible;
+}
+
+/* A page of tables fills the body; its own regions scroll. */
+.console-admin-view-body.is-flush {
+    overflow: hidden;
+}
+
+.console-admin-view.is-extension-page .console-admin-view-body > .fb-settings-page {
+    padding-top: 8px;
+}
+
+.console-admin-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Sections extensions add, after the page's own column. */
+.console-admin-view-body > .fb-settings-page:not(:last-child) {
+    padding-bottom: 0;
+}
+
+.console-admin-view-body > .console-admin-sections {
+    padding-top: 20px;
+}
+
+.console-admin-section + .console-admin-section {
+    margin-top: 20px;
+}
+
+.console-admin-section-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 12px;
+}
+
+.console-admin-settings .fb-settings-page-column > * + * {
+    margin-top: 20px;
+}
+
+.console-admin-note {
+    margin: 12px 0 0;
     color: var(--fb-muted);
     font-size: 12px;
+}
+
+.console-admin-note a,
+.console-admin-link {
+    color: var(--fb-accent);
+}
+
+.console-admin-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 12px;
+}
+
+.console-admin-pending {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+}
+
+/* A page's toolbar: views on the left (segments), search and export on the right (MA3, OR1). */
+.console-admin-toolbar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 0 18px 10px;
+}
+
+.console-admin-toolbar-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.console-admin-segments {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--fb-border);
+    border-radius: 9px;
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-segment {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.console-admin-segment:hover {
+    color: var(--fb-text);
+}
+
+.console-admin-segment.is-active {
+    background-color: var(--fb-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-admin-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 200px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-surface);
+    color: var(--fb-muted);
+}
+
+.console-admin-filter:focus-within {
+    border-color: var(--fb-accent);
+}
+
+.console-admin-filter input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font-size: 12px;
+    outline: none;
+    box-shadow: none;
+}
+
+.console-admin-table-more {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+}
+
+.console-admin-table-wrap.is-inline {
+    flex: none;
+    margin: 0;
+}
+
+.console-admin-sheet-text {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.console-admin-note.is-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
+}
+
+/* DR1: edits wait in a bar at the foot of the page until saved. */
+.console-admin-savebar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--fb-border);
+    background-color: var(--fb-surface);
+    font-size: 12.5px;
+}
+
+.console-admin-savebar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--fb-warn-dot, var(--fb-warn));
+}
+
+.console-admin-savebar-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--fb-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-settings .fb-settings-unit {
+    width: 112px;
+}
+
+.console-admin-settings .fb-settings-unit.is-edited {
+    border-color: var(--fb-warn);
+}
+
+.console-admin-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.console-admin-muted {
+    color: var(--fb-muted);
+}
+
+.console-admin-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Tables: one line per cell (never two stacked). */
+.console-admin-table-wrap {
+    flex: 1;
+    min-height: 0;
+    margin: 0 18px 14px;
+    overflow: auto;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+}
+
+.console-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.console-admin-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--fb-border);
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.console-admin-table td {
+    height: 40px;
+    max-width: 360px;
+    padding: 0 12px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--fb-border);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.console-admin-table tr.is-clickable {
+    cursor: pointer;
+}
+
+.console-admin-table tr.is-clickable:hover td {
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-table tr.is-selected td {
+    background-color: var(--fb-unread-row);
+}
+
+.console-admin-table .is-numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.console-admin-cell-button {
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+/* Pills (the mockups' status badges). */
+.console-admin-pill {
+    --pill: var(--fb-neutral);
+    --pill-bg: var(--fb-neutral-subtle);
+    --pill-dot: var(--fb-neutral-dot);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid color-mix(in srgb, var(--pill) 16%, transparent);
+    border-radius: 6px;
+    background-color: var(--pill-bg);
+    color: var(--pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.console-admin-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--pill-dot);
+}
+
+.console-admin-pill.is-ok {
+    --pill: var(--fb-ok);
+    --pill-bg: var(--fb-ok-subtle);
+    --pill-dot: var(--fb-ok-dot);
+}
+
+.console-admin-pill.is-warn {
+    --pill: var(--fb-warn);
+    --pill-bg: var(--fb-warn-subtle);
+    --pill-dot: var(--fb-warn-dot);
+}
+
+.console-admin-pill.is-crit {
+    --pill: var(--fb-critical);
+    --pill-bg: var(--fb-critical-subtle);
+    --pill-dot: var(--fb-critical-dot);
+}
+
+.console-admin-pill.is-info {
+    --pill: var(--fb-info);
+    --pill-bg: var(--fb-info-subtle);
+    --pill-dot: var(--fb-info-dot);
+}
+
+.console-admin-pill.is-violet {
+    --pill: var(--fb-hue-violet);
+    --pill-bg: var(--fb-hue-violet-subtle);
+    --pill-dot: var(--fb-hue-violet-dot);
+}
+
+/* Sheets over a list. */
+.console-admin-sheet-head {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.console-admin-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background-color: color-mix(in srgb, var(--fb-accent) 14%, var(--fb-surface));
+    color: var(--fb-accent);
+}
+
+.console-admin-sheet-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.console-admin-sheet-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.console-admin-sheet-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.console-admin-sheet-meta {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+}
+
+.console-admin-subhead {
+    margin: 6px 0 0;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.console-admin-list-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-admin-list-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.console-admin-list-text strong {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.console-admin-list-text span {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* OAuth consent in the sign-in shell (K5). */
