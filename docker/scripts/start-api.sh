@@ -14,7 +14,14 @@
 #                                  install changes the files Octane serves and can reload its workers
 #                                  (set REGISTRY_INSTALLER_RELOAD_OCTANE=true as well). The worker is
 #                                  restarted when it exits.
+#
+# An empty api/extensions (a new volume or bind mount, which hides the image's own copy) is seeded from
+# the copy the image keeps in api/extensions.dist, so registry installs have a manifest to write to.
 set -u
+
+if [ ! -f extensions/composer.json ] && [ -f extensions.dist/composer.json ]; then
+  cp -a extensions.dist/. extensions/ || echo "[start-api] couldn't seed api/extensions from the image." >&2
+fi
 
 if [ "${EXTENSIONS_SYNC_ON_START:-false}" = "true" ] && [ -f extensions/composer.json ]; then
   php artisan extensions:sync --ansi || echo "[start-api] extensions:sync failed; starting the API with the extensions as they are." >&2

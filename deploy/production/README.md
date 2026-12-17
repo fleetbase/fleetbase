@@ -21,7 +21,7 @@ Fleetbase on one server, over HTTPS, with pinned images and nothing public excep
 ## Run it
 
 ```bash
-./init.sh --domain fleet.example.com --version v0.9.9
+./init.sh --domain fleet.example.com --version v0.9.10
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d   # builds the console the first time
 docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env exec -T application ./deploy.sh
 ./create-admin.sh -f compose.yml --env-file /opt/fleetbase/config/stack.env
@@ -45,7 +45,8 @@ docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d c
 /opt/fleetbase/
   config/    stack.env. No secrets
   secrets/   app key and passwords. Readable only by root
-  data/      mysql, valkey, storage (uploaded files) and caddy (certificates)
+  data/      mysql, valkey, storage (uploaded files and extensions' console files), extensions
+             (extensions installed from the registry) and caddy (certificates)
   certs/     fullchain.pem and privkey.pem, for --tls own
   run/       the maintenance flag
 ```
@@ -53,6 +54,12 @@ docker compose -f compose.yml --env-file /opt/fleetbase/config/stack.env up -d c
 **Keep a copy of `secrets/` somewhere safe.** Without your app key, a backup can't be fully restored on a new server.
 
 Running `init.sh` again keeps the secrets already there.
+
+## Extensions
+
+Extensions installed from **Extensions** in the console are downloaded and installed on this server, into `data/extensions`. They survive upgrades: when a new version starts, the API re-resolves them against its core before it serves anything, and queue and scheduler wait for it. If an installed extension doesn't accept the new version, the API says which one in its log and starts with the extensions as they were.
+
+To keep them in a backup, keep `data/extensions/composer.json` and `composer.lock`. The rest (`vendor/`) is installed again from those two files.
 
 ## Certificates
 

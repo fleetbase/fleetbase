@@ -8,20 +8,12 @@
 #   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
 #   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
-version: v0.9.9
+version: v0.9.10
 min_from: v0.9.5
 engine_min: 1.1.0
 risk: safe
 stop: false
 migrations: false
 downtime_minutes: 2
-notes: Security release with core-api 2.0.10 and FleetOps 0.7.8, fixing ten published advisories. Personal sign-in tokens reach the public API only for drivers and administrators, and photo URLs are fetched only from public addresses. No migrations.
-steps:
-  - id: v1-personal-tokens
-    kind: after-upgrade
-    ack: read
-    text: Integrations that call /v1 with a console member's or customer's own sign-in token, instead of an API key, now get 403 unless that person is a driver or an administrator. Switch them to an API key (console, Developers, API Keys).
-  - id: photo-url-limits
-    kind: after-upgrade
-    ack: read
-    text: Photo URLs are fetched only from public http(s) addresses on ports 80 and 443, and must be images. Set fleetbase.file_resolver in core-api's config to allow extra hosts or ports.
+notes: Security release, and sign-in works again. The API image moves to FrankenPHP 1.14.1 with PHP 8.4.28, which fixes critical PHP vulnerabilities, some allowing remote code execution, and FrankenPHP's own security fixes since 1.13.2. core-api 2.0.11 fixes v0.9.9's "A password is required." error at sign-in. registry-bridge 0.5.2 sets up an extension's database tables when it is installed. core-api 2.0.13, Fleet-Ops 0.7.9 and Storefront 0.5.2 tighten realtime channel authorization (GHSA-87vm-jfq4-c228), which stays off until SOCKETCLUSTER_AUTH_ENABLED is switched on, and a Storefront network shows its member stores from other organizations again. Extensions installed from the console now download onto your server and stay installed through upgrades. No migrations.
+steps: []
