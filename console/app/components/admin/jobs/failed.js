@@ -66,7 +66,7 @@ export default class AdminJobsFailedComponent extends Component {
     @task({ restartable: true }) *load(more = false) {
         this.failed = false;
         try {
-            const response = yield this.fetch.get('admin/jobs/failed', { query: this.query || undefined, page: this.page, limit: PAGE_SIZE });
+            const response = yield this.fetch.get('admin/jobs/failed', { page: this.page, limit: PAGE_SIZE, ...(this.query ? { query: this.query } : {}) });
             const list = response?.failed_jobs ?? [];
             this.jobs = more ? [...this.jobs, ...list] : list;
             this.meta = response?.meta ?? null;

@@ -1708,3 +1708,24 @@ body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .update-notice {
 body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .next-view-section-body:has(> .update-notice) > .fb-dashboard-canvas {
     padding-top: 18px;
 }
+
+/* A list that fills its page edge to edge (EX1, OR1, US1): no card, a rule above the header. */
+.console-admin-table-wrap.is-bleed {
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+}
+
+.console-admin-table-wrap.is-bleed .console-admin-table th:first-child,
+.console-admin-table-wrap.is-bleed .console-admin-table td:first-child {
+    padding-left: 18px;
+}
+
+.console-admin-table-wrap.is-bleed .console-admin-table th:last-child,
+.console-admin-table-wrap.is-bleed .console-admin-table td:last-child {
+    padding-right: 18px;
+}
+
+.console-admin-table-wrap.is-bleed .console-admin-table tbody tr:last-child td {
+    border-bottom: 1px solid var(--fb-border);
+}

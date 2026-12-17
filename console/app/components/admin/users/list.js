@@ -32,7 +32,10 @@ export default class AdminUsersListComponent extends Component {
     @tracked page = 1;
     @tracked open = null;
     @tracked flow = null;
-    @tracked picking = false;
+    /** Picking the person to make a system admin: started by "Grant admin…" in the page header. */
+    get picking() {
+        return this.args.picking === true;
+    }
 
     constructor() {
         super(...arguments);
@@ -89,7 +92,9 @@ export default class AdminUsersListComponent extends Component {
 
     @task({ restartable: true }) *load() {
         try {
-            const response = yield this.fetch.get('admin/users', { view: this.view, query: this.query || undefined, page: this.page, limit: 25 });
+            // The fetch service serializes an undefined value as "undefined": send `query` only when there is one.
+            const params = { view: this.view, page: this.page, limit: 25, ...(this.query ? { query: this.query } : {}) };
+            const response = yield this.fetch.get('admin/users', params);
             this.users = response?.users ?? [];
             this.counts = response?.counts ?? {};
             this.meta = response?.meta ?? {};
@@ -124,7 +129,7 @@ export default class AdminUsersListComponent extends Component {
 
     @action select(row) {
         if (this.picking) {
-            this.picking = false;
+            this.args.onStopPicking?.();
             this.flow = { id: 'grant-admin', user: row.user };
             return;
         }
@@ -145,8 +150,8 @@ export default class AdminUsersListComponent extends Component {
         if (result) this.load.perform();
     }
 
-    @action startGrant() {
-        this.picking = !this.picking;
+    /** Admins are already admins: picking starts from everyone. */
+    @action pickingChanged() {
         if (this.picking && this.view === 'admins') {
             this.setView({ id: 'all' });
         }

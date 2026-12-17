@@ -1,5 +1,5 @@
 {{! US1/US2: everyone on the instance, and the System admins view; a row opens the user sheet. }}
-<div class="console-admin-toolbar" data-test-admin-users>
+<div class="console-admin-toolbar is-one-row" data-test-admin-users {{did-update this.pickingChanged @picking}}>
     <div class="console-admin-segments" role="tablist" aria-label="User views">
         {{#each this.viewTabs as |item|}}
             <button
@@ -17,14 +17,6 @@
             <FaIcon @icon="magnifying-glass" @size="xs" />
             <input type="search" placeholder="Name, email, phone" aria-label="Search users" {{on "input" (perform this.search)}} />
         </label>
-        <Button
-            @size="sm"
-            @icon="user-shield"
-            @text={{if this.picking "Cancel" "Grant admin…"}}
-            @disabled={{not (this.adminCapabilities.has "user_admin_grant")}}
-            title={{this.adminCapabilities.note "user_admin_grant"}}
-            @onClick={{this.startGrant}}
-        />
     </div>
 </div>
 {{#if this.picking}}
@@ -41,7 +33,7 @@
         <EmptyState @icon="users" @tone="neutral" @title="Nobody here" @description="Nothing matches this view and search." />
     </div>
 {{else}}
-    <div class="console-admin-table-wrap">
+    <div class="console-admin-table-wrap is-bleed">
         <table class="console-admin-table" data-test-user-table>
             <thead>
                 <tr>

@@ -92,8 +92,10 @@ export default class AdminOverviewComponent extends Component {
                 key: check.key,
                 title: check.title,
                 detail: check.summary ?? check.detail ?? '',
+                hint: check.summary && check.detail ? check.detail : null,
                 status: check.status,
-                label: check.metric ?? LIVE_LABELS[check.status] ?? check.status,
+                label: LIVE_LABELS[check.status] ?? check.status,
+                metric: formatMetric(check.metric),
                 tone: STATUS_TONES[check.status] ?? 'neutral',
                 action: check.action ? { label: check.action.label, route: check.action.route, url: check.action.url } : null,
             }));
@@ -368,3 +370,32 @@ export default class AdminOverviewComponent extends Component {
 }
 
 const LIVE_LABELS = { ok: 'OK', warning: 'Warning', critical: 'Critical', unknown: 'Unknown' };
+
+/** 5 => "5 min ago", 150 => "2 h ago", 22042 => "15 days ago". */
+function minutesAgo(minutes) {
+    if (minutes < 1) {
+        return 'just now';
+    }
+    if (minutes < 60) {
+        return `${Math.round(minutes)} min ago`;
+    }
+    if (minutes < 48 * 60) {
+        return `${Math.round(minutes / 60)} h ago`;
+    }
+    return `${Math.round(minutes / 1440)} days ago`;
+}
+
+/** A live check's metric (`{ label, value, unit }`, or a plain value) as one short line: "Latency 12 ms". */
+export function formatMetric(metric) {
+    if (metric === null || metric === undefined || metric === '') {
+        return null;
+    }
+    if (typeof metric !== 'object') {
+        return String(metric);
+    }
+    if (metric.unit === 'minutes ago' && Number.isFinite(Number(metric.value))) {
+        return [metric.label, minutesAgo(Number(metric.value))].filter(Boolean).join(' ');
+    }
+    const value = [metric.value, metric.unit].filter((part) => part !== null && part !== undefined && part !== '').join(' ');
+    return [metric.label, value].filter(Boolean).join(' ') || null;
+}

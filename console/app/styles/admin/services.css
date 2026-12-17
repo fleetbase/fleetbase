@@ -1,0 +1,14 @@
+/* Platform › Services: connected services as rows, each edited in a sheet. Builds on security-platform.css. */
+
+/* The test popover's note sits under its title, not as a field. */
+.console-services .console-sp-popover > .console-sp-hint {
+    margin-top: -6px;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* Keys and secrets read as values: monospaced, never wrapped. */
+.console-services-sheet .console-sp-field .console-admin-mono {
+    font-size: 12.5px;
+    letter-spacing: 0;
+}

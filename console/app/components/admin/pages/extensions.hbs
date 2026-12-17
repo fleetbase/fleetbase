@@ -15,11 +15,14 @@
     </:actions>
     <:default as |tab|>
         {{#if (eq tab "registry")}}
-            <Settings::Page @legacy={{true}} class="console-admin-settings">
-                <Admin::Sections @registry="console:admin:extensions:registry" />
+            {{! E9a: the registry connection is settings rows; registry-bridge renders them into this slot. }}
+            <Settings::Page class="console-admin-settings console-sp" data-test-admin-sections="console:admin:extensions:registry">
+                <RegistryYield @registry="console:admin:extensions:registry" as |Section|>
+                    <Section @registry="console:admin:extensions:registry" @inSection={{true}} />
+                </RegistryYield>
             </Settings::Page>
         {{else}}
-            <div class="console-admin-table-wrap">
+            <div class="console-admin-table-wrap is-bleed">
                 <table class="console-admin-table" data-test-admin-extensions-table>
                     <thead>
                         <tr>

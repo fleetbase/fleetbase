@@ -1,5 +1,4 @@
-<Admin::Page @title="Services" @description="AWS, IPInfo, Sentry and other connected services" @slot="console:admin:platform:services">
-    <Settings::Page @legacy={{true}} class="console-admin-settings">
-        <Configure::Services @only="services" />
-    </Settings::Page>
+{{! Platform › Services: connected services as rows, each edited in a sheet; extensions add theirs from the slot. }}
+<Admin::Page @title="Services" @description="AWS, Sentry, IPInfo and other connected services" @slot="console:admin:platform:services" @class="console-sp console-sp-services">
+    <Admin::ServicesSettings />
 </Admin::Page>

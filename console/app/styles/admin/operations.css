@@ -131,6 +131,22 @@
     padding-left: 4px;
 }
 
+/* OV1: a live check's status pill with its metric beside it, on one line. */
+.console-admin-ops-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.console-admin-ops-status > .console-admin-muted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
 .console-admin-ops-table tr:last-child td {
     border-bottom: 0;
 }

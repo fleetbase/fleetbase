@@ -1,0 +1,108 @@
+{{! Platform › Services: each connected service a row with its state and Edit (a sheet); Sentry's Test beside it. Extensions add theirs from the page's slot. }}
+<Settings::Page @isLoading={{this.loadConfigValues.isRunning}} @loadingLabel="Loading services" class="console-admin-settings console-services" data-test-admin-services ...attributes>
+    <Settings::Section @title="Connected services" @tip="Platform-wide keys; extensions add their own services below." data-test-services-list>
+        {{#each this.rows key="key" as |row|}}
+            <Settings::Row @label={{row.name}} @sub={{row.sub}} class="console-sp-anchor" data-test-service={{row.key}}>
+                {{#if row.configured}}
+                    <Admin::Pill @tone="ok" @dot={{true}}>Configured</Admin::Pill>
+                {{else}}
+                    <Admin::Pill @dot={{true}}>Not set</Admin::Pill>
+                {{/if}}
+                {{#if row.testable}}
+                    <Button @size="xs" @text="Test" @disabled={{not row.configured}} @onClick={{fn this.toggleTest row.key}} data-test-service-test={{row.key}} />
+                {{/if}}
+                <Button @size="xs" @text={{if row.configured "Edit" "Set up"}} @onClick={{fn this.edit row.key}} data-test-service-edit={{row.key}} />
+                {{#if (eq this.testing row.key)}}
+                    <div class="console-sp-popover" role="dialog" aria-label="Send a test event to {{row.name}}" data-test-service-test-popover>
+                        <strong>Send a test event to {{row.name}}</strong>
+                        <span class="console-sp-hint">Sent with the DSN as it stands, saved or not.</span>
+                        <div class="console-sp-popover-actions">
+                            <Button @size="xs" @text="Cancel" @onClick={{fn this.toggleTest row.key}} />
+                            <span class="console-sp-spacer"></span>
+                            <Button @size="xs" @type="primary" @icon="paper-plane" @text="Send" @isLoading={{this.sendTest.isRunning}} @onClick={{perform this.sendTest}} />
+                        </div>
+                        {{#if this.sentryTestResponse}}
+                            <div class="console-sp-callout {{if this.testSucceeded 'is-ok' 'is-critical'}}" role="status">
+                                <FaIcon @icon={{if this.testSucceeded "circle-check" "triangle-exclamation"}} @size="sm" />
+                                <span>{{#if this.testSucceeded}}Sent in {{this.testTook}} s. {{/if}}{{this.sentryTestResponse.message}}</span>
+                            </div>
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </Settings::Row>
+        {{/each}}
+    </Settings::Section>
+
+    <Settings::Section @title="Moved from Services" data-test-services-moved>
+        <Settings::Row @label="Google Maps" @sub="API key and map locale · now in Maps and routing">
+            <LinkTo @route="console.admin.virtual" @model="platform" @query={{hash view="maps-and-routing" tab=null}} class="btn btn-default btn-xs console-admin-button">Open</LinkTo>
+        </Settings::Row>
+        <Settings::Row @label="SMS providers" @sub="Twilio and the other providers, routing rules · now in Messaging › SMS">
+            <LinkTo @route="console.admin.virtual" @model="platform" @query={{hash view="messaging" tab="sms"}} class="btn btn-default btn-xs console-admin-button">Open</LinkTo>
+        </Settings::Row>
+    </Settings::Section>
+</Settings::Page>
+
+{{#if this.editingRow}}
+    {{#let this.editingRow as |row|}}
+        <Sheet @title={{row.name}} @width="md" @onClose={{this.closeEditor}} class="console-admin-sheet console-services-sheet" data-test-service-sheet={{row.key}}>
+            <:header>
+                <div class="console-admin-sheet-head">
+                    <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon={{row.icon}} @prefix={{row.prefix}} /></span>
+                    <div class="console-admin-sheet-titles">
+                        <h2 class="console-admin-sheet-title">{{row.name}}</h2>
+                        <div class="console-admin-sheet-badges">
+                            {{#if row.configured}}
+                                <Admin::Pill @tone="ok" @dot={{true}}>Configured</Admin::Pill>
+                            {{else}}
+                                <Admin::Pill @dot={{true}}>Not set</Admin::Pill>
+                            {{/if}}
+                        </div>
+                        <span class="console-admin-sheet-meta">Changes are saved with the page</span>
+                    </div>
+                </div>
+            </:header>
+            <:body>
+                <div class="console-admin-sheet-body console-sp-sheet-body">
+                    <div class="console-sp-form">
+                        {{#each this.editingFields as |field|}}
+                            <div class="console-sp-field">
+                                <label for="service-{{row.key}}-{{field.property}}">{{field.label}}</label>
+                                <input
+                                    id="service-{{row.key}}-{{field.property}}"
+                                    class="form-input {{if (or field.mono field.secret) 'console-admin-mono'}}"
+                                    type={{if field.secret "password" "text"}}
+                                    autocomplete={{if field.secret "new-password" "off"}}
+                                    spellcheck="false"
+                                    value={{field.value}}
+                                    placeholder={{field.placeholder}}
+                                    data-test-service-field={{field.property}}
+                                    {{on "input" (fn this.set field.property)}}
+                                />
+                                {{#if field.sub}}
+                                    <small>{{field.sub}}</small>
+                                {{/if}}
+                            </div>
+                        {{/each}}
+                    </div>
+                </div>
+            </:body>
+            <:footer>
+                <div class="console-sp-sheet-foot">
+                    <span class="console-sp-spacer"></span>
+                    <Button @size="sm" @type="primary" @text="Done" @onClick={{this.closeEditor}} />
+                </div>
+            </:footer>
+        </Sheet>
+    {{/let}}
+{{/if}}
+
+{{#if this.changes.length}}
+    <div class="console-admin-savebar" role="status" data-test-services-savebar>
+        <span class="console-admin-savebar-dot" aria-hidden="true"></span>
+        <span class="console-admin-savebar-text">{{this.summary}}</span>
+        <span class="console-sp-hint">⌘S to save</span>
+        <Button @size="sm" @text="Discard" @onClick={{this.discard}} @disabled={{this.saveAll.isRunning}} />
+        <Button @size="sm" @type="primary" @icon="check" @text="Save changes" @isLoading={{this.saveAll.isRunning}} @onClick={{perform this.saveAll}} />
+    </div>
+{{/if}}

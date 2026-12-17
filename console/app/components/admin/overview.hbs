@@ -31,7 +31,7 @@
                                 <tr>
                                     <th class="console-admin-ops-col-16">Check</th>
                                     <th>Detail</th>
-                                    <th class="console-admin-ops-col-18">Status</th>
+                                    <th class="console-admin-ops-col-22">Status</th>
                                     <th class="console-admin-ops-col-18"><span class="console-admin-ops-sr">Action</span></th>
                                 </tr>
                             </thead>
@@ -39,10 +39,11 @@
                                 {{#each this.checks as |check|}}
                                     <tr data-test-overview-check={{check.key}}>
                                         <td><strong>{{check.title}}</strong></td>
-                                        <td class="console-admin-muted" title={{check.detail}}>{{check.detail}}</td>
+                                        <td class="console-admin-muted" title={{or check.hint check.detail}}>{{check.detail}}</td>
                                         <td>
-                                            <span title={{if check.pending (this.adminCapabilities.note "health")}}>
+                                            <span class="console-admin-ops-status" title={{if check.pending (this.adminCapabilities.note "health")}}>
                                                 <Admin::Pill @tone={{check.tone}} @dot={{true}}>{{check.label}}</Admin::Pill>
+                                                {{#if check.metric}}<span class="console-admin-muted" data-test-overview-check-metric>{{check.metric}}</span>{{/if}}
                                             </span>
                                         </td>
                                         <td class="is-end">
