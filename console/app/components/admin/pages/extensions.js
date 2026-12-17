@@ -6,6 +6,7 @@ import { getOwner } from '@ember/application';
 import { CORE_GROUPS } from '../../../services/admin-navigation';
 import { task } from 'ember-concurrency';
 import { format, isValid, parseISO } from 'date-fns';
+import { taskState } from '../../../utils/admin/operations';
 
 const REGISTRY_BRIDGE = '@fleetbase/registry-bridge-engine';
 
@@ -34,6 +35,54 @@ export function extensionName(packageName = '') {
         .replace(/^@[^/]+\//, '')
         .replace(/-engine$/, '');
     return NAMES[key] ?? key.replace(/(^|-)([a-z])/g, (match, dash, letter) => `${dash ? ' ' : ''}${letter.toUpperCase()}`);
+}
+
+/** "@fleetbase/fleetops-engine" → "fleetops": the namespace of its console commands ("fleetops:dispatch-orders"). */
+export function commandNamespace(packageName = '') {
+    return String(packageName)
+        .replace(/^@[^/]+\//, '')
+        .replace(/-engine$/, '');
+}
+
+/**
+ * An extension's health (EX1): its own checks in `admin/health` (`extension`, core-api) and its
+ * scheduled tasks (by command namespace). The worst tone wins; the label counts what needs a look.
+ * Null when it registers neither: there is nothing to report.
+ *
+ * @returns {{ tone: String, label: String, title: String }|null}
+ */
+export function extensionHealth(packageName, { checks = [], tasks = [] } = {}, now = Date.now()) {
+    const prefix = `${commandNamespace(packageName)}:`;
+    const own = (checks ?? []).filter((check) => check?.extension === packageName);
+    const states = (tasks ?? []).filter((task) => String(task?.name ?? '').startsWith(prefix)).map((task) => ({ task, state: taskState(task, now) }));
+    if (!own.length && !states.length) {
+        return null;
+    }
+
+    const failing = states.filter(({ state }) => state.id === 'failed');
+    const stale = states.filter(({ state }) => state.id === 'stale');
+    const critical = own.filter((check) => check.status === 'critical');
+    const warning = own.filter((check) => check.status === 'warning' || check.status === 'unknown');
+    const parts = [
+        critical.length ? `${critical.length} critical` : null,
+        failing.length ? `${failing.length} failing` : null,
+        stale.length ? `${stale.length} stale` : null,
+        warning.length ? `${warning.length} ${warning.length === 1 ? 'warning' : 'warnings'}` : null,
+    ].filter(Boolean);
+    const tone = critical.length || failing.length ? 'crit' : stale.length || warning.length ? 'warn' : 'ok';
+    const title = [
+        ...[...critical, ...warning].map((check) => `${check.title}: ${check.summary}`),
+        ...failing.map(({ task }) => `${task.name}: failed`),
+        ...stale.map(({ task }) => `${task.name}: stale`),
+    ].join('\n');
+    const checked = [
+        own.length ? `${own.length} ${own.length === 1 ? 'check' : 'checks'}` : null,
+        states.length ? `${states.length} scheduled ${states.length === 1 ? 'task' : 'tasks'}` : null,
+    ]
+        .filter(Boolean)
+        .join(' and ');
+
+    return { tone, label: parts.length ? parts.join(' · ') : 'OK', title: title || `${checked}, all fine` };
 }
 
 /** The engine a registered page or section comes from. */
@@ -74,7 +123,10 @@ export default class AdminPagesExtensionsComponent extends Component {
     @service adminNavigation;
     @service('universe/registry-service') registryService;
     @service fetch;
+    @service adminCapabilities;
     @tracked selectedName = null;
+    /** What the Health column reads: `admin/health`'s checks and the scheduled tasks. */
+    @tracked health = { checks: [], tasks: [] };
     /** Registry Bridge's config (`~registry/v1/registry-extensions/config`): this instance's registration. */
     @tracked registry = null;
 
@@ -83,6 +135,16 @@ export default class AdminPagesExtensionsComponent extends Component {
         if (this.installed.some((extension) => extension.name === REGISTRY_BRIDGE)) {
             this.loadRegistry.perform();
         }
+        this.loadHealth.perform();
+    }
+
+    @task *loadHealth() {
+        const quiet = (promise) => promise.catch(() => null);
+        if (!this.adminCapabilities.loaded) {
+            yield this.adminCapabilities.load();
+        }
+        const [report, tasks] = yield Promise.all([this.adminCapabilities.has('health') ? quiet(this.fetch.get('admin/health')) : null, quiet(this.fetch.get('schedule-monitor/tasks'))]);
+        this.health = { checks: report?.checks ?? [], tasks: Array.isArray(tasks) ? tasks : (tasks?.tasks ?? []) };
     }
 
     @task *loadRegistry() {
@@ -141,6 +203,7 @@ export default class AdminPagesExtensionsComponent extends Component {
                     pages: ownPages.map((page) => ({ ...page, path: [this.#groupTitle(page), page.title].filter(Boolean).join(' › ') })),
                     sections,
                     summary: summary || 'Nothing in admin',
+                    health: extensionHealth(extension.name, this.health),
                 };
             })
             .sort((a, b) => b.pages.length + b.sections.length - (a.pages.length + a.sections.length) || a.title.localeCompare(b.title));

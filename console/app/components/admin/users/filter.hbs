@@ -52,6 +52,37 @@
                     {{/each}}
                 {{/if}}
             </div>
+            {{#if @extended}}
+                <div class="console-admin-menu-separator" role="separator"></div>
+                <div class="console-admin-users-filter-group" role="group" aria-label="Role">
+                    <span class="console-admin-users-filter-heading">Role</span>
+                    <div class="console-admin-users-filter-chips">
+                        {{#each this.roles as |role|}}
+                            <button
+                                type="button"
+                                class="console-admin-users-filter-chip"
+                                aria-pressed={{if (eq role.id @role) "true" "false"}}
+                                data-test-users-filter-role={{role.id}}
+                                {{on "click" (fn this.setRole role)}}
+                            >{{role.label}}</button>
+                        {{/each}}
+                    </div>
+                </div>
+                <div class="console-admin-users-filter-group" role="group" aria-label="Two-factor">
+                    <span class="console-admin-users-filter-heading">Two-factor</span>
+                    <div class="console-admin-segments console-admin-users-filter-segments">
+                        {{#each this.twoFactors as |option|}}
+                            <button
+                                type="button"
+                                class="console-admin-segment {{if (eq option.id this.state.twoFactor) 'is-active'}}"
+                                aria-pressed={{if (eq option.id this.state.twoFactor) "true" "false"}}
+                                data-test-users-filter-two-factor={{or option.id "any"}}
+                                {{on "click" (fn this.setTwoFactor option)}}
+                            >{{option.label}}</button>
+                        {{/each}}
+                    </div>
+                </div>
+            {{/if}}
             <div class="console-admin-menu-separator" role="separator"></div>
             <div class="console-admin-users-filter-group" role="group" aria-label="Sort by">
                 <span class="console-admin-users-filter-heading">Sort by</span>

@@ -6,7 +6,7 @@ import { task, timeout } from 'ember-concurrency';
 import { format, isToday, isValid, parseISO } from 'date-fns';
 import { userStatus, userActions, isAdminUser, hasTwoFa } from '../../../utils/admin/user-actions';
 import { mask } from './sheet';
-import { USER_SORTS } from './filter';
+import { USER_ROLES, USER_SORTS } from './filter';
 
 export const USER_VIEWS = [
     { id: 'all', label: 'All' },
@@ -16,6 +16,15 @@ export const USER_VIEWS = [
     { id: 'suspended', label: 'Suspended' },
     { id: 'customers', label: 'Customers' },
 ];
+
+/** The Role column: the server's `role` (core-api), else what the user's type says. */
+export function roleLabel(user) {
+    const role = USER_ROLES.find((entry) => entry.id === user?.role);
+    if (role) return role.short;
+    if (user?.role === 'contact') return 'Contact';
+    if (isAdminUser(user)) return 'Admin';
+    return { customer: 'Customer', driver: 'Driver', contact: 'Contact' }[user?.type] ?? user?.role_name ?? 'Member';
+}
 
 /**
  * US1 and US2: everyone on the instance (`admin/users`, core-api #359), with a
@@ -33,6 +42,8 @@ export default class AdminUsersListComponent extends Component {
     @tracked page = 1;
     /** The Filter's organization (`{ uuid, name }`) and order. */
     @tracked company = null;
+    @tracked role = null;
+    @tracked twoFactor = null;
     @tracked sort = USER_SORTS[0].id;
     @tracked open = null;
     @tracked flow = null;
@@ -62,7 +73,7 @@ export default class AdminUsersListComponent extends Component {
             email: mask(user.email) ?? '—',
             organization: user.primary_organization?.name ?? '—',
             more: Math.max(0, (user.organizations_count ?? 0) - 1),
-            role: isAdminUser(user) ? 'Admin' : user.type === 'customer' ? 'Customer' : (user.role_name ?? 'Member'),
+            role: roleLabel(user),
             status: userStatus(user),
             twoFa: hasTwoFa(user),
             lastLogin: this.lastLogin(user.last_login),
@@ -103,6 +114,8 @@ export default class AdminUsersListComponent extends Component {
                 limit: 25,
                 ...(this.query ? { query: this.query } : {}),
                 ...(this.company ? { company: this.company.uuid } : {}),
+                ...(this.role ? { role: this.role } : {}),
+                ...(this.twoFactor ? { two_factor: this.twoFactor } : {}),
                 ...(this.sort !== USER_SORTS[0].id ? { sort: this.sort } : {}),
             };
             const response = yield this.fetch.get('admin/users', params);
@@ -128,8 +141,15 @@ export default class AdminUsersListComponent extends Component {
         this.load.perform();
     }
 
-    @action setFilter({ company, sort }) {
+    /** The server filters on role and 2FA once its users carry `role` (core-api); until then the Filter hides them. */
+    get filtersExtended() {
+        return this.users.some((user) => user.role !== undefined) || Boolean(this.role || this.twoFactor);
+    }
+
+    @action setFilter({ company, role = null, twoFactor = null, sort }) {
         this.company = company;
+        this.role = role;
+        this.twoFactor = twoFactor;
         this.sort = sort;
         this.page = 1;
         this.load.perform();

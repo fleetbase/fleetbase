@@ -17,7 +17,14 @@
             <FaIcon @icon="magnifying-glass" @size="xs" />
             <input type="search" placeholder="Name, email, phone" aria-label="Search users" {{on "input" (perform this.search)}} />
         </label>
-        <Admin::Users::Filter @company={{this.company}} @sort={{this.sort}} @onChange={{this.setFilter}} />
+        <Admin::Users::Filter
+            @company={{this.company}}
+            @role={{this.role}}
+            @twoFactor={{this.twoFactor}}
+            @sort={{this.sort}}
+            @extended={{this.filtersExtended}}
+            @onChange={{this.setFilter}}
+        />
     </div>
 </div>
 {{#if this.picking}}

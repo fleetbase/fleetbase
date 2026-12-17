@@ -42,10 +42,10 @@
                 <table class="console-admin-table" data-test-admin-extensions-table>
                     <thead>
                         <tr>
-                            <th>Extension</th>
-                            <th>Version</th>
+                            <th class="console-admin-ops-col-20">Extension</th>
+                            <th class="console-admin-ops-col-12">Version</th>
                             <th>Admin pages and sections</th>
-                            <th>Package</th>
+                            <th class="console-admin-ops-col-20">Health</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -54,7 +54,17 @@
                                 <td><button type="button" class="console-admin-cell-button" {{on "click" (fn this.open row)}}><strong>{{row.title}}</strong></button></td>
                                 <td class="console-admin-mono">{{row.version}}</td>
                                 <td class="console-admin-muted">{{row.summary}}</td>
-                                <td class="console-admin-muted console-admin-mono">{{row.name}}</td>
+                                <td data-test-admin-extension-health={{row.name}}>
+                                    {{#if row.health}}
+                                        <span class="console-admin-ops-status" title={{row.health.title}}>
+                                            <Admin::Pill @tone={{row.health.tone}} @dot={{true}}>{{row.health.label}}</Admin::Pill>
+                                        </span>
+                                    {{else if this.loadHealth.isRunning}}
+                                        <span class="console-admin-muted">…</span>
+                                    {{else}}
+                                        <span class="console-admin-muted" title="It registers no health checks or scheduled tasks">—</span>
+                                    {{/if}}
+                                </td>
                             </tr>
                         {{/each}}
                     </tbody>
