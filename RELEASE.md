@@ -36,6 +36,17 @@ Fleetbase publishes order, driver, customer and chat events on realtime channels
 
 **Installing an extension sets up its database tables** (registry-bridge 0.5.2). The extension installer never ran the database migrations, so an extension's tables only appeared at the next deploy and using it before then failed. Installs and updates of an extension with a server package now run `php artisan migrate --force` before the install is recorded; a failed migration rolls the install back. `REGISTRY_INSTALLER_MIGRATE=false` keeps the old behaviour. Images that ship their extensions are unaffected.
 
+---
+## Extensions on single-server installs
+
+Installs from `deploy/production` (Gantry's servers and `init.sh`) can now install extensions from the console, and keep them through upgrades.
+
+- The API's extensions project is kept on the server, in `data/extensions`, instead of inside the image. The API seeds it from the image the first time it starts.
+- Installing from **Extensions** downloads and installs the extension on the server. Before, these installs only switched on extensions the image already had, and refused anything else.
+- When a new version starts, the API re-resolves the installed extensions against its core before it serves anything. Queue and scheduler now wait for it, so they never load a half-written `vendor/`.
+- The API image keeps a clean copy of its extensions project in `api/extensions.dist`. `start-api.sh` seeds an empty `api/extensions` mount from it, which also helps anyone who bind-mounts that folder.
+- Gantry 1.4.0 adds the rest: backups keep the extensions list, an upgrade re-checks them and stops with a clear message if one doesn't accept the new version, and going back restores the extensions the previous version used.
+
 **A Storefront network shows its member stores from other organizations again** (core-api 2.0.13, Storefront 0.5.2). Since core-api 2.0.9 a network's app lost the products, store categories, food trucks and reviews of member stores that belong to another organization. Storefront's lists on its public API are again limited to the store, or to the network and its active member stores, whichever organization they belong to.
 
 ---

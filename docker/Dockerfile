@@ -198,6 +198,9 @@ RUN --mount=type=secret,id=registry_token,mode=0444,required=false \
     su www-data -s /bin/sh -c 'if [ -s /run/secrets/registry_token ]; then REGISTRY_INSTANCE_TOKEN="$(cat /run/secrets/registry_token)"; export REGISTRY_INSTANCE_TOKEN; fi; php artisan registry:fetch-engines --strict'; \
   fi
 
+# A pristine copy of the extensions project, which start-api.sh seeds an empty api/extensions mount from.
+RUN cp -a /fleetbase/api/extensions /fleetbase/api/extensions.dist
+
 # Set permissions for deploy script
 RUN chmod +x /fleetbase/api/deploy.sh
 
