@@ -20,6 +20,8 @@ FrankenPHP 1.13.5 and 1.14.1 fix security issues in the server itself, including
 
 **Sign-in works again** (core-api 2.0.11). v0.9.9 couldn't sign anyone in: the login page showed "A password is required." The console finishes signing in with a second login request that sends the verified token instead of the password, and core-api 2.0.10 refused any login request without a password. core-api 2.0.11 requires a password only when no token is sent. A token that's refused still falls back to the password check, which refuses an empty password with the usual "These credentials do not match our records."
 
+**Paid extensions survive a re-sync.** `php artisan extensions:sync` (run after core updates, and on start with `EXTENSIONS_SYNC_ON_START`) ran Composer without this instance's Registry Service token. When Composer had to download a paid extension again, for example after a restore left `api/extensions/vendor` empty, the registry refused it and the sync failed. The sync now passes the token the same way the extension installer does: it is read from the encrypted settings, handed to Composer through `COMPOSER_AUTH`, and never written to a file or printed. Credentials already in `COMPOSER_AUTH` are kept.
+
 ---
 ## Module versions
 

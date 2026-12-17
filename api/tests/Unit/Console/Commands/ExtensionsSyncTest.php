@@ -143,4 +143,37 @@ class ExtensionsSyncTest extends TestCase
 
         $this->assertSame("Loading composer repositories\n", $buffer->fetch());
     }
+
+    public function test_composer_gets_the_registry_token_of_a_registered_instance(): void
+    {
+        config([
+            'registry-bridge.registry.service_url'    => 'https://registry.example.com',
+            'registry-bridge.registry.instance_token' => 'flbi_test_token',
+        ]);
+        putenv('COMPOSER_AUTH={"github-oauth":{"github.com":"gh-token"}}');
+
+        try {
+            file_put_contents($this->api . '/extensions/composer.lock', '{}');
+            $this->artisan('extensions:sync')->doesntExpectOutputToContain('flbi_test_token')->assertSuccessful();
+        } finally {
+            putenv('COMPOSER_AUTH');
+        }
+
+        Process::assertRan(function (PendingProcess $process) {
+            $auth = json_decode($process->environment['COMPOSER_AUTH'] ?? '', true);
+
+            return ($auth['bearer']['registry.example.com'] ?? null) === 'flbi_test_token'
+                && ($auth['github-oauth']['github.com'] ?? null) === 'gh-token';
+        });
+    }
+
+    public function test_an_unregistered_instance_runs_composer_without_credentials(): void
+    {
+        config(['registry-bridge.registry.service_url' => 'https://registry.example.com', 'registry-bridge.registry.instance_token' => null]);
+        file_put_contents($this->api . '/extensions/composer.lock', '{}');
+
+        $this->artisan('extensions:sync')->assertSuccessful();
+
+        Process::assertRan(fn (PendingProcess $process) => !array_key_exists('COMPOSER_AUTH', $process->environment));
+    }
 }
