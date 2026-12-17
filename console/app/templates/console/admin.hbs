@@ -1,13 +1,12 @@
 {{page-title "Admin"}}
 
 {{#if this.consoleLayout.isCanvas}}
-    {{! SH1: one System admin window — the grouped rail beside the page, search in the window's bar. }}
+    {{! SH1: the dock's rail is System admin's navigation (a settings scope); each page opens in this window, search in its bar. }}
     <Admin::ShellContext />
     <Layout::Window::Controls @label="Search admin" @align="end">
         <Admin::Search />
     </Layout::Window::Controls>
     <div class="console-admin-canvas" data-test-admin-canvas {{window-claim}}>
-        <Admin::Rail />
         <div class="console-admin-main">
             {{outlet}}
         </div>

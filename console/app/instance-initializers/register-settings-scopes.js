@@ -1,10 +1,15 @@
 import { registerSettingsScope } from '@fleetbase/ember-ui/utils/settings-page';
+import { registerWindowDocs } from '@fleetbase/ember-ui/utils/window-docs';
 
 /**
  * The organization's settings and the user's account are settings pages that
  * belong to no dock module: on the canvas they open as settings pages (B1),
  * each in its own window, and the dock's settings rail lists their pages,
  * extension pages (`console:settings`, `console:account`) included.
+ *
+ * System admin is one too: its navigation is the dock's rail ("System admin"),
+ * its core groups, extension groups and extensions' panels each a titled group,
+ * and every page opens in the admin window with its own title and guide.
  */
 
 /** A registered menu item as a rail page on its `virtual` route; panel items carry the panel's title as their group. */
@@ -17,6 +22,50 @@ function registryPages(appInstance, registry, route) {
     const items = (menuService.getMenuItems(registry) || []).filter((item) => !item._isPanelItem).map((item) => virtualPage(route, item));
     const panels = (menuService.getMenuPanels(registry) || []).flatMap((panel) => (panel.items || []).map((item) => virtualPage(route, item, panel.title)));
     return [...items, ...panels];
+}
+
+/** An admin page (`admin-navigation`) as a rail page: a route page, or a panel page on `console.admin.virtual`. */
+function adminPage(page, group) {
+    const base = { id: `admin:${page.id}`, title: page.title, icon: page.icon, group, badge: page.badge ?? null };
+    if (page.route) {
+        return { ...base, route: page.route };
+    }
+    // A page opens on its first tab, as the old rail's links did.
+    return { ...base, route: 'console.admin.virtual', slug: page.slug, view: page.view, query: { tab: null, section: null, query: null } };
+}
+
+/** The guide for each admin page, by page id, and by tab where a tab has its own. */
+const ADMIN_DOCS = {
+    organizations: 'platform/identity-and-access/organizations',
+    'people:users': 'platform/identity-and-access/users',
+    'security:sign-in': 'platform/system-setup/two-factor-authentication',
+    'security:traffic': 'platform/system-setup/sms-guard',
+    branding: 'platform/system-setup/branding',
+    'platform:messaging': { default: 'platform/system-setup/mail', push: 'platform/system-setup/push-notifications' },
+    'platform:storage': 'platform/system-setup/filesystem',
+    'platform:infrastructure': { default: 'platform/system-setup/queue', realtime: 'platform/system-setup/socket' },
+    'platform:services': 'platform/system-setup/services',
+    'extensions:extensions': { default: 'platform/extensions/managing-extensions', registry: 'platform/extensions/instance-registration' },
+};
+
+/** The guide for the admin page `routeInfo` shows, or null for the docs home. */
+export function adminDocsFor(routeInfo) {
+    const name = routeInfo?.name ?? '';
+    const query = routeInfo?.queryParams ?? {};
+    let id = null;
+    if (name.startsWith('console.admin.virtual')) {
+        const slug = routeInfo.params?.slug ?? routeInfo.parent?.params?.slug;
+        id = slug && query.view ? `${slug}:${query.view}` : null;
+    } else if (name.startsWith('console.admin.organizations')) {
+        id = 'organizations';
+    } else if (name.startsWith('console.admin.branding')) {
+        id = 'branding';
+    }
+    const docs = ADMIN_DOCS[id];
+    if (docs && typeof docs === 'object') {
+        return docs[query.tab] ?? docs.default;
+    }
+    return docs ?? null;
 }
 
 export function initialize(appInstance) {
@@ -50,6 +99,20 @@ export function initialize(appInstance) {
             ...registryPages(appInstance, 'console:account', 'console.account.virtual'),
         ],
     });
+
+    registerSettingsScope('console.admin', {
+        title: 'System admin',
+        heading: 'System admin',
+        // Looked up on render, like the menu service above; badges (Overview's, the scheduler's) are tracked there.
+        pages: () => {
+            const navigation = appInstance.lookup('service:admin-navigation');
+            return [
+                ...navigation.groups.flatMap((group) => group.pages.map((page) => adminPage(page, group.title ?? null))),
+                ...navigation.extensions.flatMap((extension) => extension.pages.map((page) => adminPage(page, extension.title))),
+            ];
+        },
+    });
+    registerWindowDocs('console.admin', adminDocsFor);
 }
 
 export default {

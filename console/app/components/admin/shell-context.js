@@ -6,13 +6,15 @@ import { next } from '@ember/runloop';
 /**
  * `Admin::ShellContext` — System admin's place in the context bar (SH1):
  * "Admin › <page>", then whatever the page has open (an org sheet adds its
- * organization; an extension's page its extension). The crumbs title the
- * window and its workspace tab "System admin".
+ * organization; an extension's page its extension). The window and its
+ * workspace tab are titled by the page ("Users"), with "System admin" as
+ * their module, as a module's settings window is.
  */
 export default class AdminShellContextComponent extends Component {
     @service contextBar;
     @service adminNavigation;
     @service router;
+    @service workspace;
 
     constructor() {
         super(...arguments);
@@ -25,7 +27,7 @@ export default class AdminShellContextComponent extends Component {
     }
 
     get crumbs() {
-        const tabTitle = 'System admin';
+        const tabTitle = this.adminNavigation.currentPage?.title ?? 'System admin';
         const crumbs = [{ label: 'Admin', route: 'console.admin.index', tabTitle }];
         const extension = this.adminNavigation.openExtension;
         const page = this.adminNavigation.currentPage;
@@ -53,6 +55,15 @@ export default class AdminShellContextComponent extends Component {
         return crumbs;
     }
 
+    /** The active tab, which the workspace adopts after the route changes: its module is named once it is on admin. */
+    get tab() {
+        return this.workspace?.activeWorkspace?.activeTab ?? null;
+    }
+
+    get tabSignature() {
+        return `${this.tab?.id}:${this.tab?.route}:${this.tab?.module}`;
+    }
+
     get signature() {
         return JSON.stringify(this.crumbs);
     }
@@ -61,10 +72,23 @@ export default class AdminShellContextComponent extends Component {
         next(this, this.sync);
     }
 
+    @action queueModule() {
+        next(this, () => !this.isDestroying && !this.isDestroyed && this.nameModule());
+    }
+
     sync() {
         if (this.isDestroying || this.isDestroyed) {
             return;
         }
         this.contextBar.setCrumbs(this.crumbs);
+        this.nameModule();
+    }
+
+    /** Admin is no dock module, so its tab has no module of its own: name it, once the tab is on admin. */
+    @action nameModule() {
+        const tab = this.tab;
+        if (tab && tab.module !== 'System admin' && String(tab.route ?? '').startsWith('console.admin')) {
+            this.workspace.updateTab(tab.id, { module: 'System admin' });
+        }
     }
 }

@@ -2,7 +2,7 @@ import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 
 /**
- * System admin. On the canvas the window draws its own rail (`Admin::Rail`);
+ * System admin. On the canvas the dock's rail lists its pages (a settings scope);
  * the classic layout lists the same groups and pages in the sidebar Navigator.
  * Both come from the `admin-navigation` service (SH1).
  */

@@ -309,17 +309,18 @@ export default class AdminNavigationService extends Service {
         return this.panels.filter((panel) => panel && panel.slug && panel.group !== true && !this.coreSlugs.includes(panel.slug));
     }
 
-    /** The extension whose pages are showing, when one is (EX2): the rail shows its pages instead. */
+    /** Each extension panel with its pages, in order: the rail's groups after the core ones. */
+    get extensions() {
+        return this.extensionPanels.map((panel) => ({ slug: panel.slug, title: panel.title, icon: panel.icon, pages: this.#sort(this.#panelPages(panel.slug)) }));
+    }
+
+    /** The extension whose pages are showing, when one is (EX2). */
     get openExtension() {
         const slug = this.#currentSlug();
         if (!slug) {
             return null;
         }
-        const panel = this.extensionPanels.find((candidate) => candidate.slug === slug);
-        if (!panel) {
-            return null;
-        }
-        return { slug: panel.slug, title: panel.title, icon: panel.icon, pages: this.#sort(this.#panelPages(panel.slug)) };
+        return this.extensions.find((extension) => extension.slug === slug) ?? null;
     }
 
     /** Every page, flat, for search and the Overview's group cards. */

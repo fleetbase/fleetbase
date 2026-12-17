@@ -29,10 +29,10 @@
                         <table class="console-admin-table console-admin-ops-table">
                             <thead>
                                 <tr>
-                                    <th class="console-admin-ops-col-16">Check</th>
+                                    <th class="console-admin-ops-col-14">Check</th>
                                     <th>Detail</th>
-                                    <th class="console-admin-ops-col-22">Status</th>
-                                    <th class="console-admin-ops-col-18"><span class="console-admin-ops-sr">Action</span></th>
+                                    <th class="console-admin-ops-col-38">Status</th>
+                                    <th class="console-admin-ops-col-16"><span class="console-admin-ops-sr">Action</span></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -43,7 +43,7 @@
                                         <td>
                                             <span class="console-admin-ops-status" title={{if check.pending (this.adminCapabilities.note "health")}}>
                                                 <Admin::Pill @tone={{check.tone}} @dot={{true}}>{{check.label}}</Admin::Pill>
-                                                {{#if check.metric}}<span class="console-admin-muted" data-test-overview-check-metric>{{check.metric}}</span>{{/if}}
+                                                {{#if check.metric}}<span class="console-admin-muted" title={{check.metric}} data-test-overview-check-metric>{{check.metric}}</span>{{/if}}
                                             </span>
                                         </td>
                                         <td class="is-end">
