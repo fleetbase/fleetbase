@@ -1,0 +1,398 @@
+/* System admin: security-platform (SA1–SA3, TA1, PS1–PS3). Scoped to `.console-sp`, the pages' class. */
+
+/* The board's page: a 760px column at the left of the body, sections 14px apart. */
+.console-sp .console-admin-view-body > .fb-settings-page {
+    padding: 4px 18px 24px;
+}
+
+.console-sp .fb-settings-page-column {
+    gap: 14px;
+    width: min(760px, 100%);
+    margin: 0;
+}
+
+.console-sp .fb-settings-page-column > * + * {
+    margin-top: 0;
+}
+
+/* Board rows: 10px 16px, so a two-line row is 44px. */
+.console-sp .fb-settings-card > .fb-settings-row {
+    min-height: 44px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+/* A row whose controls wait on the server: dimmed, its tag says which PR. */
+.console-sp .fb-settings-row.is-pending .fb-settings-row-control {
+    opacity: 0.55;
+}
+
+.console-sp-gap {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background-color: var(--fb-hue-violet-subtle, var(--fb-info-subtle));
+    color: var(--fb-hue-violet, var(--fb-info));
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: help;
+}
+
+/* A section's own empty line, and an Admin::Pending inside a card: smaller than a page's. */
+.console-sp-empty {
+    margin: 0;
+    padding: 16px;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+}
+
+.console-sp .fb-settings-card > .console-admin-pending {
+    padding: 20px 16px;
+}
+
+.console-sp .fb-settings-unit {
+    width: 96px;
+    height: 30px;
+}
+
+.console-sp .fb-settings-row-control .fb-settings-unit.is-wide {
+    width: 120px;
+}
+
+/* Extension tag on a row or section (PS2): names who added it. */
+.console-sp-ext {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Fields in a sheet or popover: a label over its control, a hint under it. */
+.console-sp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.console-sp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+}
+
+.console-sp-field > span,
+.console-sp-field > label {
+    color: var(--fb-text);
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.console-sp-field > small {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-sp-field .form-input,
+.console-sp-field select,
+.console-sp-field textarea {
+    width: 100%;
+    font-size: 12.5px;
+}
+
+.console-sp-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.console-sp-copy {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.console-sp-copy .form-input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* A result or a warning in a sheet, dialog or popover. */
+.console-sp-callout {
+    --console-sp-tone: var(--fb-info);
+    --console-sp-tone-subtle: var(--fb-info-subtle);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid color-mix(in srgb, var(--console-sp-tone) 18%, transparent);
+    border-radius: 10px;
+    background-color: var(--console-sp-tone-subtle);
+    color: var(--console-sp-tone);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.console-sp-callout.is-ok {
+    --console-sp-tone: var(--fb-ok);
+    --console-sp-tone-subtle: var(--fb-ok-subtle);
+}
+
+.console-sp-callout.is-warn {
+    --console-sp-tone: var(--fb-warn);
+    --console-sp-tone-subtle: var(--fb-warn-subtle);
+}
+
+.console-sp-callout.is-critical {
+    --console-sp-tone: var(--fb-critical);
+    --console-sp-tone-subtle: var(--fb-critical-subtle);
+}
+
+.console-sp-callout > svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.console-sp-sheet-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.console-sp-spacer {
+    flex: 1;
+}
+
+.console-sp-hint {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+}
+
+/* The save bar stays at the foot of the window, under the scrolling page. */
+.console-sp > .console-admin-savebar {
+    position: static;
+    background-color: var(--fb-subtle);
+}
+
+/* SA2: the new token, shown once. */
+.console-sp-token-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.console-sp-token-state .console-sp-hint {
+    white-space: normal;
+}
+
+.console-sp-reveal {
+    padding: 10px 12px;
+    border: 1px dashed var(--fb-accent);
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--fb-accent) 7%, var(--fb-surface));
+}
+
+.console-sp-reveal-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+}
+
+.console-sp-reveal-value {
+    margin-top: 6px;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.console-sp-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 12.5px;
+}
+
+/* SA3: the app sheet, tabs under its head, cards in its body. */
+.console-sp-sheet-tabs {
+    padding: 0 16px;
+}
+
+.console-sp-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.console-sp-sheet-body .fb-settings-card > .fb-settings-row {
+    min-height: 44px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+.console-sp-card-pad {
+    padding: 12px 16px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- a different row than the card's own rows */
+.console-sp-card-pad + .fb-settings-row,
+.fb-settings-row + .console-sp-card-pad {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-sp-value {
+    color: var(--fb-muted);
+    white-space: nowrap;
+}
+
+.console-sp-uri {
+    overflow: hidden;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-sp-add-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-sp-add-row:first-child {
+    border-top: 0;
+}
+
+.console-sp-add-row .form-input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    font-size: 12px;
+}
+
+.console-sp-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+/* TA1: an override whose organization is gone. */
+.console-sp-orphan {
+    color: var(--fb-critical);
+}
+
+.console-sp .fb-settings-row-control > .form-input,
+.console-sp-select {
+    width: 190px;
+    height: 30px;
+    font-size: 12.5px;
+}
+
+.console-sp-picker {
+    width: 260px;
+}
+
+.console-sp .fb-settings-row.is-indented .form-input {
+    width: 260px;
+    height: 30px;
+    font-size: 12.5px;
+}
+
+/* PS1/PS3: a test popover under a section's or row's button. */
+.console-sp-has-popover .fb-settings-section-actions,
+.console-sp-anchor {
+    position: relative;
+}
+
+.console-sp-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 330px;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+    box-shadow: var(--fb-shadow-sheet, 0 12px 32px rgb(15 23 42 / 18%));
+    color: var(--fb-text);
+    font-size: 12.5px;
+    text-align: left;
+}
+
+.console-sp-popover > strong {
+    font-size: 13px;
+}
+
+.console-sp-has-popover .fb-settings-section-actions > .console-sp-popover {
+    right: auto;
+    left: -40px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- a row's popover, never inside section actions */
+.console-sp-anchor .console-sp-popover {
+    top: calc(100% - 4px);
+    right: 12px;
+}
+
+.console-sp-popover-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.console-sp-prefix {
+    flex: none !important;
+    width: 80px !important;
+}
+
+/* "Add provider": a button that is a select. */
+.console-sp-select-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 6px;
+    background-color: var(--fb-surface);
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.console-sp-select-button select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Branding waits on the server. */
+.console-sp .fb-settings-section.is-pending .fb-settings-card {
+    opacity: 0.7;
+}
+
+.console-sp-short {
+    width: 90px !important;
+}

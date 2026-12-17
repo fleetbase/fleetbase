@@ -1,3 +1,4 @@
+{{! PS1 + PS3: one page for anything that sends a message; each channel a tab with its own test. }}
 <Admin::Page
     @title="Messaging"
     @description="Email, SMS and push, each with a test"
@@ -5,17 +6,17 @@
     @tabs={{array (hash id="email" label="Email") (hash id="sms" label="SMS") (hash id="push" label="Push")}}
     @tab={{@controller.tab}}
     @onTab={{@controller.setTab}}
-    as |tab|
+    @class="console-sp"
 >
-    <Settings::Page @legacy={{true}} class="console-admin-settings">
+    <:default as |tab|>
         {{#if (eq tab "sms")}}
-            <Configure::Services @only="sms" />
-            <p class="console-admin-note">SMS Guard, which keeps SMS pumping in check, is under
-                <LinkTo @route="console.admin.virtual" @model="security" @query={{hash view="traffic" tab="sms-guard"}}>Security › Traffic and abuse</LinkTo>.</p>
+            <Admin::SmsSettings />
         {{else if (eq tab "push")}}
-            <Configure::NotificationChannels />
+            <Settings::Page @legacy={{true}} class="console-admin-settings">
+                <Configure::NotificationChannels />
+            </Settings::Page>
         {{else}}
-            <Configure::Mail />
+            <Admin::MailSettings />
         {{/if}}
-    </Settings::Page>
+    </:default>
 </Admin::Page>

@@ -1,5 +1,9 @@
-<Admin::Page @title="Maps and routing" @description="Map provider and keys, routing engines and live tracking" @slot="console:admin:platform:maps-and-routing">
-    <Settings::Page @legacy={{true}} class="console-admin-settings">
-        <Configure::Services @only="maps" />
-    </Settings::Page>
+{{! PS2: one page for the map, routing engines and live tracking; extensions add their sections (each tagged) from the slot. }}
+<Admin::Page
+    @title="Maps and routing"
+    @description="Map provider, routing engines, live tracking defaults"
+    @slot="console:admin:platform:maps-and-routing"
+    @class="console-sp console-sp-maps"
+>
+    <Admin::MapsSettings />
 </Admin::Page>
