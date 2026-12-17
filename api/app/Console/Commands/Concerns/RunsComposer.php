@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\Process;
  */
 trait RunsComposer
 {
+    /** registry-bridge's settings and credential classes, by name so the API runs without the package. */
+    protected string $registryConfigClass = 'Fleetbase\\RegistryBridge\\Support\\RegistryConfig';
+
+    protected string $packageAuthClass = 'Fleetbase\\RegistryBridge\\Support\\PackageAuth';
+
     /**
      * @param array<int, string> $command
      */
@@ -41,8 +46,8 @@ trait RunsComposer
      */
     protected function composerEnvironment(): array
     {
-        $config = 'Fleetbase\\RegistryBridge\\Support\\RegistryConfig';
-        $auth   = 'Fleetbase\\RegistryBridge\\Support\\PackageAuth';
+        $config = $this->registryConfigClass;
+        $auth   = $this->packageAuthClass;
         if (!class_exists($config) || !class_exists($auth)) {
             return [];
         }

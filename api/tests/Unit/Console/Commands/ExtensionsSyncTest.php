@@ -176,4 +176,46 @@ class ExtensionsSyncTest extends TestCase
 
         Process::assertRan(fn (PendingProcess $process) => !array_key_exists('COMPOSER_AUTH', $process->environment));
     }
+
+    /**
+     * An ExtensionsSync with buffered output and registry-bridge's classes replaced.
+     */
+    private function syncWith(string $configClass, string $authClass, BufferedOutput $buffer): ExtensionsSync
+    {
+        $command = $this->app->make(ExtensionsSync::class);
+        $command->setOutput(new \Illuminate\Console\OutputStyle(new \Symfony\Component\Console\Input\ArrayInput([]), $buffer));
+        (function () use ($configClass, $authClass) {
+            $this->registryConfigClass = $configClass;
+            $this->packageAuthClass    = $authClass;
+        })->call($command);
+
+        return $command;
+    }
+
+    private function environmentOf(ExtensionsSync $command): array
+    {
+        return (fn () => $this->composerEnvironment())->call($command);
+    }
+
+    public function test_without_registry_bridge_composer_runs_without_credentials(): void
+    {
+        $command = $this->syncWith('Missing\\RegistryConfig', 'Missing\\PackageAuth', new BufferedOutput());
+
+        $this->assertSame([], $this->environmentOf($command));
+    }
+
+    public function test_settings_that_cannot_be_read_leave_composer_without_credentials_and_say_so(): void
+    {
+        $failing = new class {
+            public static function current(): never
+            {
+                throw new \RuntimeException('no database connection');
+            }
+        };
+        $buffer  = new BufferedOutput();
+        $command = $this->syncWith($failing::class, 'Fleetbase\\RegistryBridge\\Support\\PackageAuth', $buffer);
+
+        $this->assertSame([], $this->environmentOf($command));
+        $this->assertStringContainsString('Composer runs without the Registry Service token: no database connection', $buffer->fetch());
+    }
 }
