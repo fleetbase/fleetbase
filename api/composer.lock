@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e7a0f6d9cd1f5e6a28d4280138141e8",
+    "content-hash": "72762e53e85a178b8bede5d4774468fb",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2342,16 +2342,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.9",
+            "version": "2.0.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "9d2364aa4d2b24b6692233de69720bb3f6e23219"
+                "reference": "acb70503cc994c985e963a624b376c74548544ee"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/9d2364aa4d2b24b6692233de69720bb3f6e23219",
-                "reference": "9d2364aa4d2b24b6692233de69720bb3f6e23219",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/acb70503cc994c985e963a624b376c74548544ee",
+                "reference": "acb70503cc994c985e963a624b376c74548544ee",
                 "shasum": ""
             },
             "require": {
@@ -2452,9 +2452,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.9"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.0.10"
             },
-            "time": "2026-12-14T04:44:49+00:00"
+            "time": "2026-12-16T10:59:47+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2592,23 +2592,23 @@
         },
         {
             "name": "fleetbase/fleetops-api",
-            "version": "0.7.7",
+            "version": "0.7.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/fleetops.git",
-                "reference": "3e1ea85fc1505733b71323a693c55e1cff0739f3"
+                "reference": "7778a95013888b4ae4a3f20c5c38b7b30ee27b41"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/3e1ea85fc1505733b71323a693c55e1cff0739f3",
-                "reference": "3e1ea85fc1505733b71323a693c55e1cff0739f3",
+                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/7778a95013888b4ae4a3f20c5c38b7b30ee27b41",
+                "reference": "7778a95013888b4ae4a3f20c5c38b7b30ee27b41",
                 "shasum": ""
             },
             "require": {
                 "barryvdh/laravel-dompdf": "^3.1",
                 "brick/geo": "0.7.2",
                 "cknow/laravel-money": "^8.0",
-                "fleetbase/core-api": "^2.0.6 || dev-release/v2.0.6",
+                "fleetbase/core-api": "^2.0.10 || dev-release/v2.0.10",
                 "geocoder-php/google-maps-places-provider": "^1.4",
                 "giggsey/libphonenumber-for-php": "^8.13",
                 "league/geotools": "^1.1.0",
@@ -2679,9 +2679,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/fleetops/issues",
-                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.7"
+                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.8"
             },
-            "time": "2026-12-14T10:52:55+00:00"
+            "time": "2026-12-16T11:55:37+00:00"
         },
         {
             "name": "fleetbase/laravel-mysql-spatial",
