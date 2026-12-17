@@ -1,27 +1,29 @@
+{{! TA1, Consumers: the window and order in the page's header, then the totals, the requests over time and one line per consumer, edge to edge like the other admin tables. }}
 <EmberWormhole @to="next-view-section-subheader-actions">
-    <div class="flex items-center gap-2">
-        <div class="inline-flex overflow-hidden rounded-md border border-border shadow-sm" role="group" aria-label="Time window" data-test-windows>
+    <div class="console-admin-consumers-actions">
+        <div class="console-admin-segments" role="group" aria-label="Time window" data-test-windows>
             {{#each this.windows as |option|}}
                 <button
                     type="button"
-                    class="border-r border-border px-2 py-1 text-xs font-medium last:border-r-0
-                        {{if (eq option.value this.window) 'bg-accent text-accent-fg' 'bg-surface text-text hover:bg-subtle'}}"
+                    class="console-admin-segment {{if (eq option.value this.window) 'is-active'}}"
                     aria-pressed={{if (eq option.value this.window) "true" "false"}}
                     {{on "click" (fn this.setWindow option)}}
                     data-test-window={{option.value}}
                 >{{option.label}}</button>
             {{/each}}
         </div>
-        <div class="inline-flex overflow-hidden rounded-md border border-border shadow-sm" role="group" aria-label="Sort by">
+        <div class="console-admin-segments" role="group" aria-label="Sort by">
             <button
                 type="button"
-                class="border-r border-border px-2 py-1 text-xs font-medium {{if (eq this.sort 'hits') 'bg-accent text-accent-fg' 'bg-surface text-text hover:bg-subtle'}}"
+                class="console-admin-segment {{if (eq this.sort 'hits') 'is-active'}}"
+                aria-pressed={{if (eq this.sort "hits") "true" "false"}}
                 {{on "click" (fn this.setSort "hits")}}
                 data-test-sort="hits"
             >Most requests</button>
             <button
                 type="button"
-                class="px-2 py-1 text-xs font-medium {{if (eq this.sort 'throttled') 'bg-accent text-accent-fg' 'bg-surface text-text hover:bg-subtle'}}"
+                class="console-admin-segment {{if (eq this.sort 'throttled') 'is-active'}}"
+                aria-pressed={{if (eq this.sort "throttled") "true" "false"}}
                 {{on "click" (fn this.setSort "throttled")}}
                 data-test-sort="throttled"
             >Most throttled</button>
@@ -30,53 +32,135 @@
     </div>
 </EmberWormhole>
 
-<div class="space-y-3 p-4" ...attributes>
+<div class="console-admin-consumers" ...attributes>
     {{#if this.data}}
         {{#unless this.data.available}}
-            <div class="flex items-center rounded-md border border-warn bg-warn-subtle px-3 py-2 text-xs text-warn" data-test-unavailable>
-                <FaIcon @icon="triangle-exclamation" class="mr-2" />
-                Consumer metrics are unavailable: they are stored in Redis, which could not be reached.
+            <div class="console-admin-ops-bar">
+                <div class="console-admin-ops-callout is-warn" role="status" data-test-unavailable>
+                    <FaIcon @icon="triangle-exclamation" @size="sm" />
+                    <span>Consumer metrics are unavailable: they are stored in Redis, which could not be reached.</span>
+                </div>
             </div>
         {{/unless}}
         {{#unless this.data.tracking}}
-            <div class="flex items-center rounded-md border border-accent bg-info-subtle px-3 py-2 text-xs text-info" data-test-not-tracking>
-                <FaIcon @icon="circle-info" class="mr-2" />
-                Consumer tracking is turned off in
-                <LinkTo @route="console.admin.rate-limits" class="mx-1 underline">Rate Limits</LinkTo>, so no new requests are being counted.
+            <div class="console-admin-ops-bar">
+                <div class="console-admin-ops-callout is-info" role="status" data-test-not-tracking>
+                    <FaIcon @icon="circle-info" @size="sm" />
+                    <span>Consumer tracking is turned off in
+                        <LinkTo @route="console.admin.virtual" @model="security" @query={{hash view="traffic" tab="rate-limits"}}>Rate limits</LinkTo>, so no new requests are being counted.</span>
+                </div>
             </div>
         {{/unless}}
 
-        <div class="grid grid-cols-2 divide-border overflow-hidden rounded-md border border-border bg-surface shadow-sm sm:grid-cols-5 sm:divide-x" data-test-stats>
+        <div class="console-admin-consumers-stats" data-test-stats>
             {{#each this.stats as |stat|}}
-                <div class="px-3 py-2" data-test-stat={{stat.key}}>
-                    <div class="truncate text-[10px] font-semibold uppercase tracking-wide text-muted">{{stat.label}}</div>
-                    <div class="mt-0.5 flex items-baseline gap-1.5">
-                        <span class="text-lg font-bold leading-6 tabular-nums {{if stat.isAlert 'text-critical' 'text-text'}}">{{stat.value}}</span>
-                        {{#if stat.hint}}
-                            <span class="truncate text-[11px] text-muted">{{stat.hint}}</span>
-                        {{/if}}
-                    </div>
+                <div class="console-admin-consumers-stat" data-test-stat={{stat.key}}>
+                    <span class="console-admin-consumers-stat-label">{{stat.label}}</span>
+                    <span class="console-admin-consumers-stat-value {{if stat.isAlert 'is-alert'}}">{{stat.value}}</span>
+                    {{#if stat.hint}}
+                        <span class="console-admin-consumers-stat-hint">{{stat.hint}}</span>
+                    {{/if}}
                 </div>
             {{/each}}
         </div>
 
         {{#each this.charts as |chart|}}
-            <div class="rounded-md border border-border bg-surface p-3 shadow-sm" data-test-timeline>
-                <div class="text-[10px] font-semibold uppercase tracking-wide text-muted">Requests over the {{this.windowDescription}}</div>
-                <div class="h-48">
+            <div class="console-admin-consumers-chart" data-test-timeline>
+                <span class="console-admin-consumers-chart-title">Requests over the {{this.windowDescription}}</span>
+                <div class="console-admin-consumers-chart-body">
                     <Chart @type="line" @labels={{chart.labels}} @datasets={{chart.datasets}} @options={{chart.options}} @wrapperClass="h-full" />
                 </div>
             </div>
         {{/each}}
 
-        <div class="overflow-hidden rounded-md border border-border bg-surface shadow-sm" data-test-consumers-table>
-            {{#if this.consumers.length}}
-                <Table @rows={{this.consumers}} @columns={{this.columns}} />
-            {{else}}
-                <div class="px-4 py-10 text-center text-sm text-muted" data-test-empty>No API requests in the {{this.windowDescription}}.</div>
-            {{/if}}
-        </div>
+        {{#if this.consumers.length}}
+            <div class="console-admin-table-wrap is-bleed" data-test-consumers-table>
+                <table class="console-admin-table console-admin-ops-table">
+                    <thead>
+                        <tr>
+                            <th class="console-admin-ops-col-22">Consumer</th>
+                            <th class="console-admin-ops-col-14">Organization</th>
+                            <th class="console-admin-ops-col-6">Scope</th>
+                            <th class="is-end">Requests</th>
+                            <th class="is-end">Avg / min</th>
+                            <th class="is-end">Peak / min</th>
+                            <th class="is-end">Throttled</th>
+                            <th class="is-end">Limit</th>
+                            <th class="console-admin-ops-col-10">Share</th>
+                            <th class="console-admin-ops-col-10">Last seen</th>
+                            <th class="is-end console-admin-consumers-col-actions" aria-label="Actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.consumers as |consumer|}}
+                            <tr data-test-api-consumer-cell>
+                                <td>
+                                    <span
+                                        class="console-admin-consumers-who"
+                                        title={{concat consumer.typeLabel (if consumer.detail (concat " · " consumer.detail)) (if consumer.ip (concat " · " consumer.ip))}}
+                                    >
+                                        <FaIcon @icon={{consumer.typeIcon}} @size="xs" class="console-admin-consumers-icon {{if consumer.isThrottled 'is-throttled'}}" />
+                                        <span class="console-admin-consumers-label" data-test-api-consumer-label>{{consumer.label}}</span>
+                                        <span class="console-admin-consumers-type">{{consumer.typeLabel}}</span>
+                                        {{#if consumer.test_mode}}
+                                            <Admin::Pill @tone="warn">test</Admin::Pill>
+                                        {{/if}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{#if consumer.organization}}
+                                        <button
+                                            type="button"
+                                            class="console-admin-cell-button"
+                                            {{on "click" (fn this.openOrganization consumer.organization)}}
+                                        >{{consumer.organization.name}}</button>
+                                    {{else}}
+                                        <span class="console-admin-muted">—</span>
+                                    {{/if}}
+                                </td>
+                                <td class="console-admin-mono">{{consumer.scopeLabel}}</td>
+                                <td class="is-numeric">{{consumer.hitsLabel}}</td>
+                                <td class="is-numeric">{{consumer.avgLabel}}</td>
+                                <td class="is-numeric">{{consumer.peakLabel}}</td>
+                                <td class="is-numeric" data-test-throttled-cell>
+                                    {{#if consumer.isThrottled}}
+                                        <Admin::Pill @tone="crit">{{consumer.throttledLabel}}</Admin::Pill>
+                                    {{else}}
+                                        <span class="console-admin-muted">0</span>
+                                    {{/if}}
+                                </td>
+                                <td class="is-numeric">{{consumer.limitLabel}}</td>
+                                <td data-test-share-cell>
+                                    <span class="console-admin-consumers-share">
+                                        <span class="console-admin-consumers-share-bar"><span style={{html-safe (concat "width: " (or consumer.share 0) "%")}}></span></span>
+                                        <span class="console-admin-consumers-share-value">{{or consumer.share 0}}%</span>
+                                    </span>
+                                </td>
+                                <td class="console-admin-muted console-admin-consumers-clip" title={{consumer.lastSeenLabel}} data-test-date-time-cell>{{or
+                                        consumer.lastSeenRelative
+                                        "—"
+                                    }}</td>
+                                <td class="is-end">
+                                    <Button
+                                        @size="xs"
+                                        @icon="unlock"
+                                        @helpText="Clear this consumer's rate-limit window"
+                                        @isLoading={{this.resetConsumer.isRunning}}
+                                        @onClick={{perform this.resetConsumer consumer}}
+                                        data-test-reset-consumer
+                                    />
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{else}}
+            <div class="console-admin-pending">
+                <EmptyState @icon="gauge" @tone="neutral" @title="No API requests" @description="Nothing called the API in the {{this.windowDescription}}." data-test-empty />
+            </div>
+        {{/if}}
     {{else}}
-        <div class="flex justify-center py-10"><Spinner /></div>
+        <div class="console-admin-pending"><Spinner /></div>
     {{/if}}
 </div>

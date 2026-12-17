@@ -59,68 +59,6 @@ export default class AdminApiConsumersComponent extends Component {
     @tracked sort = 'hits';
     @tracked data = null;
 
-    columns = [
-        {
-            label: 'Consumer',
-            valuePath: 'label',
-            cellComponent: 'admin/table/cell/api-consumer',
-            width: '320px',
-            sticky: true,
-            resizable: true,
-        },
-        {
-            label: 'Organization',
-            valuePath: 'organization',
-            cellComponent: 'table/cell/identity',
-            resourceType: 'company',
-            resourcePath: 'organization',
-            labelPath: 'name',
-            popover: false,
-            hideBadges: true,
-            emptyText: '—',
-            onClick: this.openOrganization,
-            width: '220px',
-            resizable: true,
-        },
-        { label: 'Scope', valuePath: 'scopeLabel', width: '80px', cellClassNames: 'font-mono text-xs' },
-        { label: 'Requests', valuePath: 'hitsLabel', width: '100px', resizable: true },
-        { label: 'Avg / min', valuePath: 'avgLabel', width: '90px' },
-        { label: 'Peak / min', valuePath: 'peakLabel', width: '90px' },
-        { label: 'Throttled', valuePath: 'throttledLabel', cellComponent: 'admin/table/cell/throttled', width: '110px' },
-        { label: 'Limit', valuePath: 'limitLabel', width: '100px' },
-        { label: 'Share', valuePath: 'share', cellComponent: 'admin/table/cell/share', width: '130px' },
-        { label: 'Last seen', valuePath: 'lastSeenLabel', cellComponent: 'admin/table/cell/date-time', width: '210px', resizable: true },
-        {
-            label: '',
-            cellComponent: 'table/cell/dropdown',
-            ddButtonText: false,
-            ddButtonIcon: 'ellipsis-h',
-            ddButtonIconPrefix: 'fas',
-            ddMenuLabel: 'Consumer Actions',
-            cellClassNames: 'overflow-visible',
-            wrapperClass: 'flex items-center justify-end mx-2',
-            sticky: 'right',
-            width: 60,
-            actions: [
-                {
-                    label: 'Clear rate-limit window',
-                    icon: 'unlock',
-                    fn: (consumer) => this.resetConsumer.perform(consumer),
-                },
-                {
-                    label: 'View organization',
-                    icon: 'building',
-                    fn: (consumer) => this.openOrganization(consumer.organization),
-                },
-                {
-                    label: 'Manage rate limits',
-                    icon: 'gauge',
-                    fn: () => this.router.transitionTo('console.admin.rate-limits'),
-                },
-            ],
-        },
-    ];
-
     constructor() {
         super(...arguments);
         this.load.perform();

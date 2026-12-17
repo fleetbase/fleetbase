@@ -4,6 +4,9 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { isArray } from '@ember/array';
 
+/** What the save bar names for each saved setting. */
+const LABELS = { icon_uuid: 'Icon', logo_uuid: 'Logo', default_theme: 'Default theme' };
+
 export default class ConsoleAdminBrandingController extends Controller {
     /**
      * Inject the `fetch` service.
@@ -39,6 +42,34 @@ export default class ConsoleAdminBrandingController extends Controller {
      * @memberof ConsoleAdminBrandingController
      */
     @tracked themeOptions = ['light', 'dark'];
+
+    /** The settings as last loaded or saved (the URLs too, to put them back on Discard). */
+    @tracked saved = null;
+
+    snapshot() {
+        const { icon_uuid, icon_url, logo_uuid, logo_url, default_theme } = this.model ?? {};
+        this.saved = { icon_uuid, icon_url, logo_uuid, logo_url, default_theme };
+    }
+
+    get changes() {
+        if (!this.saved || !this.model) {
+            return [];
+        }
+        return Object.keys(LABELS)
+            .filter((key) => (this.model[key] ?? null) !== (this.saved[key] ?? null))
+            .map((key) => LABELS[key]);
+    }
+
+    get summary() {
+        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
+    }
+
+    @action discard() {
+        for (const [key, value] of Object.entries(this.saved)) {
+            this.model.set(key, value);
+        }
+        this.theme.setTheme(this.saved.default_theme ?? 'light');
+    }
 
     /**
      * Set the default theme
@@ -104,6 +135,7 @@ export default class ConsoleAdminBrandingController extends Controller {
             .save()
             .then(() => {
                 this.notifications.success('Branding settings saved.');
+                this.snapshot();
 
                 // if logo url is null
                 if (this.model.logo_url === null) {

@@ -7,4 +7,9 @@ export default class ConsoleAdminBrandingRoute extends Route {
     model() {
         return this.store.findRecord('brand', 1);
     }
+
+    setupController(controller) {
+        super.setupController(...arguments);
+        controller.snapshot();
+    }
 }

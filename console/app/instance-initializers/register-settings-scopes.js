@@ -45,6 +45,8 @@ const ADMIN_DOCS = {
     'platform:storage': 'platform/system-setup/filesystem',
     'platform:infrastructure': { default: 'platform/system-setup/queue', realtime: 'platform/system-setup/socket' },
     'platform:services': 'platform/system-setup/services',
+    'platform:maps-and-routing': 'fleet-ops/settings/map',
+    'platform:navigator-app': 'fleet-ops/settings/navigator-app',
     'extensions:extensions': { default: 'platform/extensions/managing-extensions', registry: 'platform/extensions/instance-registration' },
 };
 
