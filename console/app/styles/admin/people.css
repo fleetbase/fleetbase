@@ -394,5 +394,162 @@
 }
 
 .console-admin-toolbar.is-one-row .console-admin-filter {
-    width: 190px;
+    width: 170px;
+}
+
+/* US1's Filter: one organization and the order, in a panel under the button,
+   which is as tall as the search beside it (the canvas makes every .btn 32px). */
+.console-admin-toolbar .console-admin-users-filter > .console-admin-button.btn {
+    height: 30px;
+}
+
+.console-admin-users-filter-count {
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background-color: var(--fb-accent);
+    color: #fff;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+}
+
+.console-admin-users-filter-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    padding: 4px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+    box-shadow: 0 12px 32px rgb(15 23 42 / 16%);
+}
+
+.console-admin-users-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.console-admin-users-filter-heading {
+    padding: 6px 9px 2px;
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.console-admin-toolbar.is-one-row .console-admin-users-filter-search {
+    width: auto;
+    margin: 2px 4px 4px;
+}
+
+.console-admin-users-filter-chosen {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    margin: 0 4px 4px;
+    padding: 0 4px 0 9px;
+    border-radius: 7px;
+    background-color: color-mix(in srgb, var(--fb-accent) 13%, transparent);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.console-admin-users-filter-icon {
+    color: var(--fb-accent);
+}
+
+.console-admin-users-filter-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-users-filter-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    color: var(--fb-muted);
+}
+
+.console-admin-users-filter-remove:hover {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.console-admin-users-filter-empty {
+    padding: 4px 9px 6px;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-admin-users-filter-off {
+    visibility: hidden;
+}
+
+.console-admin-users-filter-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+    padding: 6px 5px 2px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-admin-users-filter-clear {
+    color: var(--fb-accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.console-admin-users-filter-clear:disabled {
+    color: var(--fb-muted);
+    cursor: default;
+}
+
+/* EX1: the registry link, one line above the installed table. */
+.console-admin-extensions-bar {
+    flex: none;
+    padding: 0 18px 10px;
+}
+
+.console-admin-callout.is-ok {
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.console-admin-extensions-callout {
+    align-items: center;
+}
+
+.console-admin-callout .console-admin-extensions-callout-icon {
+    margin-top: 0;
+}
+
+.console-admin-extensions-callout-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-extensions-callout-action {
+    flex: none;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }

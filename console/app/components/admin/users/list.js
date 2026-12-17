@@ -6,6 +6,7 @@ import { task, timeout } from 'ember-concurrency';
 import { format, isToday, isValid, parseISO } from 'date-fns';
 import { userStatus, userActions, isAdminUser, hasTwoFa } from '../../../utils/admin/user-actions';
 import { mask } from './sheet';
+import { USER_SORTS } from './filter';
 
 export const USER_VIEWS = [
     { id: 'all', label: 'All' },
@@ -30,6 +31,9 @@ export default class AdminUsersListComponent extends Component {
     @tracked view = 'all';
     @tracked query = '';
     @tracked page = 1;
+    /** The Filter's organization (`{ uuid, name }`) and order. */
+    @tracked company = null;
+    @tracked sort = USER_SORTS[0].id;
     @tracked open = null;
     @tracked flow = null;
     /** Picking the person to make a system admin: started by "Grant admin…" in the page header. */
@@ -92,8 +96,15 @@ export default class AdminUsersListComponent extends Component {
 
     @task({ restartable: true }) *load() {
         try {
-            // The fetch service serializes an undefined value as "undefined": send `query` only when there is one.
-            const params = { view: this.view, page: this.page, limit: 25, ...(this.query ? { query: this.query } : {}) };
+            // The fetch service serializes an undefined value as "undefined": send each filter only when there is one.
+            const params = {
+                view: this.view,
+                page: this.page,
+                limit: 25,
+                ...(this.query ? { query: this.query } : {}),
+                ...(this.company ? { company: this.company.uuid } : {}),
+                ...(this.sort !== USER_SORTS[0].id ? { sort: this.sort } : {}),
+            };
             const response = yield this.fetch.get('admin/users', params);
             this.users = response?.users ?? [];
             this.counts = response?.counts ?? {};
@@ -113,6 +124,13 @@ export default class AdminUsersListComponent extends Component {
 
     @action setView(view) {
         this.view = view.id;
+        this.page = 1;
+        this.load.perform();
+    }
+
+    @action setFilter({ company, sort }) {
+        this.company = company;
+        this.sort = sort;
         this.page = 1;
         this.load.perform();
     }

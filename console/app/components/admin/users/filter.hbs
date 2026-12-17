@@ -1,0 +1,76 @@
+{{! US1: the Filter beside the search — one organization, and the order. }}
+<div class="console-admin-menu console-admin-users-filter {{if this.isOpen 'is-open'}}" {{on "focusout" this.focusOut}} {{on "keydown" this.keydown}} ...attributes>
+    <button
+        type="button"
+        class="btn btn-default btn-sm console-admin-button {{if this.count 'is-filtered'}}"
+        aria-haspopup="dialog"
+        aria-expanded={{if this.isOpen "true" "false"}}
+        aria-controls={{this.panelId}}
+        data-test-users-filter-trigger
+        {{on "click" this.toggle}}
+    >
+        <FaIcon @icon="filter" @size="xs" />
+        <span>Filter</span>
+        {{#if this.count}}<span class="console-admin-users-filter-count" data-test-users-filter-count>{{this.count}}</span>{{/if}}
+    </button>
+    {{#if this.isOpen}}
+        <div class="console-admin-users-filter-panel" id={{this.panelId}} role="dialog" aria-label="Filter users" data-test-users-filter-panel>
+            <div class="console-admin-users-filter-group">
+                <span class="console-admin-users-filter-heading">Organization</span>
+                {{#if @company}}
+                    <div class="console-admin-users-filter-chosen" data-test-users-filter-company>
+                        <FaIcon @icon="building" @size="xs" class="console-admin-users-filter-icon" />
+                        <span class="console-admin-users-filter-name" title={{@company.name}}>{{@company.name}}</span>
+                        <button
+                            type="button"
+                            class="console-admin-users-filter-remove"
+                            aria-label="Any organization"
+                            data-test-users-filter-company-clear
+                            {{on "click" (fn this.setCompany null)}}
+                        >
+                            <FaIcon @icon="xmark" @size="xs" />
+                        </button>
+                    </div>
+                {{else}}
+                    <label class="console-admin-filter console-admin-users-filter-search">
+                        <FaIcon @icon="magnifying-glass" @size="xs" />
+                        <input
+                            type="search"
+                            placeholder="Any organization"
+                            aria-label="Find an organization"
+                            data-test-users-filter-org-search
+                            {{on "input" (perform this.searchOrganizations)}}
+                        />
+                    </label>
+                    {{#each this.candidates as |organization|}}
+                        <button type="button" class="console-admin-menu-item" data-test-users-filter-org={{organization.uuid}} {{on "click" (fn this.setCompany organization)}}>
+                            <FaIcon @icon="building" @fixedWidth={{true}} @size="sm" />
+                            <span class="console-admin-menu-label console-admin-users-filter-name" title={{organization.name}}>{{organization.name}}</span>
+                        </button>
+                    {{else}}
+                        {{#if this.searched}}<span class="console-admin-users-filter-empty">No organization matches.</span>{{/if}}
+                    {{/each}}
+                {{/if}}
+            </div>
+            <div class="console-admin-menu-separator" role="separator"></div>
+            <div class="console-admin-users-filter-group" role="group" aria-label="Sort by">
+                <span class="console-admin-users-filter-heading">Sort by</span>
+                {{#each this.sorts as |sort|}}
+                    <button
+                        type="button"
+                        class="console-admin-menu-item"
+                        aria-pressed={{if (eq sort.id this.sort) "true" "false"}}
+                        data-test-users-filter-sort={{sort.id}}
+                        {{on "click" (fn this.setSort sort)}}
+                    >
+                        <FaIcon @icon="check" @fixedWidth={{true}} @size="sm" class={{unless (eq sort.id this.sort) "console-admin-users-filter-off"}} />
+                        <span class="console-admin-menu-label">{{sort.label}}</span>
+                    </button>
+                {{/each}}
+            </div>
+            <div class="console-admin-users-filter-foot">
+                <button type="button" class="console-admin-users-filter-clear" disabled={{not this.count}} data-test-users-filter-clear {{on "click" this.clear}}>Clear filters</button>
+            </div>
+        </div>
+    {{/if}}
+</div>

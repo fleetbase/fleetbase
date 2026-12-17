@@ -4,6 +4,10 @@ import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
 import { CORE_GROUPS } from '../../../services/admin-navigation';
+import { task } from 'ember-concurrency';
+import { format, isValid, parseISO } from 'date-fns';
+
+const REGISTRY_BRIDGE = '@fleetbase/registry-bridge-engine';
 
 const NAMES = {
     fleetops: 'Fleet-Ops',
@@ -69,7 +73,49 @@ function slotLabel(registry, pages) {
 export default class AdminPagesExtensionsComponent extends Component {
     @service adminNavigation;
     @service('universe/registry-service') registryService;
+    @service fetch;
     @tracked selectedName = null;
+    /** Registry Bridge's config (`~registry/v1/registry-extensions/config`): this instance's registration. */
+    @tracked registry = null;
+
+    constructor() {
+        super(...arguments);
+        if (this.installed.some((extension) => extension.name === REGISTRY_BRIDGE)) {
+            this.loadRegistry.perform();
+        }
+    }
+
+    @task *loadRegistry() {
+        try {
+            this.registry = yield this.fetch.get('registry-extensions/config', {}, { namespace: '~registry/v1' });
+        } catch {
+            this.registry = null;
+        }
+    }
+
+    /**
+     * EX1's line above the table: whether this instance is linked to the registry, as one callout.
+     * Linked and confirmed is quiet; an unconfirmed owner or no registration leads to the Registry connection tab.
+     */
+    get registryCallout() {
+        const config = this.registry;
+        if (!config) {
+            return null;
+        }
+        const instance = config.instance ?? {};
+        const auto = `auto-registration ${config.auto_register?.enabled ? 'on' : 'off'}`;
+        if (instance.registered !== true) {
+            return { tone: 'warn', icon: 'link-slash', text: `Registry not linked · register this instance to install from the registry · ${auto}`, action: 'Set up' };
+        }
+        const date = parseISO(String(instance.registered_at ?? ''));
+        const registered = isValid(date) ? ` registered ${format(date, 'd MMM')}` : '';
+        const linked = `Registry linked · instance ${instance.id}${registered}`;
+        if (instance.linked === false) {
+            const owner = instance.owner_status === 'pending' ? 'owner confirmation sent' : 'no owner confirmed';
+            return { tone: 'warn', icon: 'user-clock', text: `${linked} · ${owner} · ${auto}`, action: 'Confirm owner' };
+        }
+        return { tone: 'ok', icon: 'check', text: `${linked} · owner confirmed · ${auto}`, action: null };
+    }
 
     get installed() {
         const application = getOwner(this).application;
