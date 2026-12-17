@@ -41,7 +41,10 @@ export default class ConsoleAdminBrandingController extends Controller {
      *
      * @memberof ConsoleAdminBrandingController
      */
-    @tracked themeOptions = ['light', 'dark'];
+    themeOptions = [
+        { value: 'light', label: 'Light' },
+        { value: 'dark', label: 'Dark' },
+    ];
 
     /** The settings as last loaded or saved (the URLs too, to put them back on Discard). */
     @tracked saved = null;

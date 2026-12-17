@@ -34,7 +34,7 @@
                     <Button @size="xs" @text={{t "console.admin.branding.reset-default"}} @onClick={{this.unsetLogo}} />
                 </Settings::Row>
                 <Settings::Row @label="Default theme" @sub="The theme new users start with">
-                    <Select @value={{@model.default_theme}} @onSelect={{this.setTheme}} @options={{this.themeOptions}} />
+                    <Select @value={{@model.default_theme}} @onSelect={{this.setTheme}} @options={{this.themeOptions}} @optionValue="value" @optionLabel="label" />
                 </Settings::Row>
             </Settings::Section>
         </Settings::Page>
