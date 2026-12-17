@@ -22,12 +22,15 @@ FrankenPHP 1.13.5 and 1.14.1 fix security issues in the server itself, including
 
 **Paid extensions survive a re-sync.** `php artisan extensions:sync` (run after core updates, and on start with `EXTENSIONS_SYNC_ON_START`) ran Composer without this instance's Registry Service token. When Composer had to download a paid extension again, for example after a restore left `api/extensions/vendor` empty, the registry refused it and the sync failed. The sync now passes the token the same way the extension installer does: it is read from the encrypted settings, handed to Composer through `COMPOSER_AUTH`, and never written to a file or printed. Credentials already in `COMPOSER_AUTH` are kept.
 
+**Installing an extension sets up its database tables** (registry-bridge 0.5.2). The extension installer never ran the database migrations, so an extension's tables only appeared at the next deploy and using it before then failed. Installs and updates of an extension with a server package now run `php artisan migrate --force` before the install is recorded; a failed migration rolls the install back. `REGISTRY_INSTALLER_MIGRATE=false` keeps the old behaviour. Images that ship their extensions are unaffected.
+
 ---
 ## Module versions
 
 | Package | Version |
 | --- | --- |
 | core-api | 2.0.10 → **2.0.11** |
+| registry-bridge (API and engine) | 0.5.1 → **0.5.2** |
 | FleetOps (API and engine) | 0.7.8 |
 
 ---
