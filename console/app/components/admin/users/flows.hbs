@@ -1,0 +1,220 @@
+{{! FU1–FU8: every user moderation action as one Admin::Flow. }}
+<Admin::Flow
+    @id={{this.id}}
+    @title={{this.title}}
+    @icon={{this.icon}}
+    @tone={{this.tone}}
+    @canContinue={{this.canContinue}}
+    @hasPreview={{this.hasPreview}}
+    @twoFa={{and (not this.legacy) (not-eq this.id "verify")}}
+    @phrase={{this.phrase}}
+    @phraseLabel={{if (gt @flow.users.length 1) "Type the phrase" "Type the user’s name"}}
+    @confirmNote={{this.confirmNote}}
+    @confirmTone={{if (eq this.tone "critical") "critical" "info"}}
+    @submitText={{this.submitText}}
+    @onSubmit={{this.submit}}
+    @onClose={{this.close}}
+>
+    <:details>
+        {{#if this.legacy}}
+            <div class="console-admin-flow-note is-warn">
+                <FaIcon @icon="circle-info" @size="sm" />
+                <span>This server runs the action as it does today: no reason recorded, no 2FA re-confirm, no audit entry.</span>
+            </div>
+        {{/if}}
+        {{#if (eq this.id "verify")}}
+            <div class="console-admin-flow-options" role="radiogroup" aria-label="What to verify">
+                <button
+                    type="button"
+                    role="radio"
+                    class="console-admin-flow-option is-choice {{if (eq this.channel 'email') 'is-selected'}}"
+                    aria-checked={{if (eq this.channel "email") "true" "false"}}
+                    {{on "click" (fn this.setChoice "channel" "email")}}
+                >
+                    <span class="console-admin-flow-option-text"><span class="console-admin-flow-option-title">Email</span><span>{{this.maskedEmail}}{{if
+                                @flow.user.email_verified_at
+                                " · already verified"
+                            }}</span></span>
+                </button>
+                <button
+                    type="button"
+                    role="radio"
+                    class="console-admin-flow-option is-choice {{if (eq this.channel 'phone') 'is-selected'}}"
+                    aria-checked={{if (eq this.channel "phone") "true" "false"}}
+                    disabled={{or this.legacy (not this.canVerifyPhone)}}
+                    {{on "click" (fn this.setChoice "channel" "phone")}}
+                >
+                    <span class="console-admin-flow-option-text"><span class="console-admin-flow-option-title">Phone</span><span>{{or @flow.user.phone "No phone"}}</span></span>
+                </button>
+            </div>
+            {{#if this.legacy}}
+                <p class="console-admin-sheet-text">Marks the email as verified for {{or @flow.organization.name "this organization"}}.</p>
+            {{else}}
+                <div class="console-admin-flow-options" role="radiogroup" aria-label="How">
+                    <button
+                        type="button"
+                        role="radio"
+                        class="console-admin-flow-option is-choice {{if (eq this.verifyMode 'send') 'is-selected'}}"
+                        aria-checked={{if (eq this.verifyMode "send") "true" "false"}}
+                        {{on "click" (fn this.setChoice "verifyMode" "send")}}
+                    >
+                        <span class="console-admin-flow-option-text"><span class="console-admin-flow-option-title">Send a code</span><span>The person confirms it themselves (recommended)</span></span>
+                    </button>
+                    <button
+                        type="button"
+                        role="radio"
+                        class="console-admin-flow-option is-choice {{if (eq this.verifyMode 'mark') 'is-selected'}}"
+                        aria-checked={{if (eq this.verifyMode "mark") "true" "false"}}
+                        {{on "click" (fn this.setChoice "verifyMode" "mark")}}
+                    >
+                        <span class="console-admin-flow-option-text"><span class="console-admin-flow-option-title">Mark verified</span><span>You checked it another way; say how below</span></span>
+                    </button>
+                </div>
+                {{#if (eq this.verifyMode "mark")}}
+                    <label class="console-admin-flow-field">
+                        <span>How it was checked</span>
+                        <input type="text" class="form-input" value={{this.note}} {{on "input" (fn this.setField "note")}} />
+                    </label>
+                {{/if}}
+            {{/if}}
+        {{else if (and (eq this.id "impersonate") this.legacy)}}
+            <p class="console-admin-sheet-text">You will be signed in as {{this.name}} until you end it from the banner.</p>
+        {{else}}
+            {{#if (and (includes this.id (array "suspend" "unsuspend")) @flow.organization)}}
+                <div class="console-admin-flow-field">
+                    <span>Scope</span>
+                    <div class="console-admin-segments" role="tablist" aria-label="Scope">
+                        <button
+                            type="button"
+                            role="tab"
+                            class="console-admin-segment {{if (eq this.scope 'account') 'is-active'}}"
+                            aria-selected={{if (eq this.scope "account") "true" "false"}}
+                            {{on "click" (fn this.setChoice "scope" "account")}}
+                        >Whole account</button>
+                        <button
+                            type="button"
+                            role="tab"
+                            class="console-admin-segment {{if (eq this.scope 'membership') 'is-active'}}"
+                            aria-selected={{if (eq this.scope "membership") "true" "false"}}
+                            {{on "click" (fn this.setChoice "scope" "membership")}}
+                        >Only in {{@flow.organization.name}}</button>
+                    </div>
+                </div>
+            {{/if}}
+            {{#if this.reasons.length}}
+                <label class="console-admin-flow-field">
+                    <span>Reason{{if (eq this.id "unsuspend") " (optional)"}}</span>
+                    <select class="form-select" {{on "change" this.setReason}} data-test-flow-reason>
+                        <option value="">Choose a reason…</option>
+                        {{#each this.reasons as |reason|}}
+                            <option value={{reason}} selected={{eq reason this.reason}}>{{reason}}</option>
+                        {{/each}}
+                    </select>
+                </label>
+                {{#if (eq this.reason "Other")}}
+                    <label class="console-admin-flow-field">
+                        <span>Describe the reason</span>
+                        <input type="text" class="form-input" value={{this.otherReason}} {{on "input" (fn this.setField "otherReason")}} />
+                    </label>
+                {{/if}}
+            {{/if}}
+            {{#if (eq this.id "two-fa")}}
+                <label class="console-admin-flow-field">
+                    <span>How you confirmed it is them</span>
+                    <select class="form-select" {{on "change" (fn this.setField "identityCheck")}}>
+                        <option value="">Choose…</option>
+                        {{#each this.identityChecks as |check|}}
+                            <option value={{check}} selected={{eq check this.identityCheck}}>{{check}}</option>
+                        {{/each}}
+                    </select>
+                </label>
+            {{/if}}
+            {{#if (eq this.id "grant-admin")}}
+                <label class="console-admin-flow-field">
+                    <span>Expires (optional)</span>
+                    <input type="date" class="form-input" value={{this.expires}} {{on "change" (fn this.setField "expires")}} />
+                    <small>Access is revoked within the hour after this day.</small>
+                </label>
+            {{/if}}
+            {{#if (eq this.id "password")}}
+                <div class="console-admin-flow-options" role="radiogroup" aria-label="Reset how">
+                    <button
+                        type="button"
+                        role="radio"
+                        class="console-admin-flow-option is-choice {{if (eq this.passwordMode 'link') 'is-selected'}}"
+                        aria-checked={{if (eq this.passwordMode "link") "true" "false"}}
+                        {{on "click" (fn this.setChoice "passwordMode" "link")}}
+                    >
+                        <span class="console-admin-flow-option-text"><span class="console-admin-flow-option-title">Send a reset link</span><span>To
+                                {{this.maskedEmail}}
+                                (recommended)</span></span>
+                    </button>
+                    <button
+                        type="button"
+                        role="radio"
+                        class="console-admin-flow-option is-choice {{if (eq this.passwordMode 'one_time') 'is-selected'}}"
+                        aria-checked={{if (eq this.passwordMode "one_time") "true" "false"}}
+                        {{on "click" (fn this.setChoice "passwordMode" "one_time")}}
+                    >
+                        <span class="console-admin-flow-option-text"><span class="console-admin-flow-option-title">Set a one-time password</span><span>Shown once; they must change it at
+                                sign-in</span></span>
+                    </button>
+                </div>
+            {{/if}}
+            {{#if (eq this.id "impersonate")}}
+                <label class="console-admin-flow-field">
+                    <span>Time limit</span>
+                    <select class="form-select" {{on "change" (fn this.setField "minutes")}}>
+                        {{#each (array 15 30 60) as |minutes|}}
+                            <option value={{minutes}} selected={{eq minutes this.minutes}}>{{minutes}} minutes</option>
+                        {{/each}}
+                    </select>
+                </label>
+            {{/if}}
+            {{#if (includes this.id (array "suspend" "two-fa" "password" "impersonate"))}}
+                <div class="console-admin-flow-options">
+                    {{#if (includes this.id (array "suspend" "two-fa" "password"))}}
+                        <div class="console-admin-flow-option">
+                            <div class="console-admin-flow-option-text"><strong>Sign them out now</strong><span>Every session and device</span></div>
+                            <Toggle @isToggled={{this.signOut}} @onToggle={{fn this.setToggle "signOut"}} />
+                        </div>
+                    {{/if}}
+                    {{#unless (eq this.id "password")}}
+                        <div class="console-admin-flow-option">
+                            <div class="console-admin-flow-option-text"><strong>Email {{this.name}}</strong><span>{{this.maskedEmail}}</span></div>
+                            <Toggle @isToggled={{this.notifyUser}} @onToggle={{fn this.setToggle "notifyUser"}} />
+                        </div>
+                    {{/unless}}
+                </div>
+            {{/if}}
+        {{/if}}
+    </:details>
+    <:preview>
+        <div class="console-admin-flow-impact" data-test-flow-impact>
+            {{#each this.previewRows as |row|}}
+                <div class="console-admin-flow-impact-row"><span>{{row.label}}</span><strong>{{row.value}}</strong></div>
+            {{/each}}
+        </div>
+    </:preview>
+    <:result as |result|>
+        <div class="console-admin-flow-note is-ok"><FaIcon @icon="circle-check" @size="sm" /><span>{{result.title}}</span></div>
+        {{#if result.secret}}
+            <div class="console-admin-flow-secret">
+                <small>One-time password · shown once</small>
+                <code data-test-flow-secret>{{result.secret}}</code>
+            </div>
+        {{/if}}
+        {{#if result.lines.length}}
+            <div class="console-admin-flow-impact">
+                {{#each result.lines as |line|}}
+                    <div class="console-admin-flow-impact-row"><span>{{line.label}}</span><strong>{{line.value}}</strong></div>
+                {{/each}}
+            </div>
+        {{/if}}
+        {{#if result.audit}}
+            <p class="console-admin-note">Recorded in the audit log as {{or result.audit.public_id result.audit.id}}.</p>
+        {{else if result.legacy}}
+            <p class="console-admin-note">Not recorded in the audit log on this server.</p>
+        {{/if}}
+    </:result>
+</Admin::Flow>

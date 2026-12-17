@@ -1,0 +1,54 @@
+{{! The moderation menu: ⋯ on a row, or a labelled button on a sheet. }}
+<div class="console-admin-menu {{if this.isOpen 'is-open'}} {{if (eq @align 'start') 'is-start'}}" {{on "focusout" this.focusOut}} {{on "keydown" this.keydown}} ...attributes>
+    {{#if (eq @trigger "button")}}
+        <button
+            type="button"
+            class="btn btn-default btn-sm console-admin-button"
+            aria-haspopup="menu"
+            aria-expanded={{if this.isOpen "true" "false"}}
+            aria-controls={{this.menuId}}
+            {{on "click" this.toggle}}
+            data-test-admin-menu-trigger
+        >
+            <span>{{or @text "Moderate"}}</span>
+            <FaIcon @icon="chevron-down" @size="xs" />
+        </button>
+    {{else}}
+        <button
+            type="button"
+            class="console-admin-menu-icon"
+            aria-label={{or @label "Actions"}}
+            aria-haspopup="menu"
+            aria-expanded={{if this.isOpen "true" "false"}}
+            aria-controls={{this.menuId}}
+            {{on "click" this.toggle}}
+            data-test-admin-menu-trigger
+        >
+            <FaIcon @icon="ellipsis" @size="sm" />
+        </button>
+    {{/if}}
+    {{#if this.isOpen}}
+        <div class="console-admin-menu-list" id={{this.menuId}} role="menu">
+            {{#each @actions as |item|}}
+                {{#if item.separator}}
+                    <div class="console-admin-menu-separator" role="separator"></div>
+                {{else}}
+                    <button
+                        type="button"
+                        role="menuitem"
+                        class="console-admin-menu-item {{if item.danger 'is-danger'}}"
+                        aria-disabled={{if item.disabled "true"}}
+                        title={{item.note}}
+                        data-test-admin-menu-item={{item.id}}
+                        {{on "click" (fn this.run item)}}
+                    >
+                        <FaIcon @icon={{item.icon}} @fixedWidth={{true}} @size="sm" />
+                        <span class="console-admin-menu-label">{{item.label}}</span>
+                        {{#if item.hint}}<span class="console-admin-menu-hint">{{item.hint}}</span>{{/if}}
+                    </button>
+                {{/if}}
+            {{/each}}
+            {{yield}}
+        </div>
+    {{/if}}
+</div>

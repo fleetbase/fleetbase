@@ -1,0 +1,88 @@
+{{! U1–U4: one person's sheet; stacked on the organization sheet when opened from Members. }}
+<Sheet
+    @title={{or this.user.name "User"}}
+    @width="lg"
+    @onClose={{@onClose}}
+    @stackIndex={{or @stackIndex 0}}
+    @stackSize={{or @stackSize 1}}
+    class="console-admin-sheet console-admin-user-sheet"
+    data-test-user-sheet={{@id}}
+>
+    <:header>
+        {{#if this.user}}
+            <div class="console-admin-sheet-head">
+                <span class="console-admin-tile is-person" aria-hidden="true">{{first-char this.user.name}}</span>
+                <div class="console-admin-sheet-titles">
+                    {{#if @organization}}
+                        <span class="console-admin-sheet-crumb">{{@organization.name}} / Members</span>
+                    {{/if}}
+                    <h2 class="console-admin-sheet-title">{{this.user.name}}</h2>
+                    <div class="console-admin-sheet-badges">
+                        <Admin::Pill @tone={{this.status.tone}} @dot={{true}}>{{this.status.label}}</Admin::Pill>
+                        <Admin::Pill @tone={{if this.user.email_verified_at "ok" "neutral"}}>{{if this.user.email_verified_at "Email verified" "Email unverified"}}</Admin::Pill>
+                        <Admin::Pill @tone={{if this.twoFa "ok" "neutral"}}>{{if this.twoFa "2FA on" "2FA off"}}</Admin::Pill>
+                        {{#if this.isAdmin}}<Admin::Pill @tone="info">System admin</Admin::Pill>{{/if}}
+                    </div>
+                    <span class="console-admin-sheet-meta">{{this.meta}}</span>
+                </div>
+                <div class="console-admin-sheet-actions">
+                    {{#if this.impersonateAction}}
+                        <Button
+                            @size="sm"
+                            @icon="right-to-bracket"
+                            @text="Impersonate"
+                            @disabled={{this.impersonateAction.disabled}}
+                            title={{this.impersonateAction.note}}
+                            @onClick={{fn this.run this.impersonateAction}}
+                        />
+                    {{/if}}
+                    <Admin::Organizations::Menu @trigger="button" @text="Moderate" @actions={{this.moderationActions}} @onRun={{this.run}} />
+                </div>
+            </div>
+            <nav class="console-admin-tabs is-sheet" aria-label="User sections">
+                {{#each this.tabs as |tab|}}
+                    <button
+                        type="button"
+                        class="console-admin-tab {{if tab.isActive 'is-active'}}"
+                        aria-current={{if tab.isActive "page"}}
+                        data-test-user-tab={{tab.id}}
+                        {{on "click" (fn this.setTab tab)}}
+                    >{{tab.label}}</button>
+                {{/each}}
+            </nav>
+        {{/if}}
+    </:header>
+    <:body>
+        <div class="console-admin-sheet-body is-org">
+            {{#if this.load.isRunning}}
+                <div class="console-admin-sheet-loading"><Spinner /></div>
+            {{else if this.failed}}
+                <EmptyState
+                    @icon="user-slash"
+                    @tone="neutral"
+                    @title="This person could not be loaded"
+                    @description="Opening any user across organizations needs the users directory on the server. {{this.adminCapabilities.note 'user_directory'}}"
+                />
+            {{else}}
+                {{#if (eq this.status.key "suspended")}}
+                    <div class="console-admin-callout is-critical" data-test-user-suspended>
+                        <FaIcon @icon="triangle-exclamation" @size="sm" />
+                        <span>{{this.suspendedLine}}</span>
+                    </div>
+                {{/if}}
+                {{#if (eq this.tab "profile")}}
+                    <Admin::Users::Sheet::Profile @user={{this.user}} @status={{this.status}} @isAdmin={{this.isAdmin}} @context={{this.context}} @onRun={{this.run}} />
+                {{else if (eq this.tab "security")}}
+                    <Admin::Users::Sheet::Security @user={{this.user}} @isAdmin={{this.isAdmin}} @twoFa={{this.twoFa}} @organization={{@organization}} @onRun={{this.run}} />
+                {{else if (eq this.tab "organizations")}}
+                    <Admin::Users::Sheet::Organizations @user={{this.user}} @organization={{@organization}} @onChanged={{this.load.perform}} />
+                {{else if (eq this.tab "activity")}}
+                    <Admin::Users::Sheet::Activity @user={{this.user}} />
+                {{/if}}
+            {{/if}}
+        </div>
+    </:body>
+</Sheet>
+{{#if this.flow}}
+    <Admin::Users::Flows @flow={{this.flow}} @onClose={{this.closeFlow}} />
+{{/if}}

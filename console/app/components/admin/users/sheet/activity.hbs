@@ -1,0 +1,47 @@
+{{! U4: account events, sign-ins, security changes and admin actions on this person. }}
+{{#if (this.adminCapabilities.has "user_activity")}}
+    <div class="console-admin-toolbar is-sheet">
+        <div class="console-admin-segments" role="tablist" aria-label="Activity filters">
+            {{#each this.filterTabs as |filter|}}
+                <button
+                    type="button"
+                    role="tab"
+                    class="console-admin-segment {{if filter.isActive 'is-active'}}"
+                    aria-selected={{if filter.isActive "true" "false"}}
+                    {{on "click" (fn this.setType filter)}}
+                >{{filter.label}}</button>
+            {{/each}}
+        </div>
+    </div>
+    <div class="console-admin-table-wrap is-inline">
+        <table class="console-admin-table" data-test-user-activity>
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Event</th>
+                    <th>Where</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.events as |event|}}
+                    <tr>
+                        <td class="console-admin-muted">{{format-date-fns event.created_at "d MMM HH:mm"}}</td>
+                        <td><strong>{{event.title}}</strong></td>
+                        <td class="console-admin-muted">{{or event.ip "—"}}</td>
+                        <td class="console-admin-muted">{{or event.detail "—"}}</td>
+                    </tr>
+                {{else}}
+                    <tr><td colspan="4" class="console-admin-muted">{{if this.load.isRunning "Loading…" "Nothing recorded yet."}}</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+{{else}}
+    <Admin::Pending
+        @feature="user_activity"
+        @icon="clock-rotate-left"
+        @title="No activity per person yet"
+        @description="Account events, sign-ins, security changes and admin actions on this person will be listed here."
+    />
+{{/if}}

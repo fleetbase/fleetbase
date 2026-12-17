@@ -1,0 +1,107 @@
+{{! US1/US2: everyone on the instance, and the System admins view; a row opens the user sheet. }}
+<div class="console-admin-toolbar" data-test-admin-users>
+    <div class="console-admin-segments" role="tablist" aria-label="User views">
+        {{#each this.viewTabs as |item|}}
+            <button
+                type="button"
+                role="tab"
+                class="console-admin-segment {{if item.isActive 'is-active'}}"
+                aria-selected={{if item.isActive "true" "false"}}
+                data-test-user-view={{item.id}}
+                {{on "click" (fn this.setView item)}}
+            >{{item.label}}{{#if (not-eq item.count undefined)}} <span class="console-admin-segment-count">{{item.count}}</span>{{/if}}</button>
+        {{/each}}
+    </div>
+    <div class="console-admin-toolbar-end">
+        <label class="console-admin-filter">
+            <FaIcon @icon="magnifying-glass" @size="xs" />
+            <input type="search" placeholder="Name, email, phone" aria-label="Search users" {{on "input" (perform this.search)}} />
+        </label>
+        <Button
+            @size="sm"
+            @icon="user-shield"
+            @text={{if this.picking "Cancel" "Grant admin…"}}
+            @disabled={{not (this.adminCapabilities.has "user_admin_grant")}}
+            title={{this.adminCapabilities.note "user_admin_grant"}}
+            @onClick={{this.startGrant}}
+        />
+    </div>
+</div>
+{{#if this.picking}}
+    <div class="console-admin-callout is-info console-admin-users-callout"><FaIcon @icon="hand-pointer" @size="sm" /><span>Choose the person to make a system admin.</span></div>
+{{else if (and this.isAdmins this.adminsWithoutTwoFa.length)}}
+    <div class="console-admin-callout is-warn console-admin-users-callout">
+        <FaIcon @icon="shield-halved" @size="sm" />
+        <span>Two-factor is required for system admins. Admins without it are asked to set it up at their next sign-in and lose admin pages after the grace period. Without it now:
+            {{join ", " this.adminsWithoutTwoFa}}.</span>
+    </div>
+{{/if}}
+{{#if (and (eq this.rows.length 0) (not this.load.isRunning))}}
+    <div class="console-admin-pending">
+        <EmptyState @icon="users" @tone="neutral" @title="Nobody here" @description="Nothing matches this view and search." />
+    </div>
+{{else}}
+    <div class="console-admin-table-wrap">
+        <table class="console-admin-table" data-test-user-table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>{{if this.isAdmins "Organization" "Organizations"}}</th>
+                    {{#unless this.isAdmins}}
+                        <th>Role</th>
+                        <th>Status</th>
+                    {{/unless}}
+                    <th>2FA</th>
+                    {{#if this.isAdmins}}<th>Last sign-in</th>{{/if}}
+                    <th class="is-menu"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.rows as |row|}}
+                    <tr class="is-clickable {{if (eq row.id this.open) 'is-selected'}}" data-test-user-row={{row.id}} {{on "click" (fn this.select row)}}>
+                        <td>
+                            <button type="button" class="console-admin-cell-button console-admin-identity" {{on "click" (fn this.select row)}}>
+                                <span class="console-admin-tile is-sm is-person" aria-hidden="true">{{first-char row.name}}</span>
+                                <strong>{{row.name}}</strong>
+                            </button>
+                        </td>
+                        <td class="console-admin-muted">{{row.email}}</td>
+                        <td>{{row.organization}}{{#if row.more}} <span class="console-admin-muted">+{{row.more}}</span>{{/if}}</td>
+                        {{#unless this.isAdmins}}
+                            <td class="console-admin-muted">{{row.role}}</td>
+                            <td><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></td>
+                        {{/unless}}
+                        <td>
+                            {{#if row.twoFa}}
+                                <Admin::Pill @tone="ok">On</Admin::Pill>
+                            {{else}}
+                                <Admin::Pill @tone={{if this.isAdmins "warn" "neutral"}}>Off</Admin::Pill>
+                            {{/if}}
+                        </td>
+                        {{#if this.isAdmins}}<td class="console-admin-muted">{{row.lastLogin}}</td>{{/if}}
+                        {{! template-lint-disable no-invalid-interactive }}
+                        <td class="is-menu" {{on "click" this.stop}}>
+                            <Admin::Organizations::Menu @actions={{row.actions}} @onRun={{fn this.run row}} @label="Actions for {{row.name}}" />
+                        </td>
+                    </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    <div class="console-admin-table-foot">
+        <span>{{this.summary}}</span>
+        {{#if (or this.hasPrevious this.hasNext)}}
+            <span class="console-admin-pager">
+                <Button @size="xs" @icon="chevron-left" @disabled={{not this.hasPrevious}} @onClick={{this.previousPage}} aria-label="Previous page" />
+                <Button @size="xs" @icon="chevron-right" @disabled={{not this.hasNext}} @onClick={{this.nextPage}} aria-label="Next page" />
+            </span>
+        {{/if}}
+    </div>
+{{/if}}
+{{#if this.open}}
+    <Admin::Users::Sheet @id={{this.open}} @onClose={{this.close}} @onChanged={{this.load.perform}} />
+{{/if}}
+{{#if this.flow}}
+    <Admin::Users::Flows @flow={{this.flow}} @onClose={{this.closeFlow}} />
+{{/if}}

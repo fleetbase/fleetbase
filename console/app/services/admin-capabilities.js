@@ -35,7 +35,7 @@ export const PENDING = {
 };
 
 /** The core-api pull requests, once open: `{ A: 1234 }`. */
-export const PULL_REQUESTS = { A: 357 };
+export const PULL_REQUESTS = { A: 357, B: 359, C: 360 };
 
 export default class AdminCapabilitiesService extends Service {
     @service fetch;
@@ -65,8 +65,11 @@ export default class AdminCapabilitiesService extends Service {
         return this.capabilities?.[key] === true;
     };
 
-    /** "Needs organization moderation on the server (core-api PR #1234)." */
+    /** "Needs organization moderation on the server (core-api PR #1234)."; empty once the server has it. */
     note = (key) => {
+        if (this.has(key)) {
+            return '';
+        }
         const pending = PENDING[key];
         if (!pending) {
             return 'Not available on this server yet.';

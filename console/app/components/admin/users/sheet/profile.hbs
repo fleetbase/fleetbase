@@ -1,0 +1,41 @@
+{{! U1: profile facts, then moderation. }}
+<dl class="console-admin-facts is-two" data-test-user-profile>
+    {{#each this.facts as |fact|}}
+        <div><dt>{{fact.label}}</dt><dd>{{fact.value}}</dd></div>
+    {{/each}}
+</dl>
+<h3 class="console-admin-subhead">Moderation</h3>
+<div class="console-admin-rows">
+    <div class="console-admin-row">
+        <div class="console-admin-row-text">
+            <strong>Status</strong>
+            <span>{{@status.label}} · {{if (eq @status.key "suspended") "unsuspend restores sign-in everywhere" "suspend blocks sign-in in every organization"}}</span>
+        </div>
+        {{#if (eq @status.key "suspended")}}
+            <Button
+                @size="sm"
+                @text="Unsuspend…"
+                @disabled={{not this.canModerate}}
+                title={{this.adminCapabilities.note "user_moderation"}}
+                @onClick={{fn @onRun (hash id="unsuspend" disabled=false)}}
+            />
+        {{else}}
+            <Button
+                @size="sm"
+                @type="danger"
+                @text="Suspend…"
+                @disabled={{not this.canModerate}}
+                title={{this.adminCapabilities.note "user_moderation"}}
+                @onClick={{fn @onRun (hash id="suspend" disabled=false)}}
+            />
+        {{/if}}
+    </div>
+    <div class="console-admin-row">
+        <div class="console-admin-row-text">
+            <strong>Sign in as this user</strong>
+            <span>Reason, banner, time limit, logged</span>
+        </div>
+        <Button @size="sm" @text="Impersonate…" @onClick={{fn @onRun (hash id="impersonate" disabled=false isLegacy=this.impersonateIsLegacy)}} />
+    </div>
+</div>
+<Admin::Sections @registry="console:admin:user:panels" @context={{@context}} />

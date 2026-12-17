@@ -20,6 +20,7 @@ export default class ConsoleAdminOrganizationsController extends Controller {
     @service notifications;
     @service fetch;
     @service session;
+    @service consoleLayout;
 
     /**
      * The search query param value.
@@ -118,7 +119,15 @@ export default class ConsoleAdminOrganizationsController extends Controller {
         'needs_attention',
         'missing_owner',
         'inactive_status',
+        'org',
+        'orgTab',
+        'member',
     ];
+
+    /** The organization open in the sheet over the list (OS1–OS6): its public id, the sheet's tab, and a member's user sheet on top. */
+    @tracked org = null;
+    @tracked orgTab = null;
+    @tracked member = null;
 
     get actionButtons() {
         return [

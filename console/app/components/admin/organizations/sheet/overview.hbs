@@ -1,0 +1,67 @@
+{{! OS1: what a moderator needs first. }}
+{{#if this.deletion.overdue}}
+    <div class="console-admin-callout is-warn" role="status" data-test-org-callout="deletion">
+        <FaIcon @icon="triangle-exclamation" @size="sm" />
+        <span><strong>Deletion was due {{this.deletion.date}} and did not happen.</strong>
+            {{#if this.deletion.warnedAt}}Warned {{this.deletion.warnedAt}}; {{/if}}cancel it, or archive to keep a 30-day undo.</span>
+    </div>
+{{/if}}
+<div class="console-admin-figures" data-test-org-figures>
+    {{#each this.figures as |figure|}}
+        <div class="console-admin-figure" data-test-org-figure={{figure.key}}>
+            <span class="console-admin-figure-label">{{figure.label}}</span>
+            <strong class="console-admin-figure-value">{{figure.value}}</strong>
+            {{#if figure.sub}}<span class="console-admin-figure-sub">{{figure.sub}}</span>{{/if}}
+        </div>
+    {{/each}}
+</div>
+<dl class="console-admin-facts">
+    <div><dt>Owner</dt><dd>{{or this.owner.name "Missing owner"}}</dd></div>
+    <div><dt>Owner email</dt><dd>{{or this.owner.email "—"}}</dd></div>
+    <div><dt>Owner phone</dt><dd>{{or this.owner.phone "—"}}</dd></div>
+</dl>
+<h3 class="console-admin-subhead">Moderation</h3>
+<div class="console-admin-rows">
+    <div class="console-admin-row" data-test-org-moderation="status">
+        <div class="console-admin-row-text">
+            <strong>Status</strong>
+            <span>{{this.statusLine}}</span>
+        </div>
+        {{#if (eq @status.key "suspended")}}
+            <Button @size="sm" @text="Restore…" @onClick={{fn @onRun (hash id="unsuspend" disabled=false isLegacy=(not (this.adminCapabilities.has "org_moderation")))}} />
+        {{else if (not-eq @status.key "archived")}}
+            <Button
+                @size="sm"
+                @type="danger"
+                @text="Suspend…"
+                @onClick={{fn @onRun (hash id="suspend" disabled=false isLegacy=(not (this.adminCapabilities.has "org_moderation")))}}
+                data-test-org-suspend
+            />
+        {{/if}}
+    </div>
+    {{#if this.deletion}}
+        <div class="console-admin-row" data-test-org-moderation="deletion">
+            <div class="console-admin-row-text">
+                <strong>Deletion</strong>
+                <span>Due {{this.deletion.date}} from the inactivity warning; archive instead to keep a 30-day undo</span>
+            </div>
+            <Button
+                @size="sm"
+                @icon="rotate-left"
+                @text="Cancel deletion"
+                @disabled={{not this.canCancelDeletion}}
+                title={{this.cancelNote}}
+                @onClick={{fn @onRun (hash id="cancel-deletion" disabled=false)}}
+            />
+            <Button
+                @size="sm"
+                @type="danger"
+                @text="Archive…"
+                @disabled={{not (this.adminCapabilities.has "org_archive")}}
+                title={{this.adminCapabilities.note "org_archive"}}
+                @onClick={{fn @onRun (hash id="archive" disabled=false)}}
+            />
+        </div>
+    {{/if}}
+</div>
+<Admin::Sections @registry="console:admin:organization:overview-panels" @context={{@context}} />

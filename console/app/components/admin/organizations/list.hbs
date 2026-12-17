@@ -1,0 +1,86 @@
+{{! OR1: the organizations list, its moderation views and row menu; a row opens the sheet over it. }}
+<Admin::Page @title="Organizations" @description="Every organization on this instance, its members and moderation" @slot="console:admin:organizations" @flush={{true}}>
+    <div class="console-admin-toolbar" data-test-admin-organizations>
+        <div class="console-admin-segments" role="tablist" aria-label="Organization views">
+            {{#each this.viewTabs as |item|}}
+                <button
+                    type="button"
+                    role="tab"
+                    class="console-admin-segment {{if item.isActive 'is-active'}}"
+                    aria-selected={{if item.isActive "true" "false"}}
+                    data-test-org-view={{item.id}}
+                    {{on "click" (fn this.setView item)}}
+                >{{item.label}}{{#if (not-eq item.count undefined)}} <span class="console-admin-segment-count">{{item.count}}</span>{{/if}}</button>
+            {{/each}}
+        </div>
+        <div class="console-admin-toolbar-end">
+            <label class="console-admin-filter">
+                <FaIcon @icon="magnifying-glass" @size="xs" />
+                <input type="search" placeholder="Name, owner, email" aria-label="Search organizations" value={{@controller.query}} {{on "input" (perform this.search)}} />
+            </label>
+        </div>
+    </div>
+    {{#if (and (eq this.rows.length 0) (not @isLoading))}}
+        <div class="console-admin-pending">
+            <EmptyState @icon="building" @tone="neutral" @title="No organizations here" @description="Nothing matches this view and search." />
+        </div>
+    {{else}}
+        <div class="console-admin-table-wrap">
+            <table class="console-admin-table" data-test-org-table>
+                <thead>
+                    <tr>
+                        <th>Organization</th>
+                        <th>Status</th>
+                        <th>Plan</th>
+                        <th>Owner</th>
+                        <th class="is-number">Users</th>
+                        <th>Country</th>
+                        <RegistryYield @registry="console:admin:organizations:columns" as |Column|>
+                            <th><Column @header={{true}} /></th>
+                        </RegistryYield>
+                        <th class="is-menu"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.rows as |row|}}
+                        <tr class="is-clickable {{if (eq row.id this.selected) 'is-selected'}}" data-test-org-row={{row.id}} {{on "click" (fn this.open row null)}}>
+                            <td>
+                                <button type="button" class="console-admin-cell-button console-admin-identity" {{on "click" (fn this.open row null)}}>
+                                    <span class="console-admin-tile is-sm" aria-hidden="true"><FaIcon @icon="building" @size="xs" /></span>
+                                    <strong>{{row.name}}</strong>
+                                </button>
+                            </td>
+                            <td><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></td>
+                            <td class="console-admin-muted">{{or row.plan "—"}}</td>
+                            <td>{{or row.owner "—"}}</td>
+                            <td class="is-number">{{row.users}}</td>
+                            <td class="console-admin-muted">{{or row.country "—"}}</td>
+                            <RegistryYield @registry="console:admin:organizations:columns" @context={{hash organization=row.organization}} as |Column context|>
+                                <td><Column @context={{context}} /></td>
+                            </RegistryYield>
+                            {{! template-lint-disable no-invalid-interactive }}
+                            <td class="is-menu" {{on "click" this.stop}}>
+                                <Admin::Organizations::Menu @actions={{row.actions}} @onRun={{fn this.run row}} @label="Actions for {{row.name}}" />
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        <div class="console-admin-table-foot">
+            <span>{{this.summary}}</span>
+            {{#if (or this.hasPrevious this.hasNext)}}
+                <span class="console-admin-pager">
+                    <Button @size="xs" @icon="chevron-left" @disabled={{not this.hasPrevious}} @onClick={{this.previousPage}} aria-label="Previous page" />
+                    <Button @size="xs" @icon="chevron-right" @disabled={{not this.hasNext}} @onClick={{this.nextPage}} aria-label="Next page" />
+                </span>
+            {{/if}}
+        </div>
+    {{/if}}
+    {{#if this.selected}}
+        <Admin::Organizations::Sheet @id={{this.selected}} @controller={{@controller}} @onClose={{this.close}} @onChanged={{this.loadCounts.perform}} />
+    {{/if}}
+    {{#if this.flow}}
+        <Admin::Organizations::Flows @flow={{this.flow}} @onClose={{this.closeFlow}} />
+    {{/if}}
+</Admin::Page>

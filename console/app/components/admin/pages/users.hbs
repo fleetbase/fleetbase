@@ -1,4 +1,4 @@
-<Admin::Page @title="Users" @description="Every person across organizations, and the system admins" @slot="console:admin:people:users">
+<Admin::Page @title="Users" @description="Everyone on this instance, across organizations" @slot="console:admin:people:users" @flush={{this.adminCapabilities.has "user_directory"}}>
     {{#if (this.adminCapabilities.has "user_directory")}}
         <Admin::Users::List @controller={{@controller}} />
     {{else}}
