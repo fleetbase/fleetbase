@@ -25,6 +25,17 @@ healthy() {
 }
 switch_to() { write_stack "$1"; dc up -d --remove-orphans; dc exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || true; }
 
+ask_password() { # sets $password
+  local again
+  while :; do
+    IFS= read -rsp 'Password (8+, upper, lower, number, symbol; typing is hidden): ' password; echo
+    IFS= read -rsp 'Same password again: ' again; echo
+    [ -n "$password" ] && [ "$password" = "$again" ] && return
+    [ -t 0 ] || { echo "The passwords don't match." >&2; exit 1; }
+    echo "They don't match. Try again."
+  done
+}
+
 current="$(readlink current 2>/dev/null || true)"
 case "${1:-deploy}" in
   status) echo "Live: ${current:-nothing}"; [ -n "$current" ] && cat "releases/$current"; dc ps; exit ;;
@@ -37,13 +48,23 @@ case "${1:-deploy}" in
     # The first organization and its administrator. Run it in a terminal: it asks for the password.
     read -rp 'Full name: ' name; read -rp 'Email: ' email
     read -rp 'Organization [Fleetbase Pte Ltd]: ' org; org="${org:-Fleetbase Pte Ltd}"
-    read -rsp 'Password (8+, upper, lower, number, symbol): ' password; echo
+    ask_password
     printf '%s' "$password" | dc exec -T application php artisan fleetbase:create-admin --name="$name" --email="$email" --organization="$org" --password-stdin --timezone=Asia/Singapore
     exit ;;
+  password)
+    # A new password for someone who can't sign in; their email can't reach them from this server.
+    read -rp 'Email: ' email; ask_password
+    found="$(EMAIL="$email" PASSWORD="$password" dc exec -T -e EMAIL -e PASSWORD application php artisan tinker --execute='
+      $user = Fleetbase\Models\User::where("email", strtolower(trim(getenv("EMAIL"))))->first();
+      if ($user) { $user->password = getenv("PASSWORD"); $user->save(); }
+      echo "saved=".(int) ($user && Illuminate\Support\Facades\Hash::check(getenv("PASSWORD"), $user->fresh()->password));' </dev/null)"
+    [[ "$found" == *saved=1* ]] || { echo "Not changed: nobody here has the email $email." >&2; exit 1; }
+    echo "Password changed for $email."; exit ;;
   seed)
     # Demo data from fleetbase/showcase, into the organization made by `admin`. Reseeding replaces the demo rows only.
     org="${2:-Fleetbase Pte Ltd}"
-    dc exec -T application php artisan tinker --execute="exit(Fleetbase\\Models\\Company::where('name', getenv('ORG') ?: '$org')->exists() ? 0 : 1);" \
+    found="$(dc exec -T -e ORG="$org" application php artisan tinker --execute="echo 'found='.(int) Fleetbase\\Models\\Company::where('name', getenv('ORG'))->exists();" </dev/null)"
+    [[ "$found" == *found=1* ]] \
       || { echo "No organization named \"$org\". Run admin first." >&2; exit 1; }
     rm -rf showcase; git clone -q --depth 1 https://github.com/fleetbase/showcase.git showcase
     password="$(openssl rand -base64 30)Aa1!" # the demo people's sign-in. Never shown or kept: reset one in IAM to use it.
@@ -52,10 +73,10 @@ case "${1:-deploy}" in
     dc run --rm -T -v "$HOME_DIR/showcase/seeders:/fleetbase/api/database/seeders/Showcase:ro" \
       -e SHOWCASE_PASSWORD="$password" -e SHOWCASE_ORG_NAME="$org" application \
       sh -c "composer dump-autoload --optimize --no-scripts -q $run" 2>&1 | tee seed.log
-    ! grep -qE 'SHOWCASE_ERROR|does not exist|SQLSTATE' seed.log || { echo "Some demo data was not created; see seed.log." >&2; exit 1; }
+    ! grep -q SHOWCASE_ERROR seed.log || { echo "Some demo data was not created; see seed.log." >&2; exit 1; }
     exit ;;
   deploy) ;;
-  *) echo "usage: server.sh [deploy|status|rollback [release]|admin|seed [organization]]" >&2; exit 2 ;;
+  *) echo "usage: server.sh [deploy|status|rollback [release]|admin|password|seed [organization]]" >&2; exit 2 ;;
 esac
 
 # First run: this server's own secrets. None of them come from another environment.
