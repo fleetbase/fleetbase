@@ -11,6 +11,7 @@ testers. It is temporary and separate from QA and production: its own droplet, d
 | `infra/window-ui/deploy.sh admin` | Creates the first organization and administrator |
 | `infra/window-ui/deploy.sh password` | Sets a new password for someone who can't sign in |
 | `infra/window-ui/deploy.sh seed` | Adds demo data from `fleetbase/showcase` to that organization |
+| `infra/window-ui/deploy.sh seed pallet` | Adds Pallet demo data (`seeders/PalletDemoSeeder.php`), only while Pallet is empty |
 
 It connects with `~/.ssh/id_rsa_fleetbase`; set `WINDOW_UI_KEY` or `WINDOW_UI_HOST` to use another key or server.
 

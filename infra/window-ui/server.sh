@@ -62,10 +62,20 @@ case "${1:-deploy}" in
     echo "Password changed for $email."; exit ;;
   seed)
     # Demo data from fleetbase/showcase, into the organization made by `admin`. Reseeding replaces the demo rows only.
+    # `seed pallet` adds Pallet's own set (infra/seeders) and nothing else; it refuses when Pallet has data already.
+    only=""; [ "${2:-}" = pallet ] && { only=pallet; shift; }
     org="${2:-Fleetbase Pte Ltd}"
     found="$(dc exec -T -e ORG="$org" application php artisan tinker --execute="echo 'found='.(int) Fleetbase\\Models\\Company::where('name', getenv('ORG'))->exists();" </dev/null)"
     [[ "$found" == *found=1* ]] \
       || { echo "No organization named \"$org\". Run admin first." >&2; exit 1; }
+    if [ "$only" = pallet ]; then
+      mkdir -p backups; umask 077
+      dc exec -T database sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines fleetbase 2>/dev/null' </dev/null | gzip > "backups/before-pallet-seed-$(date +%Y%m%d-%H%M%S).sql.gz"
+      dc run --rm -T --no-deps -v "$HOME_DIR/infra/seeders/PalletDemoSeeder.php:/fleetbase/api/database/seeders/PalletDemoSeeder.php:ro" \
+        -e SHOWCASE_ORG_NAME="$org" -e PALLET_DEMO_DRY="${PALLET_DEMO_DRY:-}" application \
+        sh -c "composer dump-autoload --optimize --no-scripts -q && php artisan db:seed --force --class='Database\Seeders\PalletDemoSeeder'" </dev/null
+      exit
+    fi
     rm -rf showcase; git clone -q --depth 1 https://github.com/fleetbase/showcase.git showcase
     password="$(openssl rand -base64 30)Aa1!" # the demo people's sign-in. Never shown or kept: reset one in IAM to use it.
     classes='Organization\OrganizationSeeder Iam\IamSeeder FleetOps\FleetOpsSeeder General\GeneralSeeder Storefront\StorefrontSeeder Ledger\LedgerSeeder'
@@ -76,7 +86,7 @@ case "${1:-deploy}" in
     ! grep -q SHOWCASE_ERROR seed.log || { echo "Some demo data was not created; see seed.log." >&2; exit 1; }
     exit ;;
   deploy) ;;
-  *) echo "usage: server.sh [deploy|status|rollback [release]|admin|password|seed [organization]]" >&2; exit 2 ;;
+  *) echo "usage: server.sh [deploy|status|rollback [release]|admin|password|seed [pallet] [organization]]" >&2; exit 2 ;;
 esac
 
 # First run: this server's own secrets. None of them come from another environment.
