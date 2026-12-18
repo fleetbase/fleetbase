@@ -113,6 +113,28 @@ module('Unit | Controller | oauth/authorize', function (hooks) {
         await controller.load.perform({ ...PARAMS, scope: 'openid' });
 
         assert.deepEqual(this.left, ['https://app.example.com/cb?code=abc']);
+        assert.strictEqual(controller.details, null, 'and never shows it');
+    });
+
+    test('once on the way to the app, it cannot be approved or cancelled again', async function (assert) {
+        const controller = this.owner.lookup('controller:oauth/authorize');
+        this.responses.get = () => Promise.resolve(DETAILS);
+        this.responses.post = () => Promise.resolve({ redirect: 'https://app.example.com/cb?code=abc&state=s' });
+
+        await controller.load.perform(PARAMS);
+        await controller.approve.perform();
+
+        assert.true(controller.leaving);
+        assert.false(controller.canApprove);
+
+        await controller.approve.perform();
+        await controller.deny.perform();
+
+        assert.strictEqual(this.requests.length, 2, 'one load and one approval');
+        assert.strictEqual(this.left.length, 1);
+
+        await controller.load.perform(PARAMS);
+        assert.true(controller.canApprove, 'a new request starts over');
     });
 
     test('an error the app can receive goes back to it; any other is shown', async function (assert) {
@@ -244,5 +266,6 @@ module('Unit | Controller | oauth/authorize', function (hooks) {
         assert.strictEqual(controller.details, null);
         assert.strictEqual(controller.error, null);
         assert.strictEqual(controller.selectedOrganization, null);
+        assert.false(controller.leaving);
     });
 });
