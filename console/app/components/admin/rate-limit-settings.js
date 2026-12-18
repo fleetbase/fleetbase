@@ -57,10 +57,6 @@ export default class AdminRateLimitSettingsComponent extends AdminRateLimitsComp
         return changes;
     }
 
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
-    }
-
     @action edit(override) {
         this.editing = this.editing === override ? null : override;
     }

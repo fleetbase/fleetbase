@@ -40,24 +40,6 @@ export default class AdminPushSettingsComponent extends ConfigureNotificationCha
     @tracked testingProvider = null;
     @tracked testTook = null;
 
-    constructor() {
-        super(...arguments);
-        document.addEventListener('keydown', this.saveShortcut);
-    }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.saveAll.isRunning) {
-            event.preventDefault();
-            this.saveAll.perform();
-        }
-    };
-
     /** `Configure::NotificationChannels`' load, then the save bar's baseline. */
     @action loadConfigValues() {
         this.isLoading = true;
@@ -171,10 +153,6 @@ export default class AdminPushSettingsComponent extends ConfigureNotificationCha
         if (JSON.stringify(current.apn) !== JSON.stringify(this.saved.current.apn)) changes.push(PROVIDERS.apn.name);
         if (JSON.stringify(current.firebase) !== JSON.stringify(this.saved.current.firebase)) changes.push(PROVIDERS.firebase.name);
         return changes;
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
     }
 
     snapshot() {

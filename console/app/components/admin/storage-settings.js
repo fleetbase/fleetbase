@@ -48,7 +48,6 @@ export default class AdminStorageSettingsComponent extends ConfigureFilesystemCo
 
     constructor() {
         super(...arguments);
-        document.addEventListener('keydown', this.saveShortcut);
         this.fetch
             .get('settings/services-config')
             .then((config) => {
@@ -56,19 +55,6 @@ export default class AdminStorageSettingsComponent extends ConfigureFilesystemCo
             })
             .catch(() => null);
     }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.saveAll.isRunning) {
-            event.preventDefault();
-            this.saveAll.perform();
-        }
-    };
 
     /** `Configure::Filesystem`'s load, then the save bar's baseline. */
     @action loadConfigValues() {
@@ -131,10 +117,6 @@ export default class AdminStorageSettingsComponent extends ConfigureFilesystemCo
             return [];
         }
         return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? key);
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
     }
 
     snapshot() {

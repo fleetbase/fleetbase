@@ -67,21 +67,7 @@ export default class AdminServicesSettingsComponent extends ConfigureServicesCom
     constructor() {
         super(...arguments);
         this.loadConfigValues.last?.then(() => this.snapshot());
-        document.addEventListener('keydown', this.saveShortcut);
     }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.saveAll.isRunning) {
-            event.preventDefault();
-            this.saveAll.perform();
-        }
-    };
 
     isConfigured(service) {
         return service.required.every((property) => Boolean(this[property]));
@@ -111,10 +97,6 @@ export default class AdminServicesSettingsComponent extends ConfigureServicesCom
             return [];
         }
         return SERVICES.filter((service) => service.fields.some(([property]) => (this[property] ?? '') !== this.saved[property])).map((service) => service.name);
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
     }
 
     get testSucceeded() {

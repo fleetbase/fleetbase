@@ -54,7 +54,7 @@ const LABELS = {
 /**
  * Platform › Messaging › Email (PS1): delivery, sender and branding cards, a
  * test sent from a popover through the settings as they stand (saved or not),
- * and a save bar that names what changed.
+ * and its edits reported to the page's settings bar.
  *
  * Keeps `Configure::Mail`'s endpoints and payload (this extends it). The test
  * goes to the signed-in admin: `settings/test-mail-config` takes no recipient.
@@ -104,10 +104,6 @@ export default class AdminMailSettingsComponent extends ConfigureMailComponent {
         }
         const labels = Object.fromEntries(Object.values(MAILER_FIELDS).flatMap((fields) => fields.map(([key, label]) => [key, label])));
         return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? labels[key] ?? key);
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${[...new Set(this.changes)].join(', ')}`;
     }
 
     get testSucceeded() {

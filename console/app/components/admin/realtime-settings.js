@@ -36,24 +36,6 @@ export default class AdminRealtimeSettingsComponent extends ConfigureSocketCompo
 
     modeOptions = MODES.map(({ value }) => ({ value, label: MODE_LABELS[value] ?? value }));
 
-    constructor() {
-        super(...arguments);
-        document.addEventListener('keydown', this.saveShortcut);
-    }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.saveSettings.isRunning) {
-            event.preventDefault();
-            this.save();
-        }
-    };
-
     apply(response) {
         super.apply(response);
         this.lastResponse = response;
@@ -73,10 +55,6 @@ export default class AdminRealtimeSettingsComponent extends ConfigureSocketCompo
         return Object.keys(FIELD_LABELS)
             .filter((field) => JSON.stringify(current[field]) !== JSON.stringify(saved[field]))
             .map((field) => FIELD_LABELS[field]);
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
     }
 
     get reachable() {

@@ -35,10 +35,6 @@ export default class AdminMapsSettingsComponent extends ConfigureServicesCompone
         return changes;
     }
 
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
-    }
-
     snapshot() {
         this.saved = { key: this.googleMapsApiKey ?? '', locale: this.googleMapsLocale ?? '' };
         this.editingKey = false;

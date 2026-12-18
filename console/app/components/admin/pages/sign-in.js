@@ -42,24 +42,6 @@ export default class AdminPagesSignInComponent extends ConfigureOauthComponent {
     @tracked policySaved = null;
     @tracked tested = false;
 
-    constructor() {
-        super(...arguments);
-        document.addEventListener('keydown', this.saveShortcut);
-    }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.saveAll.isRunning) {
-            event.preventDefault();
-            this.saveAll.perform();
-        }
-    };
-
     get hasPolicy() {
         return this.adminCapabilities.has('security_policy');
     }
@@ -141,6 +123,11 @@ export default class AdminPagesSignInComponent extends ConfigureOauthComponent {
         return minutes ? Math.round(minutes / DAY) : '';
     }
 
+    /** What the page's settings bar names. */
+    get changedLabels() {
+        return this.changes.map((change) => change.label);
+    }
+
     /** What has changed, by name, for the save bar. */
     get changes() {
         const changes = [];
@@ -180,11 +167,6 @@ export default class AdminPagesSignInComponent extends ConfigureOauthComponent {
         }
 
         return changes;
-    }
-
-    get summary() {
-        const changes = this.changes;
-        return `${changes.length} unsaved · ${changes.map((change) => change.label).join(', ')}`;
     }
 
     snapshotOauth() {

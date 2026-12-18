@@ -179,12 +179,4 @@
     {{/let}}
 {{/if}}
 
-{{#if this.changes.length}}
-    <div class="console-admin-savebar" role="status" data-test-push-savebar>
-        <span class="console-admin-savebar-dot" aria-hidden="true"></span>
-        <span class="console-admin-savebar-text">{{this.summary}}</span>
-        <span class="console-sp-hint">⌘S to save</span>
-        <Button @size="sm" @text="Discard" @onClick={{this.discard}} @disabled={{this.saveAll.isRunning}} />
-        <Button @size="sm" @type="primary" @icon="check" @text="Save changes" @isLoading={{this.saveAll.isRunning}} @onClick={{perform this.saveAll}} data-test-push-save />
-    </div>
-{{/if}}
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-push-draft />

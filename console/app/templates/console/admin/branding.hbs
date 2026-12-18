@@ -38,13 +38,6 @@
                 </Settings::Row>
             </Settings::Section>
         </Settings::Page>
-        {{#if this.changes.length}}
-            <div class="console-admin-savebar" role="status" data-test-branding-savebar>
-                <span class="console-admin-savebar-dot" aria-hidden="true"></span>
-                <span class="console-admin-savebar-text">{{this.summary}}</span>
-                <Button @size="sm" @text="Discard" @onClick={{this.discard}} @disabled={{this.isLoading}} />
-                <Button @size="sm" @type="primary" @icon="check" @text="Save changes" @isLoading={{this.isLoading}} @onClick={{this.save}} data-test-branding-save />
-            </div>
-        {{/if}}
+        <Settings::Draft @changes={{this.changes}} @onSave={{this.save}} @onDiscard={{this.discard}} data-test-branding-draft />
     </:default>
 </Admin::Page>

@@ -63,10 +63,6 @@ export default class ConsoleAdminBrandingController extends Controller {
             .map((key) => LABELS[key]);
     }
 
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
-    }
-
     @action discard() {
         for (const [key, value] of Object.entries(this.saved)) {
             this.model.set(key, value);

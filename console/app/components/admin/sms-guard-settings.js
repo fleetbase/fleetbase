@@ -46,24 +46,6 @@ export default class AdminSmsGuardSettingsComponent extends AdminSmsGuardCompone
 
     modes = MODES;
 
-    constructor() {
-        super(...arguments);
-        document.addEventListener('keydown', this.saveShortcut);
-    }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.save.isRunning) {
-            event.preventDefault();
-            this.save.perform();
-        }
-    };
-
     apply(response = {}) {
         super.apply(response);
         const ip = response.settings?.limits?.ip ?? {};
@@ -97,10 +79,6 @@ export default class AdminSmsGuardSettingsComponent extends AdminSmsGuardCompone
         const saved = JSON.parse(this.saved);
         const current = this.payload();
         return PARTS.filter(([, part]) => JSON.stringify(part(current)) !== JSON.stringify(part(saved))).map(([label]) => label);
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
     }
 
     get blocked() {

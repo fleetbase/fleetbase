@@ -212,10 +212,6 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
         return changes;
     }
 
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
-    }
-
     snapshot() {
         this.saved = JSON.parse(JSON.stringify(this.smsConfigForSave));
         this.savedTwilio = { sid: this.twilioSid, token: this.twilioToken, from: this.twilioFrom };

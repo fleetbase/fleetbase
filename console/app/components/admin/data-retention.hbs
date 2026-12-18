@@ -28,12 +28,5 @@
     {{#if @slot}}
         <Admin::Sections @registry={{@slot}} />
     {{/if}}
-    {{#if this.edits.length}}
-        <div class="console-admin-savebar" role="status" data-test-retention-savebar>
-            <span class="console-admin-savebar-dot" aria-hidden="true"></span>
-            <span class="console-admin-savebar-text">{{this.summary}}</span>
-            <Button @size="sm" @text="Discard" @onClick={{this.discard}} @disabled={{this.save.isRunning}} />
-            <Button @size="sm" @type="primary" @icon="save" @text="Save" @isLoading={{this.save.isRunning}} @onClick={{perform this.save}} />
-        </div>
-    {{/if}}
+    <Settings::Draft @changes={{this.edits}} @onSave={{perform this.save}} @onDiscard={{this.discard}} data-test-retention-draft />
 {{/if}}

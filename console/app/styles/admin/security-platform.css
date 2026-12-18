@@ -178,12 +178,6 @@
     white-space: nowrap;
 }
 
-/* The save bar stays at the foot of the window, under the scrolling page. */
-.console-sp > .console-admin-savebar {
-    position: static;
-    background-color: var(--fb-subtle);
-}
-
 /* SA2: the new token, shown once. */
 .console-sp-token-state {
     display: flex;

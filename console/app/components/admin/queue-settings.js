@@ -32,7 +32,7 @@ const LABELS = { driver: 'Driver', ...Object.fromEntries(Object.values(DRIVER_FI
 /**
  * Platform › Infrastructure › Queue: the driver and its connection as rows,
  * the worker's state from the live health checks, a test that pushes a
- * message onto the chosen connection, and a save bar that names what changed.
+ * message onto the chosen connection, and its edits reported to the page's settings bar.
  *
  * Keeps `Configure::Queue`'s endpoints and payload (this extends it).
  */
@@ -45,26 +45,12 @@ export default class AdminQueueSettingsComponent extends ConfigureQueueComponent
 
     constructor() {
         super(...arguments);
-        document.addEventListener('keydown', this.saveShortcut);
         loadHealthChecks(this.fetch, this.adminCapabilities, ['queue']).then((checks) => {
             if (!this.isDestroying && !this.isDestroyed) {
                 this.health = checks;
             }
         });
     }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        document.removeEventListener('keydown', this.saveShortcut);
-    }
-
-    /** ⌘S / Ctrl+S saves what the bar lists. */
-    saveShortcut = (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key === 's' && this.changes.length && !this.saveAll.isRunning) {
-            event.preventDefault();
-            this.saveAll.perform();
-        }
-    };
 
     /** `Configure::Queue`'s load, then the save bar's baseline. */
     @action loadConfigValues() {
@@ -134,10 +120,6 @@ export default class AdminQueueSettingsComponent extends ConfigureQueueComponent
             return [];
         }
         return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? key);
-    }
-
-    get summary() {
-        return `${this.changes.length} unsaved · ${this.changes.join(', ')}`;
     }
 
     snapshot() {

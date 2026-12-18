@@ -695,36 +695,6 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     color: var(--fb-info);
 }
 
-/* DR1: edits wait in a bar at the foot of the page until saved. */
-.console-admin-savebar {
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-top: 1px solid var(--fb-border);
-    background-color: var(--fb-surface);
-    font-size: 12.5px;
-}
-
-.console-admin-savebar-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--fb-warn-dot, var(--fb-warn));
-}
-
-.console-admin-savebar-text {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--fb-text);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .console-admin-settings .fb-settings-unit {
     width: 112px;
 }

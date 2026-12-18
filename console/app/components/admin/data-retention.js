@@ -44,11 +44,6 @@ export default class AdminDataRetentionComponent extends Component {
         return this.rows.filter((row) => row.key in this.draft).map((row) => `${row.title} ${row.days} → ${this.draft[row.key]} days`);
     }
 
-    get summary() {
-        const count = this.edits.length;
-        return `${count} unsaved · ${this.edits.join(', ')}`;
-    }
-
     @task *load() {
         try {
             const response = yield this.fetch.get('admin/retention');
