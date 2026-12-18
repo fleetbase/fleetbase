@@ -2,13 +2,13 @@
 # Base stage
 # laravel/octane sets a minimum FrankenPHP version and enforces it at startup, so this tag and the
 # Octane range in api/composer.json move together. The build fails below when they don't match.
-# Pin the PHP patch in the tag (php8.4.28, not php8.4). A FrankenPHP version's tags stop being rebuilt
+# Pin the PHP patch in the tag (php8.4.29, not php8.4). A FrankenPHP version's tags stop being rebuilt
 # once the next version ships, so a tag without the PHP patch silently stays on an old PHP: 1.13.2 sat on
-# 8.4.27 after 8.4.28's critical fixes. 1.14.1 also carries FrankenPHP's own security fixes since 1.13.2.
+# 8.4.27 after 8.4.28's critical fixes. 1.14.2 also carries FrankenPHP's own security fixes since 1.13.2.
 # When PHP ships a security release, move this tag and the version check below together.
 # PHP 8.4, not 8.2: the only APNs dependency chain without security advisories
 # (laravel-notification-channels/apn 6, edamov/pushok 0.19, web-token/jwt-library 4) needs it.
-FROM dunglas/frankenphp:1.14.1-php8.4.28-bookworm AS base
+FROM dunglas/frankenphp:1.14.2-php8.4.29-bookworm AS base
 
 # Install packages
 # default-mysql-client provides mysqldump (MariaDB's), which db:backup runs. Without it every
@@ -78,12 +78,12 @@ RUN curl -fsSL -o php-geos.zip \
 # Update PHP configurations
 # post_max_size is bounded (it was 0, unlimited) and session upload progress is off: both narrow the
 # PHP2Shell attack paths (https://www.php.net/archive/2026.php#2026-10-21-5). The version check fails
-# the build if the base image ships a PHP 8.4 older than the latest security release (8.4.28).
+# the build if the base image ships a PHP 8.4 older than the latest security release (8.4.29).
 RUN sed -e 's/^expose_php.*/expose_php = Off/' "$PHP_INI_DIR/php.ini-production" > "$PHP_INI_DIR/php.ini" \
   && sed -i -e 's/^upload_max_filesize.*/upload_max_filesize = 600M/' -e 's/^post_max_size.*/post_max_size = 610M/' \
   -e 's/^memory_limit.*/memory_limit = 600M/' "$PHP_INI_DIR/php.ini" \
   && printf 'session.upload_progress.enabled = 0\n' > "$PHP_INI_DIR/conf.d/zz-fleetbase-security.ini" \
-  && php -r 'if (version_compare(PHP_VERSION, "8.4.28", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " misses security fixes; need 8.4.28+\n"); exit(1); }' \
+  && php -r 'if (version_compare(PHP_VERSION, "8.4.29", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " misses security fixes; need 8.4.29+\n"); exit(1); }' \
   && php -r 'if (ini_get("session.upload_progress.enabled")) { fwrite(STDERR, "session.upload_progress.enabled is still on\n"); exit(1); }'
 
 # Install global node modules
@@ -111,7 +111,7 @@ ENV OCTANE_SERVER=frankenphp
 # its "develop" default it roughly doubled every request's time and disabled the OPcache
 # JIT in every image built from here, production included.
 ENV XDEBUG_MODE=off
-ENV FLEETBASE_VERSION=0.9.10
+ENV FLEETBASE_VERSION=0.9.11
 
 # Set environment
 ARG ENVIRONMENT=production
