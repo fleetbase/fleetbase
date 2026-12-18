@@ -8,12 +8,12 @@
 #   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
 #   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
-version: v0.9.11
+version: v0.9.12
 min_from: v0.9.5
 engine_min: 1.1.0
 risk: safe
 stop: false
 migrations: false
 downtime_minutes: 2
-notes: Security release. The API image moves to FrankenPHP 1.14.2 with PHP 8.4.29, which fix critical PHP vulnerabilities and FrankenPHP worker-mode issues that could expose one request's session ID or body to another. No code or module changes and no migrations.
+notes: Fixes "Continue with Fleetbase" approving a sign-in twice, which could make the other app report that the sign-in expired. No API or module changes and no migrations.
 steps: []

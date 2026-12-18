@@ -8,7 +8,7 @@
         <InfoBlock @type="error" @icon="triangle-exclamation" @text={{this.error}} />
         <p class="text-sm text-center text-gray-600 dark:text-gray-400">{{t "oauth.authorize.errors.go-back"}}</p>
     </div>
-{{else if this.details}}
+{{else if (and this.details (not this.leaving))}}
     <div class="mt-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800" data-test-oauth-consent>
         <div class="flex items-center">
             {{#if this.details.client.logo_url}}
