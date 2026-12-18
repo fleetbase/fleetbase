@@ -39,3 +39,7 @@ builds/osx/frankenphp
 *.dll
 *.so
 *.dylib
+
+# Paid carrier extensions: released through the registry, never part of this repository.
+/packages/dhl/
+/packages/lalamove/
