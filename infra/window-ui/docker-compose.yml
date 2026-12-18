@@ -37,10 +37,12 @@ services:
   queue:
     <<: *api
     command: ["php", "artisan", "queue:work", "--max-time=3600", "--tries=3"]
+    healthcheck: { disable: true } # the image checks for a web server, which this is not
 
   scheduler:
     <<: *api
     command: ["go-crond", "--verbose", "root:./crontab"]
+    healthcheck: { disable: true } # the image checks for a web server, which this is not
 
   socket:
     image: window-ui-socket:${RELEASE}
