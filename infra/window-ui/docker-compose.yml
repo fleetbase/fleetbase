@@ -1,0 +1,85 @@
+# The window UI beta server. deploy.sh writes RELEASE to .env; everything secret is in app.env on the server.
+name: window-ui
+
+x-api: &api
+  image: window-ui-api:${RELEASE}
+  restart: unless-stopped
+  env_file: [/opt/window-ui/app.env]
+  volumes:
+    - api_storage:/fleetbase/api/storage/app
+  networks: [internal]
+  depends_on:
+    database: { condition: service_healthy }
+    cache: { condition: service_started }
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      CONSOLE_DOMAIN: ${CONSOLE_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [internal]
+
+  console:
+    image: window-ui-console:${RELEASE}
+    restart: unless-stopped
+    networks: [internal]
+
+  application:
+    <<: *api
+    command: ["sh", "./start-api.sh"]
+
+  queue:
+    <<: *api
+    command: ["php", "artisan", "queue:work", "--max-time=3600", "--tries=3"]
+
+  scheduler:
+    <<: *api
+    command: ["go-crond", "--verbose", "root:./crontab"]
+
+  socket:
+    image: window-ui-socket:${RELEASE}
+    restart: unless-stopped
+    env_file: [/opt/window-ui/socket.env]
+    networks: [internal]
+
+  database:
+    image: mysql:8.0-oracle
+    restart: unless-stopped
+    command: ["mysqld", "--skip-log-bin"]
+    env_file: [/opt/window-ui/database.env]
+    volumes:
+      - database:/var/lib/mysql
+      - ./database-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    networks: [internal]
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "512mb", "--maxmemory-policy", "volatile-lru"]
+    networks: [internal]
+
+  # Catches every email the app sends. Read it with: ssh -L 8025:127.0.0.1:8025 root@<server>, then localhost:8025.
+  mail:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  api_storage:
+  caddy_data:
+  database:
