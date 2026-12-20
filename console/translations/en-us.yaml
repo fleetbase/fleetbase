@@ -1,6 +1,36 @@
 app:
   name: Fleetbase
 
+boot:
+  opening: Opening {page}
+  still: Still opening {page}
+  modules: "{done} of {total} modules ready"
+  slow: This is slower than usual
+  slowFiles: The console’s files are still downloading.
+  slowModule: "{name} has not answered for {seconds} seconds."
+  slowServer: Fleetbase has not answered for {seconds} seconds.
+  offline: Can’t reach Fleetbase
+  offlineRetry: Trying again in {seconds} seconds.
+  offlineNow: Trying again now.
+  offlineDesk: The layout comes from this computer. Nothing here is live.
+  failedFile: A part of Fleetbase didn’t download
+  failedFileBody: Reload to try again. If it keeps happening, check the connection or ask your administrator.
+  failed: Fleetbase couldn’t start
+  failedBody: Reload to try again. If it keeps happening, send the steps below to your administrator.
+  skip: Start without {name}
+  reload: Reload
+  retry: Try now
+  show: Show steps
+  hide: Hide steps
+  ready: "{page} ready"
+  files: Console files
+  module: Modules
+  account: Your account
+  workspace: Your workspace
+  page: Page
+  signin: sign-in
+  unavailable: "Started without: {names}. Everything else works. Reload to try again."
+
 common:
   new: New
   create: Create

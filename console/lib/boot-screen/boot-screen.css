@@ -1,0 +1,122 @@
+/* The start screen (boot-screen.js). The colours are ember-ui's tokens.css values, under names
+   of their own so neither sheet changes the other: change them together. */
+html[data-boot-theme] {
+    --boot-bg: #eef1f5;
+    --boot-surface: #ffffff;
+    --boot-chrome: rgba(255, 255, 255, 0.92);
+    --boot-line: rgba(15, 23, 42, 0.09);
+    --boot-border: #e3e8ef;
+    --boot-text: #0f172a;
+    --boot-muted: #526077;
+    --boot-accent: #2563eb;
+    --boot-primary: #2563eb;
+    --boot-warn: #92400e;
+    --boot-ok: #166534;
+    --boot-bar: #dfe4eb;
+    --boot-block: #e6eaf0;
+    --boot-auth: #e9edf3;
+    --boot-card: rgba(255, 255, 255, 0.96);
+    --boot-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    --boot-deep: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+html[data-boot-theme='dark'] {
+    --boot-bg: #0b1220;
+    --boot-surface: #0f1726;
+    --boot-chrome: rgba(15, 23, 38, 0.9);
+    --boot-line: rgba(148, 163, 184, 0.22);
+    --boot-border: #2a3852;
+    --boot-text: #e7ecf4;
+    --boot-muted: #9aa7bd;
+    --boot-accent: #3b82f6;
+    --boot-warn: #fde68a;
+    --boot-ok: #bbf7d0;
+    --boot-bar: #243047;
+    --boot-block: #182235;
+    --boot-auth: #0a101c;
+    --boot-card: rgba(15, 23, 38, 0.96);
+    --boot-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --boot-deep: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+/* The page takes the drawing's place as it stands: its windows do not grow in under it.
+   A duration, not `none`: that would play the animation once this rule goes. */
+html[data-booting] .fb-window, html[data-booting] .fb-window-body > * { animation-duration: 0s !important }
+#boot-loader.is-drawn {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    overflow: hidden;
+    text-align: left;
+    background: var(--boot-bg);
+    color: var(--boot-text);
+    font: 400 13px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+#boot-loader.is-drawn.is-auth { background: var(--boot-auth) }
+#boot-loader.is-drawn > .loader-container { display: none }
+#boot-loader.is-leaving { pointer-events: none; opacity: 0; transition: opacity 140ms ease-out }
+.boot-desk, .boot-group { position: absolute }
+.boot-desk { inset: 0 }
+.boot-group { overflow: hidden }
+.boot-group.is-chrome { overflow: visible }
+.boot-group > * { position: absolute; box-sizing: border-box }
+.boot-bar { border-radius: 4px; background: var(--boot-bar) }
+.boot-block { background: var(--boot-block) }
+.boot-label { overflow: hidden; white-space: nowrap }
+.is-slow .boot-bar { animation: boot-breathe 1.6s ease-in-out infinite }
+.boot-card { position: absolute; box-sizing: border-box; border: 1px solid var(--boot-line); background: var(--boot-card); box-shadow: var(--boot-deep); border-radius: 18px; top: max(72px, 13.33vh); left: max(16px, 13.89vw); width: min(440px, calc(100vw - 32px)); height: 644px; max-height: calc(100vh - 88px); padding: 32px }
+.boot-card i { display: block; height: 40px; margin-bottom: 18px; border-radius: 8px; background: var(--boot-bar); opacity: 0.7 }
+.boot-card i:first-child { width: 55%; height: 24px; margin-bottom: 34px }
+.boot-note {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 24px));
+    padding: 10px 14px;
+    transform: translateX(-50%);
+    border: 1px solid var(--boot-line);
+    border-radius: 12px;
+    background: var(--boot-surface);
+    box-shadow: var(--boot-deep);
+    font-weight: 500;
+    animation: boot-in 160ms ease-out;
+}
+.boot-note.is-open { width: min(440px, calc(100vw - 24px)); padding: 16px }
+.boot-note p { margin: 6px 0 0; color: var(--boot-muted); font-weight: 400 }
+.boot-head { display: flex; align-items: center; gap: 10px }
+.boot-head strong { font-weight: 600 }
+.boot-head span { flex: 1 }
+.boot-dots { flex: none; display: flex; gap: 3px }
+.boot-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--boot-accent); animation: boot-dot 1.2s ease-in-out infinite }
+.boot-dots i:nth-child(2) { animation-delay: 0.15s }
+.boot-dots i:nth-child(3) { animation-delay: 0.3s }
+.is-stopped .boot-dots i { animation: none; background: var(--boot-warn) }
+.boot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
+.boot-note button { margin: 0; padding: 6px 12px; min-height: 32px; border: 1px solid var(--boot-border); border-radius: 8px; background: transparent; color: var(--boot-text); font: inherit; cursor: pointer }
+.boot-note button.is-primary { border-color: var(--boot-primary); background: var(--boot-primary); color: #fff }
+.boot-note button.is-quiet { border-color: transparent; color: var(--boot-muted) }
+.boot-note button:focus-visible { outline: 2px solid var(--boot-accent); outline-offset: 2px }
+.boot-steps { margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--boot-border); list-style: none }
+.boot-steps li { display: flex; align-items: center; gap: 10px; padding: 4px 0; color: var(--boot-muted); font-weight: 400 }
+.boot-steps li::before { content: ''; flex: none; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--boot-border); border-radius: 50% }
+.boot-steps li span { margin-left: auto; text-align: right }
+.boot-steps li.is-now { color: var(--boot-text); font-weight: 600 }
+.boot-steps li.is-now::before { border-color: var(--boot-accent) }
+.boot-steps li.is-done { color: var(--boot-text) }
+.boot-steps li.is-done::before { border-color: var(--boot-ok); background: var(--boot-ok) }
+.boot-steps li.is-bad::before { border-color: var(--boot-warn); background: var(--boot-warn) }
+.boot-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 767px) {
+    .boot-card { top: 72px; left: 12px; width: calc(100vw - 24px); padding: 24px }
+}
+@media (max-width: 640px) {
+    .boot-note { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) }
+}
+@keyframes boot-breathe { 50% { opacity: 0.55 } }
+@keyframes boot-dot { 0%, 60%, 100% { opacity: 0.3 } 30% { opacity: 1 } }
+@keyframes boot-in { from { opacity: 0; transform: translate(-50%, 6px) } }
+@media (prefers-reduced-motion: reduce) {
+    .is-slow .boot-bar, .boot-dots i, .boot-note { animation: none }
+    #boot-loader.is-leaving { transition: none }
+}

@@ -96,6 +96,31 @@ module('Unit | Route | console', function (hooks) {
         assert.deepEqual(executed, ['console:after-model', 'console:did-transition']);
     });
 
+    test('afterModel names the modules the console started without, once', async function (assert) {
+        const route = this.owner.lookup('route:console');
+        const said = [];
+        const key = 'fleetbase:unavailable-modules';
+        const before = window.sessionStorage.getItem(key);
+        window.sessionStorage.removeItem(key);
+        route.hookService.execute = () => {};
+        route.notifications.warning = (message) => said.push(message);
+        route.extensionManager.bootState.unavailableExtensions = [{ name: '@acme/pallet-engine', label: 'Pallet', reason: 'failed' }];
+
+        try {
+            await route.afterModel({}, { promise: Promise.resolve() });
+            await route.afterModel({}, {});
+        } finally {
+            route.extensionManager.bootState.unavailableExtensions = [];
+            window.sessionStorage.removeItem(key);
+            if (before !== null) {
+                window.sessionStorage.setItem(key, before);
+            }
+        }
+
+        assert.strictEqual(said.length, 1);
+        assert.true(said[0].includes('Pallet'));
+    });
+
     test('afterModel restores the taskbar workspaces once the user is loaded', async function (assert) {
         const route = this.owner.lookup('route:console');
         route.hookService.execute = () => {};
@@ -141,7 +166,14 @@ module('Unit | Route | console', function (hooks) {
         await route.beforeModel({});
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        await assert.rejects(route.model(), /brand unavailable/, 'model() still reports it');
+        assert.strictEqual(await route.model(), null, 'the console opens without it');
+    });
+
+    test('an install that is not configured is still reported by model()', async function (assert) {
+        const route = this.owner.lookup('route:console');
+        route.store.findRecord = () => Promise.reject({ error: 'fleetbase_not_configured' });
+
+        await assert.rejects(route.model());
     });
 
     test('model loads the brand record', async function (assert) {
