@@ -125,3 +125,68 @@ jobs:
 
       - name: Build (production)
         run: npx ember build --environment production
+
+      # Measures the build against console/bundle-size.json. The result is judged and posted
+      # by the job below, so that this one, which runs package code, needs no write access.
+      - name: Measure bundle size
+        id: bundle-size
+        run: |
+          status=0
+          node scripts/bundle-size.mjs dist --report bundle-size.md || status=$?
+          [ "$status" -le 1 ]
+          cat bundle-size.md >> "$GITHUB_STEP_SUMMARY"
+          echo "$status" > bundle-size.status
+
+      - name: Upload bundle size report
+        uses: actions/upload-artifact@v4
+        with:
+          name: console-bundle-size
+          path: |
+            console/bundle-size.md
+            console/bundle-size.status
+          retention-days: 7
+
+  bundle-size:
+    name: Bundle size
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    defaults:
+      run:
+        working-directory: .
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: console-bundle-size
+
+      # A pull request from a fork has a read-only token; the table is in the run's summary too.
+      - name: Post the table on the pull request
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          echo '<!-- console-bundle-size -->' >> bundle-size.md
+          id="$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- console-bundle-size -->"))) | .id' | head -1)"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@bundle-size.md > /dev/null
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@bundle-size.md > /dev/null
+          fi
+
+      # The label is read now, not from the event, so adding it and re-running this job is enough.
+      - name: Check the size
+        run: |
+          [ "$(cat bundle-size.status)" = 0 ] && exit 0
+          if [ -n "$PR" ] && gh api "repos/$GH_REPO/issues/$PR/labels" --jq '.[].name' | grep -qx bundle-size-accepted; then
+            echo "::warning::The console bundle grew or ships something twice; accepted with the bundle-size-accepted label."
+            exit 0
+          fi
+          echo "::error::The console bundle grew by more than 3 % or ships something twice. See the table in the run's summary."
+          exit 1
