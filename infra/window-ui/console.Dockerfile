@@ -8,7 +8,8 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --no-fr
 ARG API_HOST
 ARG SOCKET_HOST
 RUN printf 'API_HOST=%s\nAPI_NAMESPACE=int/v1\nAPI_SECURE=true\nSOCKETCLUSTER_PATH=/socketcluster/\nSOCKETCLUSTER_HOST=%s\nSOCKETCLUSTER_SECURE=true\nSOCKETCLUSTER_PORT=443\nOSRM_HOST=https://router.project-osrm.org\n' "$API_HOST" "$SOCKET_HOST" > environments/.env.production \
- && FLEETBASE_HOST_MODULES=1 NODE_OPTIONS=--max-old-space-size=6144 pnpm build --environment production
+ && FLEETBASE_HOST_MODULES=1 NODE_OPTIONS=--max-old-space-size=6144 pnpm build --environment production \
+ && node scripts/precompress-assets.mjs dist
 
 FROM nginx:alpine
 COPY --from=builder /app/console/dist /usr/share/nginx/html
