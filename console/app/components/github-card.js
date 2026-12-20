@@ -8,7 +8,7 @@ import { task } from 'ember-concurrency';
 import { storageFor } from 'ember-local-storage';
 import { add, isPast } from 'date-fns';
 import fetch from 'fetch';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 
 const REPOSITORY_URL = 'https://github.com/fleetbase/fleetbase';
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
