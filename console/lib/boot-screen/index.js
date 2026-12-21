@@ -12,13 +12,26 @@ const path = require('path');
  * `content-for "boot-head"` and `content-for "boot-screen"`.
  */
 const FILES = {
-    'boot-head': () => `<style id="boot-css">${css('boot-screen.css')}</style>\n<script>${js('boot-head.js')}</script>`,
+    'boot-head': (config) =>
+        `<style id="boot-css">${css('boot-screen.css')}</style>\n<script>${bootConfig(config)}\n${js('boot-requests.js')}</script>\n<script>${js('boot-head.js')}</script>`,
     'boot-screen': () => `<script>${js('boot-screen.js')}</script>`,
 };
 
 // Read whenever index.html is built. While `ember serve` runs, save app/index.html to see an edit.
 function read(file) {
     return fs.readFileSync(path.join(__dirname, file), 'utf8');
+}
+
+/** Where the API is, for boot-requests.js: the console's own settings are in a script that is still downloading. */
+function bootConfig({ environment, API = {}, APP = {} }) {
+    const settings = {
+        host: API.host,
+        namespace: API.namespace,
+        version: APP.version,
+        disableRuntimeConfig: APP.disableRuntimeConfig,
+        isProduction: environment === 'production',
+    };
+    return `window.fleetbaseBootConfig = ${JSON.stringify(settings).replace(/</g, '\\u003c')};`;
 }
 
 /** Drops comments and indentation. The sources keep `//` comments on lines of their own. */
@@ -40,7 +53,7 @@ function css(file) {
 }
 
 module.exports = {
-    contentFor(type) {
-        return Object.prototype.hasOwnProperty.call(FILES, type) ? FILES[type]() : null;
+    contentFor(type, config = {}) {
+        return Object.prototype.hasOwnProperty.call(FILES, type) ? FILES[type](config) : null;
     },
 };

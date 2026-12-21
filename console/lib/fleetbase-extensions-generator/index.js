@@ -37,8 +37,8 @@ module.exports = {
     },
 
     /** The start screen, written into index.html (see ../boot-screen). */
-    contentFor(type) {
-        return bootScreen.contentFor(type);
+    contentFor(type, config) {
+        return bootScreen.contentFor(type, config);
     },
 
     included() {

@@ -5,10 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
 const mergeTrees = require('broccoli-merge-trees');
-
-// Not a dependency of the console itself; broccoli-funnel, which is, is built with it.
-// eslint-disable-next-line n/no-missing-require
-const Plugin = require(require.resolve('broccoli-plugin', { paths: [require.resolve('broccoli-funnel')] }));
+const { Plugin, addMeta } = require('../page-meta');
 
 /**
  * The console ships with English and downloads any other language when it is chosen.
@@ -71,7 +68,7 @@ class LocaleFiles extends Plugin {
             if (fs.existsSync(source)) {
                 const target = path.join(this.outputPath, page);
                 fs.mkdirSync(path.dirname(target), { recursive: true });
-                fs.writeFileSync(target, withAddresses(fs.readFileSync(source, 'utf8'), addresses));
+                fs.writeFileSync(target, addMeta(fs.readFileSync(source, 'utf8'), META, JSON.stringify(addresses)));
             }
         }
     }
@@ -80,16 +77,6 @@ class LocaleFiles extends Plugin {
 /** JSON.parse of a string: browsers read that faster than an object literal of this size. */
 function localeScript(locale, json) {
     return `(window.fleetbaseLocales=window.fleetbaseLocales||{})[${JSON.stringify(locale)}]=JSON.parse(${JSON.stringify(json)});\n`;
-}
-
-/**
- * Right after the charset, which has to be among a page's first 1024 bytes, and so before the
- * script of lib/boot-screen, which starts the download of the language in use from it.
- */
-function withAddresses(html, addresses) {
-    const content = JSON.stringify(addresses).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
-    const anchor = /<meta charset[^>]*>/i.test(html) ? /<meta charset[^>]*>/i : /<head>/i;
-    return html.replace(anchor, (tag) => `${tag}\n    <meta name="${META}" content='${content}'>`);
 }
 
 /**
@@ -134,5 +121,3 @@ module.exports = function localeFiles(app) {
         return mergeTrees([tree, new LocaleFiles(tree, translations, { rootURL })], { overwrite: true });
     };
 };
-module.exports.localeScript = localeScript;
-module.exports.withAddresses = withAddresses;

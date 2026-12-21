@@ -8,6 +8,8 @@ const toBoolean = require('./config/utils/to-boolean');
 const intlPolyfillContext = require('./config/intl-polyfill-context');
 const assetNames = require('./config/asset-names');
 const localeFiles = require('./lib/locale-files');
+const adminFile = require('./lib/admin-file');
+const iconPacks = require('./lib/icon-packs');
 
 /**
  * Keep ember-intl out of every lazy engine's engine-vendor.js. Without this each engine
@@ -86,6 +88,8 @@ module.exports = function (defaults) {
 
     dedupeEngineIntl(app);
     const withLocaleFiles = localeFiles(app);
+    const withAdminFile = adminFile(app);
+    const withIconPacks = iconPacks(app);
 
     let runtimeConfigTree;
     if (toBoolean(process.env.DISABLE_RUNTIME_CONFIG)) {
@@ -97,5 +101,5 @@ module.exports = function (defaults) {
         });
     }
 
-    return withLocaleFiles(app.toTree([runtimeConfigTree].filter(Boolean)));
+    return withIconPacks(withAdminFile(withLocaleFiles(app.toTree([runtimeConfigTree].filter(Boolean)))));
 };

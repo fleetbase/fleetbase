@@ -7,6 +7,7 @@ It is written into `index.html`, so it does not wait for a style file or a scrip
 | File | Does |
 | --- | --- |
 | `boot-head.js` | Sets the theme. Turns the style file tags into a comment, because a style file in the head keeps the page blank until it has arrived |
+| `boot-requests.js` | Asks the API for the engine list, the session, the user and so on while the scripts download. ember-core's `utils/early-response` hands the answers to who asks for them later |
 | `boot-screen.css` | The start screen's own styles. The `--boot-*` colours are copies of ember-ui's `tokens.css` |
 | `boot-screen.js` | Brings the style files back without holding up the page, draws, lets the browser paint one frame, then starts the scripts. Says what it waits for, and offers ways out |
 | `app/services/boot-desk.js`, `app/utils/boot-desk.js` | Measure the page on screen once it is still, and keep it for the next start |
@@ -35,6 +36,19 @@ await waitToRetry(4000); // "Can't reach Fleetbase. Trying again in 4 seconds."
 
 It answers with `fleetbase:boot-skip` ("Start without Pallet") and `fleetbase:boot-retry`.
 Words are under `boot:` in `translations/`, and are kept with the drawing.
+
+## Asking early
+
+The scripts take most of a start to download, and only then used to ask who is signed in.
+`boot-requests.js` asks while they download, and leaves the answers in `window.fleetbaseEarly`,
+by address. The `fetch` service, `fleetbaseApiFetch` and Ember Data's adapter each take one
+instead of asking, once, when it is for the same token, came with success and is under two
+minutes old. In any other case they ask as ever, so nothing here can be wrong, only unused.
+
+- Ask here only for what every start asks for anyway, with the same address: a query makes it
+  another one. An answer nobody takes is a request too many.
+- Signed out it sends no header, so the browser does not ask permission (a preflight) first.
+- It gets the API's address from `config/environment.js` (`bootConfig` in `index.js`).
 
 ## Working on it
 
