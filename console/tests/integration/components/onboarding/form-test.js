@@ -382,6 +382,7 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         assert.dom('input[type="password"]').doesNotExist('no password field is rendered');
         assert.dom('input[type="email"]').doesNotExist('the email is locked to the address the provider verified');
         assert.dom('[data-test-oauth-verified]').includesText('ada@example.com');
+        assert.dom('[data-test-oauth-verified] .fb-auth-who-badge svg').hasClass('fa-check');
         assert.dom('input[name="name"]').hasValue('Ada Lovelace', 'the name is prefilled');
         assert.dom('[data-test-auth-steps]').hasText('Step 1 of 2');
         assert.dom('[data-test-onboard-back]').doesNotExist();
@@ -396,6 +397,11 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         // Only a suggestion: they may use another address, verified by code as usual.
         assert.dom('input[type="email"]').hasValue('ada@example.com');
         assert.dom('input[type="email"]').isNotDisabled();
+
+        await click('form button[type="submit"]');
+        assert.dom('form').hasAttribute('data-onboard-step', 'you');
+        assert.dom('[data-test-oauth-verified]').includesText('ada@example.com');
+        assert.dom('[data-test-oauth-verified] .fb-auth-who-badge svg').hasClass('fa-envelope', 'no check: nobody verified it yet');
     });
 
     test('a provider signup can be submitted without a password', async function (assert) {

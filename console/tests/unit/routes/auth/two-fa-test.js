@@ -48,6 +48,17 @@ module('Unit | Route | auth/two-fa', function (hooks) {
         });
     });
 
+    test('leaving the page forgets that the last person had an authenticator app', function (assert) {
+        const route = this.owner.lookup('route:auth/two-fa');
+        const controller = { startedWithApp: true };
+
+        route.resetController(controller, false);
+        assert.true(controller.startedWithApp);
+
+        route.resetController(controller, true);
+        assert.false(controller.startedWithApp);
+    });
+
     test('beforeModel redirects to login when the session has no identity', async function (assert) {
         registerSession(this.owner, { identity: null });
 

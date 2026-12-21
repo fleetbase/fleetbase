@@ -89,6 +89,8 @@ export default class ConsoleAccountOrganizationsController extends Controller {
             declineButtonText: 'Stay',
             acceptButtonText: 'Leave',
             acceptButtonScheme: 'danger',
+            // Open until it worked: a failure leaves it to try again.
+            keepOpen: true,
             confirm: async (modal) => {
                 modal.startLoading();
                 try {
@@ -96,7 +98,7 @@ export default class ConsoleAccountOrganizationsController extends Controller {
                 } catch (error) {
                     modal.stopLoading();
                     this.notifications.serverError(error);
-                    return false;
+                    return;
                 }
                 this.organizations.open(this.#nextName(organization));
             },
@@ -128,19 +130,22 @@ export default class ConsoleAccountOrganizationsController extends Controller {
                     this.modalsManager.setOption('acceptButtonText', leave ? `Give it to ${name} and leave` : `Give it to ${name}`);
                 }
             },
-            confirm: async (modal) => {
+            // Open until it worked: a failure leaves it to try again.
+            keepOpen: true,
+            confirm: async (modal, done) => {
                 modal.startLoading();
                 try {
                     await organization.transferOwnership(this.modalsManager.getOption('newOwnerId'), leave ? { leave: true } : {});
                 } catch (error) {
                     modal.stopLoading();
                     this.notifications.serverError(error);
-                    return false;
+                    return;
                 }
 
                 if (leave) {
                     return this.organizations.open(this.#nextName(organization));
                 }
+                done?.();
                 this.notifications.success(`${organization.name} has a new owner`);
                 this.router.refresh();
             },

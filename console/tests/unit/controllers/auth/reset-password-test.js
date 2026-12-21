@@ -67,6 +67,30 @@ module('Unit | Controller | auth/reset-password', function (hooks) {
 
         assert.strictEqual(controller.error, 'bad code');
         assert.false(transitioned, 'stays on the reset screen on error');
+        assert.false(controller.asksForCode, 'another error says nothing about the code');
+    });
+
+    test('a refused code can be typed', async function (assert) {
+        class FetchStub extends Service {
+            error = new Error('Invalid password reset request!');
+            post() {
+                return Promise.reject(this.error);
+            }
+        }
+        this.owner.register('service:fetch', FetchStub);
+
+        const controller = this.owner.lookup('controller:auth/reset-password');
+        controller.model = { id: 'link_1' };
+        controller.code = 'old';
+        assert.false(controller.asksForCode);
+
+        await controller.resetPassword.perform({ preventDefault() {} });
+        assert.strictEqual(controller.error, 'Invalid password reset request!');
+        assert.true(controller.asksForCode);
+
+        this.owner.lookup('service:fetch').error = new Error('The password is too short.');
+        await controller.resetPassword.perform({ preventDefault() {} });
+        assert.true(controller.asksForCode, 'the field stays after another error');
     });
 
     test('the password can be shown and hidden again', function (assert) {

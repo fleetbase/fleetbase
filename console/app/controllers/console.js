@@ -72,8 +72,14 @@ export default class ConsoleController extends Controller {
      * @void
      */
     @action async invalidateSession(noop, event) {
-        event.preventDefault();
-        await this.session.invalidateWithLoader();
+        // The canvas account menu has no event to pass on; the classic header's link does.
+        event?.preventDefault?.();
+
+        try {
+            await this.session.invalidateWithLoader();
+        } catch (error) {
+            this.notifications.serverError(error);
+        }
     }
 
     /**
