@@ -13,6 +13,7 @@
                 <Input
                     @type="tel"
                     @value={{this.code}}
+                    placeholder="123456"
                     autocomplete="one-time-code"
                     inputmode="numeric"
                     {{on "input" this.verification.validateInput}}

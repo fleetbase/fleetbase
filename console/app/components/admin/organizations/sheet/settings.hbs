@@ -5,7 +5,7 @@
 {{/unless}}
 <Settings::Section @title="Identity">
     <Settings::Row @label="Name" @for="org-settings-name">
-        <input id="org-settings-name" type="text" class="form-input" value={{this.values.name}} disabled={{not this.canEdit}} {{on "input" (fn this.set "name")}} />
+        <input id="org-settings-name" type="text" class="form-input" value={{this.values.name}} placeholder="Acme Logistics" disabled={{not this.canEdit}} {{on "input" (fn this.set "name")}} />
     </Settings::Row>
     <Settings::Row @label="Country · timezone · currency" @for="org-settings-country">
         <div class="console-admin-inline-fields">
@@ -15,11 +15,12 @@
                 class="form-input"
                 aria-label="Country"
                 value={{this.values.country}}
+                placeholder="US"
                 disabled={{not this.canEdit}}
                 {{on "input" (fn this.set "country")}}
             />
-            <input type="text" class="form-input" aria-label="Timezone" value={{this.values.timezone}} disabled={{not this.canEdit}} {{on "input" (fn this.set "timezone")}} />
-            <input type="text" class="form-input" aria-label="Currency" value={{this.values.currency}} disabled={{not this.canEdit}} {{on "input" (fn this.set "currency")}} />
+            <input type="text" class="form-input" aria-label="Timezone" value={{this.values.timezone}} placeholder="America/New_York" disabled={{not this.canEdit}} {{on "input" (fn this.set "timezone")}} />
+            <input type="text" class="form-input" aria-label="Currency" value={{this.values.currency}} placeholder="USD" disabled={{not this.canEdit}} {{on "input" (fn this.set "currency")}} />
         </div>
     </Settings::Row>
 </Settings::Section>

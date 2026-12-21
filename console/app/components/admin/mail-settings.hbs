@@ -8,7 +8,7 @@
                     <strong>Send a test email</strong>
                     <div class="console-sp-field">
                         <label for="mail-test-to">To</label>
-                        <input id="mail-test-to" class="form-input" value={{this.currentUser.email}} readonly />
+                        <input id="mail-test-to" class="form-input" value={{this.currentUser.email}} placeholder="you@company.com" readonly />
                         <small>Goes to you, through the settings below as they stand, saved or not.</small>
                     </div>
                     <div class="console-sp-popover-actions">
@@ -53,6 +53,7 @@
                         type={{if field.secret "password" (or field.type "text")}}
                         autocomplete={{if field.secret "new-password" "off"}}
                         value={{field.value}}
+                        placeholder={{field.label}}
                         {{on "input" (fn this.set field.key)}}
                     />
                 </Settings::Row>

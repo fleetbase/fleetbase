@@ -73,7 +73,7 @@
                 {{#if (eq this.verifyMode "mark")}}
                     <label class="console-admin-flow-field">
                         <span>How it was checked</span>
-                        <input type="text" class="form-input" value={{this.note}} {{on "input" (fn this.setField "note")}} />
+                        <input type="text" class="form-input" value={{this.note}} placeholder="Called them on the number on file" {{on "input" (fn this.setField "note")}} />
                     </label>
                 {{/if}}
             {{/if}}
@@ -114,7 +114,7 @@
                 {{#if (eq this.reason "Other")}}
                     <label class="console-admin-flow-field">
                         <span>Describe the reason</span>
-                        <input type="text" class="form-input" value={{this.otherReason}} {{on "input" (fn this.setField "otherReason")}} />
+                        <input type="text" class="form-input" value={{this.otherReason}} placeholder="What happened, in a few words" {{on "input" (fn this.setField "otherReason")}} />
                     </label>
                 {{/if}}
             {{/if}}

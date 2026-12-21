@@ -205,7 +205,17 @@ common:
   price: Price
   quantity: Quantity
   status: Status
+  placeholders:
+    password: Your password
+    current-password: Your current password
+    new-password: Choose a password
+    password-again: Type it again
+    emailed-code: Code from your email
+    full-name: Your full name
+    organization: Acme Logistics
   date: Date
+  country: Country
+  currency: Currency
   date-created: Date Created
   date-updated: Date Updated
   time: Time
@@ -635,7 +645,7 @@ auth:
     didnt-receive-a-code: Didn't receive a code yet?
     not-sent:
       message: Didn't receive a code yet?
-      alternative-choice: Use alternaitve options below to verify your account.
+      alternative-choice: Use alternative options below to verify your account.
       resend-email: Resend Email
       send-by-sms: Send by SMS
 
@@ -793,7 +803,7 @@ auth:
 
 console:
   create-or-join-organization:
-    modal-title: Create or join a organization
+    modal-title: Create or join an organization
     join-success-notification: You have joined a new organization!
     create-success-notification: You have created a new organization!
 
@@ -949,7 +959,7 @@ invite:
   for-users:
     invitation-message: You've been invited to join {companyName}
     invitation-sent-message: You've been invited to join the {companyName} organization on {appName}. To accept this invitation, input your invitation code received by email and click continue.
-    invitation-code-sent-text: Your invitiation code
+    invitation-code-sent-text: Your invitation code
     accept-invitation-text: Accept Invitation
 
 oauth:
@@ -1034,7 +1044,7 @@ onboard:
     didnt-receive-a-code: Didn't receive a code yet?
     not-sent:
       message: Didn't receive a code yet?
-      alternative-choice: Use alternaitve options below to verify your account.
+      alternative-choice: Use alternative options below to verify your account.
       resend-email: Resend Email
       send-by-sms: Send by SMS
 

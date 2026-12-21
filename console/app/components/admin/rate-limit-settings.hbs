@@ -29,6 +29,7 @@
                         min="1"
                         class="fb-settings-unit-input"
                         value={{this.maxAttempts}}
+                        placeholder="60"
                         disabled={{this.isBusy}}
                         {{on "input" (fn this.setNumber "maxAttempts")}}
                         data-test-max-attempts
@@ -43,6 +44,7 @@
                         min="1"
                         class="fb-settings-unit-input"
                         value={{this.decayMinutes}}
+                        placeholder="1"
                         disabled={{this.isBusy}}
                         {{on "input" (fn this.setNumber "decayMinutes")}}
                         data-test-decay-minutes
@@ -114,6 +116,7 @@
                                     min="1"
                                     class="fb-settings-unit-input"
                                     value={{row.override.max_attempts}}
+                                    placeholder="60"
                                     aria-label="Requests for {{row.name}}"
                                     {{on "input" (fn this.setOverride row.override "max_attempts")}}
                                 />

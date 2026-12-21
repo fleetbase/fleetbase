@@ -12,10 +12,10 @@
                     <span class="fb-settings-value">{{this.currentUser.user.email}}</span>
                 </Settings::Row>
                 <Settings::Row @label="New email">
-                    <Input @type="email" @value={{this.newEmail}} class="form-input" autocomplete="email" aria-label="New email" />
+                    <Input @type="email" @value={{this.newEmail}} placeholder="you@company.com" class="form-input" autocomplete="email" aria-label="New email" />
                 </Settings::Row>
                 <Settings::Row @label="Current password">
-                    <Input @type="password" @value={{this.currentPassword}} class="form-input" autocomplete="current-password" aria-label="Current password" />
+                    <Input @type="password" @value={{this.currentPassword}} placeholder={{t "common.placeholders.current-password"}} class="form-input" autocomplete="current-password" aria-label="Current password" />
                 </Settings::Row>
                 <div class="console-settings-form-actions">
                     <Button
@@ -35,13 +35,13 @@
             {{#if this.canChangePassword}}
                 <form id="change-password-form" aria-label="change-password" class="console-settings-form" data-settings-ignore {{on "submit" (perform this.changePassword)}}>
                     <Settings::Row @label="Current password">
-                        <Input @type="password" @value={{this.changePasswordCurrentPassword}} class="form-input" autocomplete="current-password" aria-label="Current password" />
+                        <Input @type="password" @value={{this.changePasswordCurrentPassword}} placeholder={{t "common.placeholders.current-password"}} class="form-input" autocomplete="current-password" aria-label="Current password" />
                     </Settings::Row>
                     <Settings::Row @label="New password">
-                        <Input @type="password" @value={{this.newPassword}} class="form-input" autocomplete="new-password" aria-label="New password" />
+                        <Input @type="password" @value={{this.newPassword}} placeholder={{t "common.placeholders.new-password"}} class="form-input" autocomplete="new-password" aria-label="New password" />
                     </Settings::Row>
                     <Settings::Row @label="Confirm password">
-                        <Input @type="password" @value={{this.newConfirmPassword}} class="form-input" autocomplete="new-password" aria-label="Confirm password" />
+                        <Input @type="password" @value={{this.newConfirmPassword}} placeholder={{t "common.placeholders.password-again"}} class="form-input" autocomplete="new-password" aria-label="Confirm password" />
                     </Settings::Row>
                     <div class="console-settings-form-actions">
                         <Button

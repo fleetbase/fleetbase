@@ -112,12 +112,12 @@
             <InputGroup @name="Auth Header" @value={{this.selectedSmsProviderConfig.auth_header}} {{on "input" (fn this.updateSmsProviderField "custom_http" "auth_header")}} disabled={{this.isLoading}} />
             <InputGroup @name="Auth Token" @value={{this.selectedSmsProviderConfig.auth_token}} {{on "input" (fn this.updateSmsProviderField "custom_http" "auth_token")}} disabled={{this.isLoading}} />
             <label class="form-label">Headers JSON</label>
-            <textarea class="form-input w-full font-mono text-xs" rows="4" value={{this.customHttpHeadersText}} {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "headers")}}></textarea>
+            <textarea class="form-input w-full font-mono text-xs" rows="4" value={{this.customHttpHeadersText}} placeholder='{ "Authorization": "Bearer …" }' {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "headers")}}></textarea>
             <label class="form-label mt-3">Query Params JSON</label>
-            <textarea class="form-input w-full font-mono text-xs" rows="4" value={{this.customHttpQueryParamsText}} {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "query_params")}} data-test-custom-http-query-params></textarea>
+            <textarea class="form-input w-full font-mono text-xs" rows="4" value={{this.customHttpQueryParamsText}} placeholder='{ "from": "Fleetbase" }' {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "query_params")}} data-test-custom-http-query-params></textarea>
             {{#if this.isCustomHttpPostMethod}}
                 <label class="form-label mt-3">Body Template JSON</label>
-                <textarea class="form-input w-full font-mono text-xs" rows="5" value={{this.customHttpBodyText}} {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "body")}} data-test-custom-http-body></textarea>
+                <textarea class="form-input w-full font-mono text-xs" rows="5" value={{this.customHttpBodyText}} placeholder='{ "to": "+15551234567", "text": "Your message" }' {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "body")}} data-test-custom-http-body></textarea>
             {{/if}}
         {{/if}}
     </div>

@@ -45,6 +45,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.destinationCooldown}}
+                    placeholder="60"
                     aria-label="Cooldown between messages to the same number, in seconds"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "destinationCooldown")}}
@@ -56,6 +57,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.destinationPerHour}}
+                    placeholder="3"
                     aria-label="Messages to the same number per hour"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "destinationPerHour")}}
@@ -67,6 +69,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.destinationPerDay}}
+                    placeholder="5"
                     aria-label="Messages to the same number per day"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "destinationPerDay")}}
@@ -80,6 +83,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.ipPer15Minutes}}
+                    placeholder="5"
                     aria-label="Messages per IP address per 15 minutes"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "ipPer15Minutes")}}
@@ -92,6 +96,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.ipPerDay}}
+                    placeholder="20"
                     aria-label="Messages per IP address per day"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "ipPerDay")}}
@@ -105,6 +110,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.companyPerMinute}}
+                    placeholder="10"
                     aria-label="Messages per organization per minute"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "companyPerMinute")}}
@@ -116,6 +122,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.companyPerHour}}
+                    placeholder="60"
                     aria-label="Messages per organization per hour"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "companyPerHour")}}
@@ -127,6 +134,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.companyPerDay}}
+                    placeholder="200"
                     aria-label="Messages per organization per day"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "companyPerDay")}}
@@ -141,6 +149,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.probationDays}}
+                    placeholder="7"
                     aria-label="Probation length in days"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "probationDays")}}
@@ -152,6 +161,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.probationPerDay}}
+                    placeholder="20"
                     aria-label="Messages per new organization per day"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "probationPerDay")}}
@@ -165,6 +175,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.platformPerHour}}
+                    placeholder="1500"
                     aria-label="Messages for the whole platform per hour"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "platformPerHour")}}
@@ -176,6 +187,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.platformPerDay}}
+                    placeholder="10000"
                     aria-label="Messages for the whole platform per day"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "platformPerDay")}}
@@ -197,6 +209,7 @@
                     min="1"
                     class="fb-settings-unit-input"
                     value={{this.pauseMinutes}}
+                    placeholder="60"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "pauseMinutes")}}
                 />
@@ -210,6 +223,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.distinctDestinations}}
+                    placeholder="25"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "distinctDestinations")}}
                 />
@@ -223,6 +237,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.newCountryMinSends}}
+                    placeholder="10"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "newCountryMinSends")}}
                 />
@@ -235,6 +250,7 @@
                     min="0"
                     class="fb-settings-unit-input"
                     value={{this.conversionMinIssued}}
+                    placeholder="20"
                     aria-label="Codes per hour before conversion counts"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "conversionMinIssued")}}
@@ -247,6 +263,7 @@
                     max="100"
                     class="fb-settings-unit-input"
                     value={{this.conversionMinPercent}}
+                    placeholder="10"
                     aria-label="Minimum share verified, in percent"
                     disabled={{this.isBusy}}
                     {{on "input" (fn this.set "conversionMinPercent")}}
@@ -376,6 +393,7 @@
                                                         min="0"
                                                         class="fb-settings-unit-input"
                                                         value={{row.override.per_day}}
+                                                        placeholder="50"
                                                         aria-label="Messages per day for {{row.name}}"
                                                         {{on "input" (fn this.setOverride row.override "per_day")}}
                                                     />

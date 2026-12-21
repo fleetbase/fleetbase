@@ -6,10 +6,10 @@
     <:default>
         <Settings::Section @title={{t "common.organization"}}>
             <Settings::Row @label={{t "console.settings.index.organization-name"}}>
-                <Input @type="text" @value={{@model.name}} class="form-input" aria-label={{t "console.settings.index.organization-name"}} />
+                <Input @type="text" @value={{@model.name}} placeholder={{t "common.placeholders.organization"}} class="form-input" aria-label={{t "console.settings.index.organization-name"}} />
             </Settings::Row>
             <Settings::Row @label={{t "console.settings.index.organization-description"}}>
-                <Input @type="text" @value={{@model.description}} class="form-input fb-settings-wide-input" aria-label={{t "console.settings.index.organization-description"}} />
+                <Input @type="text" @value={{@model.description}} placeholder="What your organization does" class="form-input fb-settings-wide-input" aria-label={{t "console.settings.index.organization-description"}} />
             </Settings::Row>
             <Settings::Row @label={{t "console.settings.index.organization-phone"}}>
                 <PhoneInput @value={{@model.phone}} @onInput={{fn (mut @model.phone)}} class="form-input" aria-label={{t "console.settings.index.organization-phone"}} />

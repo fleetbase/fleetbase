@@ -55,6 +55,7 @@
                                     min="0"
                                     max="90"
                                     value={{this.policy.admin_two_fa_grace_days}}
+                                    placeholder="7"
                                     disabled={{not this.policy.admin_two_fa_required}}
                                     aria-label="Grace period in days"
                                     {{on "change" (fn this.setPolicyNumber "admin_two_fa_grace_days")}}
@@ -63,7 +64,7 @@
                         {{else}}
                             <span title={{this.policyNote}}><Toggle @isToggled={{true}} @disabled={{true}} aria-label="Require two-factor for system admins" /></span>
                             <Settings::Unit @unit="days" title={{this.policyNote}}>
-                                <input type="number" class="fb-settings-unit-input" value="7" disabled aria-label="Grace period in days" />
+                                <input type="number" class="fb-settings-unit-input" value="7" placeholder="7" disabled aria-label="Grace period in days" />
                             </Settings::Unit>
                         {{/if}}
                     </:default>
@@ -106,6 +107,7 @@
                                 min="15"
                                 max={{this.policy.impersonation.max_minutes}}
                                 value={{this.policy.impersonation.default_minutes}}
+                                placeholder="30"
                                 disabled={{not this.policy.impersonation.enabled}}
                                 aria-label="Default impersonation length in minutes"
                                 {{on "change" (fn this.setImpersonationNumber "default_minutes")}}
@@ -120,6 +122,7 @@
                                     class="fb-settings-unit-input"
                                     min="15"
                                     value={{this.policy.impersonation.max_minutes}}
+                                    placeholder="120"
                                     aria-label="Longest impersonation in minutes"
                                     {{on "change" (fn this.setImpersonationNumber "max_minutes")}}
                                 />
@@ -206,7 +209,7 @@
                             <div class="console-sp-field">
                                 <span>Callback URL</span>
                                 <div class="console-sp-copy">
-                                    <input class="form-input console-admin-mono" value={{get this.redirectUris row.provider.id}} readonly aria-label="Callback URL" />
+                                    <input class="form-input console-admin-mono" value={{get this.redirectUris row.provider.id}} placeholder="https://" readonly aria-label="Callback URL" />
                                     <Button @size="xs" @icon="copy" @text="Copy" @onClick={{fn this.copy (get this.redirectUris row.provider.id)}} />
                                 </div>
                                 <small>Register this exact URL as a redirect URI in {{row.provider.label}}'s developer console.</small>

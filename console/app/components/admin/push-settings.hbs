@@ -26,11 +26,11 @@
                         </div>
                         <div class="console-sp-field">
                             <label for="push-test-title">Title</label>
-                            <input id="push-test-title" class="form-input" value={{this.testTitle}} {{on "input" (fn this.setTestValue "testTitle")}} />
+                            <input id="push-test-title" class="form-input" value={{this.testTitle}} placeholder="Test notification" {{on "input" (fn this.setTestValue "testTitle")}} />
                         </div>
                         <div class="console-sp-field">
                             <label for="push-test-message">Message</label>
-                            <input id="push-test-message" class="form-input" value={{this.testMessage}} {{on "input" (fn this.setTestValue "testMessage")}} />
+                            <input id="push-test-message" class="form-input" value={{this.testMessage}} placeholder="This is a test from Fleetbase" {{on "input" (fn this.setTestValue "testMessage")}} />
                             <small>Sent through the settings as they stand, saved or not.</small>
                         </div>
                         <div class="console-sp-popover-actions">
@@ -84,6 +84,7 @@
                                     id="push-apn-key-id"
                                     class="form-input console-admin-mono"
                                     value={{this.apn.key_id}}
+                                    placeholder="ABC123DEFG"
                                     autocomplete="off"
                                     {{on "input" (fn this.setApnField "key_id")}}
                                 />
@@ -93,6 +94,7 @@
                                     id="push-apn-team-id"
                                     class="form-input console-admin-mono"
                                     value={{this.apn.team_id}}
+                                    placeholder="DEF123GHIJ"
                                     autocomplete="off"
                                     {{on "input" (fn this.setApnField "team_id")}}
                                 />

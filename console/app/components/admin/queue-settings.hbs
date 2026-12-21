@@ -10,7 +10,7 @@
         </Settings::Row>
         {{#each this.fields as |field|}}
             <Settings::Row @label={{field.label}} @sub={{field.sub}} @indent={{true}} @for="queue-{{field.key}}">
-                <input id="queue-{{field.key}}" class="form-input" value={{field.value}} autocomplete="off" disabled={{this.isLoading}} {{on "input" (fn this.set field.key)}} />
+                <input id="queue-{{field.key}}" class="form-input" value={{field.value}} placeholder={{field.label}} autocomplete="off" disabled={{this.isLoading}} {{on "input" (fn this.set field.key)}} />
             </Settings::Row>
         {{/each}}
         <Settings::Row @label="Test" @sub={{if this.testResult this.testResult.message (concat "Pushes a test message onto " this.driverName)}} data-test-queue-test>

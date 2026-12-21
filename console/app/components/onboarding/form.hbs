@@ -29,7 +29,7 @@
         <label class="fb-auth-field">
             {{t "onboard.index.full-name"}}
             <span class="fb-auth-input">
-                <Input @value={{this.name}} autocomplete="name" />
+                <Input @value={{this.name}} placeholder={{t "common.placeholders.full-name"}} autocomplete="name" />
             </span>
         </label>
         <label class="fb-auth-field">
@@ -47,7 +47,7 @@
         <label class="fb-auth-field">
             {{t "onboard.index.organization-name"}}
             <span class="fb-auth-input">
-                <Input @value={{this.organization_name}} autocomplete="organization" />
+                <Input @value={{this.organization_name}} placeholder={{t "common.placeholders.organization"}} autocomplete="organization" />
             </span>
         </label>
         {{#if this.hasOauthIntent}}
@@ -61,13 +61,13 @@
             <label class="fb-auth-field">
                 {{t "onboard.index.password"}}
                 <span class="fb-auth-input">
-                    <Input @type="password" @value={{this.password}} autocomplete="new-password" />
+                    <Input @type="password" @value={{this.password}} placeholder={{t "common.placeholders.new-password"}} autocomplete="new-password" />
                 </span>
             </label>
             <label class="fb-auth-field">
                 {{t "onboard.index.confirm-password"}}
                 <span class="fb-auth-input">
-                    <Input @type="password" @value={{this.password_confirmation}} autocomplete="new-password" />
+                    <Input @type="password" @value={{this.password_confirmation}} placeholder={{t "common.placeholders.password-again"}} autocomplete="new-password" />
                 </span>
             </label>
         {{/if}}

@@ -7,7 +7,7 @@
     <label class="fb-auth-field">
         {{t "auth.confirm-email-change.form.code.label"}}
         <span class="fb-auth-input is-code">
-            <Input @value={{this.code}} autocomplete="one-time-code" aria-describedby="confirm-email-code-help" />
+            <Input @value={{this.code}} placeholder="123456" autocomplete="one-time-code" aria-describedby="confirm-email-code-help" />
         </span>
         <small id="confirm-email-code-help" class="fb-auth-help">{{t "auth.confirm-email-change.form.code.help-text"}}</small>
     </label>

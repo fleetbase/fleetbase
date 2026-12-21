@@ -38,7 +38,7 @@
             {{#unless this.legacy}}
                 <label class="console-admin-flow-field">
                     <span>Reason (optional, recorded)</span>
-                    <input type="text" class="form-input" value={{this.reason}} {{on "input" (fn this.setField "reason")}} />
+                    <input type="text" class="form-input" value={{this.reason}} placeholder="Why you are restoring it" {{on "input" (fn this.setField "reason")}} />
                 </label>
             {{/unless}}
         {{else}}
@@ -54,13 +54,13 @@
             {{#if (eq this.reason "Other")}}
                 <label class="console-admin-flow-field">
                     <span>Describe the reason</span>
-                    <input type="text" class="form-input" value={{this.otherReason}} {{on "input" (fn this.setField "otherReason")}} />
+                    <input type="text" class="form-input" value={{this.otherReason}} placeholder="What happened, in a few words" {{on "input" (fn this.setField "otherReason")}} />
                 </label>
             {{/if}}
             {{#if (includes this.id (array "suspend" "archive"))}}
                 <label class="console-admin-flow-field">
                     <span>Note to the owner (optional, sent by email)</span>
-                    <textarea class="form-input" rows="3" {{on "input" (fn this.setField "note")}}>{{this.note}}</textarea>
+                    <textarea placeholder="Anything the owner should know" class="form-input" rows="3" {{on "input" (fn this.setField "note")}}>{{this.note}}</textarea>
                 </label>
                 <div class="console-admin-flow-options">
                     {{#if (eq this.id "suspend")}}

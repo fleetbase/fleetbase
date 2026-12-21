@@ -20,7 +20,7 @@
                 </FileUpload>
             </Settings::Row>
             <Settings::Row @label={{t "common.name"}}>
-                <Input @type="text" @value={{this.user.name}} class="form-input" aria-label={{t "common.name"}} />
+                <Input @type="text" @value={{this.user.name}} placeholder={{t "common.placeholders.full-name"}} class="form-input" aria-label={{t "common.name"}} />
             </Settings::Row>
             <Settings::Row @label={{t "common.email"}} @sub="Change it under Sign-in & security">
                 <span class="fb-settings-value">{{this.user.email}}</span>

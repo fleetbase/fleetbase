@@ -42,7 +42,7 @@
                             </div>
                             <div class="console-sp-field">
                                 <label for="sms-test-message">Message</label>
-                                <input id="sms-test-message" class="form-input" value={{this.smsTestMessage}} {{on "input" (fn this.setTestValue "smsTestMessage")}} />
+                                <input id="sms-test-message" class="form-input" value={{this.smsTestMessage}} placeholder="This is a test from Fleetbase" {{on "input" (fn this.setTestValue "smsTestMessage")}} />
                                 <small>Sent through the settings as they stand, saved or not.</small>
                             </div>
                             <div class="console-sp-popover-actions">
@@ -176,6 +176,7 @@
                                     type={{if field.secret "password" (if field.number "number" "text")}}
                                     autocomplete={{if field.secret "new-password" "off"}}
                                     value={{field.value}}
+                                    placeholder={{field.label}}
                                     {{on "input" (if field.number (fn this.setNumberField row.key field.key) (fn this.setField row.key field.key))}}
                                 />
                             </div>
@@ -196,6 +197,7 @@
                                                 class="form-input"
                                                 type="number"
                                                 value={{field.value}}
+                                                placeholder={{field.label}}
                                                 {{on "input" (fn this.setNumberField "smpp" field.key)}}
                                             />
                                         </div>
@@ -207,6 +209,7 @@
                             <div class="console-sp-field">
                                 <label for="sms-custom-headers">Headers (JSON)</label>
                                 <textarea
+                                    placeholder='{ "Authorization": "Bearer …" }'
                                     id="sms-custom-headers"
                                     class="form-input console-admin-mono"
                                     rows="4"
@@ -216,6 +219,7 @@
                             <div class="console-sp-field">
                                 <label for="sms-custom-query">Query params (JSON)</label>
                                 <textarea
+                                    placeholder='{ "from": "Fleetbase" }'
                                     id="sms-custom-query"
                                     class="form-input console-admin-mono"
                                     rows="4"
@@ -226,6 +230,7 @@
                                 <div class="console-sp-field">
                                     <label for="sms-custom-body">Body template (JSON)</label>
                                     <textarea
+                                        placeholder='{ "to": "+15551234567", "text": "Your message" }'
                                         id="sms-custom-body"
                                         class="form-input console-admin-mono"
                                         rows="5"

@@ -37,7 +37,7 @@
                         <div class="w-full space-y-3">
                             <p class="text-sm font-semibold">{{t "console.admin.platform-api-token.one-time-warning"}}</p>
                             <div class="flex flex-col gap-2 md:flex-row md:items-center">
-                                <Input @value={{this.token}} readonly={{true}} class="form-input w-full font-mono text-xs" />
+                                <Input @value={{this.token}} placeholder="Not generated yet" readonly={{true}} class="form-input w-full font-mono text-xs" />
                                 <Button @icon="copy" @text={{t "common.copy"}} @onClick={{this.copyToken}} />
                             </div>
                         </div>
