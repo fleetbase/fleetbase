@@ -57,6 +57,8 @@ export default class AuthResetPasswordController extends Controller {
             yield this.fetch.post('auth/reset-password', { link: id, code, password, password_confirmation: password });
         } catch (error) {
             this.error = errorText(error, this.intl.t('auth.login.oauth.errors.generic'));
+            // The code in the link was refused: let it be typed.
+            this.asksForCode = this.asksForCode || /invalid password reset/i.test(this.error);
             return;
         }
 

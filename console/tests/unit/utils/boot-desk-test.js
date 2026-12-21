@@ -222,6 +222,38 @@ module('Unit | Utility | boot-desk', function (hooks) {
         assert.strictEqual(ground(`<div class="fb-canvas-dot-grid" style="background-color:rgb(7, 7, 7);${dots}"></div>`)[0], 'rgb(7, 7, 7)');
     });
 
+    test('the ground of a signed-out page is its own', function (assert) {
+        this.addPage('', 'fb-auth-shell').style.cssText = 'background-color:rgb(3, 3, 3);background-image:radial-gradient(rgb(5, 5, 5) 1px, rgba(0, 0, 0, 0) 1px);background-size:22px 22px';
+
+        const { ground } = measureDesk({ root: this.root });
+        assert.strictEqual(ground[0], 'rgb(3, 3, 3)');
+        assert.true(ground[1].startsWith('radial-gradient('));
+        assert.strictEqual(ground[2], '22px 22px');
+    });
+
+    test('signed out, the logo, the card and the dots keep to the middle; the rest to its edge', function (assert) {
+        const part = (name, width, place) => `<div class="${name}" style="position:fixed;box-sizing:border-box;left:0;width:${width}px;height:20px;padding:0;${place}"></div>`;
+        this.addPage(
+            part('fb-auth-brand', 44, 'top:10px') +
+                part('fb-auth-card', 200, 'top:40px') +
+                part('fb-auth-steps', 72, 'top:70px') +
+                part('fb-auth-tools', 120, 'top:10px') +
+                part('fb-auth-footer', 160, 'top:auto;bottom:0'),
+            'fb-auth-shell'
+        );
+
+        const anchors = Object.fromEntries(measureDesk({ root: this.root }).groups.map((group) => [group.w, group.ay]));
+        assert.deepEqual(anchors, { 44: 'c', 200: 'c', 72: 'c', 120: 't', 160: 'b' });
+    });
+
+    test('a signed-out page is busy until its logo is there', function (assert) {
+        this.addPage('<div class="fb-auth-brand"></div>', 'fb-auth-shell');
+        assert.true(isDeskBusy(this.root));
+
+        this.root.querySelector('.fb-auth-brand').innerHTML = '<img>';
+        assert.false(isDeskBusy(this.root));
+    });
+
     test('a page is busy while something loads, covers it or moves', function (assert) {
         this.window('<p>Page</p>');
         assert.false(isDeskBusy(this.root));

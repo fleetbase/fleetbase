@@ -300,7 +300,12 @@ export function isDeskBusy(root) {
     const isMoving = [...root.querySelectorAll('.fb-window')].some((element) => element.getAnimations().length > 0);
     const isWithoutLogo = root.querySelector('.fb-auth-brand:not(:has(img))') !== null;
 
-    return isMoving || isWithoutLogo || document.querySelector('#boot-loader, .overloader, .fb-window-skeleton, .flb--default-modal.show') !== null || root.querySelector('[aria-busy="true"]') !== null;
+    return (
+        isMoving ||
+        isWithoutLogo ||
+        document.querySelector('#boot-loader, .overloader, .fb-window-skeleton, .flb--default-modal.show') !== null ||
+        root.querySelector('[aria-busy="true"]') !== null
+    );
 }
 
 /** Whether a part of the page is scrolled. */

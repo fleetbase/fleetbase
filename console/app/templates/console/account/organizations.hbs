@@ -1,48 +1,72 @@
 {{page-title "Organizations"}}
 <Settings::Page @title="Organizations">
-    <Settings::Section @title="Your organizations" @count={{@model.length}}>
+    {{#if this.organizations.invitations.length}}
+        <Settings::Section @title="Waiting for you" @count={{this.organizations.invitations.length}} data-test-invitations>
+            {{#each this.organizations.invitations key="id" as |invitation|}}
+                <Layout::OrgInvitation
+                    @invitation={{invitation}}
+                    @isBusy={{this.organizations.answering}}
+                    @onJoin={{this.joinOrganization}}
+                    @onDecline={{this.declineInvitation}}
+                    class="console-org-invitation"
+                />
+            {{/each}}
+        </Settings::Section>
+    {{/if}}
+    <Settings::Section @title="Your organizations" @count={{this.rows.length}}>
         <:actions>
-            <Button @size="xs" @type="primary" @icon="plus" @text="Create organization" @onClick={{this.createOrganization}} />
+            <Button @size="xs" @type="primary" @icon="plus" @text="Add an organization" @onClick={{this.addOrganization}} data-test-add-organization />
         </:actions>
         <:default>
-            {{#each @model as |organization|}}
-                {{#let (eq organization.owner_uuid this.currentUser.id) (eq this.currentUser.companyId organization.id) as |isOwner isCurrent|}}
-                    <Settings::Row @sub="Member since {{format-date organization.joined_at}}">
-                        <:label>
-                            {{organization.name}}
-                            {{#if isCurrent}}
-                                <span class="console-tag is-accent">Current</span>
-                            {{/if}}
-                            {{#if isOwner}}
-                                <span class="console-tag">Owner</span>
-                            {{/if}}
-                        </:label>
-                        <:default>
-                            {{#unless isCurrent}}
-                                <Button @size="xs" @icon="shuffle" @text="Switch" @onClick={{fn this.switchOrganization organization}} />
-                            {{/unless}}
-                            {{#if isOwner}}
-                                <Button @size="xs" @icon="pencil" @text="Edit" @onClick={{fn this.editOrganization organization}} />
-                            {{/if}}
-                            <Button @size="xs" @icon="person-walking-arrow-right" @text="Leave" @onClick={{fn this.leaveOrganization organization}} />
-                            {{#if isOwner}}
-                                <Button @size="xs" @type="danger" @icon="trash" @helpText="Delete" @onClick={{fn this.deleteOrganization organization}} />
-                            {{/if}}
-                        </:default>
-                    </Settings::Row>
-                {{/let}}
-            {{/each}}
+            <div class="fb-settings-table-scroll">
+                <table class="fb-settings-table console-orgs">
+                    <thead>
+                        <tr>
+                            <th scope="col">Organization</th>
+                            <th scope="col">Your role</th>
+                            <th scope="col">Member since</th>
+                            <th scope="col"><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.rows key="organization.id" as |row|}}
+                            <tr data-test-organization={{row.organization.id}}>
+                                <td class="is-strong">
+                                    <span class="console-org-name">
+                                        <Layout::OrgTile @name={{row.organization.name}} />
+                                        <span class="console-org-name-text" title={{row.organization.name}}>{{row.organization.name}}</span>
+                                        {{#if row.isCurrent}}
+                                            <span class="console-tag is-accent">You are here</span>
+                                        {{/if}}
+                                    </span>
+                                </td>
+                                <td class="console-org-cell">{{row.role}}</td>
+                                <td class="console-org-cell is-muted">{{if row.organization.joined_at (format-date row.organization.joined_at day="numeric" month="short" year="numeric")}}</td>
+                                <td class="fb-settings-table-actions">
+                                    <span class="console-org-actions">
+                                        {{#unless row.isCurrent}}
+                                            <Button @size="xs" @text="Open" @onClick={{fn this.openOrganization row.organization}} />
+                                        {{/unless}}
+                                        <Layout::ChromeMenu
+                                            @ariaLabel="Actions for {{row.organization.name}}"
+                                            @items={{row.items}}
+                                            @align="right"
+                                            @detached={{true}}
+                                            @triggerClass="console-org-more"
+                                        >
+                                            <:trigger><FaIcon @icon="ellipsis" aria-hidden="true" /></:trigger>
+                                        </Layout::ChromeMenu>
+                                    </span>
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
         </:default>
     </Settings::Section>
 </Settings::Page>
 
-{{#if this.sheet}}
-    <OrganizationSheet
-        @organization={{this.sheet.organization}}
-        @title={{this.sheet.title}}
-        @saveText={{if this.sheet.isNew (t "common.confirm")}}
-        @saveIcon={{if this.sheet.isNew "check"}}
-        @onSave={{this.saveOrganization}}
-        @onClose={{this.closeSheet}}
-    />
+{{#if this.edited}}
+    <OrganizationSheet @organization={{this.edited}} @title="Edit organization" @onSave={{this.saveOrganization}} @onClose={{this.closeSheet}} />
 {{/if}}

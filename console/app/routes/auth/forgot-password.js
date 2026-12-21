@@ -12,4 +12,14 @@ export default class AuthForgotPasswordRoute extends Route {
     @action activate() {
         removeBootLoader();
     }
+
+    /** Coming back starts over: a link sent to one address says nothing about the next. */
+    resetController(controller, isExiting) {
+        if (isExiting) {
+            controller.waitToResend.cancelAll();
+            controller.isSent = false;
+            controller.canResend = false;
+            controller.error = null;
+        }
+    }
 }

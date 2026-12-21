@@ -19,39 +19,36 @@ module('Integration | Component | onboarding/form', function (hooks) {
         await render(hbs`<Onboarding::Form />`);
 
         assert.dom('form').exists('the signup form renders');
-        // The submit button is bound to {{not this.filled}}, so an empty form is disabled.
-        assert.dom('button[type="submit"]').isDisabled('submitting is blocked until every field is filled');
+        assert.dom('button[type="submit"]').isDisabled('there is no going on until the question is answered');
     });
 
-    test('the phone number is required before the form can be submitted', async function (assert) {
+    test('the phone number is required before the next question', async function (assert) {
         await render(hbs`<Onboarding::Form />`);
+        await fillIn('input[name="email"]', 'ron@fleetbase.io');
+        await click('[data-test-onboard-continue]');
 
-        // Every text field is filled here, but `phone` is bound through PhoneInput's
-        // @onInput rather than a plain value binding, so typing into the DOM inputs alone
-        // leaves it blank — and `filled` requires all six values.
-        const inputs = [...this.element.querySelectorAll('form input')];
-        assert.ok(inputs.length >= 6, 'precondition: the form renders all of its fields');
+        // `phone` is bound through PhoneInput's @onInput, not to the field's value, so filling
+        // in the other two leaves it blank.
+        await fillIn('input[name="name"]', 'Ron Richardson');
+        await fillIn('input[name="password"]', 'super-secret-password');
 
-        for (const input of inputs) {
-            await fillIn(input, input.type === 'email' ? 'ron@fleetbase.io' : 'a-value');
-        }
-
-        assert.dom('button[type="submit"]').isDisabled('submitting stays blocked until the phone number is captured');
+        assert.dom('button[type="submit"]').isDisabled('blocked until the phone number is there');
     });
 
-    test('it opens on the step title and links back to sign in', async function (assert) {
+    test('it opens on the first question and links back to sign in', async function (assert) {
         await render(hbs`<Onboarding::Form />`);
 
-        // The brand logo is on the set-up shell's pill (B6), not on the step itself.
-        assert.dom('h1.fb-onboard-title').hasText('Create your account');
-        assert.dom('.fb-onboard-note a').hasText('Sign in');
+        assert.dom('[data-test-onboard-heading]').hasText('Create your account');
+        assert.dom('input[name="email"]').exists();
+        assert.dom('[data-test-auth-steps]').hasText('Step 1 of 3');
+        assert.dom('[data-test-onboard-back]').doesNotExist('there is nothing before it');
+        assert.dom('.fb-auth-note a').hasText('Sign in');
     });
 });
 
 /**
- * The onboard task runs behind a submit button that stays disabled until every field is
- * filled, and `phone` is only reachable through PhoneInput's @onInput, so drive the task
- * on the captured instance instead of through the DOM.
+ * The form asks one thing at a time and `phone` is only reachable through PhoneInput's
+ * @onInput, so most of these drive the captured instance instead of the DOM.
  */
 module('Integration | Component | onboarding/form | onboard', function (hooks) {
     setupRenderingTest(hooks);
@@ -111,7 +108,11 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         this.owner.register('service:notifications', NotificationsStub);
         this.owner.register('service:session', SessionStub);
 
-        this.set('context', { persist: (key, value) => this.persisted.push([key, value]) });
+        this.remembered = [];
+        this.set('context', {
+            persist: (key, value) => this.persisted.push([key, value]),
+            set: (key, value) => this.remembered.push([key, value]),
+        });
         this.set('orchestrator', {
             current: { id: 'verify-email' },
             next: () => this.orchestratorCalls.push('next'),
@@ -146,7 +147,6 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
             component.phone = '+15551234567';
             component.organization_name = 'Fleetbase';
             component.password = 'super-secret-password';
-            component.password_confirmation = 'super-secret-password';
         };
         this.notifications = () => this.owner.lookup('service:notifications');
     });
@@ -163,25 +163,138 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         assert.false(component.filled, 'a blank phone number blocks submission');
     });
 
-    test('onboard reports the first validation failure and sends nothing', async function (assert) {
+    test('it asks one thing at a time and creates the account at the end', async function (assert) {
         const component = await this.build();
+        await fillIn('input[name="email"]', 'ron@fleetbase.io');
+        await click('[data-test-onboard-continue]');
 
-        await component.onboard.perform();
+        assert.dom('form').hasAttribute('data-onboard-step', 'you');
+        assert.dom('[data-test-onboard-heading]').hasText('What should we call you?');
+        assert.dom('[data-test-auth-steps]').hasText('Step 2 of 3');
+        assert.dom('.fb-auth-note').doesNotExist('the sign-in link is on the first card only');
 
-        assert.deepEqual(this.posted, [], 'no account is created');
-        assert.strictEqual(this.notifications().errors.length, 1, 'a validation message is shown');
-        assert.ok(this.notifications().errors[0], 'the message is not empty');
+        await fillIn('input[name="name"]', 'Ron Richardson');
+        await fillIn('input[name="password"]', 'super-secret-password');
+        component.phone = '+15551234567';
+        await settled();
+        assert.dom('[data-test-onboard-continue]').hasText('Continue');
+        await click('[data-test-onboard-continue]');
+
+        assert.dom('form').hasAttribute('data-onboard-step', 'organization');
+        assert.dom('[data-test-auth-steps]').hasText('Step 3 of 3');
+        assert.dom('[data-test-onboard-continue]').hasText('Create account');
+        assert.deepEqual(this.posted, [], 'nothing is sent before the last card');
+
+        await fillIn('input[name="organization"]', 'Fleetbase');
+        await click('[data-test-onboard-continue]');
+        await component.onboard.last;
+
+        assert.strictEqual(this.posted.length, 1);
+        assert.strictEqual(this.posted[0].payload.name, 'Ron Richardson');
+        assert.strictEqual(this.posted[0].payload.organization_name, 'Fleetbase');
     });
 
-    test('onboard rejects a password confirmation that does not match', async function (assert) {
+    test('Back returns to the card before, with its answer and without the error', async function (assert) {
+        const component = await this.build();
+        await fillIn('input[name="email"]', 'ron@fleetbase.io');
+        await click('[data-test-onboard-continue]');
+        component.error = 'Something is wrong';
+        await settled();
+
+        await click('[data-test-onboard-back]');
+
+        assert.dom('input[name="email"]').hasValue('ron@fleetbase.io');
+        assert.dom('[data-test-auth-error]').doesNotExist();
+    });
+
+    test('a card that is not filled in does not go on', async function (assert) {
+        const component = await this.build();
+        let prevented = false;
+
+        component.advance({ preventDefault: () => (prevented = true) });
+
+        assert.true(prevented, 'the browser does not send the form itself');
+        assert.false(component.canAdvance);
+        assert.strictEqual(component.step, 'email');
+    });
+
+    test('the password can be shown and hidden again', async function (assert) {
+        const component = await this.build();
+        component.step = 'you';
+        await settled();
+        assert.dom('input[name="password"]').hasAttribute('type', 'password');
+
+        await click('.fb-auth-input-action');
+        assert.dom('input[name="password"]').hasAttribute('type', 'text');
+
+        await click('.fb-auth-input-action');
+        assert.dom('input[name="password"]').hasAttribute('type', 'password');
+    });
+
+    test('onboard shows the first validation failure and sends nothing', async function (assert) {
+        const component = await this.build();
+
+        await component.onboard.perform();
+        await settled();
+
+        assert.deepEqual(this.posted, [], 'no account is created');
+        assert.ok(component.error, 'the message is not empty');
+        assert.dom('[data-test-auth-error]').exists();
+        assert.deepEqual(this.notifications().errors, [], 'no notification beside it');
+    });
+
+    test('a value that does not pass is shown on the card that asks for it', async function (assert) {
+        const component = await this.build();
+
+        for (const [field, value, step] of [
+            ['email', 'not-an-address', 'email'],
+            ['password', 'short', 'you'],
+        ]) {
+            this.fillValidly(component);
+            component[field] = value;
+            component.step = 'organization';
+
+            await component.onboard.perform();
+            await settled();
+
+            assert.strictEqual(component.step, step, field);
+            assert.ok(component.error, field);
+        }
+        assert.deepEqual(this.posted, [], 'no account is created');
+    });
+
+    test('a refusal from the server is shown on the card it is about', async function (assert) {
+        const component = await this.build();
+
+        for (const [message, step] of [
+            ['The email has already been taken.', 'email'],
+            ['The password must contain at least one symbol.', 'you'],
+            ['The phone has already been taken.', 'you'],
+            ['The name is too long.', 'you'],
+            ['The organization name must be at least 4 characters.', 'organization'],
+            ['Too many attempts.', 'organization'],
+        ]) {
+            this.postRejectsWith = new Error(message);
+            this.fillValidly(component);
+            component.step = 'organization';
+
+            await component.onboard.perform();
+            await settled();
+
+            assert.strictEqual(component.step, step, message);
+            assert.dom('[data-test-auth-error]').hasText(message);
+        }
+    });
+
+    test('the one password field is sent twice', async function (assert) {
         const component = await this.build();
         this.fillValidly(component);
-        component.password_confirmation = 'something-else';
 
         await component.onboard.perform();
 
-        assert.deepEqual(this.posted, [], 'no account is created');
-        assert.strictEqual(this.notifications().errors.length, 1);
+        const { payload } = this.posted.at(-1);
+        assert.strictEqual(payload.password, 'super-secret-password');
+        assert.strictEqual(payload.password_confirmation, 'super-secret-password');
     });
 
     test('onboard prevents the default form submission', async function (assert) {
@@ -205,6 +318,7 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         assert.strictEqual(payload.organization_name, 'Fleetbase');
         assert.strictEqual(payload.timezone, Intl.DateTimeFormat().resolvedOptions().timeZone, 'the browser timezone is sent along');
         assert.deepEqual(this.persisted, [['session', 'session-token']], 'the session is persisted for the next step');
+        assert.deepEqual(this.remembered, [['email', 'ron@fleetbase.io']], 'the next step can name the address');
         assert.deepEqual(this.orchestratorCalls, ['next'], 'the onboarding flow advances');
         assert.deepEqual(this.urlParams, [{ step: 'verify-email', session: 'session-token' }], 'the URL records where the flow is up to');
         assert.deepEqual(this.transitions, [], 'the user stays in the onboarding flow');
@@ -234,39 +348,43 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         assert.deepEqual(this.orchestratorCalls, ['next'], 'so the verification step is used instead');
     });
 
-    test('onboard reports an unsuccessful status and stops', async function (assert) {
+    test('onboard shows an unsuccessful status and stops', async function (assert) {
         this.postResponse = { status: 'failed' };
         const component = await this.build();
         this.fillValidly(component);
 
         await component.onboard.perform();
 
-        assert.deepEqual(this.notifications().errors, ['Onboard failed']);
+        assert.strictEqual(component.error, component.intl.t('auth.login.oauth.errors.generic'));
         assert.deepEqual(this.persisted, [], 'no session is stored');
         assert.deepEqual(this.orchestratorCalls, []);
     });
 
-    test('onboard surfaces a failed request as a server error', async function (assert) {
-        const failure = new Error('signup service unavailable');
-        this.postRejectsWith = failure;
+    test('onboard shows a failed request without a notification', async function (assert) {
+        this.postRejectsWith = new Error('signup service unavailable');
         const component = await this.build();
         this.fillValidly(component);
 
         await component.onboard.perform();
 
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
+        assert.strictEqual(component.error, 'signup service unavailable');
+        assert.deepEqual(this.notifications().serverErrors, []);
     });
 
-    test('a signup started from a provider drops the password fields and prefills the identity', async function (assert) {
+    test('a signup started from a provider asks for neither the verified email nor a password', async function (assert) {
         const oauth = this.owner.lookup('service:oauth');
         oauth.setRegistration({ intent: 'rti_abc', prefill: { name: 'Ada Lovelace', email: 'ada@example.com', email_verified: true } });
 
         await render(hbs`<Onboarding::Form />`);
 
         // The provider identity IS the credential, so no password is collected.
-        assert.dom('input[type="password"]').doesNotExist('no password fields are rendered');
-        assert.dom('input[type="email"]').hasValue('ada@example.com', 'the provider email is prefilled');
-        assert.dom('input[type="email"]').isDisabled('the email is locked to the address the provider verified');
+        assert.dom('form').hasAttribute('data-onboard-step', 'you');
+        assert.dom('input[type="password"]').doesNotExist('no password field is rendered');
+        assert.dom('input[type="email"]').doesNotExist('the email is locked to the address the provider verified');
+        assert.dom('[data-test-oauth-verified]').includesText('ada@example.com');
+        assert.dom('input[name="name"]').hasValue('Ada Lovelace', 'the name is prefilled');
+        assert.dom('[data-test-auth-steps]').hasText('Step 1 of 2');
+        assert.dom('[data-test-onboard-back]').doesNotExist();
     });
 
     test('an email the provider did not verify stays editable', async function (assert) {
@@ -307,10 +425,9 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         component.organization_name = 'Compiler Logistics';
 
         assert.false(component.hasOauthIntent);
-        assert.false(component.filled, 'the password fields are still required');
+        assert.false(component.filled, 'the password is still required');
 
         component.password = 'correct horse battery staple';
-        component.password_confirmation = 'correct horse battery staple';
         assert.true(component.filled);
     });
 
@@ -332,7 +449,7 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         this.noop = () => {};
 
         const captured = captureComponent(this.owner, 'onboarding/form', OnboardingFormComponent);
-        await render(hbs`<Onboarding::Form @context={{hash persist=this.noop}} @orchestrator={{hash next=this.noop}} />`);
+        await render(hbs`<Onboarding::Form @context={{hash persist=this.noop set=this.noop}} @orchestrator={{hash next=this.noop}} />`);
 
         const component = captured.instance;
         component.phone = '+15555550123';
@@ -373,7 +490,7 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
 
         assert.dom('[data-test-oauth-signup] [data-test-oauth-provider]').exists({ count: 2 });
         assert.dom('[data-test-oauth-signup]').containsText('Continue with Google');
-        assert.dom(this.element).containsText('Or sign up with email');
+        assert.dom('.fb-auth-divider').hasText('or');
 
         await click('[data-test-oauth-provider="google"]');
 
@@ -388,7 +505,7 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         await render(hbs`<Onboarding::Form />`);
 
         assert.dom('[data-test-oauth-signup]').doesNotExist();
-        assert.dom(this.element).doesNotContainText('Or sign up with email');
+        assert.dom('.fb-auth-divider').doesNotExist();
     });
 
     test('it leaves the provider buttons out once the form is prefilled from a provider', async function (assert) {
@@ -421,6 +538,9 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         // ever read in normal use, so read them fresh here to pin the defaults.
         const component = Object.create(OnboardingFormComponent.prototype);
 
+        assert.strictEqual(component.step, 'email');
+        assert.strictEqual(component.error, null);
+        assert.false(component.showPassword);
         assert.strictEqual(component.oauthIntent, null);
         assert.false(component.isStartingProvider);
         assert.false(component.emailVerifiedByProvider);
@@ -437,11 +557,12 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         assert.false(captured.instance.emailVerifiedByProvider);
         assert.false(captured.instance.isEmailLocked);
     });
+
     test('the hosted routing choice is not shown or sent unless the API offers it', async function (assert) {
         const component = await this.build();
         this.fillValidly(component);
 
-        assert.dom('[data-test-hosted-routing-consent]').doesNotExist();
+        assert.deepEqual(component.steps, ['email', 'you', 'organization'], 'there is no card for it');
 
         await component.onboard.perform();
 
@@ -456,14 +577,22 @@ module('Integration | Component | onboarding/form | onboard', function (hooks) {
         this.fillValidly(component);
 
         assert.strictEqual(this.fetched, 'onboard/should-onboard');
-        assert.dom('[data-test-hosted-routing-consent]').exists();
-        assert.dom('[data-test-hosted-routing-consent]').includesText('Use Fleetbase hosted routing (free)');
-        assert.dom('[data-test-hosted-routing-consent]').includesText('Singapore');
+        assert.deepEqual(component.steps, ['email', 'you', 'organization', 'routing']);
+
+        component.step = 'organization';
+        component.advance();
+        await settled();
+        assert.dom('[data-test-hosted-routing-consent]').includesText('Use Fleetbase routing');
+        assert.dom('form').includesText('Singapore', 'it says where the data goes');
+        assert.dom('[data-test-hosted-routing-on]').hasAttribute('aria-pressed', 'true');
+        assert.dom('[data-test-hosted-routing-off]').hasAttribute('aria-pressed', 'false');
 
         await component.onboard.perform();
         assert.true(this.posted.at(-1).payload.hosted_routing, 'on by default');
 
-        component.toggleHostedRouting(false);
+        await click('[data-test-hosted-routing-off]');
+        assert.dom('[data-test-hosted-routing-on]').hasAttribute('aria-pressed', 'false');
+        assert.dom('[data-test-hosted-routing-off]').hasAttribute('aria-pressed', 'true');
         await component.onboard.perform();
         assert.false(this.posted.at(-1).payload.hosted_routing, 'the admin turned it off');
     });

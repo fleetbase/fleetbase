@@ -1582,3 +1582,69 @@ body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .next-view-section
 .console-admin-table-wrap.is-bleed .console-admin-table tbody tr:last-child td {
     border-bottom: 1px solid var(--fb-border);
 }
+
+/* The Organizations page: an invitation is a row of its card, an organization one of the table. */
+.console-org-invitation {
+    padding: 10px 14px;
+}
+
+.console-org-invitation + .console-org-invitation {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-org-name,
+.console-org-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.console-org-name-text {
+    overflow: hidden;
+    max-width: 260px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-org-name .console-tag,
+.console-org-cell {
+    white-space: nowrap;
+}
+
+.console-org-actions {
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.fb-chrome-menu-trigger.console-org-more {
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--fb-muted);
+}
+
+.fb-chrome-menu-trigger.console-org-more:hover,
+.fb-chrome-menu-trigger.console-org-more[aria-expanded='true'] {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.console-leave-org {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.console-leave-org p {
+    margin: 0;
+}
+
+.console-leave-org .is-hint {
+    color: var(--fb-muted);
+    font-size: 12px;
+}

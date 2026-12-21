@@ -1,9 +1,8 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from '@fleetbase/console/tests/helpers';
-import { render } from '@ember/test-helpers';
+import { render, click, fillIn, waitFor } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
-import { tracked } from '@glimmer/tracking';
 import OnboardingVerifyEmailComponent from '@fleetbase/console/components/onboarding/verify-email';
 import { captureComponent } from '@fleetbase/console/tests/helpers/capture-component';
 
@@ -19,16 +18,11 @@ module('Integration | Component | onboarding/verify-email', function (hooks) {
 
         // The real onboarding-verification service schedules a 75s `later` in start(), which
         // would keep settled() waiting for the whole timeout. The template also binds
-        // several of its members directly, so the stub has to provide them all.
+        // the two resend actions.
         class VerificationStub extends Service {
-            @tracked ready = false;
-            @tracked waiting = false;
-
             start(options) {
                 started.push(options);
             }
-            validateInput() {}
-            didntReceiveCode() {}
             resendBySms() {}
             resendEmail() {}
         }
@@ -51,15 +45,17 @@ module('Integration | Component | onboarding/verify-email', function (hooks) {
 
         assert.strictEqual(this.started.length, 1, 'verification is started');
         assert.dom('form').exists('the verification form renders once initialized');
+        assert.dom('.fb-auth-lede').hasText('We emailed you a 6-digit code.', 'the address is not known');
     });
 
     test('the onboarding context session wins over the URL session', async function (assert) {
-        this.set('context', { get: (key) => (key === 'session' ? 'sess_from_context' : undefined) });
+        this.set('context', { get: (key) => ({ session: 'sess_from_context', email: 'ron@fleetbase.io' })[key] });
 
         await render(hbs`<Onboarding::VerifyEmail @context={{this.context}} />`);
 
-        assert.strictEqual(this.started.length, 1, 'verification is started once');
+        assert.deepEqual(this.started, [{ session: 'sess_from_context' }], 'verification is started once');
         assert.dom('form').exists();
+        assert.dom('.fb-auth-lede strong').hasText('ron@fleetbase.io');
     });
 });
 
@@ -79,11 +75,7 @@ module('Integration | Component | onboarding/verify-email | verify', function (h
         const context = this;
 
         class VerificationStub extends Service {
-            @tracked ready = false;
-            @tracked waiting = false;
             start() {}
-            validateInput() {}
-            didntReceiveCode() {}
             resendBySms() {}
             resendEmail() {}
         }
@@ -196,14 +188,21 @@ module('Integration | Component | onboarding/verify-email | verify', function (h
         assert.strictEqual(this.posted.length, 1, 'the code is still submitted');
     });
 
-    test('a failed verification is reported as a server error', async function (assert) {
-        const failure = new Error('verification service down');
-        this.postRejectsWith = failure;
+    test('a refused code shows why and empties the boxes for another try', async function (assert) {
+        this.postRejectsWith = new Error('Invalid verification code');
         const component = await this.build();
+        assert.dom('[data-test-otp-boxes]').doesNotExist('the code came with the link');
 
-        await component.verify.perform();
+        await click('[data-test-code-submit]');
+        await waitFor('[data-test-otp-boxes]');
 
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
+        assert.dom('[data-test-auth-error]').hasText('Invalid verification code');
+        assert.dom('[data-test-otp-boxes] input').hasValue('');
+        assert.deepEqual(this.notifications().serverErrors, [], 'no notification beside it');
         assert.deepEqual(this.transitions, [], 'the user stays on the form');
+
+        await fillIn('[data-test-otp-boxes] input', '1');
+        assert.strictEqual(component.code, '1');
+        assert.dom('[data-test-auth-error]').doesNotExist('typing takes it away');
     });
 });

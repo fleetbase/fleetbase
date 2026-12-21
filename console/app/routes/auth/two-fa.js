@@ -80,6 +80,13 @@ export default class AuthTwoFaRoute extends Route {
             .catch(() => {});
     }
 
+    /** The next person to sign in here may not have an authenticator app. */
+    resetController(controller, isExiting) {
+        if (isExiting) {
+            controller.startedWithApp = false;
+        }
+    }
+
     async invalidateTwoFaSession(token, identity) {
         this.notifications.error('2FA authentication session has expired.');
         await this.fetch.post('two-fa/invalidate', {

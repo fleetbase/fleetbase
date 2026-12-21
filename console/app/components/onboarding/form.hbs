@@ -40,7 +40,7 @@
             {{! The provider identity is the credential, so no password is collected: the account
                   is created without one, and signs in with that provider from here on. }}
             <div class="fb-auth-who" data-test-oauth-verified>
-                <span class="fb-auth-who-badge" aria-hidden="true"><FaIcon @icon="check" /></span>
+                <span class="fb-auth-who-badge" aria-hidden="true"><FaIcon @icon={{if this.emailVerifiedByProvider "check" "envelope"}} /></span>
                 <span class="fb-auth-who-text" title={{this.email}}>{{this.email}}</span>
             </div>
         {{/if}}

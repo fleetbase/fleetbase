@@ -112,6 +112,16 @@ module('Unit | Service | boot-desk', function (hooks) {
         assert.false(this.service.capture(), 'nobody signed in');
     });
 
+    test('a sign-in page past its first question is not kept', function (assert) {
+        this.session.data.authenticated = {};
+        this.router.currentRouteName = 'auth.login';
+        this.show('fb-auth-shell');
+        this.page.innerHTML = '<div class="fb-auth-who">ron@example.test</div>';
+
+        assert.false(this.service.capture());
+        assert.deepEqual(this.kept(), []);
+    });
+
     test('a page that cannot be measured costs nothing else', function (assert) {
         this.show();
         this.service.tryCapture();

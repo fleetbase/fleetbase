@@ -1,5 +1,6 @@
 import { module, test } from 'qunit';
 import Service from '@ember/service';
+import window from 'ember-window-mock';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 
 module('Unit | Controller | install', function (hooks) {
@@ -29,5 +30,14 @@ module('Unit | Controller | install', function (hooks) {
         let controller = this.owner.lookup('controller:install');
 
         assert.true(controller.isRefreshing);
+    });
+
+    test('checking again opens the page again', function (assert) {
+        let reloads = 0;
+        window.location.reload = () => reloads++;
+
+        this.owner.lookup('controller:install').checkAgain();
+
+        assert.strictEqual(reloads, 1);
     });
 });

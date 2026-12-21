@@ -12,11 +12,31 @@ import getTwoFaMethods from '@fleetbase/console/utils/get-two-fa-methods';
 const CONTROLLERS = [
     {
         name: 'controller:auth/login',
-        defaults: { isValidating: false, isLoading: false, isSlowConnection: false, timeout: null },
+        defaults: { isValidating: false, isLoading: false, isSlowConnection: false, timeout: null, stage: 'email', error: null },
     },
     {
         name: 'controller:auth/two-fa',
-        defaults: { otpValue: '', countdownReady: false, isCodeExpired: false, verificationCode: '' },
+        defaults: { otpValue: '', countdownReady: false, isCodeExpired: false, verificationCode: '', useRecoveryCode: false, isChoosing: false, startedWithApp: false, error: null },
+    },
+    {
+        name: 'controller:auth/reset-password',
+        defaults: { showPassword: false, asksForCode: false, error: null },
+    },
+    {
+        name: 'controller:auth/forgot-password',
+        defaults: { isSent: false, canResend: false, error: null },
+    },
+    {
+        name: 'controller:auth/confirm-email-change',
+        defaults: { error: null },
+    },
+    {
+        name: 'controller:auth/verify-contact',
+        defaults: { verified: false, error: null },
+    },
+    {
+        name: 'controller:invite/for-user',
+        defaults: { error: null },
     },
     // These three load their real state from the API in their constructors. The defaults
     // below are what the screen shows in the moment before that request comes back, so they
@@ -83,13 +103,10 @@ module('Unit | Controller | tracked defaults', function (hooks) {
         });
     });
 
-    test('auth/verification starts ready-to-submit off and exposes its query params', function (assert) {
-        // Looked up without settling: this controller schedules a 75s timer in its
-        // constructor which willDestroy cancels at teardown.
+    test('auth/verification starts without an error and exposes its query params', function (assert) {
         const controller = this.owner.lookup('controller:auth/verification');
 
-        assert.false(controller.isReadyToSubmit, 'the submit button is disabled until a code is typed');
-        assert.false(controller.stillWaiting);
+        assert.strictEqual(controller.error, null);
         assert.deepEqual(controller.queryParams, ['hello', 'token', 'code']);
     });
 

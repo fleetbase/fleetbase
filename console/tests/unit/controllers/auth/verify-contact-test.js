@@ -84,15 +84,27 @@ module('Unit | Controller | auth/verify-contact', function (hooks) {
         assert.deepEqual(this.notifications().successes, [controller.intl.t('auth.verify-contact.email-verified')]);
     });
 
-    test('a rejected verification is reported and the page stays unverified', async function (assert) {
-        const failure = new Error('link expired');
-        this.postRejectsWith = failure;
+    test('a rejected verification shows why, and the page stays unverified', async function (assert) {
+        this.postRejectsWith = new Error('link expired');
         const controller = this.build();
 
         await controller.verify.perform();
 
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
+        assert.strictEqual(controller.error, 'link expired');
+        assert.deepEqual(this.notifications().serverErrors, [], 'no notification beside it');
         assert.false(controller.verified);
+    });
+
+    test('typing a new code takes the last error away; emptying the boxes does not', function (assert) {
+        const controller = this.build();
+        controller.error = 'Wrong code';
+
+        controller.setCode('');
+        assert.strictEqual(controller.error, 'Wrong code');
+
+        controller.setCode('1');
+        assert.strictEqual(controller.code, '1');
+        assert.strictEqual(controller.error, null);
     });
 
     test('continue goes to the console when signed in and to login otherwise', function (assert) {

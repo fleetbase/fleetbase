@@ -1,12 +1,10 @@
 import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
-import { later } from '@ember/runloop';
 import { action } from '@ember/object';
 import { isArray } from '@ember/array';
 import { dasherize } from '@ember/string';
 import first from '@fleetbase/ember-core/utils/first';
-import window from 'ember-window-mock';
 import config from '@fleetbase/console/config/environment';
 
 export default class ConsoleController extends Controller {
@@ -20,6 +18,7 @@ export default class ConsoleController extends Controller {
     @service universe;
     @service abilities;
     @service consoleLayout;
+    @service('organizations') memberships;
     @tracked organizations = [];
     @tracked menuItems = [];
     @tracked organizationMenuItems = [];
@@ -78,82 +77,17 @@ export default class ConsoleController extends Controller {
     }
 
     /**
-     * Action to create or join an organization.
+     * Opens the "Add an organization" dialog.
      *
+     * @param {String} [step] `create` or `code` to skip the choice
      * @void
      */
-    @action createOrJoinOrg() {
-        const currency = this.currentUser.company?.currency ?? this.currentUser.currency ?? 'USD';
-        const country = this.currentUser.company?.country ?? this.currentUser.country;
-        const timezone = this.currentUser.company?.timezone ?? this.currentUser.whois('timezone');
-
-        this.modalsManager.show('modals/create-or-join-org', {
-            title: this.intl.t('console.create-or-join-organization.modal-title'),
-            acceptButtonText: this.intl.t('common.confirm'),
-            acceptButtonIcon: 'check',
-            acceptButtonIconPrefix: 'fas',
-            action: 'join',
-            next: null,
-            name: null,
-            decription: null,
-            phone: null,
-            currency,
-            country,
-            timezone,
-            changeAction: (action) => {
-                this.modalsManager.setOption('action', action);
-            },
-            confirm: async (modal) => {
-                modal.startLoading();
-
-                const { action, next, name, description, phone, currency, country, timezone } = modal.getOptions();
-
-                if (action === 'join') {
-                    try {
-                        await this.fetch.post('auth/join-organization', { next });
-                        this.fetch.flushRequestCache('auth/organizations');
-                        this.notifications.success(this.intl.t('console.create-or-join-organization.join-success-notification'));
-                        return later(
-                            this,
-                            () => {
-                                window.location.reload();
-                            },
-                            900
-                        );
-                    } catch (error) {
-                        modal.stopLoading();
-                        return this.notifications.serverError(error);
-                    }
-                }
-
-                try {
-                    await this.fetch.post('auth/create-organization', {
-                        name,
-                        description,
-                        phone,
-                        currency,
-                        country,
-                        timezone,
-                    });
-                    this.fetch.flushRequestCache('auth/organizations');
-                    this.notifications.success(this.intl.t('console.create-or-join-organization.create-success-notification'));
-                    return later(
-                        this,
-                        () => {
-                            window.location.reload();
-                        },
-                        900
-                    );
-                } catch (error) {
-                    modal.stopLoading();
-                    return this.notifications.serverError(error);
-                }
-            },
-        });
+    @action createOrJoinOrg(step) {
+        this.modalsManager.show('modals/create-or-join-org', { step: typeof step === 'string' ? step : null });
     }
 
     /**
-     * Confirm prompt for user to switch organization
+     * Opens another of the person's organizations, at once unless settings would be lost.
      *
      * @void
      */
@@ -162,30 +96,26 @@ export default class ConsoleController extends Controller {
             organization = first(organization);
         }
 
-        this.modalsManager.confirm({
-            title: this.intl.t('console.switch-organization.modal-title', { organizationName: organization.name }),
-            body: this.intl.t('console.switch-organization.modal-body'),
-            acceptButtonText: this.intl.t('console.switch-organization.modal-accept-button-text'),
-            acceptButtonScheme: 'primary',
-            confirm: async (modal) => {
-                modal.startLoading();
+        const open = async (modal) => {
+            modal?.startLoading();
+            try {
+                await this.memberships.switchTo(organization);
+            } catch (error) {
+                modal?.stopLoading();
+                this.notifications.serverError(error);
+            }
+        };
 
-                try {
-                    await this.fetch.post('auth/switch-organization', { next: organization.uuid });
-                    this.fetch.flushRequestCache('auth/organizations');
-                    this.notifications.success(this.intl.t('console.switch-organization.success-notification'));
-                    return later(
-                        this,
-                        () => {
-                            window.location.reload();
-                        },
-                        900
-                    );
-                } catch (error) {
-                    modal.stopLoading();
-                    return this.notifications.serverError(error);
-                }
-            },
+        if (!this.memberships.hasUnsavedSettings) {
+            return open();
+        }
+
+        this.modalsManager.confirm({
+            title: this.intl.t('console.switch-organization.unsaved-title', { organizationName: organization.name }),
+            body: this.intl.t('console.switch-organization.unsaved-body'),
+            acceptButtonText: this.intl.t('console.switch-organization.unsaved-accept', { organizationName: organization.name }),
+            acceptButtonScheme: 'primary',
+            confirm: open,
         });
     }
 

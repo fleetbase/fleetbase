@@ -847,16 +847,10 @@ auth:
       back-button: Back
 
 console:
-  create-or-join-organization:
-    modal-title: Create or join an organization
-    join-success-notification: You have joined a new organization!
-    create-success-notification: You have created a new organization!
-
   switch-organization:
-    modal-title: Are you sure you want to switch organization to {organizationName}?
-    modal-body: By confirming your account will remain logged in, but your primary organization will be switched.
-    modal-accept-button-text: Yes, I want to switch organization
-    success-notification: You have switched organizations
+    unsaved-title: Open {organizationName}?
+    unsaved-body: You have settings that are not saved. Opening another organization drops them.
+    unsaved-accept: Open {organizationName}
 
   account:
     index: 

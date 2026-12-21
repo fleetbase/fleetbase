@@ -167,14 +167,16 @@ module('Unit | Controller | auth/oauth-callback', function (hooks) {
         assert.deepEqual(this.manualTokens, []);
     });
 
-    test('it reports a provider failure carried in the fragment and returns to sign in', async function (assert) {
+    test('it shows a provider failure carried in the fragment, and stays', async function (assert) {
         const controller = this.controller;
 
         await controller.start({ error: 'access_denied' });
 
         assert.deepEqual(this.posted, [], 'no exchange is attempted');
-        assert.deepEqual(this.notified.errors, ['auth.login.oauth.errors.access-denied']);
-        assert.deepEqual(this.transitions, [['auth.login']]);
+        assert.strictEqual(controller.error, 'auth.login.oauth.errors.access-denied');
+        assert.false(controller.isExchanging, 'the spinner stops');
+        assert.deepEqual(this.notified.errors, [], 'no notification beside it');
+        assert.deepEqual(this.transitions, [], 'the way back to sign in is on the page');
     });
 
     test('it treats a missing handoff code as an invalid state', async function (assert) {
@@ -183,7 +185,7 @@ module('Unit | Controller | auth/oauth-callback', function (hooks) {
         await controller.start({});
 
         assert.deepEqual(this.posted, []);
-        assert.deepEqual(this.notified.errors, ['auth.login.oauth.errors.invalid-state']);
+        assert.strictEqual(controller.error, 'auth.login.oauth.errors.invalid-state');
     });
 
     test('it maps server error codes to copy and never renders a raw server string', async function (assert) {
@@ -198,13 +200,12 @@ module('Unit | Controller | auth/oauth-callback', function (hooks) {
         ];
 
         for (const [code, key] of cases) {
-            this.notified.errors = [];
             this.exchangeResult = () => Promise.reject({ code, errors: ['raw server text that must not be shown'] });
 
             const controller = this.controller;
             await controller.start({ handoff: 'handoff-code' });
 
-            assert.deepEqual(this.notified.errors, [key], `${code} maps to ${key}`);
+            assert.strictEqual(controller.error, key, `${code} maps to ${key}`);
         }
     });
 
@@ -215,8 +216,18 @@ module('Unit | Controller | auth/oauth-callback', function (hooks) {
         await controller.start({ handoff: 'handoff-code' });
 
         assert.deepEqual(this.manualTokens, []);
-        assert.deepEqual(this.notified.errors, ['auth.login.oauth.errors.exchange-failed']);
-        assert.deepEqual(this.transitions, [['auth.login']]);
+        assert.strictEqual(controller.error, 'auth.login.oauth.errors.exchange-failed');
+        assert.deepEqual(this.transitions, []);
+    });
+
+    test('starting again takes the last error away', async function (assert) {
+        const controller = this.controller;
+        await controller.start({ error: 'access_denied' });
+
+        await controller.start({ handoff: 'handoff-code' });
+
+        assert.strictEqual(controller.error, null);
+        assert.deepEqual(this.manualTokens, ['sanctum-token']);
     });
 
     test('a link handoff is completed through the protected endpoint, never the public exchange', async function (assert) {
@@ -305,10 +316,11 @@ module('Unit | Controller | auth/oauth-callback', function (hooks) {
         const controller = this.controller;
 
         await controller.start();
-        await controller.handle();
+        assert.strictEqual(controller.error, 'auth.login.oauth.errors.invalid-state');
 
+        await controller.handle();
+        assert.strictEqual(controller.error, 'auth.login.oauth.errors.exchange-failed');
         assert.deepEqual(this.manualTokens, [], 'no session');
-        assert.strictEqual(this.notified.errors.length, 2, 'both report a failure');
     });
 
     test('an automatic link without a label names the provider by its id', async function (assert) {

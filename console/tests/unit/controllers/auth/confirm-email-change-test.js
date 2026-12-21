@@ -91,15 +91,31 @@ module('Unit | Controller | auth/confirm-email-change', function (hooks) {
         assert.true(prevented);
     });
 
-    test('a rejected confirmation is reported and nothing navigates', async function (assert) {
-        const failure = new Error('link already used');
-        this.postRejectsWith = failure;
+    test('a rejected confirmation shows why, and nothing navigates', async function (assert) {
+        this.postRejectsWith = new Error('link already used');
         const controller = this.build();
 
         await controller.confirmEmailChange.perform();
 
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
+        assert.strictEqual(controller.error, 'link already used');
+        assert.deepEqual(this.notifications().serverErrors, [], 'no notification beside it');
         assert.deepEqual(this.notifications().successes, [], 'nothing is reported as confirmed');
         assert.deepEqual(this.transitions, [], 'the user stays on the page');
+
+        this.postRejectsWith = null;
+        await controller.confirmEmailChange.perform();
+        assert.strictEqual(controller.error, null, 'the next try starts clean');
+    });
+
+    test('typing a new code takes the last error away; emptying the boxes does not', function (assert) {
+        const controller = this.build();
+        controller.error = 'Wrong code';
+
+        controller.setCode('');
+        assert.strictEqual(controller.error, 'Wrong code');
+
+        controller.setCode('1');
+        assert.strictEqual(controller.code, '1');
+        assert.strictEqual(controller.error, null);
     });
 });
