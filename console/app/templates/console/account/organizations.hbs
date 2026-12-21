@@ -40,8 +40,8 @@
                                         {{/if}}
                                     </span>
                                 </td>
-                                <td class="console-org-cell">{{row.role}}</td>
-                                <td class="console-org-cell is-muted">{{if row.organization.joined_at (format-date row.organization.joined_at day="numeric" month="short" year="numeric")}}</td>
+                                <td data-label="Your role" class="console-org-cell">{{row.role}}</td>
+                                <td data-label="Member since" class="console-org-cell is-muted">{{if row.organization.joined_at (format-date row.organization.joined_at day="numeric" month="short" year="numeric")}}</td>
                                 <td class="fb-settings-table-actions">
                                     <span class="console-org-actions">
                                         {{#unless row.isCurrent}}

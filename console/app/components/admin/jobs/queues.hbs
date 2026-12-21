@@ -32,9 +32,9 @@
                         {{#each this.rows as |row|}}
                             <tr data-test-jobs-queue={{row.name}}>
                                 <td class="console-admin-mono">{{row.name}}</td>
-                                <td>{{row.connection}}</td>
-                                <td class="is-numeric">{{row.size}}</td>
-                                <td class="is-end"><Admin::Pill @tone={{row.state.tone}} @dot={{true}}>{{row.state.label}}</Admin::Pill></td>
+                                <td data-label="Connection">{{row.connection}}</td>
+                                <td data-label="Waiting" class="is-numeric">{{row.size}}</td>
+                                <td data-label="Status" class="is-end"><Admin::Pill @tone={{row.state.tone}} @dot={{true}}>{{row.state.label}}</Admin::Pill></td>
                             </tr>
                         {{/each}}
                     </tbody>

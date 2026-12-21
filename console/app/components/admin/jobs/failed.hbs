@@ -48,8 +48,8 @@
                         {{#each this.rows as |row|}}
                             <tr class="is-clickable {{if (eq row.id this.selected.id) 'is-selected'}}" data-test-jobs-failed-row={{row.id}} {{on "click" (perform this.open row)}}>
                                 <td title={{row.className}}><button type="button" class="console-admin-cell-button console-admin-mono">{{row.name}}</button></td>
-                                <td>{{row.queue}}</td>
-                                <td>{{row.failedAt}}</td>
+                                <td data-label="Queue">{{row.queue}}</td>
+                                <td data-label="Failed">{{row.failedAt}}</td>
                                 <td class="console-admin-muted" title={{row.exception}}>{{row.exception}}</td>
                                 <td class="is-end">
                                     <span class="console-admin-ops-actions">

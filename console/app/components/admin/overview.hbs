@@ -40,7 +40,7 @@
                                     <tr data-test-overview-check={{check.key}}>
                                         <td><strong>{{check.title}}</strong></td>
                                         <td class="console-admin-muted" title={{or check.hint check.detail}}>{{check.detail}}</td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="console-admin-ops-status" title={{if check.pending (this.adminCapabilities.note "health")}}>
                                                 <Admin::Pill @tone={{check.tone}} @dot={{true}}>{{check.label}}</Admin::Pill>
                                                 {{#if check.metric}}<span class="console-admin-muted" title={{check.metric}} data-test-overview-check-metric>{{check.metric}}</span>{{/if}}

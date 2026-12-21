@@ -27,9 +27,9 @@
                     {{#each this.rows as |row|}}
                         <tr class="is-clickable" data-test-jobs-task={{row.id}} {{on "click" (fn this.open row)}}>
                             <td title={{row.name}}><button type="button" class="console-admin-cell-button console-admin-mono" {{on "click" (fn this.open row)}}>{{row.name}}</button></td>
-                            <td title={{row.expression}}>{{row.runs}}</td>
-                            <td>{{row.lastRun}}</td>
-                            <td><span title={{row.stateTitle}}><Admin::Pill @tone={{row.state.tone}} @dot={{true}}>{{row.state.label}}</Admin::Pill></span></td>
+                            <td data-label="Runs" title={{row.expression}}>{{row.runs}}</td>
+                            <td data-label="Last run">{{row.lastRun}}</td>
+                            <td data-label="Status"><span title={{row.stateTitle}}><Admin::Pill @tone={{row.state.tone}} @dot={{true}}>{{row.state.label}}</Admin::Pill></span></td>
                             <td class="is-end">
                                 {{! template-lint-disable no-invalid-interactive }}
                                 <span title={{this.runNote}} {{on "click" this.stop}}>

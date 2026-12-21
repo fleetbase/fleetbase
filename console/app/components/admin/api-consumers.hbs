@@ -107,7 +107,7 @@
                                         {{/if}}
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Organization">
                                     {{#if consumer.organization}}
                                         <button
                                             type="button"
@@ -118,25 +118,25 @@
                                         <span class="console-admin-muted">—</span>
                                     {{/if}}
                                 </td>
-                                <td class="console-admin-mono">{{consumer.scopeLabel}}</td>
-                                <td class="is-numeric">{{consumer.hitsLabel}}</td>
-                                <td class="is-numeric">{{consumer.avgLabel}}</td>
-                                <td class="is-numeric">{{consumer.peakLabel}}</td>
-                                <td class="is-numeric" data-test-throttled-cell>
+                                <td data-label="Scope" class="console-admin-mono">{{consumer.scopeLabel}}</td>
+                                <td data-label="Requests" class="is-numeric">{{consumer.hitsLabel}}</td>
+                                <td data-label="Avg / min" class="is-numeric">{{consumer.avgLabel}}</td>
+                                <td data-label="Peak / min" class="is-numeric">{{consumer.peakLabel}}</td>
+                                <td data-label="Throttled" class="is-numeric" data-test-throttled-cell>
                                     {{#if consumer.isThrottled}}
                                         <Admin::Pill @tone="crit">{{consumer.throttledLabel}}</Admin::Pill>
                                     {{else}}
                                         <span class="console-admin-muted">0</span>
                                     {{/if}}
                                 </td>
-                                <td class="is-numeric">{{consumer.limitLabel}}</td>
-                                <td data-test-share-cell>
+                                <td data-label="Limit" class="is-numeric">{{consumer.limitLabel}}</td>
+                                <td data-label="Share" data-test-share-cell>
                                     <span class="console-admin-consumers-share">
                                         <span class="console-admin-consumers-share-bar"><span style={{html-safe (concat "width: " (or consumer.share 0) "%")}}></span></span>
                                         <span class="console-admin-consumers-share-value">{{or consumer.share 0}}%</span>
                                     </span>
                                 </td>
-                                <td class="console-admin-muted console-admin-consumers-clip" title={{consumer.lastSeenLabel}} data-test-date-time-cell>{{or
+                                <td data-label="Last seen" class="console-admin-muted console-admin-consumers-clip" title={{consumer.lastSeenLabel}} data-test-date-time-cell>{{or
                                         consumer.lastSeenRelative
                                         "—"
                                     }}</td>

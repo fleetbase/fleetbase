@@ -301,7 +301,7 @@
                     {{#each this.blocked as |entry|}}
                         <tr data-test-sms-guard-blocked-row={{entry.value}}>
                             <td class="console-admin-mono">{{entry.value}}</td>
-                            <td class="console-admin-muted">{{entry.kindLabel}}</td>
+                            <td data-label="Kind" class="console-admin-muted">{{entry.kindLabel}}</td>
                             <td class="is-end"><Button @size="xs" @text="Remove" @onClick={{fn this.removeBlocked entry}} /></td>
                         </tr>
                     {{/each}}
@@ -371,9 +371,9 @@
                                 <td title={{row.name}}>
                                     <button type="button" class="console-admin-cell-button" {{on "click" (fn this.openOrganization row.override.organization)}}>{{row.name}}</button>
                                 </td>
-                                <td>{{row.budget}}</td>
-                                <td class="console-admin-mono">{{row.countries}}</td>
-                                <td class="console-admin-muted" title={{row.override.note}}>{{or row.override.note "—"}}</td>
+                                <td data-label="Daily budget">{{row.budget}}</td>
+                                <td data-label="Countries" class="console-admin-mono">{{row.countries}}</td>
+                                <td data-label="Note" class="console-admin-muted" title={{row.override.note}}>{{or row.override.note "—"}}</td>
                                 <td class="is-end">
                                     <Button @size="xs" @text={{if row.isEditing "Close" "Edit"}} @onClick={{fn this.edit row.override}} data-test-sms-guard-exception-edit />
                                 </td>
@@ -494,9 +494,9 @@
                         {{#each this.pauseRowsShown as |pause|}}
                             <tr data-test-sms-guard-pause-row={{pause.scope}}>
                                 <td title={{pause.label}}><strong>{{pause.label}}</strong></td>
-                                <td class="console-admin-muted" title={{pause.reason}}>{{pause.reason}}</td>
-                                <td title={{pause.untilLabel}}>{{#if pause.until_iso}}{{format-date-fns pause.until_iso "d MMM HH:mm"}}{{else}}Until lifted{{/if}}</td>
-                                <td><Admin::Pill @tone={{if pause.auto "warn"}}>{{pause.setBy}}</Admin::Pill></td>
+                                <td data-label="Reason" class="console-admin-muted" title={{pause.reason}}>{{pause.reason}}</td>
+                                <td data-label="Until" title={{pause.untilLabel}}>{{#if pause.until_iso}}{{format-date-fns pause.until_iso "d MMM HH:mm"}}{{else}}Until lifted{{/if}}</td>
+                                <td data-label="Set by"><Admin::Pill @tone={{if pause.auto "warn"}}>{{pause.setBy}}</Admin::Pill></td>
                                 <td class="is-end">
                                     <Button @size="xs" @text="Lift" @onClick={{perform this.unpause pause.scope}} @disabled={{this.isBusy}} data-test-sms-guard-lift />
                                 </td>
@@ -532,12 +532,12 @@
                                     <button type="button" class="console-admin-cell-button" {{on "click" (fn this.openOrganization row.organization)}}>{{row.organization.name}}</button>
                                     {{#if row.paused}}<Admin::Pill @tone="crit">Paused</Admin::Pill>{{/if}}
                                 </td>
-                                <td class="is-numeric">{{row.sent}}</td>
-                                <td class="is-numeric">{{row.failed}}</td>
-                                <td class="is-numeric">{{row.blocked}}</td>
-                                <td class="is-numeric">{{row.destinations}}</td>
-                                <td class="is-numeric">{{row.budgetLabel}}</td>
-                                <td class="console-admin-muted">{{#if row.last_send_at}}{{format-date-fns row.last_send_at "d MMM HH:mm"}}{{else}}—{{/if}}</td>
+                                <td data-label="Sent" class="is-numeric">{{row.sent}}</td>
+                                <td data-label="Failed" class="is-numeric">{{row.failed}}</td>
+                                <td data-label="Blocked" class="is-numeric">{{row.blocked}}</td>
+                                <td data-label="Numbers" class="is-numeric">{{row.destinations}}</td>
+                                <td data-label="Budget / day" class="is-numeric">{{row.budgetLabel}}</td>
+                                <td data-label="Last send" class="console-admin-muted">{{#if row.last_send_at}}{{format-date-fns row.last_send_at "d MMM HH:mm"}}{{else}}—{{/if}}</td>
                             </tr>
                         {{/each}}
                     </tbody>

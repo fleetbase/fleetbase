@@ -34,10 +34,10 @@
                     {{#each this.rows as |row|}}
                         <tr class={{if (eq row.run this.restoring) "is-selected"}} data-test-backup-run={{row.id}}>
                             <td>{{row.started}}</td>
-                            <td><strong>{{row.database}}</strong></td>
-                            <td class="is-numeric">{{row.size}}</td>
-                            <td class="is-numeric">{{row.took}}</td>
-                            <td><span title={{row.statusTitle}}><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></span></td>
+                            <td data-label="Database"><strong>{{row.database}}</strong></td>
+                            <td data-label="Size" class="is-numeric">{{row.size}}</td>
+                            <td data-label="Took" class="is-numeric">{{row.took}}</td>
+                            <td data-label="Status"><span title={{row.statusTitle}}><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></span></td>
                             <td class="is-end">
                                 {{#if row.isRestorable}}
                                     <span class="console-admin-ops-actions">
