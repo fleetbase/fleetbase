@@ -1,28 +1,53 @@
-{{! K5: accepting an invitation, in the sign-in shell (B5). }}
-<Layout::AuthShell @label={{t "invite.for-users.accept-invitation-text"}}>
-    <div class="fb-auth-head">
-        <span class="fb-auth-eyebrow">{{t "invite.for-users.accept-invitation-text"}}</span>
-        <h1 class="fb-auth-title is-compact" data-test-invite-heading>{{t "invite.for-users.invitation-message" companyName=(or @model.name "an organization")}}</h1>
-    </div>
-    {{#if @model.name}}
-        <p class="fb-auth-lede">{{t "invite.for-users.invitation-sent-message" htmlSafe=true companyName=@model.name appName=(t "app.name")}}</p>
+<Layout::AuthShell @brand={{@model.brand}} @label={{t "invite.for-users.accept-invitation-text"}}>
+    {{#if @model.hasEnded}}
+        <span class="fb-auth-mark is-warn" aria-hidden="true"><FaIcon @icon="clock" @size="lg" /></span>
+        <div class="fb-auth-head">
+            <h1 class="fb-auth-title" data-test-invite-heading>{{t "invite.for-users.ended"}}</h1>
+            <p class="fb-auth-lede">{{t "invite.for-users.ended-text"}}</p>
+        </div>
+        <LinkTo @route="auth.login" class="fb-auth-submit">{{t "invite.for-users.go-to-sign-in"}}</LinkTo>
     {{else}}
-        <p class="fb-auth-lede">Enter the invitation code from your email to join.</p>
-    {{/if}}
-
-    <form {{on "submit" this.acceptInvite}}>
-        <label class="fb-auth-field">
-            {{t "invite.for-users.invitation-code-sent-text"}}
-            <span class="fb-auth-input">
-                <Input @value={{this.code}} id="code" name="code" @type="text" autocomplete="one-time-code" required placeholder={{t "invite.for-users.invitation-code-sent-text"}} disabled={{this.isLoading}} />
-            </span>
-        </label>
-
-        <button type="submit" class="fb-auth-submit" disabled={{this.isLoading}} data-test-invite-accept>
-            {{#if this.isLoading}}
-                <Spinner />
+        <div class="fb-auth-head">
+            {{#if @model.invitation}}
+                <h1 class="fb-auth-title" data-test-invite-heading>{{t "invite.for-users.join" companyName=@model.invitation.organization.name}}</h1>
+                <p class="fb-auth-lede" data-test-invite-from>{{this.invitedBy}}</p>
+            {{else}}
+                <h1 class="fb-auth-title" data-test-invite-heading>{{t "invite.for-users.join-any"}}</h1>
             {{/if}}
-            {{t "invite.for-users.accept-invitation-text"}}
-        </button>
-    </form>
+        </div>
+
+        <form {{on "submit" this.acceptInvite}}>
+            <label class="fb-auth-field">
+                {{t "invite.for-users.code-label"}}
+                <span class="fb-auth-input is-code {{if this.error 'is-invalid'}}">
+                    <Input
+                        @value={{this.code}}
+                        id="code"
+                        name="code"
+                        @type="text"
+                        autocomplete="one-time-code"
+                        required
+                        placeholder={{t "invite.for-users.code-placeholder"}}
+                        disabled={{this.isLoading}}
+                    />
+                </span>
+                {{#if this.error}}
+                    <span class="fb-auth-error" role="alert" data-test-auth-error>{{this.error}}</span>
+                {{else}}
+                    <span class="fb-auth-help">{{t "invite.for-users.code-help"}}</span>
+                {{/if}}
+            </label>
+
+            <button type="submit" class="fb-auth-submit" disabled={{this.isLoading}} data-test-invite-accept>
+                {{#if this.isLoading}}
+                    <Spinner />
+                {{/if}}
+                {{t "invite.for-users.accept-invitation-text"}}
+            </button>
+        </form>
+
+        <div class="fb-auth-links">
+            <LinkTo @route="auth.login">{{t "invite.for-users.go-to-sign-in"}}</LinkTo>
+        </div>
+    {{/if}}
 </Layout::AuthShell>

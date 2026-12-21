@@ -1,19 +1,24 @@
-{{! K9: the not-yet-configured server, in the sign-in shell (B5). The step-by-step installer needs an install API. }}
-<Layout::AuthShell @label={{t "install.not-configured-title"}} @status={{if this.isRefreshing (hash text=(t "install.refreshing") tone="warn")}}>
+{{! A server that is not set up yet. A step-by-step installer needs an install API. }}
+<Layout::AuthShell @label={{t "install.heading"}} @status={{if this.isRefreshing (hash text=(t "install.refreshing") tone="warn")}}>
     <div class="fb-auth-head">
-        <span class="fb-auth-eyebrow">Set up this server</span>
-        <h1 class="fb-auth-title is-compact" data-test-install-title>{{t "install.not-configured-title"}}</h1>
-        <p class="fb-auth-lede">{{t "install.not-configured-message"}}</p>
+        <h1 class="fb-auth-title" data-test-install-title>{{t "install.heading"}}</h1>
+        <p class="fb-auth-lede">{{t "install.lede"}}</p>
     </div>
 
-    <div class="console-install-actions">
-        <a href={{this.runningLocallyDocsUrl}} target="_blank" rel="noopener noreferrer" class="fb-auth-submit" data-test-install-local-docs>
-            <FaIcon @icon="book" aria-hidden="true" />
-            {{t "install.running-locally-docs"}}
+    <div class="fb-auth-options">
+        <a href={{this.runningLocallyDocsUrl}} target="_blank" rel="noopener noreferrer" class="fb-auth-option" data-test-install-local-docs>
+            <FaIcon @icon="box" aria-hidden="true" />
+            <span class="fb-auth-option-text"><strong>{{t "install.this-computer"}}</strong><span>{{t "install.this-computer-hint"}}</span></span>
+            <FaIcon @icon="arrow-up-right-from-square" @size="xs" aria-hidden="true" />
         </a>
-        <a href={{this.cloudDocsUrl}} target="_blank" rel="noopener noreferrer" class="console-oauth-cancel console-install-secondary" data-test-install-cloud-docs>
+        <a href={{this.cloudDocsUrl}} target="_blank" rel="noopener noreferrer" class="fb-auth-option" data-test-install-cloud-docs>
             <FaIcon @icon="cloud" aria-hidden="true" />
-            {{t "install.cloud-docs"}}
+            <span class="fb-auth-option-text"><strong>{{t "install.server"}}</strong><span>{{t "install.server-hint"}}</span></span>
+            <FaIcon @icon="arrow-up-right-from-square" @size="xs" aria-hidden="true" />
         </a>
+        <button type="button" class="fb-auth-option" {{on "click" this.checkAgain}} data-test-install-check>
+            <FaIcon @icon="check" aria-hidden="true" />
+            <span class="fb-auth-option-text"><strong>{{t "install.check"}}</strong><span>{{t "install.check-hint"}}</span></span>
+        </button>
     </div>
 </Layout::AuthShell>

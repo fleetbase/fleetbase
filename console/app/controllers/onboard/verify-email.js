@@ -2,6 +2,7 @@ import AuthVerificationController from '../auth/verification';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { task } from 'ember-concurrency';
+import errorText from '../../utils/error-text';
 
 export default class OnboardVerifyEmailController extends AuthVerificationController {
     @service fetch;
@@ -16,6 +17,7 @@ export default class OnboardVerifyEmailController extends AuthVerificationContro
     @tracked queryParams = ['hello', 'code'];
 
     @task *verifyCode() {
+        this.error = null;
         try {
             const { status, token } = yield this.fetch.post('onboard/verify-email', { session: this.hello, code: this.code });
             if (status === 'ok') {
@@ -31,7 +33,7 @@ export default class OnboardVerifyEmailController extends AuthVerificationContro
                 return this.router.transitionTo('auth.login');
             }
         } catch (error) {
-            this.notifications.serverError(error);
+            this.error = errorText(error, this.intl.t('auth.login.oauth.errors.generic'));
         }
     }
 }

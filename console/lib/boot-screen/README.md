@@ -21,6 +21,9 @@ It is written into `index.html`, so it does not wait for a style file or a scrip
   words. A title is kept only when every word is one of its route's. No numbers, no field
   values, no pictures but the console's logo. Signing out removes it all, and a start draws
   only what belongs to the person signed in.
+- **Signed out**, the sign-in page is drawn the same way. Without a drawing, and for sign-up,
+  invitations, consent and set-up, it is an outline of ember-ui's `Layout::AuthShell`: change
+  `.boot-column` and `layout/auth.css` together.
 - **Extensions need no change.** The drawing is measured from the page, whoever made it.
 - `index.html` has two comments that end the ones these scripts open. Keep both, and put no
   other comment between the script and its end.

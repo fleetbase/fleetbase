@@ -177,6 +177,8 @@
     var narrow = w.innerWidth <= 640;
     var path = w.location.pathname.replace(/\/+$/, '') || '/';
     var isSignIn = !boot.user && /^\/(auth(\/login)?)?$/.test(path);
+    // Signing up, an invitation, an app's consent: the same card in the middle of the dots.
+    var isOutside = isSignIn || (!boot.user && section(path) === 'auth') || /^(onboard|join|oauth|install)$/.test(section(path));
     var desk = null;
     var pageName = null;
 
@@ -185,11 +187,12 @@
     }
 
     function findDesk() {
-        if (!saved || !saved.desks) {
+        if (!saved || !saved.desks || (isOutside && !isSignIn)) {
             return null;
         }
         var list = saved.desks.filter(function (item) {
-            return item.narrow === narrow && (item.user || null) === boot.user && item.theme === boot.theme;
+            // A sign-in page without the dots is of an earlier version.
+            return item.narrow === narrow && (item.user || null) === boot.user && item.theme === boot.theme && (item.user || (item.ground && item.ground[1]));
         });
         var same = list.filter(function (item) {
             // Every address leads a signed-out visitor to the one sign-in page.
@@ -232,6 +235,8 @@
         }
         if (group.ay === 'b') {
             y += dh;
+        } else if (group.ay === 'c') {
+            y += dh / 2;
         } else if (group.ay === 's') {
             height += dh;
         }
@@ -326,13 +331,17 @@
                     picture.appendChild(drawGroup(group, desk.item));
                 }
             });
-        } else if (isSignIn) {
+        } else if (isOutside) {
             root.classList.add('is-auth');
-            var card = el('div', 'boot-card');
-            for (var i = 0; i < 8; i++) {
-                card.appendChild(el('i'));
-            }
-            picture.appendChild(card);
+            var column = el('div', 'boot-column');
+            column.appendChild(el('i', 'boot-logo'));
+            var card = column.appendChild(el('div', 'boot-card'));
+            // A title, a field and its label, the button; signing in has more ways under them.
+            (isSignIn ? 'title label field field line row line row' : 'title label field field line').split(' ').forEach(function (name) {
+                card.appendChild(el('i', 'is-' + name));
+            });
+            picture.appendChild(column);
+            picture.appendChild(el('i', 'boot-pill'));
         }
         if (isSignIn) {
             pageName = say('signin');

@@ -1,12 +1,15 @@
-<div class="fb-onboard-head">
-    <h1 class="fb-onboard-title">{{t "onboard.index.title"}}</h1>
-    <p class="fb-onboard-lede">{{t "onboard.index.welcome-text"}}</p>
+<div class="fb-auth-head">
+    <h1 class="fb-auth-title" data-test-onboard-heading>{{this.heading}}</h1>
+    {{#if (eq this.step "organization")}}
+        <p class="fb-auth-lede">{{t "onboard.index.organization-lede"}}</p>
+    {{else if (eq this.step "routing")}}
+        <p class="fb-auth-lede">{{t "onboard.index.routing-lede"}}</p>
+    {{/if}}
 </div>
 
-{{! Sign up with a provider instead of a password. Only when an administrator
-      allows sign-ups through one, and not once the form is already prefilled
-      from a provider. }}
-{{#if (and this.oauth.canSignUp (not this.hasOauthIntent))}}
+{{! Signing up with a provider instead of a password: only when an administrator allows it, and
+      not once the form is already filled in from one. }}
+{{#if (and (eq this.step "email") this.oauth.canSignUp (not this.hasOauthIntent))}}
     <div class="fb-auth-providers" data-test-oauth-signup>
         {{#each this.oauth.providers as |provider|}}
             <Auth::OauthProviderButton
@@ -17,86 +20,130 @@
             />
         {{/each}}
     </div>
-    <div class="fb-auth-divider">{{t "onboard.index.oauth-divider"}}</div>
+    <div class="fb-auth-divider">{{t "auth.login.oauth.or"}}</div>
 {{/if}}
 
-<form {{on "submit" (perform this.onboard)}}>
+<form {{on "submit" this.advance}} data-onboard-step={{this.step}}>
     {{#if this.error}}
-        <p class="fb-onboard-error" role="alert">{{this.error}}</p>
+        <p class="fb-auth-alert" role="alert" data-test-auth-error>{{this.error}}</p>
     {{/if}}
 
-    <div class="fb-onboard-grid">
-        <label class="fb-auth-field">
-            {{t "onboard.index.full-name"}}
-            <span class="fb-auth-input">
-                <Input @value={{this.name}} placeholder={{t "common.placeholders.full-name"}} autocomplete="name" />
-            </span>
-        </label>
+    {{#if (eq this.step "email")}}
         <label class="fb-auth-field">
             {{t "onboard.index.your-email"}}
             <span class="fb-auth-input">
-                <Input @type="email" @value={{this.email}} autocomplete="email" placeholder="you@company.com" disabled={{this.isEmailLocked}} />
+                <Input @type="email" @value={{this.email}} name="email" autocomplete="email" required placeholder={{t "auth.login.form.email-placeholder"}} />
+            </span>
+        </label>
+    {{else if (eq this.step "you")}}
+        {{#if this.hasOauthIntent}}
+            {{! The provider identity is the credential, so no password is collected: the account
+                  is created without one, and signs in with that provider from here on. }}
+            <div class="fb-auth-who" data-test-oauth-verified>
+                <span class="fb-auth-who-badge" aria-hidden="true"><FaIcon @icon="check" /></span>
+                <span class="fb-auth-who-text" title={{this.email}}>{{this.email}}</span>
+            </div>
+        {{/if}}
+        <label class="fb-auth-field">
+            {{t "onboard.index.full-name"}}
+            <span class="fb-auth-input">
+                <Input @value={{this.name}} name="name" placeholder={{t "common.placeholders.full-name"}} autocomplete="name" required {{did-insert this.focus}} />
             </span>
         </label>
         <div class="fb-auth-field">
             {{t "onboard.index.phone"}}
             <span class="fb-auth-input is-phone">
-                <PhoneInput @onInput={{fn (mut this.phone)}} aria-label={{t "onboard.index.phone"}} />
+                <PhoneInput @value={{this.phone}} @onInput={{fn (mut this.phone)}} aria-label={{t "onboard.index.phone"}} />
             </span>
         </div>
+        {{#unless this.hasOauthIntent}}
+            <div class="fb-auth-field">
+                <label for="onboard-password">{{t "auth.login.form.password-label"}}</label>
+                <span class="fb-auth-input">
+                    <Input
+                        id="onboard-password"
+                        name="password"
+                        @type={{if this.showPassword "text" "password"}}
+                        @value={{this.password}}
+                        placeholder={{t "common.placeholders.new-password"}}
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                        aria-describedby="onboard-password-help"
+                    />
+                    <button
+                        type="button"
+                        class="fb-auth-input-action"
+                        aria-pressed={{if this.showPassword "true" "false"}}
+                        aria-label={{if this.showPassword (t "auth.login.form.hide-password-label") (t "auth.login.form.show-password-label")}}
+                        {{on "click" this.toggleShowPassword}}
+                    >{{if this.showPassword (t "auth.login.form.hide-password") (t "auth.login.form.show-password")}}</button>
+                </span>
+                <small id="onboard-password-help" class="fb-auth-help">{{t "auth.password-rule"}}</small>
+            </div>
+        {{/unless}}
+    {{else if (eq this.step "organization")}}
         <label class="fb-auth-field">
             {{t "onboard.index.organization-name"}}
             <span class="fb-auth-input">
-                <Input @value={{this.organization_name}} placeholder={{t "common.placeholders.organization"}} autocomplete="organization" />
+                <Input
+                    @value={{this.organization_name}}
+                    name="organization"
+                    placeholder={{t "common.placeholders.organization"}}
+                    autocomplete="organization"
+                    minlength="4"
+                    required
+                    {{did-insert this.focus}}
+                />
             </span>
+            <small class="fb-auth-help">{{t "onboard.index.organization-help"}}</small>
         </label>
-        {{#if this.hasOauthIntent}}
-            {{! The provider identity is the credential, so no password is
-                  collected. The account is created without one, and the user
-                  signs in with that provider from here on. }}
-            <p class="fb-onboard-choice is-selected is-wide" data-test-oauth-verified>
-                <span class="fb-onboard-choice-text"><strong>{{t "onboard.index.oauth-verified"}}</strong></span>
-            </p>
-        {{else}}
-            <label class="fb-auth-field">
-                {{t "onboard.index.password"}}
-                <span class="fb-auth-input">
-                    <Input @type="password" @value={{this.password}} placeholder={{t "common.placeholders.new-password"}} autocomplete="new-password" />
-                </span>
-            </label>
-            <label class="fb-auth-field">
-                {{t "onboard.index.confirm-password"}}
-                <span class="fb-auth-input">
-                    <Input @type="password" @value={{this.password_confirmation}} placeholder={{t "common.placeholders.password-again"}} autocomplete="new-password" />
-                </span>
-            </label>
-        {{/if}}
-    </div>
-
-    {{#if this.offersHostedRouting}}
-        <div class="fb-onboard-choice {{if this.hostedRouting 'is-selected'}}" data-test-hosted-routing-consent>
-            <Checkbox @value={{this.hostedRouting}} @onToggle={{this.toggleHostedRouting}} @alignItems="start" @labelClass="mb-0i">
-                <span class="fb-onboard-choice-text">
-                    <strong>{{t "onboard.index.hosted-routing-label"}}</strong>
-                    <span>{{t "onboard.index.hosted-routing-help-text"}}</span>
-                </span>
-            </Checkbox>
+    {{else}}
+        <div class="fb-auth-options" role="group" aria-label={{t "onboard.index.routing-title"}} data-test-hosted-routing-consent>
+            <button
+                type="button"
+                aria-pressed={{if this.hostedRouting "true" "false"}}
+                class="fb-auth-option {{if this.hostedRouting 'is-selected'}}"
+                {{on "click" (fn this.toggleHostedRouting true)}}
+                data-test-hosted-routing-on
+            >
+                <FaIcon @icon="route" aria-hidden="true" />
+                <span class="fb-auth-option-text"><strong>{{t "onboard.index.routing-on"}}</strong><span>{{t "onboard.index.routing-on-hint"}}</span></span>
+            </button>
+            <button
+                type="button"
+                aria-pressed={{if this.hostedRouting "false" "true"}}
+                class="fb-auth-option {{unless this.hostedRouting 'is-selected'}}"
+                {{on "click" (fn this.toggleHostedRouting false)}}
+                data-test-hosted-routing-off
+            >
+                <FaIcon @icon="xmark" aria-hidden="true" />
+                <span class="fb-auth-option-text"><strong>{{t "onboard.index.routing-off"}}</strong><span>{{t "onboard.index.routing-off-hint"}}</span></span>
+            </button>
         </div>
+        <p class="fb-auth-help">{{t "onboard.index.routing-shares"}}</p>
     {{/if}}
 
-    <div class="fb-onboard-actions">
-        <span class="fb-onboard-note">
-            {{t "onboard.index.have-an-account"}}
-            <LinkTo @route="auth.login">{{t "onboard.index.sign-in"}}</LinkTo>
-        </span>
-        <button type="submit" class="fb-onboard-continue" disabled={{or (not this.filled) this.onboard.isRunning}} data-test-onboard-continue>
-            {{#if this.onboard.isRunning}}
-                <Spinner />
-            {{/if}}
-            {{t "onboard.index.continue-button-text"}}
-        </button>
-    </div>
+    <button type="submit" class="fb-auth-submit" disabled={{or (not this.canAdvance) this.onboard.isRunning}} data-test-onboard-continue>
+        {{#if this.onboard.isRunning}}
+            <Spinner />
+        {{/if}}
+        {{if this.isLastStep (t "onboard.index.create-account") (t "onboard.index.continue-button-text")}}
+    </button>
 </form>
+
+{{#if this.isFirstStep}}
+    <p class="fb-auth-note">
+        {{t "onboard.index.have-an-account"}}
+        <LinkTo @route="auth.login">{{t "onboard.index.sign-in"}}</LinkTo>
+    </p>
+{{else}}
+    <div class="fb-auth-links">
+        <button type="button" class="fb-auth-link" disabled={{this.onboard.isRunning}} {{on "click" this.back}} data-test-onboard-back>{{t "auth.reset-password.form.back-button"}}</button>
+    </div>
+{{/if}}
+
+<Layout::AuthShell::Steps @current={{this.stepNumber}} @total={{this.steps.length}} />
 
 <RegistryYield @registry="onboard" as |YieldedComponent ctx|>
     <YieldedComponent @context={{ctx}} />

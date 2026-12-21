@@ -1,68 +1,82 @@
-<div class="fb-auth-head">
-    <span class="fb-auth-eyebrow">{{t "auth.two-fa.verify-code.eyebrow"}}</span>
-    {{#if this.useRecoveryCode}}
-        <h1 class="fb-auth-title is-compact">{{t "auth.two-fa.verify-code.recovery-code-title"}}</h1>
-        <p class="fb-auth-lede">{{t "auth.two-fa.verify-code.recovery-code-subtitle"}}</p>
-    {{else if this.isAuthenticatorApp}}
-        <h1 class="fb-auth-title is-compact">{{t "auth.two-fa.verify-code.authenticator-title"}}</h1>
-        <p class="fb-auth-lede">{{t "auth.two-fa.verify-code.authenticator-subtitle"}}</p>
-    {{else}}
-        <h1 class="fb-auth-title is-compact">{{t "auth.two-fa.verify-code.check-title"}}</h1>
-        <p class="fb-auth-lede">{{t "auth.two-fa.verify-code.check-subtitle"}}</p>
-    {{/if}}
-</div>
-
-<form {{on "submit" (perform this.verifyCode)}} aria-busy={{if this.verifyCode.isRunning "true" "false"}}>
-    {{#if this.useRecoveryCode}}
-        <span class="fb-auth-input is-code">
+{{#if this.isChoosing}}
+    <div class="fb-auth-head">
+        <h1 class="fb-auth-title">{{t "auth.two-fa.another-way"}}</h1>
+    </div>
+    <div class="fb-auth-options">
+        <button type="button" class="fb-auth-option" disabled={{this.isBusy}} {{on "click" this.useAuthenticatorCode}}>
+            <FaIcon @icon="mobile-screen" aria-hidden="true" />
+            <span class="fb-auth-option-text"><strong>{{t "auth.two-fa.app"}}</strong><span>{{t "auth.two-fa.app-hint"}}</span></span>
+        </button>
+        <button type="button" class="fb-auth-option" disabled={{this.isBusy}} {{on "click" (perform this.resendCode)}} data-test-two-fa-send-code>
+            <FaIcon @icon="envelope" aria-hidden="true" />
+            <span class="fb-auth-option-text"><strong>{{t "auth.two-fa.verify-code.send-code-instead"}}</strong><span>{{t "auth.two-fa.send-hint"}}</span></span>
+        </button>
+        <button type="button" class="fb-auth-option" disabled={{this.isBusy}} {{on "click" this.toggleRecoveryCode}} data-test-two-fa-recovery>
+            <FaIcon @icon="key" aria-hidden="true" />
+            <span class="fb-auth-option-text"><strong>{{t "auth.two-fa.recovery"}}</strong><span>{{t "auth.two-fa.recovery-hint"}}</span></span>
+        </button>
+    </div>
+{{else if this.useRecoveryCode}}
+    <div class="fb-auth-head">
+        <h1 class="fb-auth-title">{{t "auth.two-fa.verify-code.recovery-code-title"}}</h1>
+        <p class="fb-auth-lede">{{t "auth.two-fa.recovery-once"}}</p>
+    </div>
+    <form {{on "submit" (perform this.verifyCode)}} aria-busy={{if this.verifyCode.isRunning "true" "false"}}>
+        <span class="fb-auth-input is-code {{if this.error 'is-invalid'}}">
             <Input
                 @value={{this.verificationCode}}
                 placeholder="xxxxx-xxxxx"
                 autocomplete="off"
-                aria-label={{t "auth.two-fa.verify-code.recovery-code-title"}}
+                aria-label={{t "auth.two-fa.recovery"}}
                 readonly={{this.verifyCode.isRunning}}
+                {{did-insert this.focus}}
             />
         </span>
-    {{else}}
-        <OtpInput
-            @variant="boxes"
-            @size={{6}}
-            @ariaLabel={{t "auth.two-fa.verify-code.verification-code"}}
-            @onInputCompleted={{this.handleOtpInput}}
-            readonly={{this.verifyCode.isRunning}}
-        />
-    {{/if}}
-
-    <div class="fb-auth-row">
-        <span>
-            {{#if this.countdownReady}}
-                {{t "auth.two-fa.verify-code.expires-in"}}
-                <Countdown @expiry={{this.twoFactorSessionExpiresAfter}} @onCountdownEnd={{this.handleCodeExpired}} />
-            {{else if this.isCodeExpired}}
-                {{t "auth.two-fa.verify-code.expired-short"}}
-                <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" (perform this.resendCode)}}>{{t "auth.two-fa.verify-code.resend-code"}}</button>
-            {{else if (not this.isAuthenticatorApp)}}
-                <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" (perform this.resendCode)}}>{{t "auth.two-fa.verify-code.resend-code"}}</button>
+        {{#if this.error}}
+            <p class="fb-auth-error is-centered" role="alert" data-test-auth-error>{{this.error}}</p>
+        {{/if}}
+        <button type="submit" class="fb-auth-submit" disabled={{or this.isBusy (not this.verificationCode)}} data-test-two-fa-submit>
+            {{#if this.verifyCode.isRunning}}
+                <Spinner />
             {{/if}}
-        </span>
-        {{#if this.isAuthenticatorApp}}
-            <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" this.toggleRecoveryCode}}>
-                {{if this.useRecoveryCode (t "auth.two-fa.verify-code.use-authenticator-code") (t "auth.two-fa.verify-code.use-recovery-code")}}
-            </button>
-        {{/if}}
+            {{t "common.continue"}}
+        </button>
+    </form>
+{{else}}
+    <div class="fb-auth-head">
+        <h1 class="fb-auth-title">{{t "auth.two-fa.heading"}}</h1>
+        <p class="fb-auth-lede">{{if this.isAuthenticatorApp (t "auth.two-fa.from-app") (if (eq this.method "sms") (t "auth.two-fa.from-text") (t "auth.two-fa.from-email"))}}</p>
     </div>
+    {{! A new set of boxes for a code sent another way. }}
+    {{#each (array this.clientToken) key="@identity"}}
+        <Auth::CodeForm
+            @code={{this.verificationCode}}
+            @onCode={{this.setCode}}
+            @onSubmit={{perform this.verifyCode}}
+            @isRunning={{this.verifyCode.isRunning}}
+            @error={{this.error}}
+            @text={{t "common.continue"}}
+        >
+            {{#unless this.isAuthenticatorApp}}
+                <div class="fb-auth-row">
+                    <span>
+                        {{#if this.countdownReady}}
+                            {{t "auth.two-fa.verify-code.expires-in"}}
+                            <Countdown @expiry={{this.twoFactorSessionExpiresAfter}} @onCountdownEnd={{this.handleCodeExpired}} />
+                        {{else if this.isCodeExpired}}
+                            {{t "auth.two-fa.verify-code.expired-short"}}
+                        {{/if}}
+                    </span>
+                    <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" (perform this.resendCode)}} data-test-two-fa-resend>{{t "auth.code.send-new"}}</button>
+                </div>
+            {{/unless}}
+        </Auth::CodeForm>
+    {{/each}}
+{{/if}}
 
-    <button type="submit" class="fb-auth-submit" disabled={{this.isBusy}} aria-busy={{if this.verifyCode.isRunning "true" "false"}} data-test-two-fa-submit>
-        {{#if this.verifyCode.isRunning}}
-            <Spinner />
-        {{/if}}
-        {{t "auth.two-fa.verify-code.verify-and-continue"}}
-    </button>
-
-    <div class="fb-auth-links">
-        {{#if this.isAuthenticatorApp}}
-            <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" (perform this.resendCode)}}>{{t "auth.two-fa.verify-code.send-code-instead"}}</button>
-        {{/if}}
-        <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" (perform this.cancelTwoFactor)}}>{{t "auth.two-fa.verify-code.back-to-sign-in"}}</button>
-    </div>
-</form>
+<div class="fb-auth-links">
+    {{#if (and this.startedWithApp (not this.isChoosing))}}
+        <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" this.chooseAnotherWay}} data-test-two-fa-another-way>{{t "auth.two-fa.another-way"}}</button>
+    {{/if}}
+    <button type="button" class="fb-auth-link" disabled={{this.isBusy}} {{on "click" (perform this.cancelTwoFactor)}}>{{t "auth.two-fa.verify-code.back-to-sign-in"}}</button>
+</div>

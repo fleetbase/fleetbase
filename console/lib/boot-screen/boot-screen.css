@@ -14,8 +14,7 @@ html[data-boot-theme] {
     --boot-ok: #166534;
     --boot-bar: #dfe4eb;
     --boot-block: #e6eaf0;
-    --boot-auth: #e9edf3;
-    --boot-card: rgba(255, 255, 255, 0.96);
+    --boot-dot: #b8c3d1;
     --boot-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
     --boot-deep: 0 24px 60px rgba(15, 23, 42, 0.18);
 }
@@ -32,8 +31,7 @@ html[data-boot-theme='dark'] {
     --boot-ok: #bbf7d0;
     --boot-bar: #243047;
     --boot-block: #182235;
-    --boot-auth: #0a101c;
-    --boot-card: rgba(15, 23, 38, 0.96);
+    --boot-dot: #26344f;
     --boot-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     --boot-deep: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
@@ -51,7 +49,7 @@ html[data-booting] .fb-window, html[data-booting] .fb-window-body > * { animatio
     color: var(--boot-text);
     font: 400 13px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
-#boot-loader.is-drawn.is-auth { background: var(--boot-auth) }
+#boot-loader.is-drawn.is-auth { background: radial-gradient(var(--boot-dot) 1.2px, transparent 1.4px) 0 0 / 22px 22px var(--boot-bg) }
 #boot-loader.is-drawn > .loader-container { display: none }
 #boot-loader.is-leaving { pointer-events: none; opacity: 0; transition: opacity 140ms ease-out }
 .boot-desk, .boot-group { position: absolute }
@@ -63,9 +61,17 @@ html[data-booting] .fb-window, html[data-booting] .fb-window-body > * { animatio
 .boot-block { background: var(--boot-block) }
 .boot-label { overflow: hidden; white-space: nowrap }
 .is-slow .boot-bar { animation: boot-breathe 1.6s ease-in-out infinite }
-.boot-card { position: absolute; box-sizing: border-box; border: 1px solid var(--boot-line); background: var(--boot-card); box-shadow: var(--boot-deep); border-radius: 18px; top: max(72px, 13.33vh); left: max(16px, 13.89vw); width: min(440px, calc(100vw - 32px)); height: 644px; max-height: calc(100vh - 88px); padding: 32px }
-.boot-card i { display: block; height: 40px; margin-bottom: 18px; border-radius: 8px; background: var(--boot-bar); opacity: 0.7 }
-.boot-card i:first-child { width: 55%; height: 24px; margin-bottom: 34px }
+/* The signed-out page when it was not kept: ember-ui's layout/auth.css in outline. */
+.boot-column { position: absolute; inset: 64px 16px 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 36px }
+.boot-column i, .boot-pill { display: block; background: var(--boot-bar) }
+.boot-column i.boot-logo { flex: none; width: 44px; height: 44px; border-radius: 11px }
+.boot-card { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; width: 400px; max-width: 100%; padding: 26px 28px; border: 1px solid var(--boot-border); border-radius: 18px; background: var(--boot-surface); box-shadow: var(--boot-deep) }
+.boot-card i { height: 42px; border-radius: 11px; opacity: 0.7 }
+.boot-card i.is-title { align-self: center; width: 58%; height: 22px; border-radius: 6px; opacity: 1 }
+.boot-card i.is-label { width: 26%; height: 12px; margin-bottom: -8px; border-radius: 4px }
+.boot-card i.is-line { align-self: center; width: 44%; height: 12px; border-radius: 4px }
+.boot-card i.is-row { height: 56px }
+.boot-pill { position: absolute; top: 12px; right: 12px; width: 168px; height: 40px; border-radius: 12px; opacity: 0.7 }
 .boot-note {
     position: absolute;
     left: 50%;
@@ -107,8 +113,9 @@ html[data-booting] .fb-window, html[data-booting] .fb-window-body > * { animatio
 .boot-steps li.is-done::before { border-color: var(--boot-ok); background: var(--boot-ok) }
 .boot-steps li.is-bad::before { border-color: var(--boot-warn); background: var(--boot-warn) }
 .boot-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@media (max-width: 767px) {
-    .boot-card { top: 72px; left: 12px; width: calc(100vw - 24px); padding: 24px }
+@media (max-width: 599px) {
+    .boot-column { left: 12px; right: 12px }
+    .boot-card { padding: 22px 20px }
 }
 @media (max-width: 640px) {
     .boot-note { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) }

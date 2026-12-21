@@ -5,7 +5,18 @@
  */
 
 /** The bars around the page. They are drawn for every page of a module; the rest is the page's own. */
-export const CHROME = ['.fb-context-bar', '.fb-canvas-center-slot > *', '.fb-top-bar', '.fb-dock', '.fb-taskbar', '.fb-phone-tabbar', '.fb-auth-brand', '.fb-auth-tools'];
+export const CHROME = [
+    '.fb-context-bar',
+    '.fb-canvas-center-slot > *',
+    '.fb-top-bar',
+    '.fb-dock',
+    '.fb-taskbar',
+    '.fb-phone-tabbar',
+    '.fb-auth-brand',
+    '.fb-auth-tools',
+    '.fb-auth-steps',
+    '.fb-auth-footer',
+];
 
 /** Those that are the same in every module. */
 const SHARED = '.fb-top-bar, .fb-dock, .fb-taskbar, .fb-phone-tabbar';
@@ -14,12 +25,15 @@ const SHARED = '.fb-top-bar, .fb-dock, .fb-taskbar, .fb-phone-tabbar';
 const OWN_WORDS =
     '.fb-view-switch-views, .fb-phone-tab-label, .fb-top-bar-search-label, .fb-top-bar-kbd, .fb-context-bar-split, .fb-taskbar-status, .fb-auth-brand, .fb-auth-tools, .fb-auth-card label, .fb-auth-card button, .fb-auth-card h1, .fb-auth-card a, .fb-auth-footer';
 
+/** Signed out, the card and what belongs to it stay in the middle of the window. */
+const CENTERED = '.fb-auth-brand, .fb-auth-card, .fb-auth-steps';
+
 /** Page titles: kept only when the route says the same (`isGeneralTitle`). */
 const TITLES = '.fb-taskbar-tab-title, .fb-window-title, .fb-window-sub, .fb-crumbs';
 
 /** Over the page, or of the moment: menus, dialogs, notices, the map. */
 const SKIPPED =
-    'script, style, template, .fb-sr-only, .sr-only, .fb-canvas-backdrop, .overloader, .flb--default-modal, .fb-window-snap-menu, [role="dialog"], [role="alert"], [role="tooltip"], .fb-taskbar-tab-close, .fb-taskbar-tab-home, .fb-taskbar-tab-badge, [class*="badge"]:empty, .fb-top-bar [class*="badge"], .fb-dock [class*="badge"], .fb-phone-tab-badge, .fb-window-preview, .fb-auth-backdrop, .fb-auth-veil';
+    'script, style, template, .fb-sr-only, .sr-only, .fb-canvas-backdrop, .overloader, .flb--default-modal, .fb-window-snap-menu, [role="dialog"], [role="alert"], [role="tooltip"], .fb-taskbar-tab-close, .fb-taskbar-tab-home, .fb-taskbar-tab-badge, [class*="badge"]:empty, .fb-top-bar [class*="badge"], .fb-dock [class*="badge"], .fb-phone-tab-badge, .fb-window-preview';
 
 const VIEW_WORDS = ['table', 'map', 'board', 'list', 'calendar', 'grid', 'kanban', 'home', 'dashboard', 'overview', 'settings', 'all', 'and'];
 
@@ -112,7 +126,7 @@ export function anchorOf(start, size, total) {
     return start < after ? 'start' : 'end';
 }
 
-function groupFor(rect, isChrome) {
+function groupFor(element, rect, isChrome) {
     const x = anchorOf(rect.left, rect.right - rect.left, window.innerWidth);
     const y = anchorOf(rect.top, rect.bottom - rect.top, window.innerHeight);
 
@@ -122,7 +136,7 @@ function groupFor(rect, isChrome) {
         w: round(rect.right - rect.left),
         h: round(rect.bottom - rect.top),
         ax: { start: 'l', end: 'r', center: 'c', both: 's' }[x],
-        ay: { start: 't', end: 'b', center: 't', both: 's' }[y],
+        ay: element.matches(CENTERED) ? 'c' : { start: 't', end: 'b', center: 't', both: 's' }[y],
         chrome: isChrome,
         items: [],
     };
@@ -284,8 +298,9 @@ export function deskElement(doc = document) {
 /** Whether something on the page is still on its way, or covers it. */
 export function isDeskBusy(root) {
     const isMoving = [...root.querySelectorAll('.fb-window')].some((element) => element.getAnimations().length > 0);
+    const isWithoutLogo = root.querySelector('.fb-auth-brand:not(:has(img))') !== null;
 
-    return isMoving || document.querySelector('#boot-loader, .overloader, .fb-window-skeleton, .flb--default-modal.show') !== null || root.querySelector('[aria-busy="true"]') !== null;
+    return isMoving || isWithoutLogo || document.querySelector('#boot-loader, .overloader, .fb-window-skeleton, .flb--default-modal.show') !== null || root.querySelector('[aria-busy="true"]') !== null;
 }
 
 /** Whether a part of the page is scrolled. */
@@ -294,7 +309,7 @@ function isScrolled(root) {
 }
 
 function groundOf(root) {
-    const grid = root.querySelector('.fb-canvas-dot-grid');
+    const grid = root.matches('.fb-auth-shell') ? root : root.querySelector('.fb-canvas-dot-grid');
     const own = getComputedStyle(root);
     if (!grid) {
         const backdrop = root.querySelector('.leaflet-container, .gm-style');
@@ -327,7 +342,7 @@ export function measureDesk({ root = deskElement(), isPublicTitle = () => false 
 
     // The bars first: a long page must not leave none of the pieces for them.
     const chrome = bars.map((element) => {
-        const group = groupFor(element.getBoundingClientRect(), true);
+        const group = groupFor(element, element.getBoundingClientRect(), true);
         group.shared = element.matches(SHARED);
         reader.read(element, group, screen, { isChrome: true, without: new Set() });
         return group;
@@ -338,7 +353,7 @@ export function measureDesk({ root = deskElement(), isPublicTitle = () => false 
     for (const content of windows.length > 0 ? windows : [root]) {
         const rect = intersect(content.getBoundingClientRect(), screen);
         if (rect) {
-            const group = groupFor(rect, false);
+            const group = groupFor(content, rect, false);
             const { borderRadius, boxShadow } = getComputedStyle(content);
             group.look = [borderRadius, boxShadow];
             reader.read(content, group, rect, { isChrome: false, without });

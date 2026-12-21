@@ -4,7 +4,7 @@ import bootReport from './boot-report';
 export const HANDOVER_LIMIT = 1500;
 
 /** What a page that can be used looks like: the shell with its dock filled, a sign-in card, or the classic layout. */
-const READY = '.fb-canvas-chrome .fb-dock-item, .fb-canvas-chrome .fb-dock-items > *, .fb-phone-tabbar, .fb-auth-card, .fb-onboard-shell, .next-view-container';
+const READY = '.fb-canvas-chrome .fb-dock-item, .fb-canvas-chrome .fb-dock-items > *, .fb-phone-tabbar, .fb-auth-card, .next-view-container';
 
 /** The parts whose place must match the drawing when it goes. */
 const PARTS = '.fb-auth-card, .fb-window.is-framed, .fb-context-bar, .fb-canvas-center-slot > *, .fb-top-bar, .fb-dock, .fb-taskbar, .fb-phone-tabbar';

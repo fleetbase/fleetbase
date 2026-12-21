@@ -51,6 +51,7 @@ export default class AuthOauthCallbackController extends Controller {
      * @return {Promise<void>}
      */
     async start(payload = {}) {
+        this.error = null;
         const { handoff, error, returnTo, intent } = payload;
 
         if (intent === 'link') {
@@ -178,19 +179,13 @@ export default class AuthOauthCallbackController extends Controller {
     }
 
     /**
-     * Render a message and send the user back to sign in.
+     * Say why, with a way back to sign in.
      *
      * @param {String} code
-     * @return {Promise<void>}
      */
     @action fail(code) {
-        const key = ERROR_KEYS[code] ?? 'auth.login.oauth.errors.generic';
-
-        this.error = this.intl.t(key);
+        this.error = this.intl.t(ERROR_KEYS[code] ?? 'auth.login.oauth.errors.generic');
         this.isExchanging = false;
-        this.notifications.error(this.error);
-
-        return this.router.transitionTo('auth.login');
     }
 
     /**

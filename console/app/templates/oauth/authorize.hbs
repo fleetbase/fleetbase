@@ -1,13 +1,11 @@
 {{page-title (t "oauth.authorize.title")}}
 
 {{#if this.error}}
-    <div class="fb-auth-head">
-        <span class="fb-auth-eyebrow">{{t "oauth.authorize.title"}}</span>
+    <span class="fb-auth-mark is-warn" aria-hidden="true"><FaIcon @icon="triangle-exclamation" @size="lg" /></span>
+    <div class="fb-auth-head" role="alert" data-test-oauth-error>
+        <h1 class="fb-auth-title">{{this.error}}</h1>
+        <p class="fb-auth-lede">{{t "oauth.authorize.errors.go-back"}}</p>
     </div>
-    <div class="fb-auth-alert" role="alert" data-test-oauth-error>
-        <p>{{this.error}}</p>
-    </div>
-    <p class="fb-auth-note">{{t "oauth.authorize.errors.go-back"}}</p>
 {{else if this.details}}
     <div class="console-oauth" data-test-oauth-consent>
         <div class="console-oauth-app">
@@ -19,8 +17,7 @@
                 {{/if}}
             </span>
             <div class="console-oauth-app-text">
-                <span class="fb-auth-eyebrow">{{t "oauth.authorize.title"}}</span>
-                <h1 class="fb-auth-title is-compact" data-test-oauth-app-name>{{t "oauth.authorize.heading" app=this.details.client.name}}</h1>
+                <h1 class="fb-auth-title" data-test-oauth-app-name>{{t "oauth.authorize.heading" app=this.details.client.name}}</h1>
                 <p class="console-oauth-by">
                     {{#if this.details.client.official}}
                         <span class="console-oauth-badge">{{t "oauth.authorize.official"}}</span>

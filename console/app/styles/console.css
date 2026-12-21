@@ -932,7 +932,7 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     white-space: nowrap;
 }
 
-/* OAuth consent in the sign-in shell (K5). */
+/* An app's consent, in the signed-out shell. */
 .console-oauth {
     display: flex;
     flex-direction: column;
@@ -941,7 +941,8 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
 
 .console-oauth-app {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     gap: 14px;
 }
 
@@ -969,8 +970,10 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
 .console-oauth-app-text {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
+    text-align: center;
 }
 
 .console-oauth-by {
@@ -1064,9 +1067,9 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
 }
 
 .console-oauth-cancel {
-    height: 46px;
-    border: 1px solid var(--fb-border);
-    border-radius: 12px;
+    height: 44px;
+    border: 1px solid var(--fb-auth-field-border);
+    border-radius: 11px;
     background: transparent;
     color: var(--fb-text);
     font: inherit;
@@ -1093,24 +1096,6 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     background: transparent;
     color: var(--fb-text);
     font: inherit;
-}
-
-/* The not-yet-configured server in the sign-in shell (K9). */
-.console-install-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.console-install-actions a {
-    text-decoration: none;
-}
-
-.console-install-secondary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
 }
 
 /* ── Console settings and account pages (Settings::Page, B1) ─────────────── */

@@ -161,6 +161,11 @@ export default class BootDeskService extends Service {
             return false;
         }
 
+        // Past the first question it is one person's: the next start asks the first again.
+        if (isSignIn && root.querySelector('.fb-auth-who')) {
+            return false;
+        }
+
         const page = measureDesk({ root, isPublicTitle: this.isPublicTitle });
         if (!page) {
             return false;

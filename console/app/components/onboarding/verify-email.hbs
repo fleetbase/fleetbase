@@ -1,52 +1,16 @@
 {{page-title (t "onboard.verify-email.header-title")}}
 
 {{#if this.initialized}}
-    <div class="fb-onboard-head">
-        <h1 class="fb-onboard-title">{{t "onboard.verify-email.title"}}</h1>
-        <p class="fb-onboard-lede">{{t "onboard.verify-email.verification-code-text"}}</p>
-    </div>
-
-    <form {{on "submit" (perform this.verify)}}>
-        <label class="fb-auth-field">
-            {{t "onboard.verify-email.verification-input-label"}}
-            <span class="fb-auth-input is-code">
-                <Input
-                    @type="tel"
-                    @value={{this.code}}
-                    placeholder="123456"
-                    autocomplete="one-time-code"
-                    inputmode="numeric"
-                    {{on "input" this.verification.validateInput}}
-                    {{did-insert this.verification.validateInput}}
-                />
-            </span>
-        </label>
-
-        {{#if this.verification.waiting}}
-            <div class="fb-auth-alert" role="status" data-test-verify-email-waiting>
-                <p>{{t "auth.verification.didnt-receive-a-code" htmlSafe=true}}</p>
-                <p>{{t "auth.verification.not-sent.alternative-choice" htmlSafe=true}}</p>
-                <div class="fb-auth-links">
-                    <button type="button" class="fb-auth-link" {{on "click" this.verification.resendEmail}}>{{t "auth.verification.not-sent.resend-email"}}</button>
-                    <button type="button" class="fb-auth-link" {{on "click" this.verification.resendBySms}}>{{t "auth.verification.not-sent.send-by-sms"}}</button>
-                </div>
-            </div>
-        {{/if}}
-
-        <div class="fb-onboard-actions">
-            <span class="fb-onboard-note">
-                <a href="#" {{on "click" this.verification.didntReceiveCode}}>{{t "onboard.verify-email.didnt-receive-a-code"}}</a>
-            </span>
-            <button type="submit" class="fb-onboard-continue" disabled={{or (not this.verification.ready) this.verify.isRunning}} data-test-verify-email-continue>
-                {{#if this.verify.isRunning}}
-                    <Spinner />
-                {{/if}}
-                {{t "onboard.verify-email.verify-button-text"}}
-            </button>
-        </div>
-    </form>
+    <Auth::VerifyEmail
+        @email={{this.email}}
+        @code={{this.code}}
+        @onCode={{this.setCode}}
+        @onSubmit={{perform this.verify}}
+        @isRunning={{this.verify.isRunning}}
+        @error={{this.error}}
+        @onResendEmail={{this.verification.resendEmail}}
+        @onResendBySms={{this.verification.resendBySms}}
+    />
 {{else}}
-    <div class="fb-onboard-loading">
-        <Spinner />
-    </div>
+    <div class="fb-auth-waiting"><Spinner /></div>
 {{/if}}

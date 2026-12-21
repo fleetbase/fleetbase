@@ -25,6 +25,8 @@ export default class AuthResetPasswordRoute extends Route {
             return this.router.transitionTo('auth');
         }
 
+        controller.asksForCode = !controller.code;
+
         // set brand to controller
         controller.brand = await this.store.findRecord('brand', 1);
     }
