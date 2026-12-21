@@ -1,5 +1,6 @@
 import translations from 'ember-intl/translations';
 import { debug } from '@ember/debug';
+import { loadLocaleFile } from '../utils/locale-files';
 import { ensureIntlLanguages, preferredLanguage, langOf, isValidLang } from '../utils/intl-polyfills';
 
 export { preferredLanguage, pinDefaultLocale, clockTimeZone, pinDefaultTimeZone } from '../utils/intl-polyfills';
@@ -26,8 +27,8 @@ export function storedLocale(storage = window.localStorage) {
 }
 
 /**
- * Makes Intl ready, before the app boots, for the language the console starts in and for
- * English. A browser whose own Intl covers both (the usual case) loads nothing; otherwise
+ * Loads the strings of the language the console starts in, so the first page is drawn in it,
+ * and makes Intl ready, before the app boots, for that language and for English. A browser whose own Intl covers both (the usual case) loads nothing; otherwise
  * the formatjs polyfills load with data for just those languages and the browser's
  * preferred one. Any other language loads when the intl service switches to it.
  */
@@ -39,16 +40,17 @@ export function initialize(application) {
 
     const langs = [...new Set(translations.map(([locale]) => langOf(String(locale))).filter(isValidLang))];
     const defaultLang = preferredLanguage(langs, window.navigator.languages);
-    const loading = ensureIntlLanguages([storedLocale()].filter(Boolean), { defaultLang });
-    if (!loading) return;
+    const locale = storedLocale();
+    const loading = [ensureIntlLanguages([locale].filter(Boolean), { defaultLang }), locale && loadLocaleFile(locale)].filter(Boolean);
+    if (loading.length === 0) return;
 
     application.deferReadiness();
-    loading
-        .catch((error) => {
-            // Boot anyway: the console still renders, formatting falls back to the browser's Intl.
-            debug(`[intl] Failed to load Intl polyfills: ${error.message}`);
-        })
-        .finally(() => application.advanceReadiness());
+    // Boot anyway when one fails: formatting falls back to the browser's Intl, and strings to
+    // English, which the intl service then says (it asks for the language once more).
+    Promise.allSettled(loading).then((results) => {
+        results.filter(({ reason }) => reason).forEach(({ reason }) => debug(`[intl] Failed to load the start language: ${reason.message}`));
+        application.advanceReadiness();
+    });
 }
 
 export default {

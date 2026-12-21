@@ -24,6 +24,18 @@
         var options = read('@fleetbase/storage:user-options') || {};
         boot.theme = options[(boot.user || 'anon') + ':theme'] === 'light' ? 'light' : 'dark';
 
+        // The language's file (lib/locale-files) comes with the scripts, not after them.
+        var locale = options[(boot.user || 'anon') + ':locale'];
+        var files = d.querySelector('meta[name="fleetbase:locales"]');
+        var file = files && JSON.parse(files.content)[String(locale).toLowerCase().replace(/_/g, '-')];
+        if (file) {
+            var link = d.createElement('link');
+            link.rel = 'preload';
+            link.as = 'script';
+            link.href = file;
+            d.head.appendChild(link);
+        }
+
         var saved = read('fleetbase:boot-desk');
         boot.saved = saved && saved.v === 1 ? saved : null;
         d.documentElement.setAttribute('data-boot-theme', boot.theme);

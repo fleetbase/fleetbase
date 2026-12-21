@@ -7,6 +7,7 @@ const writeFile = require('broccoli-file-creator');
 const toBoolean = require('./config/utils/to-boolean');
 const intlPolyfillContext = require('./config/intl-polyfill-context');
 const assetNames = require('./config/asset-names');
+const localeFiles = require('./lib/locale-files');
 
 /**
  * Keep ember-intl out of every lazy engine's engine-vendor.js. Without this each engine
@@ -84,6 +85,7 @@ module.exports = function (defaults) {
     });
 
     dedupeEngineIntl(app);
+    const withLocaleFiles = localeFiles(app);
 
     let runtimeConfigTree;
     if (toBoolean(process.env.DISABLE_RUNTIME_CONFIG)) {
@@ -95,5 +97,5 @@ module.exports = function (defaults) {
         });
     }
 
-    return app.toTree([runtimeConfigTree].filter(Boolean));
+    return withLocaleFiles(app.toTree([runtimeConfigTree].filter(Boolean)));
 };

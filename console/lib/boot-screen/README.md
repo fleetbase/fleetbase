@@ -44,3 +44,5 @@ Words are under `boot:` in `translations/`, and are kept with the drawing.
 ## Size
 
 It is sent with every page, so keep it small: 22.7 KB, 6.4 KB compressed (brotli), on 2026-12-21.
+`boot-head.js` also starts the download of the language in use, from the list of files
+`lib/locale-files` adds to the page (1.2 KB, 0.5 KB compressed).
