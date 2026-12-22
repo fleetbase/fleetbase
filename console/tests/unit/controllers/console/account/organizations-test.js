@@ -295,7 +295,7 @@ module('Unit | Controller | console/account/organizations', function (hooks) {
             this.controller.leaveOrganization(acme);
 
             const modal = fakeModal();
-            assert.true(this.modals.lastOptions.keepOpen, "the dialog stays to try again");
+            assert.true(this.modals.lastOptions.keepOpen, 'the dialog stays to try again');
             await this.modals.lastOptions.confirm(modal);
             assert.false(modal.loading);
             assert.deepEqual(this.notifications.errors, [error]);
@@ -371,7 +371,7 @@ module('Unit | Controller | console/account/organizations', function (hooks) {
             this.modals.lastOptions.selectNewOwner('user_2');
 
             const modal = fakeModal();
-            assert.true(this.modals.lastOptions.keepOpen, "the dialog stays to try again");
+            assert.true(this.modals.lastOptions.keepOpen, 'the dialog stays to try again');
             await this.modals.lastOptions.confirm(modal);
             assert.false(modal.loading);
             assert.deepEqual(this.notifications.errors, [error]);

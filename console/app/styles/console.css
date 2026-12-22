@@ -259,11 +259,6 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google {
     padding: 2px;
 }
 
-body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
-    width: 14px;
-    height: 14px;
-}
-
 /*
  * Map-Canvas+ shell (layout option `canvas`). The canvas fills the viewport; the
  * chrome floats over it and the route renders in the content layer between the insets.
@@ -421,10 +416,6 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     color: var(--fb-muted);
 }
 
-.console-admin-search-foot a:hover {
-    color: var(--fb-accent);
-}
-
 /* A page. */
 .console-admin-view {
     display: flex;
@@ -533,6 +524,11 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     overflow: hidden;
 }
 
+/* Sections extensions add, after the page's own column. */
+.console-admin-view-body > .fb-settings-page:not(:last-child) {
+    padding-bottom: 0;
+}
+
 .console-admin-view.is-extension-page .console-admin-view-body > .fb-settings-page {
     padding-top: 8px;
 }
@@ -541,11 +537,6 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-}
-
-/* Sections extensions add, after the page's own column. */
-.console-admin-view-body > .fb-settings-page:not(:last-child) {
-    padding-bottom: 0;
 }
 
 .console-admin-view-body > .console-admin-sections {
@@ -760,6 +751,10 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     white-space: nowrap;
 }
 
+.console-admin-table tr.is-selected td {
+    background-color: var(--fb-unread-row);
+}
+
 .console-admin-table tbody tr:last-child td {
     border-bottom: 0;
 }
@@ -770,10 +765,6 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
 
 .console-admin-table tr.is-clickable:hover td {
     background-color: var(--fb-subtle);
-}
-
-.console-admin-table tr.is-selected td {
-    background-color: var(--fb-unread-row);
 }
 
 .console-admin-table .is-numeric {
@@ -792,6 +783,7 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     --pill: var(--fb-neutral);
     --pill-bg: var(--fb-neutral-subtle);
     --pill-dot: var(--fb-neutral-dot);
+
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1447,6 +1439,7 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     --notice-fg: var(--fb-info);
     --notice-bg: var(--fb-info-subtle);
     --notice-dot: var(--fb-info-dot, var(--fb-info));
+
     display: flex;
     align-items: flex-start;
     gap: 10px;
@@ -1647,4 +1640,14 @@ body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .next-view-section
 .console-leave-org .is-hint {
     color: var(--fb-muted);
     font-size: 12px;
+}
+
+/* Last: these out-specify plain links above (stylelint no-descending-specificity). */
+.console-admin-search-foot a:hover {
+    color: var(--fb-accent);
+}
+
+body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
+    width: 14px;
+    height: 14px;
 }
