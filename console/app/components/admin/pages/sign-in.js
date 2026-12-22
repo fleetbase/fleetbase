@@ -15,7 +15,8 @@ const DAY = 1440;
 
 /** "389000755137-rj7p….apps.googleusercontent.com": a long value with its middle left out. */
 function shorten(value, head = 17, tail = 27) {
-    const text = String(value ?? '');
+    // Only a client id or tenant that is set is shortened.
+    const text = String(value);
     return text.length > head + tail + 1 ? `${text.slice(0, head)}…${text.slice(-tail)}` : text;
 }
 
@@ -57,8 +58,9 @@ export default class AdminPagesSignInComponent extends ConfigureOauthComponent {
     /** One row per provider: what it signs in with, its state and whether it can be switched on. */
     get providerRows() {
         return this.providers.map((provider) => {
-            const values = this.values[provider.id] ?? {};
-            const secrets = this.secretStatus[provider.id] ?? {};
+            // applyConfig sets both for every provider it lists.
+            const values = this.values[provider.id];
+            const secrets = this.secretStatus[provider.id];
             const result = this.testResults[provider.id];
             const enabled = values.enabled === true;
             const secret = Object.entries(secrets).find(([, status]) => status?.configured);
@@ -238,7 +240,8 @@ export default class AdminPagesSignInComponent extends ConfigureOauthComponent {
             const saved = JSON.parse(this.oauthSaved);
             const values = { ...this.values };
             for (const provider of this.providers) {
-                const stored = saved.providers?.[provider.id] ?? {};
+                // The snapshot is serialize() of these same providers, taken whenever applyConfig changes them.
+                const stored = saved.providers[provider.id];
                 values[provider.id] = { ...values[provider.id], ...stored, enabled: stored.enabled === true };
                 for (const field of this.fieldsFor(provider)) {
                     if (field.secret) {

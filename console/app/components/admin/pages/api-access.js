@@ -136,9 +136,7 @@ export default class AdminPagesApiAccessComponent extends ConfigureOauthAppsComp
         this.editingDetails = false;
         this.newUri = '';
         this.addingUri = false;
-        if (this.revealedSecret?.app?.id !== row.id) {
-            this.revealedSecret = null;
-        }
+        // startEdit hides any revealed secret; saveApp shows a new app's secret after selecting it.
         this.startEdit(row.app);
         this.savedForm = this.pick(this.form);
         this.adminNavigation.setTrail([{ label: row.name }]);
