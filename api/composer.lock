@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d6a789c29b08dc6a38cba2bbafd736e5",
+    "content-hash": "ca851fe18400a7caa7177ef1b4ed7dc2",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2342,16 +2342,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.14",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "1c9d12581714e0c9344fcc90fdc33a9ce8c04801"
+                "reference": "68bfeff0cb28e1ed96bfaf2036419adaa336ea52"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/1c9d12581714e0c9344fcc90fdc33a9ce8c04801",
-                "reference": "1c9d12581714e0c9344fcc90fdc33a9ce8c04801",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/68bfeff0cb28e1ed96bfaf2036419adaa336ea52",
+                "reference": "68bfeff0cb28e1ed96bfaf2036419adaa336ea52",
                 "shasum": ""
             },
             "require": {
@@ -2406,6 +2406,7 @@
             },
             "require-dev": {
                 "cknow/laravel-money": "^8.0",
+                "dragonmantank/cron-expression": "^3.3",
                 "friendsofphp/php-cs-fixer": "3.82.2",
                 "illuminate/translation": "^12.69|^13.0",
                 "illuminate/validation": "^12.69|^13.0",
@@ -2452,9 +2453,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.14"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.1.0"
             },
-            "time": "2026-12-22T11:11:55+00:00"
+            "time": "2026-12-22T16:28:14+00:00"
         },
         {
             "name": "fleetbase/countries",
