@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { format } from 'date-fns';
+import window from 'ember-window-mock';
 import { mask } from './sheet';
 
 export const USER_REASONS = {

@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { guidFor } from '@ember/object/internals';
+import { next } from '@ember/runloop';
 import { task, timeout } from 'ember-concurrency';
 
 /** The orders `admin/users` sorts by (core-api #359); the first is its default. */
@@ -72,9 +73,16 @@ export default class AdminUsersFilterComponent extends Component {
     }
 
     @action focusOut(event) {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-            this.isOpen = false;
-        }
+        // The browser also sends focusout, mid-render, when a re-render removes the focused item (picking an
+        // organization swaps the list for the chosen one). Focus has not left the filter then, and closing during that
+        // render would update a value it already read. So decide once the render is done: an item that is gone was
+        // removed, not left.
+        const { target, currentTarget, relatedTarget } = event;
+        next(() => {
+            if (this.isOpen && target.isConnected && !currentTarget.contains(relatedTarget)) {
+                this.isOpen = false;
+            }
+        });
     }
 
     @action keydown(event) {
