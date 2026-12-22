@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { visit, click, currentRouteName, find, findAll, settled, triggerKeyEvent, waitUntil } from '@ember/test-helpers';
 import window from 'ember-window-mock';
+import { discardParkedSplitPane } from '@fleetbase/ember-ui/utils/split-pane';
 import { setupApplicationTest } from '@fleetbase/console/tests/helpers';
 import { setupConsoleBackend, signIn, visitConsole, TEST_USER } from '@fleetbase/console/tests/helpers/console-backend';
 
@@ -96,7 +97,7 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.true(find('#fb-dock-flyout #sidebar-menu-items').childElementCount > 0, 'IAM wormholed its navigator into the flyout');
             });
 
-            test('a split view boots a second console beside the page, and takes it down again', async function (assert) {
+            test('a split view boots a second console beside the page, and parks it when closed', async function (assert) {
                 await visitConsole(this, '/');
                 const workspace = this.owner.lookup('service:workspace');
                 const application = this.owner.application;
@@ -117,11 +118,19 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.dom('[data-test-split-pane-body] .fb-canvas-chrome').doesNotExist();
                 assert.dom('#console-wormhole').exists({ count: 1 }, 'one wormhole target');
 
+                const paneRoot = pane.lookup('config:split-pane').element;
                 await click('[data-test-split-close]');
-                await waitUntil(() => pane.isDestroyed, { timeout: 10000 });
-                assert.true(pane.isDestroyed, 'the pane instance is destroyed');
+                await waitUntil(() => !find('[data-test-split-pane]'), { timeout: 10000 });
                 assert.dom('[data-test-split-pane]').doesNotExist();
                 assert.strictEqual(workspace.activeTab.split, null);
+                // Closed, the pane is kept out of the document for the next split to open warm (utils/split-pane).
+                assert.false(pane.isDestroyed, 'the pane instance is parked, not destroyed');
+                assert.false(document.body.contains(paneRoot), 'and out of the document');
+
+                // The main instance outlives every split in the app; a test's does not, so its parked pane goes with it.
+                discardParkedSplitPane(this.owner);
+                await waitUntil(() => pane.isDestroyed, { timeout: 10000 });
+                assert.true(pane.isDestroyed, 'a discarded pane is destroyed');
             });
 
             test('⌘K opens and closes the command palette', async function (assert) {
