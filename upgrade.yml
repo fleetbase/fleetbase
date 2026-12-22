@@ -8,12 +8,12 @@
 #   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
 #   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
-version: v0.9.12
+version: v0.9.13
 min_from: v0.9.5
 engine_min: 1.1.0
 risk: safe
 stop: false
 migrations: false
 downtime_minutes: 2
-notes: Fixes "Continue with Fleetbase" approving a sign-in twice, which could make the other app report that the sign-in expired. No API or module changes and no migrations.
+notes: Security release. core-api 2.0.14 and FleetOps 0.7.10 move to libphonenumber 9.0.46; every earlier version has a security advisory (GHSA-3cvc-gvcf-v335) and Composer refuses it. No migrations and no new settings.
 steps: []

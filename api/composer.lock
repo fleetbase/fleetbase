@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "58300415e43b1bfcd7f445b83dac96e7",
+    "content-hash": "ca1783584c1d3289bd81c29aabfef2c4",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2342,16 +2342,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.13",
+            "version": "2.0.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "8cf7747b849fec7f7be4d355020843518748af14"
+                "reference": "1c9d12581714e0c9344fcc90fdc33a9ce8c04801"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/8cf7747b849fec7f7be4d355020843518748af14",
-                "reference": "8cf7747b849fec7f7be4d355020843518748af14",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/1c9d12581714e0c9344fcc90fdc33a9ce8c04801",
+                "reference": "1c9d12581714e0c9344fcc90fdc33a9ce8c04801",
                 "shasum": ""
             },
             "require": {
@@ -2361,7 +2361,7 @@
                 "fleetbase/countries": "^0.9.1",
                 "fleetbase/laravel-mysql-spatial": "^2.0",
                 "fleetbase/twilio": "^6.0",
-                "giggsey/libphonenumber-for-php": "^8.13",
+                "giggsey/libphonenumber-for-php": "^9.0.46",
                 "google/apiclient": "^2.18",
                 "guzzlehttp/guzzle": "^7.4",
                 "illuminate/broadcasting": "^12.69|^13.0",
@@ -2452,9 +2452,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.13"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.0.14"
             },
-            "time": "2026-12-17T09:59:34+00:00"
+            "time": "2026-12-22T11:11:55+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2592,25 +2592,25 @@
         },
         {
             "name": "fleetbase/fleetops-api",
-            "version": "0.7.9",
+            "version": "0.7.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/fleetops.git",
-                "reference": "4bd1d85807f75ea1e9641f4ea07a2fe911d824e3"
+                "reference": "a70247e5012eef9aa905bf5653a58ac394587325"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/4bd1d85807f75ea1e9641f4ea07a2fe911d824e3",
-                "reference": "4bd1d85807f75ea1e9641f4ea07a2fe911d824e3",
+                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/a70247e5012eef9aa905bf5653a58ac394587325",
+                "reference": "a70247e5012eef9aa905bf5653a58ac394587325",
                 "shasum": ""
             },
             "require": {
                 "barryvdh/laravel-dompdf": "^3.1",
                 "brick/geo": "0.7.2",
                 "cknow/laravel-money": "^8.0",
-                "fleetbase/core-api": "^2.0.10 || dev-release/v2.0.10",
+                "fleetbase/core-api": "^2.0.14 || dev-release/v2.0.14",
                 "geocoder-php/google-maps-places-provider": "^1.4",
-                "giggsey/libphonenumber-for-php": "^8.13",
+                "giggsey/libphonenumber-for-php": "^9.0.46",
                 "league/geotools": "^1.1.0",
                 "milon/barcode": "^13.0",
                 "php": "^8.2",
@@ -2679,9 +2679,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/fleetops/issues",
-                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.9"
+                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.10"
             },
-            "time": "2026-12-17T08:45:13+00:00"
+            "time": "2026-12-22T11:12:16+00:00"
         },
         {
             "name": "fleetbase/laravel-mysql-spatial",
@@ -3664,53 +3664,52 @@
         },
         {
             "name": "giggsey/libphonenumber-for-php",
-            "version": "8.13.55",
+            "version": "9.0.46",
             "source": {
                 "type": "git",
                 "url": "https://github.com/giggsey/libphonenumber-for-php.git",
-                "reference": "6e28b3d53cf96d7f41c83d9b80b6021ecbd00537"
+                "reference": "656d778c295d086af87171ef2055712ece453852"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/giggsey/libphonenumber-for-php/zipball/6e28b3d53cf96d7f41c83d9b80b6021ecbd00537",
-                "reference": "6e28b3d53cf96d7f41c83d9b80b6021ecbd00537",
+                "url": "https://api.github.com/repos/giggsey/libphonenumber-for-php/zipball/656d778c295d086af87171ef2055712ece453852",
+                "reference": "656d778c295d086af87171ef2055712ece453852",
                 "shasum": ""
             },
             "require": {
-                "giggsey/locale": "^2.0",
-                "php": "^7.4|^8.0",
-                "symfony/polyfill-mbstring": "^1.17"
+                "giggsey/locale": "^2.10",
+                "php": "^8.1",
+                "symfony/polyfill-mbstring": "^1.31"
             },
             "replace": {
                 "giggsey/libphonenumber-for-php-lite": "self.version"
             },
             "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.64",
-                "pear/pear-core-minimal": "^1.10",
-                "pear/pear_exception": "^1.0",
-                "pear/versioncontrol_git": "^0.7",
-                "phing/phing": "^3.0",
-                "php-coveralls/php-coveralls": "^2.0",
-                "phpunit/phpunit": "^9.6",
-                "symfony/console": "^v5.2",
-                "symfony/var-exporter": "^5.2"
+                "ext-dom": "*",
+                "friendsofphp/php-cs-fixer": "^3.71",
+                "infection/infection": "^0.29|^0.31.0",
+                "nette/php-generator": "^4.1",
+                "php-coveralls/php-coveralls": "^2.7",
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.1.7",
+                "phpstan/phpstan-deprecation-rules": "^2.0.1",
+                "phpstan/phpstan-phpunit": "^2.0.4",
+                "phpstan/phpstan-strict-rules": "^2.0.3",
+                "phpunit/phpunit": "^10.5.45",
+                "symfony/console": "^6.4",
+                "symfony/filesystem": "^6.4",
+                "symfony/process": "^6.4"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "8.x-dev"
+                    "dev-master": "9.x-dev"
                 }
             },
             "autoload": {
                 "psr-4": {
                     "libphonenumber\\": "src/"
-                },
-                "exclude-from-classmap": [
-                    "/src/data/",
-                    "/src/carrier/data/",
-                    "/src/geocoding/data/",
-                    "/src/timezone/data/"
-                ]
+                }
             },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
@@ -3723,7 +3722,7 @@
                     "homepage": "https://giggsey.com/"
                 }
             ],
-            "description": "PHP Port of Google's libphonenumber",
+            "description": "A library for parsing, formatting, storing and validating international phone numbers, a PHP Port of Google's libphonenumber.",
             "homepage": "https://github.com/giggsey/libphonenumber-for-php",
             "keywords": [
                 "geocoding",
@@ -3737,7 +3736,7 @@
                 "issues": "https://github.com/giggsey/libphonenumber-for-php/issues",
                 "source": "https://github.com/giggsey/libphonenumber-for-php"
             },
-            "time": "2025-02-14T08:14:08+00:00"
+            "time": "2026-12-21T14:12:41+00:00"
         },
         {
             "name": "giggsey/locale",

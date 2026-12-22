@@ -1,30 +1,29 @@
-> v0.9.12 ~ "Continue with Fleetbase approves a sign-in once"
+> v0.9.13 ~ "libphonenumber 9.0.46: earlier versions have a security advisory"
 
 ---
-## Fixes
+## Security
 
-**Signing in to another app with "Continue with Fleetbase" could fail with an expired sign-in.** After you approved a sign-in, the consent screen stayed up with a working Allow button until the other app answered. If you had approved the app before, the screen appeared even though there was nothing to allow. Pressing Allow then approved the same request a second time, and an app that accepts each request once reported it as expired.
+**Phone number parsing moves to libphonenumber 9.0.46.** Every earlier release of `giggsey/libphonenumber-for-php`, 8.x included, is affected by [GHSA-3cvc-gvcf-v335](https://github.com/giggsey/libphonenumber-for-php/security/advisories/GHSA-3cvc-gvcf-v335): searching text for phone numbers could take quadratic time (medium). Composer now refuses those versions, so core-api 2.0.13 and FleetOps 0.7.9 no longer install without a lock file.
 
-- An app you already approved no longer shows the consent screen. You see the loading message until the app opens.
-- Once a sign-in is approved or cancelled, it can't be approved or cancelled again.
+- core-api 2.0.14 and FleetOps 0.7.10 require `^9.0.46`. Nothing else changes in either.
+- libphonenumber 9 makes its format and type constants enums. core-api's phone helpers take the enum cases, and passing `PhoneNumberFormat::E164`, `NATIONAL` and so on works as before.
 
 ---
 ## Module versions
 
-No module changes from v0.9.11.
-
 | Package | Version |
 | --- | --- |
-| core-api | 2.0.13 |
-| registry-bridge (API and engine) | 0.5.2 |
-| FleetOps (API and engine) | 0.7.9 |
-| Storefront (API and engine) | 0.5.2 |
+| core-api | 2.0.14 |
+| FleetOps (API and engine) | 0.7.10 |
+| registry-bridge (API and engine) | 0.5.2 (unchanged) |
+| Storefront (API and engine) | 0.5.2 (unchanged) |
 
 ---
 ## Upgrading
 
-- No migrations and no new settings. Only the console changed.
-- **Coming from v0.9.10 or earlier:** read the [v0.9.11 notes](https://github.com/fleetbase/fleetbase/releases/tag/v0.9.11) too. That is a security release for the API image.
+- No migrations and no new settings.
+- **Extensions** that use libphonenumber themselves must allow `^9.0.46`, and compare a number type or format with the enum case rather than an integer.
+- **Stacks with their own extensions** (`.github/stacks/<stack>/extensions`): refresh the lock against this core (`.github/scripts/stack-extensions.sh refresh`).
 
 ---
 ## Need help?
