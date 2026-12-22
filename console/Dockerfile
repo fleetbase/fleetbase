@@ -21,11 +21,9 @@ ENV PATH=/root/.pnpm/bin:$PATH
 # prebuilt engines against it (REGISTRY_HOST_MODULES_PATH=http://console:4200/host-modules.json).
 ENV FLEETBASE_HOST_MODULES=1
 
-# Copy package metadata first for better dependency caching
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-
-# Copy over .npmrc if applicable
-COPY .npmr[c] ./
+# Copy package metadata first for better dependency caching. Keep .npmrc optional:
+# public local installs do not need one, while private registry builds can supply it.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmr[c] ./
 
 # Install global dependencies
 RUN npm install -g ember-cli pnpm 

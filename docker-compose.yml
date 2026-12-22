@@ -58,6 +58,13 @@ services:
     image: fleetbase/fleetbase-api:latest
     command: ["go-crond", "--verbose", "root:./crontab"]
     restart: unless-stopped
+    # The API image's default healthcheck targets FrankenPHP, which the scheduler
+    # does not run. Check the scheduler process instead of reporting a false failure.
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qa go-crond /proc/1/cmdline"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     volumes:
       # Extensions installed from the registry (see application)
       - api_extensions:/fleetbase/api/extensions
