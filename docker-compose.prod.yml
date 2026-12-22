@@ -1,0 +1,223 @@
+# swift-dispatch production stack — one VPS, HTTPS through Caddy, nothing public
+# except ports 80 and 443. See docs/vps-deployment.md for the full checklist.
+#
+#   cp .env.prod.example .env.prod   # then fill in real values (never committed)
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# Console/API/socket addresses are baked into the console at build time, so after
+# changing CONSOLE_DOMAIN or API_DOMAIN run `build console` and `up -d console`.
+#
+# All API-side services (application, queue, scheduler) receive the same environment,
+# so they can't disagree about the database, app key, mail or the socket publisher.
+# Extensions installed from the registry go to the api_extensions volume (seeded from
+# the image on first start and re-resolved on each upgrade); queue and scheduler start
+# only after the application container is healthy, so they never load a half-written
+# extensions vendor/.
+
+name: ${COMPOSE_PROJECT_NAME:-swift-dispatch}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-api-env: &api-env
+  ENVIRONMENT: production
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_NAME: "Swift Dispatch"
+  APP_KEY: "${APP_KEY:?Set APP_KEY in .env.prod (generate with openssl rand -base64 32)}"
+  APP_URL: https://${API_DOMAIN:?Set API_DOMAIN in .env.prod}
+  CONSOLE_HOST: https://${CONSOLE_DOMAIN:?Set CONSOLE_DOMAIN in .env.prod}
+  SESSION_DOMAIN: ${API_DOMAIN}
+  DATABASE_URL: "mysql://fleetbase:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.prod}@database/fleetbase"
+  QUEUE_CONNECTION: redis
+  CACHE_DRIVER: redis
+  CACHE_PATH: /fleetbase/api/storage/framework/cache
+  CACHE_URL: tcp://cache
+  REDIS_URL: tcp://cache
+  # Keep queued jobs out of the cache database: cache:clear is a FLUSHDB on the cache connection.
+  REDIS_QUEUE_DB: 1
+  BROADCAST_DRIVER: socketcluster
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Swift Dispatch}
+  LOG_CHANNEL: daily
+  # The Registry Service extensions are installed from (registry-bridge reads it; this is its default).
+  REGISTRY_SERVICE_URL: https://registry.fleetbase.io
+  REGISTRY_INSTALLER_WORKER: "true"
+  REGISTRY_INSTALLER_RELOAD_OCTANE: "true"
+  REGISTRY_HOST_MODULES_PATH: http://console:4200/host-modules.json
+  # After an image upgrade, re-resolve the installed extensions against the new core before starting.
+  EXTENSIONS_SYNC_ON_START: "true"
+  OSRM_HOST: https://router.project-osrm.org
+  SOCKETCLUSTER_AUTH_ENABLED: ${SOCKETCLUSTER_AUTH_ENABLED:-false}
+  SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:-}
+  SOCKETCLUSTER_AUTH_MODE: ${SOCKETCLUSTER_AUTH_MODE:-}
+  SOCKETCLUSTER_PUBLISH_URL: http://socket:8001
+  # Origin header for the API's websocket publisher; must be allowed by the socket
+  # server's SOCKETCLUSTER_OPTIONS origins.
+  SOCKETCLUSTER_ORIGIN: https://${API_DOMAIN}
+
+services:
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CONSOLE_DOMAIN: ${CONSOLE_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - application
+      - console
+      - socket
+
+  console:
+    build:
+      context: ./console
+      args:
+        ENVIRONMENT: production
+    restart: unless-stopped
+    logging: *logging
+
+  application:
+    image: fleetbase/fleetbase-api:latest
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - api_storage:/fleetbase/api/storage/app
+      # Extensions installed from the registry (api/extensions, its own Composer project): a named volume,
+      # seeded from the image on first start, so installs survive image upgrades. Shared with queue and scheduler.
+      - api_extensions:/fleetbase/api/extensions
+    environment: *api-env
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/health') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      # Long enough for the extensions to be re-resolved after an upgrade.
+      start_period: 180s
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+  queue:
+    image: fleetbase/fleetbase-api:latest
+    command: ["php", "artisan", "queue:work"]
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - api_storage:/fleetbase/api/storage/app
+      - api_extensions:/fleetbase/api/extensions
+    environment: *api-env
+    # The image's default healthcheck targets FrankenPHP, which only application runs.
+    healthcheck:
+      test: ["CMD", "php", "artisan", "queue:status"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      application:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+  scheduler:
+    image: fleetbase/fleetbase-api:latest
+    command: ["go-crond", "--verbose", "root:./crontab"]
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - api_storage:/fleetbase/api/storage/app
+      - api_extensions:/fleetbase/api/extensions
+    environment: *api-env
+    # The image's default healthcheck targets FrankenPHP, which the scheduler does not run.
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qa go-crond /proc/1/cmdline"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      application:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+  socket:
+    image: fleetbase/fleetbase-socket:latest
+    restart: unless-stopped
+    logging: *logging
+    # No published ports: browsers reach the websocket through the proxy at
+    # wss://API_DOMAIN/socketcluster/ and the API publishes on the private network.
+    environment:
+      SOCKETCLUSTER_AUTH_ENABLED: ${SOCKETCLUSTER_AUTH_ENABLED:-false}
+      SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:-}
+      # off | log | enforce. Empty = enforce once switched on with a key.
+      SOCKETCLUSTER_AUTH_MODE: ${SOCKETCLUSTER_AUTH_MODE:-}
+      # Restrict cross-origin websocket connections to our two public origins.
+      SOCKETCLUSTER_OPTIONS: '{"origins":"https://${CONSOLE_DOMAIN}:*,wss://${CONSOLE_DOMAIN}:*,https://${API_DOMAIN}:*,wss://${API_DOMAIN}:*"}'
+      # The API's authorize endpoint, served by the application container's octane server.
+      SOCKETCLUSTER_AUTHORIZE_URL: http://application:8000/int/v1/socket/authorize
+    depends_on:
+      - application
+
+  database:
+    image: mysql:8.0-oracle
+    restart: unless-stopped
+    logging: *logging
+    # Nothing replicates from or reads the binary log, and telematics ingest makes it grow fast.
+    command: ["mysqld", "--skip-log-bin"]
+    # No published port: reachable only from this stack's private network.
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.prod}"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-fleetbase}
+      MYSQL_USER: fleetbase
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.prod}"
+      MYSQL_ALLOW_EMPTY_PASSWORD: "no"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    # Queued jobs live here too, so persist them and never evict.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  api_storage:
+  api_extensions:
+  mysql_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

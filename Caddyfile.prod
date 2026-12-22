@@ -1,0 +1,31 @@
+# swift-dispatch production reverse proxy.
+#
+# Caddy provisions and renews Let's Encrypt certificates automatically for both
+# domains (ports 80/443 must be reachable from the internet). WebSocket upgrade
+# requests are proxied transparently, so the socket works over wss:// without
+# extra directives.
+#
+#   CONSOLE_DOMAIN — the browser app (dashboard)
+#   API_DOMAIN     — the REST API, and the SocketCluster websocket at /socketcluster/
+#
+# Both values come from .env.prod via docker-compose.prod.yml.
+
+{$CONSOLE_DOMAIN} {
+	encode zstd gzip
+
+	reverse_proxy console:4200
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	route {
+		# SocketCluster websocket + health check, served by the socket container.
+		handle /socketcluster/* {
+			reverse_proxy socket:8000
+		}
+
+		# Everything else is the Fleetbase API (FrankenPHP/Octane).
+		reverse_proxy application:8000
+	}
+}
