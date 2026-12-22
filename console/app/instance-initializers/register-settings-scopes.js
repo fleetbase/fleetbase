@@ -17,9 +17,18 @@ function virtualPage(route, item, group = null) {
     return { id: `${route}:${item.slug}:${item.view ?? ''}`, title: item.title, icon: item.icon, route, slug: item.slug, view: item.view, group };
 }
 
+/** Extensions' pages in `index` order, as registered where two share one; a page without an index comes after those with one. */
+export function byIndex(items) {
+    const rank = (item) => (Number.isFinite(Number(item?.index)) && item?.index !== null ? Number(item.index) : Infinity);
+    return items
+        .map((item, position) => ({ item, position }))
+        .sort((a, b) => rank(a.item) - rank(b.item) || a.position - b.position)
+        .map(({ item }) => item);
+}
+
 function registryPages(appInstance, registry, route) {
     const menuService = appInstance.lookup('service:universe/menu-service');
-    const items = (menuService.getMenuItems(registry) || []).filter((item) => !item._isPanelItem).map((item) => virtualPage(route, item));
+    const items = byIndex((menuService.getMenuItems(registry) || []).filter((item) => !item._isPanelItem)).map((item) => virtualPage(route, item));
     const panels = (menuService.getMenuPanels(registry) || []).flatMap((panel) => (panel.items || []).map((item) => virtualPage(route, item, panel.title)));
     return [...items, ...panels];
 }
