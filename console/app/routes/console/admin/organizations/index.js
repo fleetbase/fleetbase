@@ -23,7 +23,6 @@ export default class ConsoleAdminOrganizationsRoute extends Route {
         updated_at_after: { refreshModel: true },
         updated_at_before: { refreshModel: true },
         onboarding_completed: { refreshModel: true },
-        billing_status: { refreshModel: true },
         created_at: { refreshModel: true },
         needs_attention: { refreshModel: true },
         missing_owner: { refreshModel: true },

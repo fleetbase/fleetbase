@@ -11,13 +11,17 @@ const KNOWN_LIMITS = [
     { key: 'sms_per_day', title: 'SMS per day (SMS Guard)' },
 ];
 
-const SOURCES = { default: 'Default', override: 'Override', plan: 'Plan' };
+const SOURCES = { default: 'Default', override: 'Override' };
+
+/** A source an extension adds (`plan` from Billing, say) reads as its name. */
+const sourceLabel = (source) => SOURCES[source] ?? (typeof source === 'string' && source ? source.charAt(0).toUpperCase() + source.slice(1) : '—');
 
 /**
- * OS3: what the organization may use — its plan, and each limit with its usage
- * and where it comes from. Edits go through the plan-and-limits flow (FO3).
+ * OS3: what the organization may use — each limit with its usage and where it
+ * comes from. Edits go through the limits flow (FO3); extensions add panels
+ * under it (`console:admin:organization:limits-panels`).
  */
-export default class AdminOrganizationsSheetPlanComponent extends Component {
+export default class AdminOrganizationsSheetLimitsComponent extends Component {
     @service fetch;
     @service adminCapabilities;
     @tracked limits = null;
@@ -35,7 +39,7 @@ export default class AdminOrganizationsSheetPlanComponent extends Component {
                 ...limit,
                 used: limit.usage ?? limit.used ?? '—',
                 limit: limit.limit ?? limit.default ?? 'No limit',
-                source: SOURCES[limit.source] ?? limit.source ?? '—',
+                source: sourceLabel(limit.source),
                 isOverride: limit.source === 'override',
             }));
         }

@@ -99,12 +99,10 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
     test('the status getters fall back sensibly', function (assert) {
         assert.strictEqual(this.controller.organizationStatus, 'active', 'no organization reads as active');
         assert.strictEqual(this.controller.onboardingStatus, 'incomplete');
-        assert.strictEqual(this.controller.billingStatus, 'not configured');
 
-        this.controller.model = organization({ status: 'suspended', onboarding_completed: true, billing_status: 'paid' });
+        this.controller.model = organization({ status: 'suspended', onboarding_completed: true });
         assert.strictEqual(this.controller.organizationStatus, 'suspended');
         assert.strictEqual(this.controller.onboardingStatus, 'complete');
-        assert.strictEqual(this.controller.billingStatus, 'paid');
         assert.strictEqual(this.controller.organization, this.controller.model, 'organization proxies the model');
     });
 
@@ -466,7 +464,6 @@ module('Unit | Controller | console/admin/organizations/details | registry fallb
 
         assert.strictEqual(this.controller.organizationStatus, 'active');
         assert.strictEqual(this.controller.onboardingStatus, 'incomplete');
-        assert.strictEqual(this.controller.billingStatus, 'not configured');
         assert.strictEqual(this.controller.ownerName, undefined);
         assert.strictEqual(this.controller.ownerEmail, undefined);
     });
@@ -475,13 +472,11 @@ module('Unit | Controller | console/admin/organizations/details | registry fallb
         this.controller.model = {
             status: 'suspended',
             onboarding_completed: true,
-            billing_status: 'past due',
             owner: { name: 'Ron', email: 'ron@fleetbase.io' },
         };
 
         assert.strictEqual(this.controller.organizationStatus, 'suspended');
         assert.strictEqual(this.controller.onboardingStatus, 'complete');
-        assert.strictEqual(this.controller.billingStatus, 'past due');
         assert.strictEqual(this.controller.ownerName, 'Ron');
         assert.strictEqual(this.controller.ownerEmail, 'ron@fleetbase.io');
     });

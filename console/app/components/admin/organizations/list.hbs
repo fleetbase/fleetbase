@@ -31,7 +31,6 @@
                     <tr>
                         <th>Organization</th>
                         <th>Status</th>
-                        <th>Plan</th>
                         <th>Owner</th>
                         <th class="is-number">Users</th>
                         <th>Country</th>
@@ -51,7 +50,6 @@
                                 </button>
                             </td>
                             <td><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></td>
-                            <td class="console-admin-muted">{{or row.plan "—"}}</td>
                             <td>{{or row.owner "—"}}</td>
                             <td class="is-number">{{row.users}}</td>
                             <td class="console-admin-muted">{{or row.country "—"}}</td>

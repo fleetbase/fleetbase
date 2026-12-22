@@ -7,12 +7,12 @@ import { format } from 'date-fns';
 
 export const SUSPEND_REASONS = ['Unpaid invoices', 'Abuse or spam', 'Terms of service violation', 'Security concern', 'Requested by the owner', 'Other'];
 export const ARCHIVE_REASONS = ['Inactive organization', 'Requested by the owner', 'Duplicate organization', 'Abuse or spam', 'Other'];
-export const PLAN_REASONS = ['Plan change', 'Temporary increase', 'Abuse or spam', 'Requested by the owner', 'Other'];
+export const LIMIT_REASONS = ['Temporary increase', 'Abuse or spam', 'Requested by the owner', 'Other'];
 export const IMPERSONATE_REASONS = ['Support request', 'Bug report', 'Onboarding help', 'Billing question', 'Other'];
 
 /**
  * The organization flows on `Admin::Flow` (FO1 suspend and restore, FO2 archive
- * and restore, FO3 plan and limits, FO4 impersonate the owner) plus transfer
+ * and restore, FO3 limits, FO4 impersonate the owner) plus transfer
  * and cancel deletion. `@flow` is `{ id, organization, legacy }`: a legacy flow
  * runs against today's endpoint, without the 2FA re-confirm or the audit entry,
  * until core-api PR B is on the server.
@@ -119,7 +119,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
             unsuspend: `Restore ${this.name}`,
             archive: `Archive ${this.name}`,
             restore: `Restore ${this.name} from archive`,
-            plan: `Plan and limits for ${this.name}`,
+            limits: `Limits for ${this.name}`,
             impersonate: `Impersonate the owner of ${this.name}`,
             transfer: `Transfer ownership of ${this.name}`,
             'cancel-deletion': `Cancel the deletion of ${this.name}`,
@@ -132,7 +132,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
             unsuspend: 'play',
             archive: 'box-archive',
             restore: 'box-open',
-            plan: 'star',
+            limits: 'sliders',
             impersonate: 'right-to-bracket',
             transfer: 'crown',
             'cancel-deletion': 'rotate-left',
@@ -144,7 +144,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
     }
 
     get reasons() {
-        return { archive: ARCHIVE_REASONS, impersonate: IMPERSONATE_REASONS, plan: PLAN_REASONS }[this.id] ?? SUSPEND_REASONS;
+        return { archive: ARCHIVE_REASONS, impersonate: IMPERSONATE_REASONS, limits: LIMIT_REASONS }[this.id] ?? SUSPEND_REASONS;
     }
 
     get capability() {
@@ -157,7 +157,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
             unsuspend: 'Restore organization',
             archive: 'Archive organization',
             restore: 'Restore organization',
-            plan: 'Save limits',
+            limits: 'Save limits',
             impersonate: 'Start impersonating',
             transfer: 'Transfer ownership',
             'cancel-deletion': 'Cancel deletion',
@@ -184,7 +184,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
     get canContinue() {
         if (this.id === 'transfer') return Boolean(this.newOwner);
         if (['unsuspend', 'restore', 'cancel-deletion'].includes(this.id)) return true;
-        if (this.id === 'plan') return this.hasReason && Object.keys(this.limitDraft).length > 0;
+        if (this.id === 'limits') return this.hasReason && Object.keys(this.limitDraft).length > 0;
         return this.hasReason;
     }
 
@@ -217,7 +217,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
                 this.members = [];
             }
         }
-        if (this.id === 'plan') {
+        if (this.id === 'limits') {
             try {
                 const { limits } = yield this.fetch.get(`admin/organizations/${uuid}/limits`);
                 this.limits = limits ?? [];
@@ -320,7 +320,7 @@ export default class AdminOrganizationsFlowsComponent extends Component {
                     const response = await this.fetch.post(`admin/organizations/${uuid}/cancel-deletion`, { reason: this.finalReason || 'Cancelled by an admin' }, options);
                     return { title: `Deletion of ${this.name} cancelled`, lines: [{ label: 'Schedule cleared', value: at }], audit: response?.audit_log };
                 }
-                case 'plan': {
+                case 'limits': {
                     const response = await this.fetch.put(`admin/organizations/${uuid}/limits`, { limits: this.limitDraft, reason: this.finalReason, email_owner: this.emailOwner }, options);
                     return {
                         title: `Limits of ${this.name} changed`,

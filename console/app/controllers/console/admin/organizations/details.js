@@ -123,10 +123,6 @@ export default class ConsoleAdminOrganizationsDetailsController extends Controll
         return this.organization?.onboarding_completed ? 'complete' : 'incomplete';
     }
 
-    get billingStatus() {
-        return this.organization?.billing_status || 'not configured';
-    }
-
     get owner() {
         return this.resolveBelongsTo(this.organization?.owner);
     }

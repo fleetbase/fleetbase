@@ -22,7 +22,6 @@
                         {{else}}
                             <Admin::Pill @tone={{this.status.tone}} @dot={{true}}>{{this.status.label}}</Admin::Pill>
                         {{/if}}
-                        <Admin::Pill>{{or this.organization.plan "No plan"}}</Admin::Pill>
                     </div>
                     <span class="console-admin-sheet-meta">{{this.meta}}</span>
                 </div>
@@ -68,8 +67,8 @@
                 <Admin::Organizations::Sheet::Overview @organization={{this.organization}} @usage={{this.usage}} @status={{this.status}} @context={{this.context}} @onRun={{this.run}} />
             {{else if (eq this.tab "members")}}
                 <Admin::Organizations::Sheet::Members @organization={{this.organization}} @onOpen={{this.openMember}} @selected={{this.memberId}} />
-            {{else if (eq this.tab "plan")}}
-                <Admin::Organizations::Sheet::Plan @organization={{this.organization}} @usage={{this.usage}} @context={{this.context}} @onRun={{this.run}} />
+            {{else if (eq this.tab "limits")}}
+                <Admin::Organizations::Sheet::Limits @organization={{this.organization}} @usage={{this.usage}} @context={{this.context}} @onRun={{this.run}} />
             {{else if (eq this.tab "extensions")}}
                 <Admin::Organizations::Sheet::Extensions @organization={{this.organization}} />
             {{else if (eq this.tab "activity")}}

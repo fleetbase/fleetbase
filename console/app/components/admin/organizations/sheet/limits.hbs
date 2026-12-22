@@ -1,17 +1,7 @@
-{{! OS3: the plan, and every limit with its usage and source. }}
-<h3 class="console-admin-subhead">Plan</h3>
-<div class="console-admin-rows">
-    <div class="console-admin-row">
-        <div class="console-admin-row-text">
-            <strong>{{or @organization.plan "No plan"}}</strong>
-            <span>{{if @organization.plan (concat "Billing status: " (or @organization.billing_status "—")) (concat "No plan: billing has never been set up for " @organization.name)}}</span>
-        </div>
-        <Button @size="sm" @text="Change plan…" @disabled={{true}} title="Plans are set in Billing › Subscriptions" />
-    </div>
-</div>
+{{! OS3: every limit with its usage and where it comes from. }}
 <div class="console-admin-subhead-row">
     <h3 class="console-admin-subhead">Limits</h3>
-    <Button @size="xs" @text="Edit limits…" @disabled={{not this.canEdit}} title={{this.adminCapabilities.note "org_limits"}} @onClick={{fn @onRun (hash id="plan" disabled=false)}} />
+    <Button @size="xs" @text="Edit limits…" @disabled={{not this.canEdit}} title={{this.adminCapabilities.note "org_limits"}} @onClick={{fn @onRun (hash id="limits" disabled=false)}} />
 </div>
 <div class="console-admin-table-wrap is-inline">
     <table class="console-admin-table" data-test-org-limits>
@@ -38,4 +28,4 @@
 {{#unless this.canEdit}}
     <p class="console-admin-note">Limits and their sources come with the limit registry. {{this.adminCapabilities.note "org_limits"}}</p>
 {{/unless}}
-<Admin::Sections @registry="console:admin:organization:plan-panels" @context={{@context}} />
+<Admin::Sections @registry="console:admin:organization:limits-panels" @context={{@context}} />

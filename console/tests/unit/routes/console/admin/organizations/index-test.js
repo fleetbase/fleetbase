@@ -25,7 +25,6 @@ module('Unit | Route | console/admin/organizations/index | query', function (hoo
             'updated_at_after',
             'updated_at_before',
             'onboarding_completed',
-            'billing_status',
             'created_at',
             'needs_attention',
             'missing_owner',

@@ -10,7 +10,7 @@ import { organizationActions } from '../../../utils/admin/organization-actions';
 export const TABS = [
     { id: 'overview', label: 'Overview' },
     { id: 'members', label: 'Members' },
-    { id: 'plan', label: 'Plan and limits' },
+    { id: 'limits', label: 'Limits' },
     { id: 'extensions', label: 'Extensions' },
     { id: 'activity', label: 'Activity and audit' },
     { id: 'settings', label: 'Settings' },
@@ -19,7 +19,7 @@ export const TABS = [
 /**
  * OS1–OS6: an organization's sheet over the list. Opens on what a moderator
  * needs (anything pending, the figures, the owner and moderation), with the
- * members, plan and limits, extensions, activity and audit, and settings as
+ * members, limits, extensions, activity and audit, and settings as
  * tabs. A member opens their user sheet on top (U1–U4).
  *
  * `@id` is the organization's public id; `@controller` holds `orgTab` and `member`.

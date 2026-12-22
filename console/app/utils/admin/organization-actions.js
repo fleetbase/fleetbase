@@ -7,7 +7,7 @@
 export const ORGANIZATION_ACTIONS = [
     { id: 'open', label: 'Open sheet', icon: 'eye', always: true, inSheet: false },
     { id: 'impersonate', label: 'Impersonate owner', icon: 'right-to-bracket', capability: 'impersonation', legacy: true },
-    { id: 'plan', label: 'Change plan and limits', icon: 'star', capability: 'org_limits' },
+    { id: 'limits', label: 'Change limits', icon: 'sliders', capability: 'org_limits' },
     { id: 'transfer', label: 'Transfer ownership', icon: 'crown', always: true },
     { id: 'suspend', label: 'Suspend…', icon: 'pause', danger: true, capability: 'org_moderation', legacy: true, when: (status) => status.key !== 'suspended' && status.key !== 'archived' },
     { id: 'unsuspend', label: 'Restore…', icon: 'play', capability: 'org_moderation', legacy: true, when: (status) => status.key === 'suspended' },

@@ -5,7 +5,7 @@
     @icon={{this.icon}}
     @tone={{this.tone}}
     @canContinue={{this.canContinue}}
-    @hasPreview={{includes this.id (array "suspend" "archive" "impersonate" "plan")}}
+    @hasPreview={{includes this.id (array "suspend" "archive" "impersonate" "limits")}}
     @twoFa={{not this.legacy}}
     @phrase={{if (includes this.id (array "suspend" "archive")) this.name}}
     @phraseLabel="Type the organization name"
@@ -99,7 +99,7 @@
                         <Toggle @isToggled={{this.notifyUser}} @onToggle={{fn this.setToggle "notifyUser"}} @disabled={{this.legacy}} />
                     </div>
                 </div>
-            {{else if (eq this.id "plan")}}
+            {{else if (eq this.id "limits")}}
                 <div class="console-admin-table-wrap is-inline">
                     <table class="console-admin-table">
                         <thead>
@@ -136,7 +136,6 @@
                         <Toggle @isToggled={{this.emailOwner}} @onToggle={{fn this.setToggle "emailOwner"}} />
                     </div>
                 </div>
-                <p class="console-admin-note">The plan itself is changed in Billing › Subscriptions.</p>
             {{/if}}
         {{/if}}
     </:details>
@@ -149,7 +148,7 @@
                 <div class="console-admin-flow-impact-row"><span>Banner while impersonating</span><strong>Yes, with End</strong></div>
                 <div class="console-admin-flow-impact-row"><span>Logged in the audit log</span><strong>{{if this.legacy "No" "Yes"}}</strong></div>
             </div>
-        {{else if (eq this.id "plan")}}
+        {{else if (eq this.id "limits")}}
             <div class="console-admin-flow-impact">
                 {{#each-in this.limitDraft as |key value|}}
                     <div class="console-admin-flow-impact-row"><span>{{key}}</span><strong>{{if (eq value null) "No limit" value}}</strong></div>

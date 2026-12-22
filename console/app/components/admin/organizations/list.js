@@ -54,7 +54,6 @@ export default class AdminOrganizationsListComponent extends Component {
                 id: read(organization, 'public_id'),
                 name: read(organization, 'name'),
                 status,
-                plan: read(organization, 'plan') ?? null,
                 owner: read(organization, 'owner')?.get?.('name') ?? read(organization, 'owner_name') ?? null,
                 users: read(organization, 'users_count') ?? 0,
                 country: read(organization, 'country'),
