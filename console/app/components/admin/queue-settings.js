@@ -41,7 +41,8 @@ export default class AdminQueueSettingsComponent extends ConfigureQueueComponent
 
     @tracked saved = null;
     @tracked health = null;
-    @tracked testedDriver = null;
+    // Set with every test result, and read only once there is one.
+    @tracked testedDriver;
 
     constructor() {
         super(...arguments);
@@ -119,7 +120,7 @@ export default class AdminQueueSettingsComponent extends ConfigureQueueComponent
         if (!this.saved) {
             return [];
         }
-        return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? key);
+        return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key]);
     }
 
     snapshot() {

@@ -16,7 +16,8 @@ export default class AdminPlatformTokenComponent extends ConfigurePlatformApiTok
 
     /** null, "confirm" or "copy". */
     @tracked step = null;
-    @tracked copied = false;
+    // Set by openRotate before the copy step that reads it shows.
+    @tracked copied;
     @tracked revealed = false;
 
     get hasAudit() {

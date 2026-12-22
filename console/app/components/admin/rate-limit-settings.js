@@ -11,7 +11,8 @@ import { action } from '@ember/object';
  */
 export default class AdminRateLimitSettingsComponent extends AdminRateLimitsComponent {
     @tracked saved = null;
-    @tracked editing = null;
+    // Set by apply() and pick(), before any override row that reads it exists.
+    @tracked editing;
     @tracked adding = false;
     lastResponse = null;
 

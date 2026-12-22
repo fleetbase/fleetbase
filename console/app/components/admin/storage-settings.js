@@ -43,7 +43,8 @@ const LABELS = {
 export default class AdminStorageSettingsComponent extends ConfigureFilesystemComponent {
     @tracked saved = null;
     @tracked aws = null;
-    @tracked testedDisk = null;
+    // Set with every test result, and read only once there is one.
+    @tracked testedDisk;
     savedFile = null;
 
     constructor() {
@@ -116,7 +117,7 @@ export default class AdminStorageSettingsComponent extends ConfigureFilesystemCo
         if (!this.saved) {
             return [];
         }
-        return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? key);
+        return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key]);
     }
 
     snapshot() {

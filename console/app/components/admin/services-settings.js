@@ -45,7 +45,8 @@ const PROPERTIES = SERVICES.flatMap((service) => service.fields.map(([property])
 
 /** "AKIAIOSFODNN7EXAMPLE" → "AKIA••••MPLE"; short values are only dots. */
 function mask(value) {
-    const text = String(value ?? '');
+    // Only a configured service's key is masked, so there is always one.
+    const text = String(value);
     return text.length > 12 ? `${text.slice(0, 4)}••••${text.slice(-4)}` : '••••••••';
 }
 
@@ -62,11 +63,12 @@ export default class AdminServicesSettingsComponent extends ConfigureServicesCom
     @tracked saved = null;
     @tracked editing = null;
     @tracked testing = null;
-    @tracked testTook = null;
+    // Set with every test result, the only place it is read.
+    @tracked testTook;
 
     constructor() {
         super(...arguments);
-        this.loadConfigValues.last?.then(() => this.snapshot());
+        this.loadConfigValues.last.then(() => this.snapshot());
     }
 
     isConfigured(service) {
@@ -89,7 +91,7 @@ export default class AdminServicesSettingsComponent extends ConfigureServicesCom
     }
 
     get editingFields() {
-        return (this.editingRow?.fields ?? []).map(([property, label, options = {}]) => ({ property, label, value: this[property], ...options }));
+        return (this.editingRow?.fields ?? []).map(([property, label, options]) => ({ property, label, value: this[property], ...options }));
     }
 
     get changes() {

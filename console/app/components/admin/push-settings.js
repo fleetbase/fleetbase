@@ -38,7 +38,8 @@ export default class AdminPushSettingsComponent extends ConfigureNotificationCha
     @tracked saved = null;
     @tracked editing = null;
     @tracked testingProvider = null;
-    @tracked testTook = null;
+    // Set with every test result, the only place it is read.
+    @tracked testTook;
 
     /** `Configure::NotificationChannels`' load, then the save bar's baseline. */
     @action loadConfigValues() {

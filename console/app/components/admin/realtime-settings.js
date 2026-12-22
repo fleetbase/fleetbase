@@ -34,7 +34,7 @@ export default class AdminRealtimeSettingsComponent extends ConfigureSocketCompo
     @tracked saved = null;
     lastResponse = null;
 
-    modeOptions = MODES.map(({ value }) => ({ value, label: MODE_LABELS[value] ?? value }));
+    modeOptions = MODES.map(({ value }) => ({ value, label: MODE_LABELS[value] }));
 
     apply(response) {
         super.apply(response);

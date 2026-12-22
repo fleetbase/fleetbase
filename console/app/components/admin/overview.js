@@ -38,7 +38,8 @@ export default class AdminOverviewComponent extends Component {
     @tracked health = null;
     @tracked tasks = [];
     @tracked backups = null;
-    @tracked runs = [];
+    // Assigned with `backups`, and read only once `backups` has settings.
+    @tracked runs;
     @tracked updates = null;
     @tracked diagnostics = [];
     @tracked risks = [];

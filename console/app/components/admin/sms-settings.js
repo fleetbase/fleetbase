@@ -60,7 +60,8 @@ const SMPP_ADVANCED = [
 
 /** "+12064721696" → "+1 206 ••• 1696". */
 function maskNumber(value) {
-    const text = String(value ?? '');
+    // Only a provider's sender is masked, and only when it has one.
+    const text = String(value);
     return text.length > 8 ? `${text.slice(0, 2)} ${text.slice(2, 5)} ••• ${text.slice(-4)}` : text;
 }
 
@@ -78,17 +79,20 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
     @tracked editing = null;
     @tracked testingProvider = null;
     @tracked addingRule = false;
-    @tracked newRulePrefix = '';
-    @tracked newRuleProvider = '';
+    // Both set by toggleAddingRule before the form that reads them shows.
+    @tracked newRulePrefix;
+    @tracked newRuleProvider;
     @tracked editingRule = null;
     @tracked guard = null;
-    @tracked showAdvanced = false;
+    // Set by edit() before the sheet that reads it opens.
+    @tracked showAdvanced;
     @tracked availability = {};
-    @tracked testTook = null;
+    // Set with every test result, the only place it is read.
+    @tracked testTook;
 
     constructor() {
         super(...arguments);
-        this.loadConfigValues.last?.then((config) => {
+        this.loadConfigValues.last.then((config) => {
             this.availability = config?.sms?.available ?? {};
             this.snapshot();
         });
@@ -119,7 +123,7 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
     };
 
     rulesFor(key) {
-        return Object.entries(this.normalizedSms.routingRules ?? {})
+        return Object.entries(this.normalizedSms.routingRules)
             .filter(([, provider]) => provider === key)
             .map(([prefix]) => prefix);
     }
@@ -161,7 +165,7 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
     }
 
     get rules() {
-        return Object.entries(this.normalizedSms.routingRules ?? {}).map(([prefix, provider]) => ({
+        return Object.entries(this.normalizedSms.routingRules).map(([prefix, provider]) => ({
             prefix,
             provider,
             providerName: this.nameOf(provider),
@@ -179,7 +183,7 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
     }
 
     get advancedFields() {
-        const config = this.normalizedSms.providers.smpp ?? {};
+        const config = this.normalizedSms.providers.smpp;
         return SMPP_ADVANCED.map(([key, label]) => ({ key, label, value: config[key] }));
     }
 
@@ -208,7 +212,7 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
         for (const { key, name } of this.smsProviders) {
             if (JSON.stringify(current.providers[key] ?? {}) !== JSON.stringify(this.saved.providers[key] ?? {})) changes.push(name);
         }
-        if (JSON.stringify(current.routingRules ?? {}) !== JSON.stringify(this.saved.routingRules ?? {})) changes.push('Routing rules');
+        if (JSON.stringify(current.routingRules) !== JSON.stringify(this.saved.routingRules)) changes.push('Routing rules');
         return changes;
     }
 
@@ -314,7 +318,7 @@ export default class AdminSmsSettingsComponent extends ConfigureServicesComponen
 
     @action removeRule(prefix) {
         // eslint-disable-next-line no-unused-vars
-        const { [prefix]: removed, ...rest } = this.normalizedSms.routingRules ?? {};
+        const { [prefix]: removed, ...rest } = this.normalizedSms.routingRules;
         this.setRules(rest);
         this.editingRule = null;
     }

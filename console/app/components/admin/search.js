@@ -12,7 +12,8 @@ import { inject as service } from '@ember/service';
 export default class AdminSearchComponent extends Component {
     @service adminNavigation;
     @tracked query = '';
-    @tracked activeIndex = 0;
+    // Set by onInput before the results that read it show.
+    @tracked activeIndex;
     @tracked focused = false;
     #input = null;
 
