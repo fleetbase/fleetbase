@@ -6,8 +6,9 @@ function toDate(value) {
     return isValid(date) ? date : null;
 }
 
+/** Only ever given a date: each caller has checked for one. */
 function day(date) {
-    return date ? format(date, 'd MMM') : null;
+    return format(date, 'd MMM');
 }
 
 /** Plain values from a record or a JSON object alike. */

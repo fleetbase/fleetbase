@@ -360,7 +360,7 @@ export default class AdminNavigationService extends Service {
 
         for (const page of this.pages) {
             const path = [page.groupTitle, page.title].filter((part, index, parts) => part && parts.indexOf(part) === index).join(' › ');
-            if (matches(page.title, page.description, page.keywords ?? [])) {
+            if (matches(page.title, page.description, page.keywords)) {
                 results.push({ kind: 'page', label: page.title, path: page.groupTitle && page.groupTitle !== page.title ? page.groupTitle : 'System admin', page, icon: page.icon });
             }
             for (const setting of page.settings ?? []) {
@@ -451,10 +451,11 @@ export default class AdminNavigationService extends Service {
             });
     }
 
+    /** By priority, then as listed. Every page has one: #routePage keeps the core's, #panelPages defaults it to 50. */
     #sort(pages) {
         return pages
             .map((page, index) => ({ page, index }))
-            .sort((a, b) => (a.page.priority ?? 50) - (b.page.priority ?? 50) || a.index - b.index)
+            .sort((a, b) => a.page.priority - b.page.priority || a.index - b.index)
             .map(({ page }) => page);
     }
 
