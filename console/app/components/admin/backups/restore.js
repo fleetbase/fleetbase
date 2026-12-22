@@ -21,7 +21,8 @@ export default class AdminBackupsRestoreComponent extends Component {
     @service adminConfirm;
 
     @tracked target = 'this';
-    @tracked databaseName = '';
+    // The constructor names it after the run's database.
+    @tracked databaseName;
     @tracked verification = null;
     @tracked verifyError = null;
 

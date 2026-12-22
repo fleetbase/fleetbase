@@ -29,7 +29,8 @@ export default class AdminBackupsRestoreProgressComponent extends Component {
     @service router;
     @service adminConfirm;
 
-    @tracked restore = null;
+    // The constructor sets it from @restore.
+    @tracked restore;
     @tracked pollError = null;
     @tracked endingMaintenance = false;
     @tracked maintenanceEnded = false;
