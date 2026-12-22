@@ -116,6 +116,20 @@ module('Unit | Controller | console/account/auth', function (hooks) {
 
         assert.deepEqual(posts.at(-1), { path: 'users/two-fa', payload: { twoFaSettings: { enabled: true } } });
     });
+    test('the settings bar saves the 2FA settings, and Discard reloads and redraws them', async function (assert) {
+        const { posts } = stubServices(this.owner, { get: () => Promise.resolve({ enabled: false, method: 'email' }) });
+        const controller = this.owner.lookup('controller:console/account/auth');
+
+        controller.onTwoFaToggled(true);
+        await controller.saveSettings.perform();
+        assert.deepEqual(posts.at(-1), { path: 'users/two-fa', payload: { twoFaSettings: { enabled: true } } });
+
+        controller.onTwoFaMethodSelected('sms');
+        const revision = controller.twoFaSettingsRevision;
+        await controller.discardSettings.perform();
+        assert.deepEqual(controller.twoFaSettings, { enabled: false, method: 'email' }, 'the saved settings are back');
+        assert.strictEqual(controller.twoFaSettingsRevision, revision + 1, 'and the form is drawn again');
+    });
 });
 
 module('Unit | Controller | console/account/auth | credentials and 2FA', function (hooks) {

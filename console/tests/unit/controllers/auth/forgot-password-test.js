@@ -1,6 +1,9 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import Service from '@ember/service';
+import { later } from '@ember/runloop';
+import { settled } from '@ember/test-helpers';
+import { RESEND_AFTER } from '@fleetbase/console/controllers/auth/forgot-password';
 
 module('Unit | Controller | auth/forgot-password', function (hooks) {
     setupTest(hooks);
@@ -64,5 +67,24 @@ module('Unit | Controller | auth/forgot-password', function (hooks) {
 
         assert.false(controller.isSent);
         assert.strictEqual(controller.email, null);
+    });
+    test('another link can be asked for once the wait is over', async function (assert) {
+        const controller = this.controller;
+        await controller.sendSecureLink.perform();
+        assert.false(controller.canResend);
+
+        // Five minutes on the run loop's clock: a timer added now makes it look at the clock again.
+        const realNow = Date.now;
+        const start = realNow();
+        Date.now = () => start + RESEND_AFTER + 1;
+        try {
+            later(() => {}, 0);
+            await settled();
+        } finally {
+            Date.now = realNow;
+        }
+
+        assert.true(controller.canResend);
+        assert.false(controller.waitToResend.isRunning);
     });
 });

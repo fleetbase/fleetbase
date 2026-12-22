@@ -238,8 +238,9 @@ export default class OnboardingFormComponent extends Component {
         yield changeset.validate();
 
         if (changeset.get('isInvalid')) {
+            // The confirmation is the password itself, so it never fails before the password does.
             const { key, validation } = changeset.errors[0];
-            this.showError([validation].flat()[0], key === 'password_confirmation' ? 'password' : key);
+            this.showError([validation].flat()[0], key);
             return;
         }
 

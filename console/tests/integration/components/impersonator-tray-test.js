@@ -243,4 +243,23 @@ module('Integration | Component | impersonator-tray | reload', function (hooks) 
         await settled();
         assert.strictEqual(this.reloads, 1, 'and lands when the timer fires');
     });
+    test('a logged System admin impersonation ends through the admin’s kept session, then reloads', async function (assert) {
+        const component = await this.build();
+        let ended = 0;
+        Object.defineProperty(component, 'adminImpersonation', {
+            configurable: true,
+            value: { isActive: true, end: async () => ended++ },
+        });
+
+        assert.true(component.isImpersonator, 'a kept admin session is an impersonation');
+        await component.restoreSession();
+
+        assert.strictEqual(ended, 1);
+        assert.deepEqual(this.authenticated, [], 'the classic restore is not used');
+        assert.deepEqual(this.owner.lookup('service:notifications').infos, ['Ending impersonation session.']);
+        assert.strictEqual(this.reloads, 0);
+
+        await settled();
+        assert.strictEqual(this.reloads, 1);
+    });
 });

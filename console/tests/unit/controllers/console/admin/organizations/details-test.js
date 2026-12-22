@@ -288,6 +288,22 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         assert.strictEqual(rolledBack, 1);
     });
 
+    test('the sheet starts closed, and closing it keeps edits that are saving or cannot be rolled back', function (assert) {
+        assert.false(this.controller.isEditing);
+
+        let rolledBack = 0;
+        this.controller.model = organization({ isSaving: true, rollbackAttributes: () => rolledBack++ });
+        this.controller.editOrganization();
+        this.controller.closeEdit();
+        assert.false(this.controller.isEditing);
+        assert.strictEqual(rolledBack, 0, 'a save in flight is left alone');
+
+        this.controller.model = { name: 'A plain object' };
+        this.controller.editOrganization();
+        this.controller.closeEdit();
+        assert.false(this.controller.isEditing, 'nothing to roll back');
+    });
+
     test('runRegisteredAction prefers onClick, then a route', function (assert) {
         const org = organization();
         this.controller.model = org;

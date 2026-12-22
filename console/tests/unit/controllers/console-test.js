@@ -132,6 +132,15 @@ module('Unit | Controller | console', function (hooks) {
         assert.strictEqual(this.session.invalidated, 1);
     });
 
+    test('a sign-out that fails is reported', async function (assert) {
+        const failure = new Error('offline');
+        this.session.invalidateWithLoader = () => Promise.reject(failure);
+
+        await this.controller.invalidateSession();
+
+        assert.deepEqual(this.notifications.errors, [failure]);
+    });
+
     test('viewChangelog opens the changelog modal without a decline button', function (assert) {
         this.controller.viewChangelog();
 

@@ -106,29 +106,38 @@ export function canFormat(lang, intl = Intl) {
     return SHOULD_POLYFILL.every((shouldPolyfill) => !shouldPolyfill(lang));
 }
 
-const localeData = new Map();
+/**
+ * `load(key)` once per key, shared by every caller while it runs and after it has loaded. A load
+ * that fails is forgotten, so a later call asks the server again for a chunk that did not arrive.
+ *
+ * @param {Function} load `(key) => Promise`
+ * @return {Function} `(key) => Promise`
+ */
+export function loadOnce(load) {
+    const loads = new Map();
 
-function loadLocaleData(lang) {
-    if (!localeData.has(lang)) {
-        const loading = all([
-            import(`@formatjs/intl-numberformat/locale-data/${lang}.js`),
-            import(`@formatjs/intl-pluralrules/locale-data/${lang}.js`),
-            import(`@formatjs/intl-datetimeformat/locale-data/${lang}.js`),
-            import(`@formatjs/intl-relativetimeformat/locale-data/${lang}.js`),
-        ]).catch((error) => {
-            // Let a later switch retry a chunk that failed to load.
-            localeData.delete(lang);
-            throw error;
-        });
+    return (key) => {
+        if (!loads.has(key)) {
+            const loading = load(key).catch((error) => {
+                loads.delete(key);
+                throw error;
+            });
+            loads.set(key, loading);
+        }
 
-        localeData.set(lang, loading);
-    }
-
-    return localeData.get(lang);
+        return loads.get(key);
+    };
 }
 
-let installing = null;
-let timeZones = null;
+const loadLocaleData = loadOnce((lang) =>
+    all([
+        import(`@formatjs/intl-numberformat/locale-data/${lang}.js`),
+        import(`@formatjs/intl-pluralrules/locale-data/${lang}.js`),
+        import(`@formatjs/intl-datetimeformat/locale-data/${lang}.js`),
+        import(`@formatjs/intl-relativetimeformat/locale-data/${lang}.js`),
+    ])
+);
+
 let defaultLanguage = FALLBACK_LANGUAGE;
 
 /**
@@ -136,37 +145,21 @@ let defaultLanguage = FALLBACK_LANGUAGE;
  * resolution, and RelativeTimeFormat formats through NumberFormat and PluralRules). The
  * cores load in parallel.
  */
-function installPolyfills() {
-    if (!installing) {
-        installing = all([
-            import('@formatjs/intl-numberformat/polyfill-force'),
-            import('@formatjs/intl-pluralrules/polyfill-force'),
-            import('@formatjs/intl-datetimeformat/polyfill-force'),
-            import('@formatjs/intl-relativetimeformat/polyfill-force'),
-        ]).catch((error) => {
-            installing = null;
-            throw error;
-        });
-    }
-
-    return installing;
-}
+const installPolyfills = loadOnce(() =>
+    all([
+        import('@formatjs/intl-numberformat/polyfill-force'),
+        import('@formatjs/intl-pluralrules/polyfill-force'),
+        import('@formatjs/intl-datetimeformat/polyfill-force'),
+        import('@formatjs/intl-relativetimeformat/polyfill-force'),
+    ])
+);
 
 /**
  * Every IANA zone for the DateTimeFormat polyfill, so a date can still be shown in whichever
  * zone a user picked: without the data the polyfill knows only UTC and throws for any other
  * zone. Native Intl has all zones and never needs it.
  */
-function loadTimeZones() {
-    if (!timeZones) {
-        timeZones = import('@formatjs/intl-datetimeformat/add-all-tz').catch((error) => {
-            timeZones = null;
-            throw error;
-        });
-    }
-
-    return timeZones;
-}
+const loadTimeZones = loadOnce(() => import('@formatjs/intl-datetimeformat/add-all-tz'));
 
 /**
  * Makes sure Intl can format in the given languages, loading only what is missing: nothing

@@ -427,4 +427,10 @@ module('Unit | Controller | auth/two-fa | client token expiry', function (hooks)
     test('a token that is not valid base64 yields no expiry instead of throwing', function (assert) {
         assert.strictEqual(this.controller.getExpirationDateFromClientToken('!!!'), null);
     });
+    test('focus puts the cursor in the field it is given', function (assert) {
+        const controller = this.owner.lookup('controller:auth/two-fa');
+        let focused = 0;
+        controller.focus({ focus: () => focused++ });
+        assert.strictEqual(focused, 1);
+    });
 });

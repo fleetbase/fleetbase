@@ -279,6 +279,28 @@ module('Integration | Component | configure/services | actions', function (hooks
         this.notifications = () => this.owner.lookup('service:notifications');
     });
 
+    test('@only shows one place’s panels: services, maps or sms', async function (assert) {
+        this.only = 'services';
+        await render(hbs`
+            <div id="next-view-section-subheader-actions"></div>
+            <Configure::Services @only={{this.only}} />
+        `);
+        assert.dom(this.element).includesText('AWS Access Key');
+        assert.dom(this.element).includesText('Sentry DSN');
+        assert.dom(this.element).doesNotIncludeText('Google Maps API Key');
+        assert.dom(this.element).doesNotIncludeText('Default Provider');
+
+        this.set('only', 'maps');
+        assert.dom(this.element).includesText('Google Maps API Key');
+        assert.dom(this.element).doesNotIncludeText('AWS Access Key');
+        assert.dom(this.element).doesNotIncludeText('Default Provider');
+
+        this.set('only', 'sms');
+        assert.dom(this.element).includesText('Default Provider');
+        assert.dom(this.element).doesNotIncludeText('AWS Access Key');
+        assert.dom(this.element).doesNotIncludeText('Google Maps API Key');
+    });
+
     test('a failed config load is reported instead of thrown', async function (assert) {
         const failure = new Error('services config unavailable');
         this.getRejectsWith = failure;

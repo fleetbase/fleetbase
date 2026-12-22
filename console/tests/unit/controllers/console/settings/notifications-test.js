@@ -119,6 +119,22 @@ module('Unit | Controller | console/settings/notifications | persistence', funct
         assert.deepEqual(this.notifications().serverErrors, [failure]);
     });
 
+    test('Discard puts the company’s options back and reloads the notification settings', async function (assert) {
+        const controller = this.build();
+        let rolledBack = 0;
+        controller.company = { ...this.withCompany({ edited: true }), rollbackAttributes: () => rolledBack++ };
+        controller.notificationSettings = { edited: true };
+
+        await controller.discardSettings.perform();
+
+        assert.strictEqual(rolledBack, 1);
+        assert.deepEqual(controller.notificationSettings, this.getResponse.notificationSettings);
+
+        controller.company = null;
+        await controller.discardSettings.perform();
+        assert.strictEqual(this.requests.filter(({ path }) => path === 'notifications/get-settings').length, 2, 'reloaded without a company too');
+    });
+
     test('toggling the alphanumeric sender id keeps the other company options', async function (assert) {
         const controller = this.build();
         await controller.getSettings.perform();

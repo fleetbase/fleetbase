@@ -71,4 +71,44 @@ module('Unit | Utility | icon-packs', function (hooks) {
         assert.strictEqual(tries, 2);
         assert.true(packs.isComplete);
     });
+    test('by default a pack is found among the loaded modules, under @fortawesome', async function (assert) {
+        window.define('@fortawesome/test-default-pack', [], () => ({ faTestDefault: { ...drawing, iconName: 'test-default' } }));
+        try {
+            const packs = new IconPacks({ doc: page({ 'test-default-pack': '/assets/test.js' }), load: () => Promise.resolve() });
+            const icons = await packs.loadPack('test-default-pack');
+            assert.strictEqual(icons.faTestDefault.iconName, 'test-default');
+            assert.true(packs.isComplete);
+        } finally {
+            window.requirejs.unsee('@fortawesome/test-default-pack');
+            delete window.requirejs.entries['@fortawesome/test-default-pack'];
+        }
+    });
+
+    test('after three retries a pack waits for the connection only', async function (assert) {
+        let offline = true;
+        const packs = new IconPacks({
+            doc: page({ solid: '/assets/icons-solid.js' }),
+            load: () => (offline ? Promise.reject(new Error('offline')) : Promise.resolve()),
+            find: () => ({}),
+        });
+
+        try {
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                await packs.loadAll();
+                assert.ok(packs.timer, `retry ${attempt} is scheduled`);
+            }
+            clearTimeout(packs.timer);
+            packs.timer = null;
+
+            await packs.loadAll();
+            assert.strictEqual(packs.failures, 4);
+            assert.strictEqual(packs.timer, null, 'no fourth retry on a timer');
+        } finally {
+            // The listeners left waiting for the connection find the pack there.
+            offline = false;
+        }
+        window.dispatchEvent(new Event('online'));
+        await packs.loadPack('solid');
+        assert.true(packs.isComplete);
+    });
 });

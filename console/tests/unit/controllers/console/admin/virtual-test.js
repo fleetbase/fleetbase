@@ -33,4 +33,35 @@ module('Unit | Controller | console/admin/virtual', function (hooks) {
         controller.model = { overwriteWrapperClass: true };
         assert.strictEqual(controller.wrapperClass, 'flex flex-col flex-1 min-h-0 min-w-0');
     });
+    test('a core page is headed with its title and description; an extension’s names the extension', function (assert) {
+        const controller = this.owner.lookup('controller:console/admin/virtual');
+        const navigation = this.owner.lookup('service:admin-navigation');
+        let open = null;
+        Object.defineProperty(navigation, 'openExtension', { configurable: true, get: () => open });
+
+        controller.model = { title: 'Messaging', description: 'Email and SMS', kind: 'settings', slug: 'platform', view: 'messaging' };
+        assert.strictEqual(controller.pageTitle, 'Messaging');
+        assert.strictEqual(controller.pageDescription, 'Settings · Email and SMS');
+        assert.strictEqual(controller.pageSlot, 'console:admin:platform:messaging');
+
+        open = { title: 'AI' };
+        controller.model = { title: 'Usage', kind: 'report', slug: 'ai', view: 'usage' };
+        assert.strictEqual(controller.pageTitle, 'AI › Usage');
+        assert.strictEqual(controller.pageDescription, 'Report · registered by the AI extension');
+
+        open = null;
+        controller.model = { title: 'Bare', kind: 'unknown', slug: 'ai' };
+        assert.strictEqual(controller.pageDescription, null, 'no kind it knows and no description');
+        assert.strictEqual(controller.pageSlot, null, 'no view, no slot');
+
+        controller.model = null;
+        assert.strictEqual(controller.pageTitle, undefined);
+        assert.strictEqual(controller.pageSlot, null);
+    });
+
+    test('setTab opens a tab', function (assert) {
+        const controller = this.owner.lookup('controller:console/admin/virtual');
+        controller.setTab('push');
+        assert.strictEqual(controller.tab, 'push');
+    });
 });

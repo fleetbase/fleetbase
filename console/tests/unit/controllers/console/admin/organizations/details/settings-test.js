@@ -90,6 +90,19 @@ module('Unit | Controller | console/admin/organizations/details/settings', funct
         assert.strictEqual(rolledBack, 1);
     });
 
+    test('the sheet starts closed, and closing it leaves a save in flight alone', function (assert) {
+        const controller = this.build();
+        assert.false(controller.isEditing);
+
+        let rolledBack = 0;
+        controller.model.rollbackAttributes = () => rolledBack++;
+        controller.model.isSaving = true;
+        controller.editOrganization();
+        controller.closeEdit();
+        assert.false(controller.isEditing);
+        assert.strictEqual(rolledBack, 0);
+    });
+
     test('saving the sheet saves the organization and reloads', async function (assert) {
         const controller = this.build();
         controller.editOrganization();

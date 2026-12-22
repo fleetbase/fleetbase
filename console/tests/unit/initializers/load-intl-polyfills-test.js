@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { initialize, storedLocale, pinDefaultLocale, preferredLanguage, clockTimeZone, pinDefaultTimeZone } from '@fleetbase/console/initializers/load-intl-polyfills';
-import { ensureIntlLanguages, canFormat, isPolyfilled, isValidLang, langOf } from '@fleetbase/console/utils/intl-polyfills';
+import { ensureIntlLanguages, canFormat, isPolyfilled, isValidLang, langOf, loadOnce } from '@fleetbase/console/utils/intl-polyfills';
 
 const USER_OPTIONS = '@fleetbase/storage:user-options';
 const SESSION = 'ember_simple_auth-session';
@@ -68,6 +68,24 @@ module('Unit | Initializer | load-intl-polyfills', function (hooks) {
         assert.true(canFormat('mn'));
     });
 
+    test('a start language that cannot be downloaded still lets the console boot', async function (assert) {
+        const meta = document.querySelector('meta[name="fleetbase:locales"]');
+        const content = meta.content;
+        meta.content = JSON.stringify({ 'ja-jp': 'blob:gone' });
+        window.localStorage.setItem(USER_OPTIONS, JSON.stringify({ 'anon:locale': 'ja-jp' }));
+        const calls = [];
+        const application = this.application(calls);
+
+        try {
+            initialize(application);
+            assert.deepEqual(calls, ['defer']);
+            await application.didAdvance;
+            assert.deepEqual(calls, ['defer', 'advance'], 'the failure is logged and the boot goes on');
+        } finally {
+            meta.content = content;
+        }
+    });
+
     test("the stored locale is the signed-in user's, else the signed-out one", function (assert) {
         const options = { 'anon:locale': 'de-de', 'user_1:locale': 'mn-mn', 'user_2:locale': 42 };
         const signedIn = (user) => JSON.stringify({ authenticated: { token: 't', user } });
@@ -88,6 +106,25 @@ module('Unit | Utility | intl-polyfills', function () {
         assert.true(isValidLang('fil'));
         assert.false(isValidLang('english'));
         assert.false(isValidLang(undefined));
+    });
+
+    test('loadOnce shares a load per key, and forgets one that failed', async function (assert) {
+        const calls = [];
+        let fail = true;
+        const load = loadOnce((key) => {
+            calls.push(key);
+            return fail ? Promise.reject(new Error(`no ${key}`)) : Promise.resolve(key.toUpperCase());
+        });
+
+        const first = load('mn');
+        assert.strictEqual(load('mn'), first, 'a second caller shares the running load');
+        await assert.rejects(first, /no mn/);
+
+        fail = false;
+        assert.strictEqual(await load('mn'), 'MN', 'the failed load was forgotten and is asked for again');
+        assert.strictEqual(await load('mn'), 'MN');
+        assert.strictEqual(await load('uz'), 'UZ', 'each key loads on its own');
+        assert.deepEqual(calls, ['mn', 'mn', 'uz']);
     });
 
     test('nothing loads for languages Intl formats already', function (assert) {

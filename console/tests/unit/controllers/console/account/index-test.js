@@ -160,4 +160,16 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
         assert.deepEqual(this.notifications().serverErrors, [failure]);
         assert.deepEqual(this.notifications().successes, []);
     });
+    test('the settings bar saves the profile, and Discard puts the saved one back', async function (assert) {
+        let rolledBack = 0;
+        this.user.rollbackAttributes = () => rolledBack++;
+        const controller = this.build();
+
+        await controller.saveSettings.perform();
+        assert.strictEqual(this.saved, 1);
+        assert.deepEqual(this.notifications().successes, ['Profile changes saved.']);
+
+        controller.discardSettings();
+        assert.strictEqual(rolledBack, 1);
+    });
 });

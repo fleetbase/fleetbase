@@ -24,7 +24,7 @@ export default class ConsoleController extends Controller {
     @tracked organizationMenuItems = [];
 
     /** The console version, for the taskbar's status readout. */
-    version = config.version ?? config.APP?.version;
+    version = config.version;
 
     /** The classic header's user menu: the switch to the canvas layout. */
     userMenuItems = [

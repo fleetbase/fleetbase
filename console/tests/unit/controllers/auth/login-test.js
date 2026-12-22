@@ -420,4 +420,10 @@ module('Unit | Controller | auth/login', function (hooks) {
 
         assert.deepEqual(started, [], 'no handshake is started');
     });
+    test('focus puts the cursor in the field it is given', function (assert) {
+        const controller = this.owner.lookup('controller:auth/login');
+        let focused = 0;
+        controller.focus({ focus: () => focused++ });
+        assert.strictEqual(focused, 1);
+    });
 });

@@ -268,4 +268,15 @@ module('Unit | Controller | oauth/authorize', function (hooks) {
         assert.strictEqual(controller.selectedOrganization, null);
         assert.false(controller.leaving);
     });
+    test('the app’s initial stands in for a logo, and a question mark for no name', function (assert) {
+        const controller = this.owner.lookup('controller:oauth/authorize');
+
+        assert.strictEqual(controller.appInitial, '?', 'nothing loaded yet');
+        controller.details = { client: { name: '  acme dispatch' } };
+        assert.strictEqual(controller.appInitial, 'A');
+        controller.details = { client: { name: '   ' } };
+        assert.strictEqual(controller.appInitial, '?', 'a blank name');
+        controller.details = { client: {} };
+        assert.strictEqual(controller.appInitial, '?');
+    });
 });

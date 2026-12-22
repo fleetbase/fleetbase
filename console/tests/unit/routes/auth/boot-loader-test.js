@@ -15,6 +15,7 @@ const ROUTES_THAT_CLEAR_THE_BOOT_LOADER = [
     'route:auth/two-fa',
     'route:auth/verification',
     'route:auth/forgot-password',
+    'route:onboard/index',
     'route:onboard/verify-email',
 ];
 

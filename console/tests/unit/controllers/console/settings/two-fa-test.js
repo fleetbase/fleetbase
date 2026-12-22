@@ -142,6 +142,18 @@ module('Unit | Controller | console/settings/two-fa | loading and saving', funct
         assert.deepEqual(this.notifications().serverErrors, [failure]);
         assert.deepEqual(this.notifications().successes, []);
     });
+    test('the settings bar saves the organization’s settings, and Discard loads the saved ones again', async function (assert) {
+        const controller = await this.build();
+
+        controller.onTwoFaMethodSelected('sms');
+        await controller.saveSettings.perform();
+        assert.deepEqual(this.requests.at(-1), { method: 'post', path: 'companies/two-fa', payload: { twoFaSettings: { enabled: true, enforced: true, method: 'sms' } } });
+
+        controller.onTwoFaMethodSelected('authenticator');
+        await controller.discardSettings.perform();
+        assert.deepEqual(this.requests.at(-1), { method: 'get', path: 'companies/two-fa' });
+        assert.strictEqual(controller.twoFaSettings.method, 'email', 'the saved method is back');
+    });
 });
 
 module('Unit | Controller | console/settings/two-fa | defaults', function (hooks) {

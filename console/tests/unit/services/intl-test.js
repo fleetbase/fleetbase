@@ -110,6 +110,64 @@ module('Unit | Service | intl', function (hooks) {
         }
     });
 
+    test('the notice names the language in its own words, or by its tag', async function (assert) {
+        const notices = [];
+        this.owner.register(
+            'service:notifications',
+            class extends Service {
+                warning(message) {
+                    notices.push(message);
+                    return message;
+                }
+                removeNotification() {}
+            }
+        );
+
+        this.intl.offerToRetry(['de']);
+        this.intl.offerToRetry(['!!']);
+
+        assert.ok(notices[0].includes('Deutsch'), notices[0]);
+        assert.ok(notices[1].includes('!!'), notices[1]);
+    });
+
+    test('a download that fails after a later switch says nothing', async function (assert) {
+        const meta = document.querySelector('meta[name="fleetbase:locales"]');
+        const content = meta.content;
+        const notices = [];
+        this.owner.register(
+            'service:notifications',
+            class extends Service {
+                warning(message) {
+                    notices.push(message);
+                }
+                removeNotification() {}
+            }
+        );
+
+        try {
+            meta.content = JSON.stringify({ 'ja-jp': 'blob:gone' });
+            const failing = this.intl.setLocale('ja-jp');
+            await this.intl.setLocale('en-us');
+
+            assert.false(await failing);
+            assert.deepEqual(notices, [], 'the switch it belonged to was replaced');
+            assert.deepEqual(this.intl.locale, ['en-us']);
+        } finally {
+            meta.content = content;
+        }
+    });
+
+    test('a language whose number and date data cannot be loaded switches anyway', async function (assert) {
+        // formatjs has no data for "zz", so loading it fails: strings still switch, and formatting
+        // falls back to what Intl has. Mongolian first, so Intl is the polyfill and only the data is missing.
+        await this.intl.setLocale('mn-mn');
+        assert.true(await this.intl.setLocale('zz-zz'));
+        assert.deepEqual(this.intl.locale, ['zz-zz', 'en-us']);
+        assert.strictEqual(this.intl.t('fallback-test.both'), 'English', 'English fills in the strings');
+
+        await this.intl.setLocale('en-us');
+    });
+
     test('a locale Intl cannot format yet switches once its data has loaded', async function (assert) {
         await this.intl.setLocale('en-us');
         const switching = this.intl.setLocale('mn-mn');

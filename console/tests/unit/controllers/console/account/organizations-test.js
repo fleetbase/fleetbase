@@ -418,4 +418,7 @@ module('Unit | Controller | console/account/organizations', function (hooks) {
             assert.strictEqual(this.controller.edited, null, 'closing it twice is harmless');
         });
     });
+    test('no organization is open in the sheet at first', function (assert) {
+        assert.strictEqual(this.owner.lookup('controller:console/account/organizations').edited, null);
+    });
 });
