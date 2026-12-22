@@ -136,7 +136,12 @@ curl --fail --silent --output /dev/null http://localhost:4200/
 
 Open <http://localhost:4200> in a browser. Create the first administrator account and organization if you did not create an account during installation. After signing in, confirm that the Console loads without an error page and that **Fleet-Ops** is available in the navigation.
 
-## 5. Stop or restart the local stack
+## 5. Next steps
+
+- **External businesses and apps** — submitting delivery orders over the REST API and receiving signed webhooks: [open-api-webhooks.md](open-api-webhooks.md).
+- **Drivers (Navigator app)** — connecting the driver app to this stack, ad-hoc offers, live tracking and proof of delivery: [navigator-driver-pod.md](navigator-driver-pod.md).
+
+## 6. Stop or restart the local stack
 
 Stop the services without deleting their data:
 

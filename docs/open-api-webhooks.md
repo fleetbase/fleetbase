@@ -204,3 +204,11 @@ bash scripts/verify-open-api-webhooks.sh
 
 See the script's header for options, including how to point it at your own
 public webhook receiver instead of the built-in default.
+
+## The driver side
+
+The same order, from a driver's perspective — the Navigator app going online,
+receiving the ad-hoc offer, live tracking, and completing with photo/signature/
+scan proof of delivery so the `order.updated` webhook fires — is documented in
+[navigator-driver-pod.md](navigator-driver-pod.md), with an automated
+end-to-end verification script.
