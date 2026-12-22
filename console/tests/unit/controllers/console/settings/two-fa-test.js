@@ -7,7 +7,7 @@ module('Unit | Controller | console/settings/two-fa', function (hooks) {
     setupTest(hooks);
 
     hooks.beforeEach(function () {
-        // Constructor auto-loads system/company/user 2FA settings; stub fetch so lookup settles.
+        // load() fetches the system config and the organization's settings; stub fetch so they settle.
         class FetchStub extends Service {
             get() {
                 return Promise.resolve({});
@@ -40,6 +40,7 @@ module('Unit | Controller | console/settings/two-fa | loading and saving', funct
         this.responses = {
             'two-fa/config': { enabled: true },
             'companies/two-fa': { enabled: true, enforced: true, method: 'email' },
+            // The signed-in user's own settings: the organization's page must never load them.
             'users/two-fa': { enabled: false, method: 'sms' },
         };
         this.postRejectsWith = null;
@@ -73,7 +74,6 @@ module('Unit | Controller | console/settings/two-fa | loading and saving', funct
             controller.load();
             await controller.loadSystemTwoFaConfig.last;
             await controller.loadCompanyTwoFaSettings.last;
-            await controller.loadUserTwoFaSettings.last;
             return controller;
         };
         this.notifications = () => this.owner.lookup('service:notifications');
@@ -86,13 +86,13 @@ module('Unit | Controller | console/settings/two-fa | loading and saving', funct
         assert.deepEqual(this.requests, []);
     });
 
-    test('it loads the system, company and user settings when the route is entered', async function (assert) {
+    test('it loads the system config and the organization settings when the route is entered', async function (assert) {
         const controller = await this.build();
 
-        assert.deepEqual(this.requests.map((request) => request.path).sort(), ['companies/two-fa', 'two-fa/config', 'users/two-fa'], 'all three sources are consulted');
+        assert.deepEqual(this.requests.map((request) => request.path).sort(), ['companies/two-fa', 'two-fa/config'], "the user's own settings are not loaded");
         assert.true(controller.isSystemTwoFaEnabled, 'the system flag comes from the config');
         assert.true(controller.isTwoFaEnforced, 'enforcement comes from the company');
-        assert.false(controller.isUserTwoFaEnabled, 'the user flag comes from their own settings');
+        assert.deepEqual(controller.twoFaSettings, { enabled: true, enforced: true, method: 'email' }, "the form holds the organization's settings");
         assert.ok(controller.methods.length > 0);
     });
 
@@ -102,7 +102,6 @@ module('Unit | Controller | console/settings/two-fa | loading and saving', funct
 
         assert.false(controller.isSystemTwoFaEnabled);
         assert.false(controller.isTwoFaEnforced);
-        assert.false(controller.isUserTwoFaEnabled);
         assert.deepEqual(controller.twoFaSettings, {});
         assert.deepEqual(controller.twoFaConfig, {});
     });
