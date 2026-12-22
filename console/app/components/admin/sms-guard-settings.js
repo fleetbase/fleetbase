@@ -126,7 +126,7 @@ export default class AdminSmsGuardSettingsComponent extends AdminSmsGuardCompone
             return;
         }
         if (this.blockKind === 'country') {
-            this.blockedCountries = [...new Set([...toList(this.blockedCountries), value.toUpperCase()])].join(', ');
+            this.blockedCountries = [...new Set([...toList(this.blockedCountries).map((country) => country.toUpperCase()), value.toUpperCase()])].join(', ');
         } else {
             this.blockedPrefixes = [...new Set([...toList(this.blockedPrefixes), value.startsWith('+') ? value : `+${value}`])].join(', ');
         }
