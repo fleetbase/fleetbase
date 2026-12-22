@@ -48,7 +48,6 @@ export default class AdminDataRetentionComponent extends Component {
         try {
             const response = yield this.fetch.get('admin/retention');
             this.rows = response?.rows ?? [];
-            this.draft = {};
             this.failed = false;
         } catch {
             this.failed = true;
@@ -72,7 +71,7 @@ export default class AdminDataRetentionComponent extends Component {
         if (Number.isNaN(days) || days === row.days) {
             delete draft[row.key];
         } else {
-            draft[row.key] = Math.min(row.max ?? days, Math.max(row.min ?? 1, days));
+            draft[row.key] = Math.min(row.max ?? Infinity, Math.max(row.min ?? 1, days));
         }
         this.draft = draft;
     }

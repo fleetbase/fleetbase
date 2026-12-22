@@ -13,11 +13,11 @@ import { task } from 'ember-concurrency';
  */
 export default class AdminMapsSettingsComponent extends ConfigureServicesComponent {
     @tracked saved = null;
-    @tracked editingKey = false;
+    @tracked editingKey;
 
     constructor() {
         super(...arguments);
-        this.loadConfigValues.last?.then(() => this.snapshot());
+        this.loadConfigValues.last.then(() => this.snapshot());
     }
 
     get maskedKey() {

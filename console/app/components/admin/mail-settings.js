@@ -64,12 +64,12 @@ export default class AdminMailSettingsComponent extends ConfigureMailComponent {
 
     @tracked saved = null;
     @tracked testing = false;
-    @tracked testTook = null;
+    @tracked testTook;
     @tracked aws = null;
 
     constructor() {
         super(...arguments);
-        this.loadConfigValues.last?.then(() => this.snapshot());
+        this.loadConfigValues.last.then(() => this.snapshot());
         this.fetch
             .get('settings/services-config')
             .then((config) => {
@@ -103,7 +103,7 @@ export default class AdminMailSettingsComponent extends ConfigureMailComponent {
             return [];
         }
         const labels = Object.fromEntries(Object.values(MAILER_FIELDS).flatMap((fields) => fields.map(([key, label]) => [key, label])));
-        return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? labels[key] ?? key);
+        return this.keys.filter((key) => JSON.stringify(this[key] ?? null) !== JSON.stringify(this.saved[key] ?? null)).map((key) => LABELS[key] ?? labels[key]);
     }
 
     get testSucceeded() {

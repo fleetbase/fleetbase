@@ -12,7 +12,7 @@ export default class AdminDatabaseSettingsComponent extends Component {
     @service fetch;
     @service adminCapabilities;
 
-    @tracked health = null;
+    @tracked health;
     @tracked loaded = false;
 
     constructor() {
