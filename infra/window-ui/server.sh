@@ -152,7 +152,10 @@ branch="$(jq -r .branch "$HERE/sources.json")"
 manifest="$HOME_DIR/build.manifest"; : > "$manifest"
 
 fetch() { # <repo>: an up to date bare mirror
-  if [ -d "repos/$1" ]; then git -C "repos/$1" fetch -q --prune origin '+refs/heads/*:refs/heads/*'
+  if [ -f "bundles/$1.bundle" ]; then # private: deploy.sh sent what is pushed
+    [ -d "repos/$1" ] || git init -q --bare "repos/$1"
+    git -C "repos/$1" fetch -q --prune "$HOME_DIR/bundles/$1.bundle" '+refs/remotes/origin/*:refs/heads/*'
+  elif [ -d "repos/$1" ]; then git -C "repos/$1" fetch -q --prune origin '+refs/heads/*:refs/heads/*'
   else git clone -q --bare "https://github.com/fleetbase/$1.git" "repos/$1"; fi
 }
 export_sha() { git -C "repos/$1" archive "$2" | tar -x -C "$3"; }

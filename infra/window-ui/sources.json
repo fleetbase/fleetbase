@@ -7,6 +7,8 @@
         "ledger": { "api": "fleetbase/ledger-api", "engine": "@fleetbase/ledger-engine" },
         "pallet": { "api": "fleetbase/pallet-api", "engine": "@fleetbase/pallet-engine" },
         "ai": { "api": "fleetbase/ai", "engine": "@fleetbase/ai-engine" },
+        "billing": { "api": "fleetbase/billing-api", "engine": "@fleetbase/billing-engine", "private": true },
+        "internals": { "api": "fleetbase/internals-api", "engine": "@fleetbase/internals-engine", "private": true },
         "customer-portal": { "api": "fleetbase/customer-portal-api", "engine": "@fleetbase/customer-portal-engine" },
         "registry-bridge": { "api": "fleetbase/registry-bridge", "engine": "@fleetbase/registry-bridge-engine" },
         "rentals": { "repo": "vehicle-rentals", "api": "fleetbase/rentals-api", "engine": "@fleetbase/rentals-engine" },
