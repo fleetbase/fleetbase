@@ -1,341 +1,128 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import Service from '@ember/service';
-import window from 'ember-window-mock';
-
-const ADMIN_MENU_ITEMS = [
-    {
-        title: 'Registry Config',
-        label: 'Registry Config',
-        description: 'Configure the registry bridge.',
-        icon: 'gear',
-        slug: 'registry-config',
-        view: null,
-        tags: ['extensions'],
-    },
-];
-
-const ADMIN_MENU_PANELS = [
-    {
-        title: 'Fleet-Ops Config',
-        slug: 'fleet-ops',
-        icon: 'truck',
-        items: [
-            {
-                title: 'Navigator App',
-                icon: 'location-arrow',
-                slug: 'fleet-ops',
-                view: 'navigator-app',
-                description: 'Configure the navigator app.',
-            },
-            {
-                title: 'Map',
-                icon: 'map',
-                slug: 'fleet-ops',
-                view: 'map',
-            },
-        ],
-    },
-];
-
-class IntlStub extends Service {
-    translations = {
-        'console.admin.menu.overview': 'Overview',
-        'console.admin.menu.organizations': 'Organizations',
-        'console.admin.menu.branding': 'Branding',
-        'console.admin.menu.2fa-config': 'Two-Factor Auth',
-        'console.admin.menu.platform-api-token': 'Platform API Token',
-        'console.admin.schedule-monitor.schedule-monitor': 'Schedule Monitor',
-        'console.admin.menu.services': 'Services',
-        'console.admin.menu.mail': 'Mail',
-        'console.admin.menu.filesystem': 'Filesystem',
-        'console.admin.menu.queue': 'Queue',
-        'console.admin.menu.socket': 'Socket',
-        'console.admin.menu.oauth': 'OAuth Sign-in',
-        'console.admin.menu.oauth-apps': 'OAuth Apps',
-        'console.admin.menu.push-notifications': 'Push Notifications',
-    };
-
-    t(key) {
-        return this.translations[key] ?? key;
-    }
-}
 
 /**
- * Look a top-level navigator item up by label. Positions shift whenever a core item
- * or group is added, so asserting on an index tests the layout by accident.
+ * The classic layout's Navigator for System admin: the `admin-navigation` service's
+ * groups (SH1), each untitled group's pages at the root and each titled one as a branch.
  */
-function navItem(controller, label) {
-    return controller.navigationItems.find((item) => item.label === label);
-}
-
 module('Unit | Controller | console/admin', function (hooks) {
     setupTest(hooks);
 
     hooks.beforeEach(function () {
-        // ember-intl's service overrides cleanly via owner.register.
-        this.owner.register('service:intl', IntlStub);
+        const context = this;
+        this.opened = [];
+        this.groups = [];
 
-        // The universe service (and its universe/menu-service alias) is a pre-resolved
-        // singleton that owner.register can't swap, and it boots real extension menus.
-        // adminMenuItems/adminMenuPanels are @computed getters and transitionMenuItem is an
-        // @action getter, so shadow each with an own value property on the injected instance.
-        const seedMenus = (service) => {
-            Object.defineProperty(service, 'adminMenuItems', { configurable: true, value: ADMIN_MENU_ITEMS });
-            Object.defineProperty(service, 'adminMenuPanels', { configurable: true, value: ADMIN_MENU_PANELS });
-        };
-        seedMenus(this.owner.lookup('service:universe/menu-service'));
-
-        const universe = this.owner.lookup('service:universe');
-        seedMenus(universe);
-        universe.transitions = [];
-        Object.defineProperty(universe, 'transitionMenuItem', {
-            configurable: true,
-            value: (route, menuItem) => {
-                universe.transitions.push({ route, menuItem });
-            },
-        });
+        this.owner.register(
+            'service:admin-navigation',
+            class extends Service {
+                get groups() {
+                    return context.groups;
+                }
+                open(page) {
+                    context.opened.push(page);
+                }
+            }
+        );
+        this.controller = () => this.owner.lookup('controller:console/admin');
     });
 
     test('it exists', function (assert) {
-        let controller = this.owner.lookup('controller:console/admin');
-        assert.ok(controller);
+        assert.ok(this.controller());
     });
 
-    test('it builds core admin navigator items first', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const items = controller.navigationItems;
+    test('an untitled group lists its pages at the root, a titled one as a branch', function (assert) {
+        this.groups = [
+            {
+                slug: 'overview',
+                title: null,
+                pages: [{ id: 'overview', title: 'Overview', description: 'Health', icon: 'wave-square', route: 'console.admin.index', keywords: ['dashboard'] }],
+            },
+            {
+                slug: 'people',
+                title: 'People',
+                pages: [
+                    { id: 'organizations', title: 'Organizations', icon: 'building', route: 'console.admin.organizations', keywords: ['tenants'] },
+                    { id: 'people:users', title: 'Users', icon: 'users', slug: 'people', view: 'users', keywords: ['accounts'] },
+                ],
+            },
+        ];
 
+        const [overview, people] = this.controller().navigationItems;
+
+        assert.deepEqual(overview, {
+            id: 'overview',
+            label: 'Overview',
+            description: 'Health',
+            icon: 'wave-square',
+            iconPrefix: undefined,
+            keywords: ['dashboard'],
+            route: 'console.admin.index',
+        });
+        assert.strictEqual(people.id, 'admin-group:people');
+        assert.strictEqual(people.label, 'People');
+        assert.strictEqual(people.icon, 'building', "a branch takes its first page's icon");
+        assert.deepEqual(people.keywords, ['People', 'tenants', 'accounts'], "a branch is found by its title and its pages' keywords");
         assert.deepEqual(
-            items.slice(0, 5).map((item) => item.label),
-            ['Overview', 'Organizations', 'Branding', 'Platform API Token', 'Schedule Monitor'],
-            'core admin items retain their current order'
+            people.children.map((item) => item.label),
+            ['Organizations', 'Users']
         );
-        assert.deepEqual(
-            items.slice(0, 5).map((item) => item.route),
-            ['console.admin.index', 'console.admin.organizations', 'console.admin.branding', 'console.admin.platform-api-token', 'console.admin.schedule-monitor'],
-            'core admin items retain their routes'
-        );
-        assert.deepEqual(
-            items.slice(0, 5).map((item) => item.icon),
-            ['rectangle-list', 'building', 'palette', 'key', 'calendar-check'],
-            'core admin items retain their icons'
-        );
+        assert.strictEqual(people.children[0].route, 'console.admin.organizations');
     });
 
-    test('it converts loose registry admin menu items into root navigator items', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const registryItem = navItem(controller, 'Registry Config');
+    test('a panel page opens through the admin navigation and is active as it says', function (assert) {
+        const page = { id: 'security:sign-in', title: 'Sign-in and 2FA', icon: 'lock', iconPrefix: 'fas', slug: 'security', view: 'sign-in', isActive: false };
+        this.groups = [{ slug: 'security', title: 'Security', pages: [page] }];
 
-        assert.strictEqual(registryItem.label, 'Registry Config');
-        assert.strictEqual(registryItem.icon, 'gear');
-        assert.true(registryItem._virtual, 'loose registry items keep virtual metadata');
-        assert.strictEqual(registryItem.slug, 'registry-config');
-        assert.strictEqual(registryItem.view, null);
-        assert.deepEqual(registryItem.keywords, ['registry-config', 'Registry Config', 'Registry Config', 'Configure the registry bridge.', 'extensions']);
-        assert.strictEqual(typeof registryItem.activeWhen, 'function', 'registry items can report active state');
-        assert.strictEqual(typeof registryItem.onClick, 'function', 'registry items keep click handlers');
+        const [item] = this.controller().navigationItems[0].children;
+
+        assert.notOk(item.route, 'no route of its own');
+        assert.strictEqual(item.iconPrefix, 'fas');
+        assert.deepEqual(item.keywords, [], 'a page without keywords has none');
+        assert.false(item.activeWhen());
+        page.isActive = true;
+        assert.true(item.activeWhen(), 'read when asked, not when the item was built');
+
+        item.onClick();
+        assert.deepEqual(this.opened, [page]);
     });
 
-    test('it converts registry admin panels into nested navigator branches', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const panel = navItem(controller, 'Fleet-Ops Config');
+    test('a group whose pages are gone is a folder', function (assert) {
+        this.groups = [{ slug: 'empty', title: 'Empty', pages: [] }];
 
-        assert.strictEqual(panel.label, 'Fleet-Ops Config');
-        assert.strictEqual(panel.icon, 'truck');
-        assert.deepEqual(
-            panel.children.map((item) => item.label),
-            ['Navigator App', 'Map'],
-            'panel children preserve registered order'
-        );
-        assert.deepEqual(
-            panel.children.map((item) => item.icon),
-            ['location-arrow', 'map'],
-            'panel children preserve icons'
-        );
-        // keywords = [slug, view, section, title, label, description, ...tags].filter(Boolean);
-        // this fixture item has no section/label, so those drop out.
-        assert.deepEqual(panel.children[0].keywords, ['fleet-ops', 'navigator-app', 'Navigator App', 'Configure the navigator app.']);
-        assert.true(panel.children[0]._virtual, 'panel children keep virtual metadata');
-        assert.strictEqual(panel.children[0].slug, 'fleet-ops', 'panel child slug remains the panel slug for /admin/<panel>');
-        assert.strictEqual(panel.children[0].view, 'navigator-app', 'panel child view remains the child slug for ?view=<item>');
-        assert.strictEqual(typeof panel.children[0].activeWhen, 'function', 'panel children can report active state');
-    });
+        const [group] = this.controller().navigationItems;
 
-    test('it marks virtual registry items active from the current admin virtual URL', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const rootRegistryItem = navItem(controller, 'Registry Config');
-        const navigatorAppItem = navItem(controller, 'Fleet-Ops Config').children[0];
-        const mapItem = navItem(controller, 'Fleet-Ops Config').children[1];
-
-        // activeWhen delegates to ember-ui's isMenuItemActive, which reads location.pathname
-        // through ember-window-mock — but its collaborator getUrlParam has no such import and
-        // reads location.search off the real global window. The two therefore disagree unless
-        // both are pointed at the URL under test, so this sets each of them.
-        const originalUrl = globalThis.location.href;
-        const visit = (url) => {
-            window.location.href = url;
-            globalThis.history.replaceState(null, '', url);
-        };
-
-        try {
-            visit('/admin/fleet-ops?view=navigator-app');
-
-            assert.true(navigatorAppItem.activeWhen(), 'matching panel child is active for /admin/<panel>?view=<item>');
-            assert.false(mapItem.activeWhen(), 'sibling panel child is not active for a different view');
-            assert.false(rootRegistryItem.activeWhen(), 'loose registry item is not active for a panel child URL');
-
-            visit('/admin/registry-config');
-
-            assert.true(rootRegistryItem.activeWhen(), 'loose registry item is active for /admin/<slug>');
-            assert.false(navigatorAppItem.activeWhen(), 'panel child is not active for loose registry URL');
-        } finally {
-            globalThis.history.replaceState(null, '', originalUrl);
-        }
-    });
-
-    test('it transitions registry items through the admin virtual route', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const universe = this.owner.lookup('service:universe');
-        const rootRegistryItem = navItem(controller, 'Registry Config');
-        const panelRegistryItem = navItem(controller, 'Fleet-Ops Config').children[0];
-
-        rootRegistryItem.onClick();
-        panelRegistryItem.onClick();
-
-        assert.deepEqual(
-            universe.transitions.map((transition) => transition.route),
-            ['console.admin.virtual', 'console.admin.virtual'],
-            'registry items use the admin virtual route'
-        );
-        assert.strictEqual(universe.transitions[0].menuItem.slug, 'registry-config');
-        assert.true(universe.transitions[0].menuItem._virtual, 'root registry click passes virtual-enriched item');
-        assert.strictEqual(universe.transitions[1].menuItem.slug, 'fleet-ops');
-        assert.strictEqual(universe.transitions[1].menuItem.view, 'navigator-app', 'panel item view is preserved for query param routing');
-        assert.true(universe.transitions[1].menuItem._virtual, 'panel registry click passes virtual-enriched item');
-    });
-
-    test('it groups sign-in settings under auth config, beside system config', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const authConfig = navItem(controller, 'Auth Config');
-        const labels = controller.navigationItems.map((item) => item.label);
-
-        assert.ok(authConfig, 'the group exists');
-        assert.deepEqual(
-            authConfig.children.map((item) => item.label),
-            ['OAuth Sign-in', 'OAuth Apps', 'Two-Factor Auth'],
-            'sign-in first, then the apps that sign in with Fleetbase, then the second factor'
-        );
-        // Grouping is sidebar-only: 2FA keeps its route, so existing links still work.
-        assert.deepEqual(
-            authConfig.children.map((item) => item.route),
-            ['console.admin.oauth-settings', 'console.admin.oauth-apps', 'console.admin.two-fa-settings']
-        );
-        assert.strictEqual(labels.indexOf('Auth Config') + 1, labels.indexOf('System Config'), 'auth config sits just before system config');
-        assert.notOk(
-            controller.navigationItems.some((item) => item.label === 'Two-Factor Auth'),
-            '2FA is no longer a top-level item'
-        );
-    });
-
-    test('it groups api consumers, rate limits and the sms guard under api traffic, before database backups', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const apiTraffic = navItem(controller, 'API Traffic');
-        const labels = controller.navigationItems.map((item) => item.label);
-
-        assert.ok(apiTraffic, 'the group exists');
-        assert.deepEqual(
-            apiTraffic.children.map((item) => item.route),
-            ['console.admin.api-consumers', 'console.admin.rate-limits', 'console.admin.sms-guard'],
-            'visibility first, then the limits, then the sms guard'
-        );
-        assert.strictEqual(labels.indexOf('API Traffic') + 1, labels.indexOf('Database Backups'), 'api traffic sits just before database backups');
-    });
-
-    test('it adds database backups as a top-level item between api traffic and auth config', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const backups = navItem(controller, 'Database Backups');
-        const labels = controller.navigationItems.map((item) => item.label);
-
-        assert.ok(backups, 'the item exists');
-        assert.strictEqual(backups.route, 'console.admin.database-backups');
-        assert.strictEqual(backups.icon, 'database');
-        assert.notOk(backups.children, 'a single page, not a group');
-        assert.true(backups.keywords.includes('backup'), 'searchable as backup');
-        assert.strictEqual(labels.indexOf('Database Backups') + 1, labels.indexOf('Auth Config'), 'database backups sits just before auth config');
-    });
-
-    test('it adds system config as a nested navigator branch', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const systemConfig = navItem(controller, 'System Config');
-
-        assert.strictEqual(systemConfig.label, 'System Config');
-        assert.deepEqual(
-            systemConfig.children.map((item) => item.label),
-            ['Services', 'Mail', 'Filesystem', 'Queue', 'Socket', 'Push Notifications'],
-            'system config children retain their current order'
-        );
-        assert.deepEqual(
-            systemConfig.children.map((item) => item.route),
-            [
-                'console.admin.config.services',
-                'console.admin.config.mail',
-                'console.admin.config.filesystem',
-                'console.admin.config.queue',
-                'console.admin.config.socket',
-                'console.admin.config.notification-channels',
-            ],
-            'system config children retain their routes'
-        );
+        assert.strictEqual(group.icon, 'folder');
+        assert.deepEqual(group.keywords, ['Empty']);
+        assert.deepEqual(group.children, []);
     });
 });
 
 /**
- * Registry-supplied menus are third-party data: panels and items arrive with whatever keys
- * the extension chose to set, so every read has a fallback. This drives those fallbacks.
+ * Against the real `admin-navigation` service: the core groups and their route pages,
+ * with an extension's group beside them.
  */
-module('Unit | Controller | console/admin | registry fallbacks', function (hooks) {
+module('Unit | Controller | console/admin | core groups', function (hooks) {
     setupTest(hooks);
 
-    hooks.beforeEach(function () {
-        this.owner.register('service:intl', IntlStub);
+    test('the core route pages head their groups, and an extension group joins them by priority', function (assert) {
+        Object.defineProperty(this.owner.lookup('service:universe/menu-service'), 'adminMenuPanels', {
+            configurable: true,
+            value: [{ title: 'Billing', slug: 'billing', group: true, priority: 45, items: [{ title: 'Plans', view: 'plans', icon: 'tags' }] }],
+        });
 
-        this.seed = (adminMenuItems, adminMenuPanels) => {
-            const apply = (service) => {
-                Object.defineProperty(service, 'adminMenuItems', { configurable: true, value: adminMenuItems });
-                Object.defineProperty(service, 'adminMenuPanels', { configurable: true, value: adminMenuPanels });
-            };
-            apply(this.owner.lookup('service:universe/menu-service'));
-            apply(this.owner.lookup('service:universe'));
+        const items = this.owner.lookup('controller:console/admin').navigationItems;
 
-            return this.owner.lookup('controller:console/admin');
-        };
-    });
+        assert.deepEqual(
+            items.map((item) => item.label),
+            ['Overview', 'People', 'Platform', 'Billing', 'Maintenance']
+        );
+        const routes = items.flatMap((item) => [item.route, ...(item.children ?? []).map((child) => child.route)]).filter(Boolean);
+        assert.deepEqual(routes, ['console.admin.index', 'console.admin.organizations', 'console.admin.branding', 'console.admin.schedule-monitor']);
 
-    test('an extension registry that has registered nothing yields no registry entries', function (assert) {
-        const controller = this.seed(undefined, undefined);
-
-        assert.deepEqual(controller.registryNavigationItems, [], 'no navigation items');
-        assert.deepEqual(controller.registryPanelItems, [], 'no panels');
-    });
-
-    test('a panel with only a title and slug is given a description and an icon', function (assert) {
-        const controller = this.seed([], [{ title: 'Billing Config', slug: 'billing' }]);
-
-        const [panel] = controller.registryPanelItems;
-        assert.strictEqual(panel.id, 'billing');
-        assert.strictEqual(panel.label, 'Billing Config');
-        assert.strictEqual(panel.description, 'Billing Config admin controls.', 'a description is generated from the title');
-        assert.strictEqual(panel.icon, 'folder', 'and a neutral icon stands in');
-        assert.deepEqual(panel.keywords, ['billing', 'Billing Config'], 'the absent description is filtered out of the keywords');
-        assert.deepEqual(panel.children, [], 'a panel with no items has no children');
-    });
-
-    test('a panel item with no slug is identified by its title', function (assert) {
-        const controller = this.seed([], [{ title: 'Billing Config', slug: 'billing', items: [{ title: 'Invoices' }] }]);
-
-        const [child] = controller.registryPanelItems[0].children;
-        assert.strictEqual(child.id, 'billing:Invoices:index', 'the title stands in for the slug, and the view defaults to index');
-        assert.strictEqual(child.label, 'Invoices', 'the title also stands in for the label');
+        const plans = items.find((item) => item.label === 'Billing').children[0];
+        assert.strictEqual(plans.id, 'billing:plans');
+        assert.strictEqual(typeof plans.onClick, 'function', 'an extension page opens through the virtual route');
     });
 });

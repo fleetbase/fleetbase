@@ -28,10 +28,19 @@ module('Integration | Component | impersonator-tray', function (hooks) {
         `);
 
         assert.dom('.locale-selector-tray').doesNotExist('the tray stays hidden for a normal session');
+        assert.notOk(document.body.querySelector('[data-test-impersonation-banner]'), 'and so does the canvas banner');
     });
 
     test('it wormholes the tray into the header while impersonating', async function (assert) {
         registerSession(this.owner, { impersonator: 'admin@fleetbase.io' });
+        // The header tray is the classic layout's; the canvas, now the default, shows the banner below.
+        this.owner.unregister('service:console-layout');
+        this.owner.register(
+            'service:console-layout',
+            class extends Service {
+                isCanvas = false;
+            }
+        );
 
         // The component wormholes into an element that only exists in the app shell.
         await render(hbs`

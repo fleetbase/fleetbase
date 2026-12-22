@@ -29,10 +29,12 @@ module('Unit | Router', function (hooks) {
         const controller = this.owner.lookup('controller:console/admin');
         const routes = controller.navigationItems.flatMap((item) => [item.route, ...(item.children ?? []).map((child) => child.route)]).filter(Boolean);
 
-        assert.ok(routes.includes('console.admin.oauth-settings'), 'the OAuth page is in the navigator');
+        assert.ok(routes.includes('console.admin.organizations'), 'the core route pages are in the navigator');
         routes.forEach((name) => {
             assert.true(hasRoute(this.owner, name), `${name} is in router.map.js`);
         });
+        // Every other page (core panels such as Sign-in and 2FA, and extensions') opens through the virtual route.
+        assert.true(hasRoute(this.owner, 'console.admin.virtual'), 'console.admin.virtual is in router.map.js');
     });
 
     test('a public page can carry more of its own path', function (assert) {

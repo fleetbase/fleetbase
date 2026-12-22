@@ -67,7 +67,9 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.dom('.fb-canvas-chrome .fb-dock').exists();
                 assert.dom('.fb-canvas-chrome .fb-top-bar').exists();
                 assert.dom('.fb-canvas-content .console-canvas-section').exists('the route renders in the content layer');
-                assert.dom('.fb-canvas-content > .console-canvas-section').hasClass('fb-canvas-passthrough', 'the full-area section lets pointer events reach a live backdrop');
+                // The page is in its window (.fb-window), and both let pointer events through to a live backdrop.
+                assert.dom('.fb-canvas-content > .fb-window').hasClass('fb-canvas-passthrough', 'the window lets pointer events reach a live backdrop');
+                assert.dom('.fb-canvas-content > .fb-window .console-canvas-section').hasClass('fb-canvas-passthrough', 'and so does the full-area section');
                 assert.dom('.next-user-button-trigger').doesNotExist('no classic header');
                 assert.dom('#sidebar-menu-items').exists({ count: 1 }, 'one sidebar mount point, inside the dock flyout');
                 assert.dom('#fb-dock-flyout #sidebar-menu-items').exists();

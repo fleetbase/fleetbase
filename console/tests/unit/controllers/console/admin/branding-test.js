@@ -59,7 +59,10 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
     });
 
     test('it offers a light and dark theme', function (assert) {
-        assert.deepEqual(this.controller.themeOptions, ['light', 'dark']);
+        assert.deepEqual(this.controller.themeOptions, [
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+        ]);
     });
 
     test('setTheme records the choice on the model and applies it', function (assert) {

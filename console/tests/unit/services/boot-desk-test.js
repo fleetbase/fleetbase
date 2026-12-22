@@ -1,4 +1,5 @@
 import { MAX_DESKS, MAX_TRIES, STORAGE_KEY } from '@fleetbase/console/services/boot-desk';
+import { deskPath } from '@fleetbase/console/utils/boot-desk';
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import Service from '@ember/service';
@@ -51,7 +52,8 @@ module('Unit | Service | boot-desk', function (hooks) {
         const [desk] = this.kept();
         assert.strictEqual(desk.user, 'user-1');
         assert.strictEqual(desk.name, 'Orders');
-        assert.strictEqual(desk.path, window.location.pathname);
+        // Kept with record ids generalised: testem serves the runner under a numeric id (/<id>/tests/index.html).
+        assert.strictEqual(desk.path, deskPath(window.location.pathname));
         assert.strictEqual(this.service.read().lang, 'en');
 
         this.service.capture();
