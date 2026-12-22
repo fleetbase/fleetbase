@@ -36,9 +36,7 @@ export default class GithubCardComponent extends Component {
      * The repository counters shown in the card's footer, compacted (e.g. 3.9K).
      */
     get stats() {
-        const stat = (key, icon, count, path) => {
-            const label = this.intl.t(`component.github-card.${key}`);
-
+        const stat = (label, icon, count, path) => {
             return {
                 label,
                 icon,
@@ -49,10 +47,10 @@ export default class GithubCardComponent extends Component {
         };
 
         return [
-            stat('stars', 'star', this.data.stargazers_count, '/stargazers'),
-            stat('watchers', 'eye', this.data.subscribers_count, '/watchers'),
-            stat('forks', 'code-fork', this.data.forks_count, '/forks'),
-            stat('issues', 'circle-dot', this.data.open_issues_count, '/issues'),
+            stat(this.intl.t('component.github-card.stars'), 'star', this.data.stargazers_count, '/stargazers'),
+            stat(this.intl.t('component.github-card.watchers'), 'eye', this.data.subscribers_count, '/watchers'),
+            stat(this.intl.t('component.github-card.forks'), 'code-fork', this.data.forks_count, '/forks'),
+            stat(this.intl.t('component.github-card.issues'), 'circle-dot', this.data.open_issues_count, '/issues'),
         ];
     }
 
