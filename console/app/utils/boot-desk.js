@@ -16,14 +16,22 @@ export const CHROME = [
     '.fb-auth-tools',
     '.fb-auth-steps',
     '.fb-auth-footer',
+    '.fb-dock-flyout',
+    '.fb-settings-rail',
 ];
+
+/** The module's menu beside the page, expanded or a strip of icons. Every module's opens in the same place. */
+const MENUS = '.fb-dock-flyout, .fb-settings-rail';
+
+/** Sheets over the page (a record's details, a new record's form): drawn on their own page, above it. */
+const SHEETS = '.fb-sheet:not(.is-hidden)';
 
 /** Those that are the same in every module. */
 const SHARED = '.fb-top-bar, .fb-dock, .fb-taskbar, .fb-phone-tabbar';
 
 /** Words of the interface itself, the same for everybody. */
 const OWN_WORDS =
-    '.fb-view-switch-views, .fb-phone-tab-label, .fb-top-bar-search-label, .fb-top-bar-kbd, .fb-context-bar-split, .fb-taskbar-status, .fb-auth-brand, .fb-auth-tools, .fb-auth-card label, .fb-auth-card button, .fb-auth-card h1, .fb-auth-card a, .fb-auth-footer';
+    '.fb-view-switch-views, .fb-phone-tab-label, .fb-top-bar-search-label, .fb-top-bar-kbd, .fb-context-bar-split, .fb-taskbar-status, .fb-auth-brand, .fb-auth-tools, .fb-auth-card label, .fb-auth-card button, .fb-auth-card h1, .fb-auth-card a, .fb-auth-footer, .fb-dock-flyout-title, .fb-dock-flyout-group-title, .fb-dock-flyout-page-title, .fb-dock-flyout-footer, .fb-settings-rail-title, .fb-settings-rail-group, .fb-settings-rail-page-title';
 
 /** Signed out, the card and what belongs to it stay in the middle of the window. */
 const CENTERED = '.fb-auth-brand, .fb-auth-card, .fb-auth-steps';
@@ -37,9 +45,14 @@ const SKIPPED =
 
 const VIEW_WORDS = ['table', 'map', 'board', 'list', 'calendar', 'grid', 'kanban', 'home', 'dashboard', 'overview', 'settings', 'all', 'and'];
 
+/** A record's public id (`order_eqskozqiep`), uuid or number. The start screen has the same. */
+const RECORD_ID = /^([a-z]+_[a-z0-9]{8,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i;
+
 const MAX_PIECES = 700;
 const MAX_ICON = 4000;
 const NEUTRAL = 36;
+/** Slate surfaces, light or dark, stay under it; the pale tints of a status do not. */
+const MAX_SATURATION = 0.6;
 /** A control this small is drawn as its outline alone. */
 const SMALL = 34;
 
@@ -77,7 +90,14 @@ export function isGeneralTitle(title, route, module = '') {
 }
 
 function parseColor(value) {
-    // Computed colours are rgb() or rgba(); others (`color(srgb …)`) are left as they are.
+    // A colour with transparency mixed in CSS comes as `color(srgb r g b / a)`, from 0 to 1.
+    const srgb = value.match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)$/);
+    if (srgb) {
+        const [r, g, b] = srgb.slice(1, 4).map((part) => Number(part) * 255);
+        return { r, g, b, a: Number(srgb[4] ?? 1) };
+    }
+
+    // Others (`oklch(…)`) are left as they are.
     if (!value.startsWith('rgb')) {
         return null;
     }
@@ -91,10 +111,17 @@ function isSeen(value) {
     return color === null || color.a > 0.02;
 }
 
-/** Grey enough to be a surface and not a status. */
+/** Grey enough to be a surface and not a status: a pale green pill is near grey, but plainly green. */
 function isNeutral(value) {
     const color = parseColor(value);
-    return color !== null && Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b) <= NEUTRAL;
+    if (color === null) {
+        return false;
+    }
+
+    const max = Math.max(color.r, color.g, color.b) / 255;
+    const min = Math.min(color.r, color.g, color.b) / 255;
+    const saturation = max === min ? 0 : (max - min) / (1 - Math.abs(max + min - 1));
+    return (max - min) * 255 <= NEUTRAL && saturation < MAX_SATURATION;
 }
 
 function indexIn(list, entry) {
@@ -162,7 +189,9 @@ class Reader {
     }
 
     read(element, group, clip, options) {
-        if (this.count >= MAX_PIECES || element.matches(SKIPPED) || options.without.has(element)) {
+        // A sheet is a dialog, but one that belongs to its page: read as its own part.
+        const isSkipped = element !== options.own && (element.matches(SKIPPED) || options.without.has(element));
+        if (this.count >= MAX_PIECES || isSkipped) {
             return;
         }
 
@@ -290,6 +319,21 @@ class Reader {
     }
 }
 
+/**
+ * The address a page is kept under, without the record it shows: one order's details stand
+ * for every order's, and no record's id is kept.
+ *
+ * @param {String} path e.g. `/fleet-ops/order_eqskozqiep`
+ * @return {String} e.g. `/fleet-ops/:id`
+ */
+export function deskPath(path) {
+    return path
+        .replace(/(.)\/+$/, '$1')
+        .split('/')
+        .map((part) => (RECORD_ID.test(part) ? ':id' : part))
+        .join('/');
+}
+
 /** The page on screen: the canvas shell, the sign-in card or the classic layout. */
 export function deskElement(doc = document) {
     return doc.querySelector('.ember-application .fb-canvas, .fb-auth-shell, .fleetbase-next-container');
@@ -297,7 +341,8 @@ export function deskElement(doc = document) {
 
 /** Whether something on the page is still on its way, or covers it. */
 export function isDeskBusy(root) {
-    const isMoving = [...root.querySelectorAll('.fb-window')].some((element) => element.getAnimations().length > 0);
+    // A window, sheet or menu opening: one that keeps going (a pulsing marker) does not count.
+    const isMoving = root.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running' && animation.effect.getComputedTiming().endTime !== Infinity);
     const isWithoutLogo = root.querySelector('.fb-auth-brand:not(:has(img))') !== null;
 
     return (
@@ -310,7 +355,7 @@ export function isDeskBusy(root) {
 
 /** Whether a part of the page is scrolled. */
 function isScrolled(root) {
-    return [...root.querySelectorAll('.fb-canvas-content, .fb-window-body, .fb-window-body *')].some((element) => element.scrollTop > 0);
+    return [...root.querySelectorAll('.fb-canvas-content, .fb-window-body, .fb-window-body *, .fb-sheet *')].some((element) => element.scrollTop > 0);
 }
 
 function groundOf(root) {
@@ -349,19 +394,22 @@ export function measureDesk({ root = deskElement(), isPublicTitle = () => false 
     const chrome = bars.map((element) => {
         const group = groupFor(element, element.getBoundingClientRect(), true);
         group.shared = element.matches(SHARED);
+        group.menu = element.matches(MENUS);
         reader.read(element, group, screen, { isChrome: true, without: new Set() });
         return group;
     });
 
-    const without = new Set(bars);
-    const windows = [...root.querySelectorAll('.fb-window.is-framed, .fb-split-pane, .fb-auth-card')].filter((element) => element.getClientRects().length > 0);
-    for (const content of windows.length > 0 ? windows : [root]) {
+    const isShown = (element) => element.getClientRects().length > 0;
+    const sheets = [...root.querySelectorAll(SHEETS)].filter(isShown);
+    const without = new Set([...bars, ...sheets]);
+    const windows = [...root.querySelectorAll('.fb-window.is-framed, .fb-split-pane, .fb-auth-card')].filter(isShown);
+    for (const content of [...(windows.length > 0 ? windows : [root]), ...sheets]) {
         const rect = intersect(content.getBoundingClientRect(), screen);
         if (rect) {
             const group = groupFor(content, rect, false);
             const { borderRadius, boxShadow } = getComputedStyle(content);
             group.look = [borderRadius, boxShadow];
-            reader.read(content, group, rect, { isChrome: false, without });
+            reader.read(content, group, rect, { isChrome: false, without, own: content });
             groups.push(group);
         }
     }

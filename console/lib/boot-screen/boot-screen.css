@@ -35,9 +35,9 @@ html[data-boot-theme='dark'] {
     --boot-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     --boot-deep: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-/* The page takes the drawing's place as it stands: its windows do not grow in under it.
+/* The page takes the drawing's place as it stands: its windows, sheets and menu do not move in under it.
    A duration, not `none`: that would play the animation once this rule goes. */
-html[data-booting] .fb-window, html[data-booting] .fb-window-body > * { animation-duration: 0s !important }
+html[data-booting] .fb-window, html[data-booting] .fb-window-body > *, html[data-booting] .fb-sheet, html[data-booting] .fb-dock-flyout > *, html[data-booting] .fb-settings-rail > * { animation-duration: 0s !important }
 #boot-loader.is-drawn {
     display: block;
     position: fixed;

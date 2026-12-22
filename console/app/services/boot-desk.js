@@ -2,7 +2,7 @@ import Service, { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
 import { debounce, cancel } from '@ember/runloop';
 import { debug } from '@ember/debug';
-import { deskElement, isDeskBusy, isGeneralTitle, measureDesk } from '../utils/boot-desk';
+import { deskElement, deskPath, isDeskBusy, isGeneralTitle, measureDesk } from '../utils/boot-desk';
 import { storedLocale } from '../initializers/load-intl-polyfills';
 
 /** localStorage key lib/boot-screen/boot-head.js reads. */
@@ -172,7 +172,7 @@ export default class BootDeskService extends Service {
         }
 
         const user = isSignIn ? null : this.userId;
-        const path = window.location.pathname.replace(/(.)\/+$/, '$1');
+        const path = deskPath(window.location.pathname);
         const theme = document.body.dataset.theme === 'light' ? 'light' : 'dark';
         const before = this.read()?.desks.filter((desk) => desk.user === null || desk.user === this.userId) ?? [];
         const isSame = (desk) => desk.path === path && desk.narrow === page.narrow && desk.user === user;

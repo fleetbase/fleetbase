@@ -1,4 +1,4 @@
-import { anchorOf, deskElement, isDeskBusy, isGeneralTitle, measureDesk } from '@fleetbase/console/utils/boot-desk';
+import { anchorOf, deskElement, deskPath, isDeskBusy, isGeneralTitle, measureDesk } from '@fleetbase/console/utils/boot-desk';
 import { module, test } from 'qunit';
 
 const BOX = 0;
@@ -39,6 +39,15 @@ module('Unit | Utility | boot-desk', function (hooks) {
         assert.false(isGeneralTitle('Acme Orders', orders), 'a name beside a general word');
         assert.false(isGeneralTitle('', orders));
         assert.false(isGeneralTitle(undefined, undefined));
+    });
+
+    test('a page is kept under its address without the record it shows', function (assert) {
+        assert.strictEqual(deskPath('/fleet-ops/order_eqskozqiep'), '/fleet-ops/:id');
+        assert.strictEqual(deskPath('/iam/users/1f0c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b/'), '/iam/users/:id');
+        assert.strictEqual(deskPath('/ledger/invoices/42'), '/ledger/invoices/:id');
+        assert.strictEqual(deskPath('/fleet-ops/new'), '/fleet-ops/new', 'a page’s own name');
+        assert.strictEqual(deskPath('/fleet-ops/work-orders'), '/fleet-ops/work-orders');
+        assert.strictEqual(deskPath('/'), '/');
     });
 
     test('a bar keeps to the nearest edge', function (assert) {
@@ -144,6 +153,66 @@ module('Unit | Utility | boot-desk', function (hooks) {
         assert.strictEqual(desk.looks[4][0], 'var(--boot-block)');
     });
 
+    test('a surface mixed with transparency is a surface; a pale status tint is not', function (assert) {
+        this.window(`
+            <div style="height:40px;background:color(srgb 1 1 1 / 0.97)"></div>
+            <div style="height:40px;background:color(srgb 0.06 0.09 0.16)"></div>
+            <div style="height:40px;background:rgb(220, 252, 231)"></div>
+            <div style="height:40px;background:rgb(15, 23, 42)"></div>
+            <div style="height:40px;border-radius:3px;background:oklch(0.9 0 0)"></div>`);
+
+        const fills = measureDesk({ root: this.root }).looks.map((look) => look[0]);
+        assert.deepEqual(fills, ['color(srgb 1 1 1 / 0.97)', 'color(srgb 0.06 0.09 0.16)', 'var(--boot-block)', 'rgb(15, 23, 42)', 'var(--boot-block)']);
+    });
+
+    test('the module’s menu is drawn with the bars, with its own words and not its counts', function (assert) {
+        this.addPage(`
+            <style>.fb-dock-flyout > * { animation: none !important }</style>
+            <section class="fb-dock-flyout" style="position:fixed;top:60px;left:70px;width:270px;height:500px;background:rgb(255, 255, 255)">
+                <strong class="fb-dock-flyout-title">Fleet-Ops</strong>
+                <button class="fb-dock-flyout-page"><span class="fb-dock-flyout-page-title">Orders</span><span>62</span></button>
+                <p>Alexandra PM</p>
+            </section>
+            <nav class="fb-settings-rail" hidden></nav>`);
+
+        const menu = measureDesk({ root: this.root }).groups.find((group) => group.menu);
+        assert.true(menu.chrome);
+        assert.false(menu.shared, 'another module’s menu has other pages');
+        const text = JSON.stringify(menu);
+        assert.true(text.includes('Fleet-Ops') && text.includes('Orders'));
+        assert.false(text.includes('62') || text.includes('Alexandra'));
+    });
+
+    test('a sheet over the page is a part of its own, above it', function (assert) {
+        this.addPage(`
+            <div class="fb-window is-framed" style="position:fixed;top:0;left:0;width:600px;height:400px">
+                <p>Page</p>
+                <section class="fb-sheet is-right" role="dialog" style="position:fixed;top:60px;left:700px;width:300px;height:400px;display:block;animation:none;background:rgb(255, 255, 255)">
+                    <b>FLE9816226298SG</b><div role="dialog">A dialog in it</div>
+                </section>
+                <section class="fb-sheet is-hidden" role="dialog" style="position:fixed;top:0;left:0;width:10px;height:10px"></section>
+            </div>`);
+
+        const groups = measureDesk({ root: this.root }).groups;
+        assert.deepEqual(
+            groups.map((group) => [group.x, group.w]),
+            [
+                [0, 600],
+                [700, 300],
+            ]
+        );
+        assert.deepEqual(
+            groups[0].items.map((item) => item[0]),
+            [BAR],
+            'the window leaves the sheet out'
+        );
+        assert.deepEqual(
+            groups[1].items.map((item) => item[0]),
+            [BOX, BAR],
+            'its record is a bar, a dialog in it is left out'
+        );
+    });
+
     test('icons of the bars are kept, others are blocks or nothing', function (assert) {
         const icon = '<svg viewBox="0 0 10 10" width="20" height="20"><path d="M0 0h10v10z"/><path/></svg>';
         this.bar(`${icon}${icon}<svg width="20" height="20"></svg><svg viewBox="0 0 9 9" width="80" height="20"><path d="M0 0"/></svg><svg width="0" height="0"></svg>`);
@@ -201,6 +270,15 @@ module('Unit | Utility | boot-desk', function (hooks) {
         assert.strictEqual(measureDesk({ root: this.root }), null);
         assert.strictEqual(measureDesk({ root: null }), null);
         assert.strictEqual(measureDesk(), null, 'no page on screen');
+    });
+
+    test('a scrolled sheet is not measured', function (assert) {
+        this.addPage(
+            '<section class="fb-sheet" style="position:fixed;top:0;left:0;width:200px;display:block;animation:none"><div style="height:100px;overflow:auto"><div style="height:900px"></div></div></section>'
+        );
+        this.root.querySelector('.fb-sheet > div').scrollTop = 50;
+
+        assert.strictEqual(measureDesk({ root: this.root }), null);
     });
 
     test('the ground is the dot grid, the map’s colour or the page’s own', function (assert) {
@@ -265,6 +343,14 @@ module('Unit | Utility | boot-desk', function (hooks) {
         const animation = this.root.querySelector('.fb-window').animate([{ opacity: 0 }, { opacity: 1 }], 10000);
         assert.true(isDeskBusy(this.root));
         animation.cancel();
+
+        const inner = this.root.querySelector('p').animate([{ opacity: 0 }, { opacity: 1 }], 10000);
+        assert.true(isDeskBusy(this.root), 'a menu or sheet opening in it');
+        inner.cancel();
+
+        const marker = this.root.querySelector('p').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, iterations: Infinity });
+        assert.false(isDeskBusy(this.root), 'a marker that keeps pulsing');
+        marker.cancel();
 
         this.root.insertAdjacentHTML('beforeend', '<div class="overloader"></div>');
         assert.true(isDeskBusy(this.root));

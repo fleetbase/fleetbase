@@ -186,6 +186,16 @@
         return url.split('/')[1] || '';
     }
 
+    // As app/utils/boot-desk.js keeps it: one order's details stand for every order's.
+    function deskPath(url) {
+        return url
+            .split('/')
+            .map(function (part) {
+                return /^([a-z]+_[a-z0-9]{8,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i.test(part) ? ':id' : part;
+            })
+            .join('/');
+    }
+
     function findDesk() {
         if (!saved || !saved.desks || (isOutside && !isSignIn)) {
             return null;
@@ -196,7 +206,7 @@
         });
         var same = list.filter(function (item) {
             // Every address leads a signed-out visitor to the one sign-in page.
-            return isSignIn || item.path === path;
+            return isSignIn || deskPath(item.path) === deskPath(path);
         })[0];
         if (same) {
             return { item: same, page: true };
@@ -217,7 +227,8 @@
         element.style.height = height + 'px';
     }
 
-    function drawGroup(group, item) {
+    // Only its outline: another module's menu, which opens in the same place, has other pages.
+    function drawGroup(group, item, bare) {
         var box = el('div', 'boot-group' + (group.chrome ? ' is-chrome' : ''));
         var dw = w.innerWidth - item.w;
         var dh = w.innerHeight - item.h;
@@ -246,7 +257,7 @@
             box.style.boxShadow = group.look[1];
         }
 
-        group.items.forEach(function (piece) {
+        (bare ? group.items.slice(0, 1) : group.items).forEach(function (piece) {
             var kind = piece[0];
             var px = piece[1];
             var py = piece[2];
@@ -329,6 +340,8 @@
             desk.item.groups.forEach(function (group) {
                 if (desk.page || (desk.shared ? group.shared : group.chrome)) {
                     picture.appendChild(drawGroup(group, desk.item));
+                } else if (desk.shared && group.menu) {
+                    picture.appendChild(drawGroup(group, desk.item, true));
                 }
             });
         } else if (isOutside) {

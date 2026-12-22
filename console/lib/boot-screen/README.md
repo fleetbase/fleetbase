@@ -20,7 +20,12 @@ It is written into `index.html`, so it does not wait for a style file or a scrip
 - **Nothing private is kept.** Text becomes a bar, unless it is one of the interface's own
   words. A title is kept only when every word is one of its route's. No numbers, no field
   values, no pictures but the console's logo. Signing out removes it all, and a start draws
-  only what belongs to the person signed in.
+  only what belongs to the person signed in. A page is kept under its address without the
+  record's id (`/fleet-ops/:id`), so one order's details stand for every order's.
+- **What is drawn:** the bars, the module's menu (expanded or as its strip of icons) and the
+  page with its windows and sheets (a record's details, a new record's form). Another page of the
+  module gets the bars and the menu; another module, the bars every module has and the outline
+  of the menu, which opens in the same place.
 - **Signed out**, the sign-in page is drawn the same way. Without a drawing, and for sign-up,
   invitations, consent and set-up, it is an outline of ember-ui's `Layout::AuthShell`: change
   `.boot-column` and `layout/auth.css` together.
@@ -60,6 +65,6 @@ minutes old. In any other case they ask as ever, so nothing here can be wrong, o
 
 ## Size
 
-It is sent with every page, so keep it small: 22.7 KB, 6.4 KB compressed (brotli), on 2026-12-21.
+It is sent with every page, so keep it small: 27.2 KB, 7.6 KB compressed (brotli), on 2026-12-22.
 `boot-head.js` also starts the download of the language in use, from the list of files
 `lib/locale-files` adds to the page (1.2 KB, 0.5 KB compressed).
