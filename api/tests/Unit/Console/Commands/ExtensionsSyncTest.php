@@ -143,4 +143,79 @@ class ExtensionsSyncTest extends TestCase
 
         $this->assertSame("Loading composer repositories\n", $buffer->fetch());
     }
+
+    public function test_composer_gets_the_registry_token_of_a_registered_instance(): void
+    {
+        config([
+            'registry-bridge.registry.service_url'    => 'https://registry.example.com',
+            'registry-bridge.registry.instance_token' => 'flbi_test_token',
+        ]);
+        putenv('COMPOSER_AUTH={"github-oauth":{"github.com":"gh-token"}}');
+
+        try {
+            file_put_contents($this->api . '/extensions/composer.lock', '{}');
+            $this->artisan('extensions:sync')->doesntExpectOutputToContain('flbi_test_token')->assertSuccessful();
+        } finally {
+            putenv('COMPOSER_AUTH');
+        }
+
+        Process::assertRan(function (PendingProcess $process) {
+            $auth = json_decode($process->environment['COMPOSER_AUTH'] ?? '', true);
+
+            return ($auth['bearer']['registry.example.com'] ?? null) === 'flbi_test_token'
+                && ($auth['github-oauth']['github.com'] ?? null) === 'gh-token';
+        });
+    }
+
+    public function test_an_unregistered_instance_runs_composer_without_credentials(): void
+    {
+        config(['registry-bridge.registry.service_url' => 'https://registry.example.com', 'registry-bridge.registry.instance_token' => null]);
+        file_put_contents($this->api . '/extensions/composer.lock', '{}');
+
+        $this->artisan('extensions:sync')->assertSuccessful();
+
+        Process::assertRan(fn (PendingProcess $process) => !array_key_exists('COMPOSER_AUTH', $process->environment));
+    }
+
+    /**
+     * An ExtensionsSync with buffered output and registry-bridge's classes replaced.
+     */
+    private function syncWith(string $configClass, string $authClass, BufferedOutput $buffer): ExtensionsSync
+    {
+        $command = $this->app->make(ExtensionsSync::class);
+        $command->setOutput(new \Illuminate\Console\OutputStyle(new \Symfony\Component\Console\Input\ArrayInput([]), $buffer));
+        (function () use ($configClass, $authClass) {
+            $this->registryConfigClass = $configClass;
+            $this->packageAuthClass    = $authClass;
+        })->call($command);
+
+        return $command;
+    }
+
+    private function environmentOf(ExtensionsSync $command): array
+    {
+        return (fn () => $this->composerEnvironment())->call($command);
+    }
+
+    public function test_without_registry_bridge_composer_runs_without_credentials(): void
+    {
+        $command = $this->syncWith('Missing\\RegistryConfig', 'Missing\\PackageAuth', new BufferedOutput());
+
+        $this->assertSame([], $this->environmentOf($command));
+    }
+
+    public function test_settings_that_cannot_be_read_leave_composer_without_credentials_and_say_so(): void
+    {
+        $failing = new class {
+            public static function current(): never
+            {
+                throw new \RuntimeException('no database connection');
+            }
+        };
+        $buffer  = new BufferedOutput();
+        $command = $this->syncWith($failing::class, 'Fleetbase\\RegistryBridge\\Support\\PackageAuth', $buffer);
+
+        $this->assertSame([], $this->environmentOf($command));
+        $this->assertStringContainsString('Composer runs without the Registry Service token: no database connection', $buffer->fetch());
+    }
 }

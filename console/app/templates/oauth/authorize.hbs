@@ -6,7 +6,7 @@
         <h1 class="fb-auth-title">{{this.error}}</h1>
         <p class="fb-auth-lede">{{t "oauth.authorize.errors.go-back"}}</p>
     </div>
-{{else if this.details}}
+{{else if (and this.details (not this.leaving))}}
     <div class="console-oauth" data-test-oauth-consent>
         <div class="console-oauth-app">
             <span class="console-oauth-logo" aria-hidden="true">

@@ -33,6 +33,9 @@ export default class OauthAuthorizeController extends Controller {
         return (this.details?.client?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
     }
 
+    /** On the way to the app. The page stays up until the app answers, so it must not act again. */
+    @tracked leaving = false;
+
     get organizations() {
         return this.details?.organizations ?? [];
     }
@@ -58,7 +61,7 @@ export default class OauthAuthorizeController extends Controller {
     }
 
     get canApprove() {
-        if (!this.details || this.approve.isRunning || this.deny.isRunning) {
+        if (!this.details || this.leaving || this.approve.isRunning || this.deny.isRunning) {
             return false;
         }
 
@@ -76,7 +79,9 @@ export default class OauthAuthorizeController extends Controller {
 
     @task *load(params) {
         this.params = params;
+        this.details = null;
         this.error = null;
+        this.leaving = false;
 
         let details;
         try {
@@ -89,15 +94,21 @@ export default class OauthAuthorizeController extends Controller {
             return this.reauthenticate();
         }
 
-        this.details = details;
-        this.selectedOrganization = details.selected_organization ?? this.shareableOrganizations[0]?.id ?? null;
+        this.selectedOrganization = details.selected_organization ?? details.organizations?.find((organization) => organization.can_share)?.id ?? null;
 
+        // Already approved: keep the spinner, as there is nothing for the user to allow.
         if (details.skip_consent) {
-            yield this.approve.perform();
+            return yield this.approve.perform();
         }
+
+        this.details = details;
     }
 
-    @task *approve() {
+    @task({ drop: true }) *approve() {
+        if (this.leaving) {
+            return;
+        }
+
         let response;
         try {
             response = yield this.fetch.post('oauth-server/authorization', { ...this.params, organization: this.selectedOrganization }, { rawError: true });
@@ -109,10 +120,14 @@ export default class OauthAuthorizeController extends Controller {
             return this.handleError(error);
         }
 
-        this.oauthAuthorization.leaveTo(response.redirect);
+        this.leaveTo(response.redirect);
     }
 
-    @task *deny() {
+    @task({ drop: true }) *deny() {
+        if (this.leaving) {
+            return;
+        }
+
         let response;
         try {
             response = yield this.fetch.delete('oauth-server/authorization', this.params, { rawError: true });
@@ -120,7 +135,12 @@ export default class OauthAuthorizeController extends Controller {
             return this.handleError(error);
         }
 
-        this.oauthAuthorization.leaveTo(response.redirect);
+        this.leaveTo(response.redirect);
+    }
+
+    leaveTo(url) {
+        this.leaving = true;
+        this.oauthAuthorization.leaveTo(url);
     }
 
     /**
@@ -141,7 +161,7 @@ export default class OauthAuthorizeController extends Controller {
      */
     handleError(response) {
         if (response?.redirect) {
-            return this.oauthAuthorization.leaveTo(response.redirect);
+            return this.leaveTo(response.redirect);
         }
 
         this.oauthAuthorization.clear();
