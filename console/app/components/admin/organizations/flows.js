@@ -4,6 +4,7 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
 import { format } from 'date-fns';
+import window from 'ember-window-mock';
 
 export const SUSPEND_REASONS = ['Unpaid invoices', 'Abuse or spam', 'Terms of service violation', 'Security concern', 'Requested by the owner', 'Other'];
 export const ARCHIVE_REASONS = ['Inactive organization', 'Requested by the owner', 'Duplicate organization', 'Abuse or spam', 'Other'];

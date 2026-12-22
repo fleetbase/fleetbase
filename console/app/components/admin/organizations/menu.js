@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { guidFor } from '@ember/object/internals';
+import { next } from '@ember/runloop';
 
 /**
  * The moderation menu (OR1 row menu, OS1 "Moderate"): the actions of
@@ -23,9 +24,15 @@ export default class AdminOrganizationsMenuComponent extends Component {
     }
 
     @action focusOut(event) {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-            this.isOpen = false;
-        }
+        // The browser also sends focusout, mid-render, when a re-render removes the focused item (a list row going away
+        // with its open menu). Closing during that render would update a value it already read, so decide once the
+        // render is done: an item that is gone was removed, not left.
+        const { target, currentTarget, relatedTarget } = event;
+        next(() => {
+            if (this.isOpen && target.isConnected && !currentTarget.contains(relatedTarget)) {
+                this.isOpen = false;
+            }
+        });
     }
 
     @action keydown(event) {
