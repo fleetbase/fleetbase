@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fbb19d9a868bad749b864b1856362734",
+    "content-hash": "f4528227b9403f21ce4dc90d15fd0f4e",
     "packages": [
         {
             "name": "easyrdf/easyrdf",
@@ -1104,6 +1104,194 @@
             "time": "2026-12-23T05:17:08+00:00"
         },
         {
+            "name": "fleetbase/nominatim-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/nominatim-api/0.1.0.tar",
+                "reference": "195b75c13f0e416cc7d9672f9925f285783132ea3676f7b63e902209d9769b07",
+                "shasum": "2b15d784cea45e2c08b4557204675f749b6235a6"
+            },
+            "require": {
+                "geocoder-php/nominatim-provider": "^5.8",
+                "guzzlehttp/psr7": "^2.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.2",
+                "psr/http-client": "^1.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "illuminate/container": "^10.0|^11.0|^12.0|^13.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "suggest": {
+                "fleetbase/fleetops-api": "Required at runtime: Fleet-Ops with the geocoder provider registry (Fleetbase v0.10.0 or later)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Nominatim\\Providers\\NominatimServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Nominatim\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Nominatim\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Nominatim (OpenStreetMap) geocoding provider for Fleetbase",
+            "keywords": [
+                "fleetbase",
+                "fleetbase-extension",
+                "geocoder",
+                "geocoding",
+                "nominatim",
+                "openstreetmap"
+            ],
+            "time": "2026-12-23T16:20:03+00:00"
+        },
+        {
+            "name": "fleetbase/pelias-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/pelias-api/0.1.0.tar",
+                "reference": "314cbb451d1f136fc30468a55aef4bdbdd58ac0359c05ad44eb8aeb0c8c44e20",
+                "shasum": "2dc2b7e5932d942c104602cf180d1771ab179fdf"
+            },
+            "require": {
+                "geocoder-php/pelias-provider": "^1.6",
+                "guzzlehttp/psr7": "^2.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.2",
+                "psr/http-client": "^1.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "illuminate/container": "^10.0|^11.0|^12.0|^13.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "suggest": {
+                "fleetbase/fleetops-api": "Required at runtime: Fleet-Ops with the geocoder provider registry (Fleetbase v0.10.0 or later)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Pelias\\Providers\\PeliasServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Pelias\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Pelias\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Pelias geocoding provider for Fleetbase",
+            "keywords": [
+                "fleetbase",
+                "fleetbase-extension",
+                "geocoder",
+                "geocoding",
+                "pelias"
+            ],
+            "time": "2026-12-23T16:20:12+00:00"
+        },
+        {
+            "name": "fleetbase/photon-api",
+            "version": "0.1.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/photon-api/0.1.0.tar",
+                "reference": "c649df486279f59c132e6c6d4420a26d2e5dbe4b01963a25fca074f765fa798c",
+                "shasum": "01fc9a0fb9458a129ba781339c0f37c885055c17"
+            },
+            "require": {
+                "geocoder-php/photon-provider": "^0.10",
+                "guzzlehttp/psr7": "^2.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.2",
+                "psr/http-client": "^1.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "illuminate/container": "^10.0|^11.0|^12.0|^13.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "suggest": {
+                "fleetbase/fleetops-api": "Required at runtime: Fleet-Ops with the geocoder provider registry (Fleetbase v0.10.0 or later)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Photon\\Providers\\PhotonServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Photon\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Photon\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Photon (OpenStreetMap) geocoding provider for Fleetbase",
+            "keywords": [
+                "fleetbase",
+                "fleetbase-extension",
+                "geocoder",
+                "geocoding",
+                "openstreetmap",
+                "photon"
+            ],
+            "time": "2026-12-23T16:20:23+00:00"
+        },
+        {
             "name": "fleetbase/quickbooks-api",
             "version": "0.2.0",
             "dist": {
@@ -1458,6 +1646,174 @@
                 "xero"
             ],
             "time": "2026-12-23T05:19:02+00:00"
+        },
+        {
+            "name": "geocoder-php/nominatim-provider",
+            "version": "5.8.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/geocoder-php/nominatim-provider.git",
+                "reference": "1b6852d33e9b558a13d98510fff66e76f4aed9b2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/geocoder-php/nominatim-provider/zipball/1b6852d33e9b558a13d98510fff66e76f4aed9b2",
+                "reference": "1b6852d33e9b558a13d98510fff66e76f4aed9b2",
+                "shasum": ""
+            },
+            "require": {
+                "geocoder-php/common-http": "^4.1",
+                "php": "^8.0",
+                "willdurand/geocoder": "^4.0|^5.0"
+            },
+            "provide": {
+                "geocoder-php/provider-implementation": "1.0"
+            },
+            "require-dev": {
+                "geocoder-php/provider-integration-tests": "^1.6.3",
+                "php-http/message": "^1.0",
+                "phpunit/phpunit": "^9.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "4.0-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Geocoder\\Provider\\Nominatim\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "William Durand",
+                    "email": "william.durand1@gmail.com"
+                }
+            ],
+            "description": "Geocoder Nominatim adapter",
+            "homepage": "http://geocoder-php.org/Geocoder/",
+            "support": {
+                "source": "https://github.com/geocoder-php/nominatim-provider/tree/5.8.0"
+            },
+            "time": "2025-04-15T13:24:32+00:00"
+        },
+        {
+            "name": "geocoder-php/pelias-provider",
+            "version": "1.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/geocoder-php/pelias-provider.git",
+                "reference": "88959165dca082e31b68a4b28a4732949713afc2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/geocoder-php/pelias-provider/zipball/88959165dca082e31b68a4b28a4732949713afc2",
+                "reference": "88959165dca082e31b68a4b28a4732949713afc2",
+                "shasum": ""
+            },
+            "require": {
+                "geocoder-php/common-http": "^4.0",
+                "php": "^8.0",
+                "willdurand/geocoder": "^4.0|^5.0"
+            },
+            "provide": {
+                "geocoder-php/provider-implementation": "1.0"
+            },
+            "require-dev": {
+                "geocoder-php/provider-integration-tests": "^1.6.3",
+                "php-http/message": "^1.7",
+                "phpunit/phpunit": "^9.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Geocoder\\Provider\\Pelias\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "William Durand",
+                    "email": "william.durand1@gmail.com"
+                }
+            ],
+            "description": "Geocoder Pelias abstract adapter",
+            "homepage": "http://geocoder-php.org/Geocoder/",
+            "support": {
+                "source": "https://github.com/geocoder-php/pelias-provider/tree/1.6.1"
+            },
+            "time": "2025-05-14T15:57:20+00:00"
+        },
+        {
+            "name": "geocoder-php/photon-provider",
+            "version": "0.10.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/geocoder-php/photon-provider.git",
+                "reference": "4475d3dbad224f2ddcf0738e86104cdd4a94a3ae"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/geocoder-php/photon-provider/zipball/4475d3dbad224f2ddcf0738e86104cdd4a94a3ae",
+                "reference": "4475d3dbad224f2ddcf0738e86104cdd4a94a3ae",
+                "shasum": ""
+            },
+            "require": {
+                "geocoder-php/common-http": "^4.1",
+                "php": "^8.0",
+                "willdurand/geocoder": "^4.0|^5.0"
+            },
+            "provide": {
+                "geocoder-php/provider-implementation": "1.0"
+            },
+            "require-dev": {
+                "geocoder-php/provider-integration-tests": "^1.6.3",
+                "php-http/message": "^1.0",
+                "phpunit/phpunit": "^9.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Geocoder\\Provider\\Photon\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jonathan Beliën"
+                }
+            ],
+            "description": "Geocoder Photon adapter",
+            "homepage": "http://geocoder-php.org/Geocoder/",
+            "support": {
+                "source": "https://github.com/geocoder-php/photon-provider/tree/0.10.0"
+            },
+            "time": "2025-03-23T13:40:53+00:00"
         },
         {
             "name": "laravel/cashier",
