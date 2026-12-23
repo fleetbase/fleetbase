@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import Service from '@ember/service';
 import window from 'ember-window-mock';
+import { shellState } from '@fleetbase/ember-ui/services/shell';
 import ConsoleLayoutService, { DEFAULT_LAYOUT, LAYOUTS, OVERRIDE_KEY, isLayout, layoutFromTransition } from '@fleetbase/console/services/console-layout';
 
 class CurrentUserStub extends Service {
@@ -38,6 +39,7 @@ module('Unit | Service | console-layout', function (hooks) {
     });
 
     hooks.afterEach(function () {
+        shellState.reset();
         window.sessionStorage.removeItem(OVERRIDE_KEY);
     });
 
@@ -169,6 +171,17 @@ module('Unit | Service | console-layout', function (hooks) {
 
         service.switchTo('canvas');
         assert.strictEqual(restores, 2, 'switching to the canvas restores');
+    });
+
+    test('the classic layout does not count the canvas of a closed split’s parked pane', function (assert) {
+        const service = this.owner.lookup('service:console-layout');
+        shellState.mountedCanvases = 1;
+        service.switchTo('canvas');
+        assert.true(shellState.isCanvas);
+        assert.strictEqual(shellState.mountedCanvases, 1, 'the canvas on screen still counts');
+
+        service.switchTo('classic');
+        assert.false(shellState.isCanvas, 'engines draw their classic sidebars again');
     });
 
     test('a workspace service without restore() is left alone', function (assert) {

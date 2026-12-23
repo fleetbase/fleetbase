@@ -2,7 +2,8 @@ import Service, { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
 import { tracked } from '@glimmer/tracking';
 import window from 'ember-window-mock';
-import { isSplitPane } from '@fleetbase/ember-ui/utils/split-pane';
+import { discardParkedSplitPane, isSplitPane } from '@fleetbase/ember-ui/utils/split-pane';
+import { shellState } from '@fleetbase/ember-ui/services/shell';
 
 /** The console shells: the Map-Canvas+ shell, and the classic header + sidebar fallback. */
 export const LAYOUTS = Object.freeze(['canvas', 'classic']);
@@ -138,6 +139,9 @@ export default class ConsoleLayoutService extends Service {
         this.override = null;
         writeOverride(this.sessionStore, null);
         this.syncShell();
+        if (this.isClassic) {
+            this.leaveCanvas();
+        }
         this.restoreWorkspace();
         return true;
     }
@@ -159,6 +163,16 @@ export default class ConsoleLayoutService extends Service {
 
         workspace.restore();
         return true;
+    }
+
+    /**
+     * A closed split keeps its pane parked for the next one, and the pane's canvas still counts as on
+     * screen, so engines would go on leaving the classic sidebar empty. The classic layout has no
+     * splits: drop the pane, and count no canvas.
+     */
+    leaveCanvas() {
+        discardParkedSplitPane(getOwner(this));
+        shellState.mountedCanvases = 0;
     }
 
     /** Tells ember-ui's `shell` service the current layout; a no-op until that service ships. */

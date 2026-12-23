@@ -9,9 +9,9 @@ import { setupConsoleBackend, signIn, visitConsole, TEST_USER } from '@fleetbase
  * Both console shells, booted for real: the app, its extensions and the IAM
  * engine, against the stub API in tests/helpers/console-backend.js.
  *
- * IAM is the engine under test because it is small and still uses the classic
- * sidebar adapter (an EmberWormhole into #sidebar-menu-items), which is exactly
- * what the canvas dock flyout has to host.
+ * IAM is the engine under test because it is small and draws its menu both ways: its
+ * pages in the canvas dock's flyout, and a navigator in the classic sidebar (an
+ * EmberWormhole into #sidebar-menu-items).
  */
 
 function dockItem(label) {
@@ -76,7 +76,7 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.dom('#fb-dock-flyout #sidebar-menu-items').exists();
             });
 
-            test('the dock navigates into an engine and its sidebar shows inside the flyout', async function (assert) {
+            test('the dock navigates into an engine and its pages show inside the flyout', async function (assert) {
                 await visitConsole(this, '/');
                 const iam = dockItem('IAM');
                 assert.ok(iam, `the IAM engine registered a dock module (${findAll('.fb-dock-item').map((el) => el.getAttribute('aria-label'))})`);
@@ -92,9 +92,11 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.dom('#fb-dock-flyout').isVisible('the flyout opens');
                 assert.dom('#fb-dock-flyout .fb-dock-flyout-title').hasText('IAM');
 
-                await waitUntil(() => find('#fb-dock-flyout #sidebar-menu-items')?.childElementCount > 0, { timeout: 10000 });
-                assert.dom('#fb-dock-flyout #sidebar-menu-items').isVisible('the engine sidebar adapter shows for the current module');
-                assert.true(find('#fb-dock-flyout #sidebar-menu-items').childElementCount > 0, 'IAM wormholed its navigator into the flyout');
+                // IAM registers its pages for the flyout, so its classic navigator stays out of it.
+                await waitUntil(() => find('#fb-dock-flyout .fb-dock-flyout-page'), { timeout: 10000 });
+                const pages = findAll('#fb-dock-flyout .fb-dock-flyout-page-title').map((el) => el.textContent.trim());
+                assert.deepEqual(pages, ['Dashboard', 'Users', 'Groups', 'Roles', 'Policies'], 'the flyout lists IAM’s pages');
+                assert.dom('#fb-dock-flyout .next-sidebar-navigator').doesNotExist();
             });
 
             test('a split view boots a second console beside the page, and parks it when closed', async function (assert) {
