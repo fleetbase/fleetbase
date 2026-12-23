@@ -5,6 +5,7 @@ import { hbs } from 'ember-cli-htmlbars';
 import { tracked } from '@glimmer/tracking';
 import { captureComponent } from '@fleetbase/console/tests/helpers/capture-component';
 import { stubAdminServices } from '@fleetbase/console/tests/helpers/admin-stubs';
+import { stubApplicationExtensions } from '@fleetbase/console/tests/helpers/app-extensions';
 import AdminPagesExtensionsComponent, { extensionName, commandNamespace, extensionHealth } from '@fleetbase/console/components/admin/pages/extensions';
 
 const ago = (minutes) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
@@ -28,9 +29,7 @@ module('Integration | Component | admin/pages/extensions', function (hooks) {
         this.owner.setupRouter();
         this.captured = captureComponent(this.owner, 'admin/pages/extensions', AdminPagesExtensionsComponent);
         this.controller = new Controller();
-        this.application = this.owner.application;
-        this.savedExtensions = this.application.extensions;
-        this.application.extensions = EXTENSIONS;
+        this.application = stubApplicationExtensions(this.owner, EXTENSIONS);
         this.trail = [];
         this.opened = [];
         this.pages = [];
@@ -56,10 +55,6 @@ module('Integration | Component | admin/pages/extensions', function (hooks) {
                 },
             });
         };
-    });
-
-    hooks.afterEach(function () {
-        this.application.extensions = this.savedExtensions;
     });
 
     test('extension names and command namespaces', function (assert) {
