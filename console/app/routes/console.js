@@ -4,7 +4,6 @@ import { action } from '@ember/object';
 import removeBootLoader from '../utils/remove-boot-loader';
 import bootReport from '../utils/boot-report';
 import unavailableModules from '../utils/unavailable-modules';
-import { layoutFromTransition } from '../services/console-layout';
 import '@fleetbase/leaflet-routing-machine';
 
 export default class ConsoleRoute extends Route {
@@ -28,8 +27,6 @@ export default class ConsoleRoute extends Route {
      * @memberof ConsoleRoute
      */
     async beforeModel(transition) {
-        // `?layout=canvas|classic` picks the shell for the rest of this browser session.
-        this.consoleLayout.applyOverride(layoutFromTransition(transition));
         this.consoleLayout.syncShell();
 
         await this.session.requireAuthentication(transition, 'auth.login');
@@ -63,7 +60,9 @@ export default class ConsoleRoute extends Route {
 
         this.#sayUnavailable();
 
-        // The user is loaded: the canvas taskbar can bring back its workspaces and tabs.
+        this.consoleLayout.forgetClassic();
+
+        // The user is loaded: the taskbar can bring back its workspaces and tabs.
         this.consoleLayout.restoreWorkspace();
 
         // An app's "Continue with Fleetbase" request was waiting for the user to sign in (or sign

@@ -26,21 +26,6 @@ export default class ConsoleController extends Controller {
     /** The console version, for the taskbar's status readout. */
     version = config.version;
 
-    /** The classic header's user menu: the switch to the canvas layout. */
-    userMenuItems = [
-        {
-            id: 'switch-layout-user-nav-item',
-            wrapperClass: 'switch-layout-user-nav-item',
-            href: 'javascript:;',
-            text: 'Switch to the new layout',
-            action: 'switchLayout',
-            params: 'canvas',
-        },
-    ];
-
-    /** The canvas account menu's extra links: the switch back to the classic layout. */
-    accountLinks = [{ id: 'switch-layout', label: 'Switch to classic layout', action: 'switchLayout', params: ['classic'] }];
-
     get currentRouteClass() {
         return dasherize(this.router.currentRouteName.replace(/\./g, ' '));
     }
@@ -57,22 +42,12 @@ export default class ConsoleController extends Controller {
     }
 
     /**
-     * Switches between the canvas and classic shells and saves the choice.
-     *
-     * @param {String} layout `canvas` or `classic`
-     * @void
-     */
-    @action switchLayout(layout) {
-        this.consoleLayout.switchTo(layout);
-    }
-
-    /**
      * Action to invalidate and log user out
      *
      * @void
      */
     @action async invalidateSession(noop, event) {
-        // The canvas account menu has no event to pass on; the classic header's link does.
+        // The account menu has no event to pass on.
         event?.preventDefault?.();
 
         try {

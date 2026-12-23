@@ -23,43 +23,14 @@ module('Integration | Component | impersonator-tray', function (hooks) {
         registerSession(this.owner, {});
 
         await render(hbs`
-            <div id="view-header-actions"></div>
             <ImpersonatorTray />
         `);
 
-        assert.dom('.locale-selector-tray').doesNotExist('the tray stays hidden for a normal session');
-        assert.notOk(document.body.querySelector('[data-test-impersonation-banner]'), 'and so does the canvas banner');
+        assert.notOk(document.body.querySelector('[data-test-impersonation-banner]'), 'no banner for a normal session');
     });
 
-    test('it wormholes the tray into the header while impersonating', async function (assert) {
+    test('it shows the impersonation banner while impersonating (J2)', async function (assert) {
         registerSession(this.owner, { impersonator: 'admin@fleetbase.io' });
-        // The header tray is the classic layout's; the canvas, now the default, shows the banner below.
-        this.owner.unregister('service:console-layout');
-        this.owner.register(
-            'service:console-layout',
-            class extends Service {
-                isCanvas = false;
-            }
-        );
-
-        // The component wormholes into an element that only exists in the app shell.
-        await render(hbs`
-            <div id="view-header-actions"></div>
-            <ImpersonatorTray />
-        `);
-
-        assert.dom('#view-header-actions .locale-selector-tray').exists('the tray renders into the header');
-    });
-
-    test('on the canvas it shows the impersonation banner instead (J2)', async function (assert) {
-        registerSession(this.owner, { impersonator: 'admin@fleetbase.io' });
-        this.owner.unregister('service:console-layout');
-        this.owner.register(
-            'service:console-layout',
-            class extends Service {
-                isCanvas = true;
-            }
-        );
         this.owner.unregister('service:current-user');
         this.owner.register(
             'service:current-user',
@@ -70,11 +41,9 @@ module('Integration | Component | impersonator-tray', function (hooks) {
         );
 
         await render(hbs`
-            <div id="view-header-actions"></div>
             <ImpersonatorTray />
         `);
 
-        assert.dom('#view-header-actions .locale-selector-tray').doesNotExist('no header tray on the canvas');
         const banner = document.body.querySelector('[data-test-impersonation-banner]');
         assert.dom(banner).includesText('Viewing as Mira Rahman');
         assert.dom(banner).includesText('Dispatcher');
@@ -128,9 +97,7 @@ module('Integration | Component | impersonator-tray | restoreSession', function 
 
         const captured = captureComponent(this.owner, 'impersonator-tray', ImpersonatorTrayComponent);
         this.build = async () => {
-            // The tray wormholes its button into the app shell's header actions.
             await render(hbs`
-                <div id="view-header-actions"></div>
                 <ImpersonatorTray />
             `);
             const component = captured.instance;
@@ -153,7 +120,7 @@ module('Integration | Component | impersonator-tray | restoreSession', function 
         assert.true(component.isImpersonator);
 
         component.session.data = { authenticated: {} };
-        assert.false(component.isImpersonator, 'no impersonator means the tray stays hidden');
+        assert.false(component.isImpersonator, 'no impersonator means no banner');
 
         component.session.data = {};
         assert.false(component.isImpersonator, 'an unauthenticated session is handled too');
@@ -212,7 +179,6 @@ module('Integration | Component | impersonator-tray | reload', function (hooks) 
         const captured = captureComponent(this.owner, 'impersonator-tray', ImpersonatorTrayComponent);
         this.build = async () => {
             await render(hbs`
-                <div id="view-header-actions"></div>
                 <ImpersonatorTray />
             `);
             const component = captured.instance;

@@ -20,7 +20,6 @@ export default class ConsoleAdminOrganizationsController extends Controller {
     @service notifications;
     @service fetch;
     @service session;
-    @service consoleLayout;
 
     /**
      * The search query param value.

@@ -50,6 +50,7 @@
 ## Upgrading
 
 - **Run the migrations** (`php artisan migrate`): workspaces and dock defaults, the admin audit log, database backup verification and restores, company moderation, admin impersonations, carrier accounts, and new indexes.
+- **The window UI replaces the old layout.** The header-and-sidebar console is gone, and there is no setting to switch back.
 - **Extensions** built for the window UI depend on `@fleetbase/ember-core` and `@fleetbase/ember-ui` `^0.5.0` and run on console `>=0.10.0`. Pages built on `Layout::Resource::Tabular` get their window, toolbar and loading skeleton without changes; the [window UI guide](https://www.fleetbase.io/docs) covers building and migrating extensions.
 - **`MoneyInput`** reports amounts only through `@onChange`, as an integer in minor units.
 - **Dashboard widgets** no longer draw their own outer card: the grid draws it.

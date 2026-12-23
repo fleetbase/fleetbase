@@ -64,7 +64,7 @@ module('Unit | Route | console', function (hooks) {
         assert.strictEqual(await route.beforeModel({}), undefined);
     });
 
-    test('beforeModel applies a ?layout= override before authenticating', async function (assert) {
+    test('beforeModel tells the shell about the canvas before authenticating', async function (assert) {
         const order = [];
         class SessionStub extends Service {
             isAuthenticated = false;
@@ -76,13 +76,11 @@ module('Unit | Route | console', function (hooks) {
 
         const route = this.owner.lookup('route:console');
         route.hookService.execute = () => {};
-        route.consoleLayout.applyOverride = (value) => order.push(['applyOverride', value]);
         route.consoleLayout.syncShell = () => order.push('syncShell');
 
-        await route.beforeModel({ to: { queryParams: { layout: 'classic' } } });
         await route.beforeModel({});
 
-        assert.deepEqual(order, [['applyOverride', 'classic'], 'syncShell', 'requireAuthentication', ['applyOverride', null], 'syncShell', 'requireAuthentication']);
+        assert.deepEqual(order, ['syncShell', 'requireAuthentication']);
     });
 
     test('afterModel and didTransition fire their universe hooks', async function (assert) {
@@ -126,11 +124,7 @@ module('Unit | Route | console', function (hooks) {
         route.hookService.execute = () => {};
 
         await route.afterModel({}, {});
-        assert.strictEqual(restores, 1, 'the canvas restores its workspaces');
-
-        route.consoleLayout.switchTo('classic');
-        await route.afterModel({}, {});
-        assert.strictEqual(restores, 1, 'the classic layout does not');
+        assert.strictEqual(restores, 1);
     });
 
     test('model takes the branding request beforeModel started, once', async function (assert) {

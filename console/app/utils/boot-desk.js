@@ -334,9 +334,9 @@ export function deskPath(path) {
         .join('/');
 }
 
-/** The page on screen: the canvas shell, the sign-in card or the classic layout. */
+/** The page on screen: the canvas shell or the sign-in card. */
 export function deskElement(doc = document) {
-    return doc.querySelector('.ember-application .fb-canvas, .fb-auth-shell, .fleetbase-next-container');
+    return doc.querySelector('.ember-application .fb-canvas, .fb-auth-shell');
 }
 
 /** Whether something on the page is still on its way, or covers it. */

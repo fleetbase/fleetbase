@@ -6,7 +6,7 @@
 </Layout::Section::Header>
 
 <Layout::Section::Body class="console-notifications" {{window-claim}}>
-    {{! In the canvas layout the taskbar's pager pages the list. }}
+    {{! The taskbar's pager pages the list. }}
     <Taskbar::PagerSource @meta={{@model.meta}} @onPageChange={{fn (mut this.page)}} />
     <ul class="console-notifications-list" aria-label={{t "common.notifications"}}>
         {{#each @model as |notification|}}
@@ -25,9 +25,4 @@
             <li class="console-notifications-empty">{{t "console.notifications.message"}}</li>
         {{/each}}
     </ul>
-    {{#unless this.consoleLayout.isCanvas}}
-        <Layout::Section::Footer>
-            <Pagination @meta={{@model.meta}} @currentPage={{this.page}} @onPageChange={{fn (mut this.page)}} />
-        </Layout::Section::Footer>
-    {{/unless}}
 </Layout::Section::Body>

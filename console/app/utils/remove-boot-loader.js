@@ -3,7 +3,7 @@ import bootReport from './boot-report';
 /** The longest the start screen waits for the page under it, in ms. */
 export const HANDOVER_LIMIT = 1500;
 
-/** What a page that can be used looks like: the shell with its dock filled, a sign-in card, or the classic layout. */
+/** What a page that can be used looks like: the shell with its dock filled, or a sign-in card. */
 const READY = '.fb-canvas-chrome .fb-dock-item, .fb-canvas-chrome .fb-dock-items > *, .fb-phone-tabbar, .fb-auth-card, .next-view-container';
 
 /** The parts whose place must match the drawing when it goes. */

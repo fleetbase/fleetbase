@@ -25,11 +25,11 @@ module('Unit | Router', function (hooks) {
         });
     });
 
-    test('every admin navigator item points at a mapped route', function (assert) {
-        const controller = this.owner.lookup('controller:console/admin');
-        const routes = controller.navigationItems.flatMap((item) => [item.route, ...(item.children ?? []).map((child) => child.route)]).filter(Boolean);
+    test('every System admin page with a route points at a mapped one', function (assert) {
+        const { groups } = this.owner.lookup('service:admin-navigation');
+        const routes = groups.flatMap((group) => group.pages.map((page) => page.route)).filter(Boolean);
 
-        assert.ok(routes.includes('console.admin.organizations'), 'the core route pages are in the navigator');
+        assert.ok(routes.includes('console.admin.organizations'), 'the core route pages are in the admin menu');
         routes.forEach((name) => {
             assert.true(hasRoute(this.owner, name), `${name} is in router.map.js`);
         });

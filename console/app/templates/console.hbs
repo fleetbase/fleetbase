@@ -7,7 +7,7 @@
         </Layout::Section>
         <ResourceContextPanel />
     </Layout::Canvas>
-{{else if this.consoleLayout.isCanvas}}
+{{else}}
     <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="canvas">
         <:default>
             <Layout::Window>
@@ -28,33 +28,6 @@
         </:chrome>
     </Layout::Canvas>
     <CommandPalette />
-{{else}}
-    <Layout::Container>
-        <Layout::Header
-            @brand={{@model}}
-            @menuItems={{this.menuItems}}
-            @organizationMenuItems={{this.organizationMenuItems}}
-            @userMenuItems={{this.userMenuItems}}
-            @onAction={{this.onAction}}
-            @showSidebarToggle={{true}}
-        />
-        <Layout::Main class={{this.currentRouteClass}}>
-            <Layout::Sidebar />
-            <Layout::Section>
-                {{outlet}}
-            </Layout::Section>
-            <ResourceContextPanel />
-            <DocsPanel />
-        </Layout::Main>
-        <Layout::MobileNavbar
-            @brand={{@model}}
-            @user={{this.user}}
-            @organizations={{this.organizations}}
-            @menuItems={{this.menuItems}}
-            @extensions={{this.extensions}}
-            @onAction={{this.onAction}}
-        />
-    </Layout::Container>
 {{/if}}
 {{#unless this.consoleLayout.isSplitPane}}
     <ChatContainer />

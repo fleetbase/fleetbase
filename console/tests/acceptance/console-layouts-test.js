@@ -1,39 +1,23 @@
 import { module, test } from 'qunit';
 import { visit, click, currentRouteName, find, findAll, settled, triggerKeyEvent, waitUntil } from '@ember/test-helpers';
-import window from 'ember-window-mock';
 import { discardParkedSplitPane } from '@fleetbase/ember-ui/utils/split-pane';
 import { setupApplicationTest } from '@fleetbase/console/tests/helpers';
 import { setupConsoleBackend, signIn, visitConsole, TEST_USER } from '@fleetbase/console/tests/helpers/console-backend';
 
 /**
- * Both console shells, booted for real: the app, its extensions and the IAM
+ * The console's shell, booted for real: the app, its extensions and the IAM
  * engine, against the stub API in tests/helpers/console-backend.js.
  *
- * IAM is the engine under test because it is small and draws its menu both ways: its
- * pages in the canvas dock's flyout, and a navigator in the classic sidebar (an
- * EmberWormhole into #sidebar-menu-items).
+ * IAM is the engine under test because it is small. It lists its pages in the
+ * dock's flyout.
  */
 
 function dockItem(label) {
     return findAll('.fb-dock-item').find((el) => (el.getAttribute('aria-label') || '').startsWith(label));
 }
 
-function dropdownItem(text) {
-    return findAll('.next-dd-menu a, .next-dd-menu button').find((el) => el.textContent.trim().startsWith(text));
-}
-
 function requestLog(context) {
     return `requests: ${context.backend.requests.join(', ')}`;
-}
-
-function setLayoutOption(owner, layout) {
-    owner.lookup('service:current-user').setOption('layout', layout);
-}
-
-async function openIam(context, owner) {
-    await visitConsole(context, '/');
-    owner.lookup('service:router').transitionTo('console.iam');
-    await settled();
 }
 
 module('Acceptance | console layouts', function (hooks) {
@@ -57,7 +41,7 @@ module('Acceptance | console layouts', function (hooks) {
             await signIn(this.owner, this);
         });
 
-        module('canvas (the default)', function () {
+        module('canvas', function () {
             test('signing in lands on the console home inside the canvas shell', async function (assert) {
                 await visitConsole(this, '/');
 
@@ -164,83 +148,18 @@ module('Acceptance | console layouts', function (hooks) {
                 assert.strictEqual(document.body.dataset.theme, 'light');
             });
 
-            test('the account menu switches to the classic layout and saves the choice', async function (assert) {
-                await visitConsole(this, '/');
+            test('there is no classic layout: a choice of it, saved or in the address, is ignored and forgotten', async function (assert) {
+                const currentUser = this.owner.lookup('service:current-user');
+                currentUser.setOption('layout', 'classic');
+                await visitConsole(this, '/?layout=classic');
+
+                assert.dom('.fb-canvas[data-console-layout="canvas"]').exists(`signed in as ${TEST_USER.name}`);
+                assert.dom('.fleetbase-next-container').doesNotExist();
+                assert.strictEqual(currentUser.getOption('layout'), 'canvas', 'engines that read the saved choice see the canvas');
+
                 await click('.fb-top-bar-account-trigger');
-                assert.dom('[data-account-link="switch-layout"]').hasText('Switch to classic layout');
-
-                await click('[data-account-link="switch-layout"]');
-
-                assert.dom('.fb-canvas').doesNotExist();
-                assert.dom('.next-user-button-trigger').exists('the classic header renders');
-                assert.strictEqual(currentRouteName(), 'console.home', 'stays on the same page');
-                assert.strictEqual(this.owner.lookup('service:current-user').getOption('layout'), 'classic');
+                assert.dom('[data-account-link="switch-layout"]').doesNotExist();
             });
-        });
-
-        module('classic (the fallback)', function (hooks) {
-            hooks.beforeEach(function () {
-                setLayoutOption(this.owner, 'classic');
-            });
-
-            test('signing in lands on the console home in the classic shell', async function (assert) {
-                await visitConsole(this, '/');
-
-                assert.strictEqual(currentRouteName(), 'console.home', requestLog(this));
-                assert.dom('.fb-canvas').doesNotExist();
-                assert.dom('.fleetbase-next-container').exists();
-                assert.dom('.next-user-button-trigger').exists();
-                assert.dom('.fb-command-palette').doesNotExist();
-            });
-
-            test('an engine’s sidebar renders in the classic sidebar', async function (assert) {
-                await openIam(this, this.owner);
-                await waitUntil(() => find('#sidebar-menu-items')?.childElementCount > 0, { timeout: 10000 });
-
-                assert.true(currentRouteName().startsWith('console.iam'), `${currentRouteName()} — ${requestLog(this)}`);
-                assert.dom('#sidebar-menu-items').exists({ count: 1 });
-                assert.dom('#fb-dock-flyout').doesNotExist();
-            });
-
-            test('the user menu toggles dark mode', async function (assert) {
-                await visitConsole(this, '/');
-                const theme = this.owner.lookup('service:theme');
-                theme.setTheme('light');
-
-                await click('.next-user-button-trigger');
-                await click('.next-dd-menu [role="checkbox"]');
-                assert.strictEqual(document.body.dataset.theme, 'dark');
-            });
-
-            test('the user menu switches to the new layout', async function (assert) {
-                await visitConsole(this, '/');
-                await click('.next-user-button-trigger');
-                const item = dropdownItem('Switch to the new layout');
-                assert.ok(item, 'the switch is in the user menu');
-
-                await click(item);
-
-                assert.dom('.fb-canvas[data-console-layout="canvas"]').exists();
-                assert.strictEqual(this.owner.lookup('service:current-user').getOption('layout'), 'canvas');
-            });
-
-            test('?layout=canvas overrides the saved choice for the session', async function (assert) {
-                await visitConsole(this, '/?layout=canvas');
-
-                assert.dom('.fb-canvas').exists();
-                assert.strictEqual(window.sessionStorage.getItem('fleetbase:console-layout'), 'canvas');
-                assert.strictEqual(this.owner.lookup('service:current-user').getOption('layout'), 'classic', 'the saved option is untouched');
-            });
-        });
-
-        test('?layout=classic overrides the canvas default for the session', async function (assert) {
-            await visitConsole(this, '/?layout=classic');
-
-            assert.dom('.fb-canvas').doesNotExist();
-            assert.dom('.fleetbase-next-container').exists();
-            assert.strictEqual(window.sessionStorage.getItem('fleetbase:console-layout'), 'classic');
-            assert.strictEqual(this.owner.lookup('service:current-user').getOption('layout'), null, 'nothing saved');
-            assert.true(this.owner.lookup('service:current-user').isAdmin, `signed in as ${TEST_USER.name}`);
         });
     });
 });

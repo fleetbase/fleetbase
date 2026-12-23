@@ -220,7 +220,7 @@ module('Unit | Controller | console', function (hooks) {
     });
 });
 
-module('Unit | Controller | console | layouts and defaults', function (hooks) {
+module('Unit | Controller | console | defaults', function (hooks) {
     setupTest(hooks);
 
     test('the menus and organization list start empty', function (assert) {
@@ -230,31 +230,5 @@ module('Unit | Controller | console | layouts and defaults', function (hooks) {
         assert.deepEqual(controller.organizations, []);
         assert.deepEqual(controller.menuItems, []);
         assert.deepEqual(controller.organizationMenuItems, []);
-    });
-
-    test('both layouts offer the switch to the other one', function (assert) {
-        const controller = this.owner.lookup('controller:console');
-
-        assert.deepEqual(
-            controller.userMenuItems.map(({ action, params }) => [action, params]),
-            [['switchLayout', 'canvas']],
-            'the classic user menu switches to canvas'
-        );
-        assert.deepEqual(
-            controller.accountLinks.map(({ action, params }) => [action, params]),
-            [['switchLayout', ['classic']]],
-            'the canvas account menu switches to classic'
-        );
-    });
-
-    test('switchLayout saves the choice through the console-layout service', function (assert) {
-        const controller = this.owner.lookup('controller:console');
-        const calls = [];
-        controller.consoleLayout.switchTo = (layout) => calls.push(layout);
-
-        controller.onAction('switchLayout', 'classic');
-        controller.switchLayout('canvas');
-
-        assert.deepEqual(calls, ['classic', 'canvas']);
     });
 });

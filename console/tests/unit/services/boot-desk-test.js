@@ -31,18 +31,22 @@ module('Unit | Service | boot-desk', function (hooks) {
         define('session', this.session);
         define('workspace', this.workspace);
 
-        this.show = (className = 'fleetbase-next-container') => {
-            this.page?.remove();
+        this.show = (className = 'fb-canvas') => {
+            this.app?.remove();
+            // A canvas counts as the page only inside the app's element.
+            this.app = document.createElement('div');
+            this.app.className = 'ember-application';
             this.page = document.createElement('div');
             this.page.className = className;
             this.page.innerHTML = '<div class="fb-window-title">Orders</div>';
-            document.body.appendChild(this.page);
+            this.app.appendChild(this.page);
+            document.body.appendChild(this.app);
         };
         this.kept = () => this.service.read()?.desks ?? [];
     });
 
     hooks.afterEach(function () {
-        this.page?.remove();
+        this.app?.remove();
     });
 
     test('the page on screen is kept for the person signed in', function (assert) {
@@ -147,7 +151,7 @@ module('Unit | Service | boot-desk', function (hooks) {
 
     test('a page still loading is looked at again, a few times', function (assert) {
         this.show();
-        this.page.setAttribute('class', 'fleetbase-next-container');
+        this.page.setAttribute('class', 'fb-canvas');
         this.page.innerHTML = '<div aria-busy="true"></div>';
 
         for (let i = 0; i < MAX_TRIES; i++) {
