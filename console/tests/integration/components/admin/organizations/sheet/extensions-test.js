@@ -4,6 +4,7 @@ import { render, settled } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { captureComponent } from '@fleetbase/console/tests/helpers/capture-component';
 import { stubAdminServices } from '@fleetbase/console/tests/helpers/admin-stubs';
+import { stubApplicationExtensions } from '@fleetbase/console/tests/helpers/app-extensions';
 import AdminOrganizationsSheetExtensionsComponent from '@fleetbase/console/components/admin/organizations/sheet/extensions';
 
 const EXTENSIONS = [
@@ -19,13 +20,7 @@ module('Integration | Component | admin/organizations/sheet/extensions', functio
     hooks.beforeEach(function () {
         this.captured = captureComponent(this.owner, 'admin/organizations/sheet/extensions', AdminOrganizationsSheetExtensionsComponent);
         this.organization = { uuid: 'org-uuid', name: 'Acme' };
-        this.application = this.owner.application;
-        this.saved = this.application.extensions;
-        this.application.extensions = EXTENSIONS;
-    });
-
-    hooks.afterEach(function () {
-        this.application.extensions = this.saved;
+        this.application = stubApplicationExtensions(this.owner, EXTENSIONS);
     });
 
     test('it shows which extensions the organization has', async function (assert) {

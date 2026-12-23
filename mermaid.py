@@ -11,13 +11,21 @@ SYSTEM_SCHEMAS = {
 }
 
 
+# SchemaCrawler runs this file with Jython (Python 2), where str() only takes ASCII: a
+# comment such as "bins, m\u00b3" stopped the whole diagram. unicode() is Python 3's str().
+try:
+    text = unicode
+except NameError:
+    text = str
+
+
 def cleanname(name):
     """Return a Mermaid-safe identifier fragment."""
-    return re.sub(r"[^\d\w_]", "", str(name))
+    return re.sub(r"[^\d\w_]", "", text(name))
 
 
 def split_table_name(full_name):
-    parts = str(full_name).split(".", 1)
+    parts = text(full_name).split(".", 1)
     if len(parts) != 2:
         return None, None
     return parts[0], parts[1]
@@ -37,7 +45,7 @@ def format_table_name(full_name):
 
 def format_remarks(remarks):
     """Collapse remarks to one safe Mermaid quoted string."""
-    value = " ".join(str(remarks).split())
+    value = " ".join(text(remarks).split())
     return value.replace("\\", "/").replace('"', "'")
 
 
@@ -54,7 +62,7 @@ def column_markers(column):
 
 def included_tables(catalog):
     tables = [table for table in catalog.tables if format_table_name(table.fullName)]
-    return sorted(tables, key=lambda table: str(table.fullName).lower())
+    return sorted(tables, key=lambda table: text(table.fullName).lower())
 
 
 def validate_unique_names(tables):
@@ -62,18 +70,18 @@ def validate_unique_names(tables):
     for table in tables:
         formatted_name = format_table_name(table.fullName)
         previous = names.get(formatted_name)
-        if previous is not None and previous != str(table.fullName):
+        if previous is not None and previous != text(table.fullName):
             raise ValueError(
                 "Table names %s and %s both normalize to %s"
                 % (previous, table.fullName, formatted_name)
             )
-        names[formatted_name] = str(table.fullName)
+        names[formatted_name] = text(table.fullName)
 
 
 def render(catalog):
     tables = included_tables(catalog)
     validate_unique_names(tables)
-    included_full_names = {str(table.fullName) for table in tables}
+    included_full_names = {text(table.fullName) for table in tables}
 
     print("erDiagram")
     print("")
@@ -100,7 +108,7 @@ def render(catalog):
     relationships = set()
     for table in tables:
         for child_table in table.referencingTables:
-            if str(child_table.fullName) not in included_full_names:
+            if text(child_table.fullName) not in included_full_names:
                 continue
             relationships.add(
                 (
