@@ -173,7 +173,7 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
 
 [Navigator](https://github.com/fleetbase/navigator-app) is the driver app for [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops), on iOS, Android and the web. Drivers go online, follow the day's route, and work each order through your organization's own steps, with proof of delivery by photo, signature or scan. Their location streams to the console in real time while they're online.
 
-**[Navigator v3](https://github.com/fleetbase/navigator-app/releases/tag/v3.0.0)** is a full redesign, released with Fleetbase v0.9.0:
+What drivers get:
 
 - A **Home** screen that follows the shift, and **Jobs** with today's route and loose orders together, re-optimization and added waypoints.
 - **Offers** for ad-hoc orders with a countdown, from the app, a push or the lock screen, and a Live Activity on iPhone.
