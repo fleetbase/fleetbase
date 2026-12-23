@@ -171,20 +171,19 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
     </td>
     <td valign="top">
 
-[Navigator](https://github.com/fleetbase/navigator-app) is the driver app for [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops), on iOS, Android and the web. Drivers go online, follow the day's route, and work each order through your organization's own steps, with proof of delivery by photo, signature or scan. Their location streams to the console in real time while they're online.
+[Navigator](https://github.com/fleetbase/navigator-app) is the driver app for [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops). Drivers see their day, follow the route, and complete each order while you track them live.
 
-What drivers get:
+- Today's route and jobs, with navigation to each stop
+- Proof of delivery by photo, signature or scan
+- Offers for on-demand orders
+- Chat, vehicle inspections, fuel log and earnings
+- Works offline and syncs when back online
 
-- A **Home** screen that follows the shift, and **Jobs** with today's route and loose orders together, re-optimization and added waypoints.
-- **Offers** for ad-hoc orders with a countdown, from the app, a push or the lock screen, and a Live Activity on iPhone.
-- **Chat** with photos, files and voice messages, tied to orders.
-- Vehicle **inspections**, fuel log, issues and vehicle papers; **earnings**, cash hand-ins and the driver's float.
-- **Works offline**: steps completed without signal are queued and sent once the driver is back online.
-- Four themes, seven languages including Arabic, sign-in by phone, email or a self-hosted instance's QR code, and white-label branding.
+**Get the app:** [App Store](https://apps.apple.com/app/id1554208255) · [Google Play](https://play.google.com/store/apps/details?id=io.fleetbase.navigator)
 
-To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/sign-up?app=navigator&utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase organization and publishes Navigator as your own branded driver app in the App Store and Google Play. It gives you a live preview of a sample driver's day and store screenshots, and handles the builds and submission from your own Apple and Google accounts.
+**Want your own branded driver app?** [Fleetbase AppHelm](https://apphelm.fleetbase.io/navigator?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) publishes it to both stores for you, no code needed.
 
-[Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases) · [Launch your app](https://apphelm.fleetbase.io/sign-up?app=navigator&utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [Overview](https://fleetbase.io/platform/navigator)
+[Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases) · [Launch your app](https://apphelm.fleetbase.io/navigator?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [Overview](https://fleetbase.io/platform/navigator)
 
 </td>
   </tr>
@@ -199,9 +198,14 @@ To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbas
     </td>
     <td valign="top">
 
-[Storefront](https://github.com/fleetbase/storefront-app) is the customer app for the [Storefront](https://www.fleetbase.io/docs/storefront) extension, for iOS, Android and the web. Launch your own shop or service-booking app, or run a multi-vendor marketplace. Customers browse products, check out with the payment gateway you configure, and follow their order live as Fleet&#8209;Ops delivers it. It runs as a single store, a marketplace of stores, or a food-truck network that shows live trucks on a map.
+[Storefront](https://github.com/fleetbase/storefront-app) is the shopping app for your [Storefront](https://www.fleetbase.io/docs/storefront) shop or marketplace. Customers browse, pay, and follow their order to the door.
 
-To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/storefront?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase store and publishes it as your own branded app: free on the web at your own `yourstore.apphelm.io` address, then in the App Store and Google Play, with the builds and submission handled for you.
+- A single store, a marketplace of stores, or a food-truck network
+- Products, services and bookings
+- Checkout with your own payment gateway
+- Live order tracking, delivered through Fleet&#8209;Ops
+
+**Want your own branded shopping app?** [Fleetbase AppHelm](https://apphelm.fleetbase.io/storefront?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) puts it on the web for free, then in both stores, no code needed.
 
 [Source code](https://github.com/fleetbase/storefront-app) · [Releases](https://github.com/fleetbase/storefront-app/releases) · [Launch your app](https://apphelm.fleetbase.io/storefront?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [See it in action](https://bayfront-pharmacy.apphelm.io)
 
@@ -218,9 +222,14 @@ To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbas
     </td>
     <td valign="top">
 
-[Passenger](https://github.com/fleetbase/passenger-app) is the rider app for taxi and private-hire operators, for iOS, Android and the web. Riders book a car and see each car class's estimated fare. They follow the driver live, chat with them, and share the trip. Then they pay the final fare, worked out from the actual distance and time, in cash or by card through Ledger, and rate the driver. Requests are offered to nearby drivers on Navigator, one at a time, through Fleet&#8209;Ops adhoc dispatch. The ride itself is the Passenger order config that every organization gets from Fleet&#8209;Ops v0.7.2, so you change dispatch, cancellation, pricing and notifications in the console. Operators rebrand the app and publish it as their own.
+[Passenger](https://github.com/fleetbase/passenger-app) is the rider app for taxi and private-hire operators. Riders book a car, and nearby drivers get the request on Navigator.
 
-To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/passenger?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase organization and publishes Passenger as your own branded app in the App Store and Google Play. It gives you a live preview, store screenshots and App Review sign-in, and handles the builds and submission from your own Apple and Google accounts.
+- Car classes with estimated fares
+- Live driver tracking, chat and trip sharing
+- Payment by cash or card, and driver ratings
+- Dispatch, pricing and cancellation rules set in the console
+
+**Want your own branded ride app?** [Fleetbase AppHelm](https://apphelm.fleetbase.io/passenger?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) publishes it to both stores for you, no code needed.
 
 [Source code](https://github.com/fleetbase/passenger-app) · [Releases](https://github.com/fleetbase/passenger-app/releases) · [Launch your app](https://apphelm.fleetbase.io/passenger?utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [Overview](https://fleetbase.io/platform/passenger)
 
