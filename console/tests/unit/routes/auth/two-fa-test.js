@@ -48,6 +48,17 @@ module('Unit | Route | auth/two-fa', function (hooks) {
         });
     });
 
+    test('leaving the page forgets that the last person had an authenticator app', function (assert) {
+        const route = this.owner.lookup('route:auth/two-fa');
+        const controller = { startedWithApp: true };
+
+        route.resetController(controller, false);
+        assert.true(controller.startedWithApp);
+
+        route.resetController(controller, true);
+        assert.false(controller.startedWithApp);
+    });
+
     test('beforeModel redirects to login when the session has no identity', async function (assert) {
         registerSession(this.owner, { identity: null });
 
@@ -169,6 +180,7 @@ module('Unit | Route | auth/two-fa', function (hooks) {
         assert.strictEqual(controller.identity, 'ron@fleetbase.io');
         assert.strictEqual(controller.clientToken, 'client-token');
         assert.strictEqual(controller.twoFactorSessionExpiresAfter, 'expires:client-token');
+        assert.notOk(controller.startedWithApp, 'no app to go back to');
         assert.true(controller.countdownReady);
     });
 
@@ -189,7 +201,23 @@ module('Unit | Route | auth/two-fa', function (hooks) {
         await new Promise((resolve) => setTimeout(resolve, 0));
 
         assert.strictEqual(controller.method, 'authenticator_app');
+        assert.true(controller.startedWithApp);
         assert.false(controller.countdownReady, 'app codes are not sent, so nothing counts down');
+    });
+
+    test('setupController leaves nothing of an earlier try on the page', async function (assert) {
+        registerSession(this.owner, { identity: 'ron@fleetbase.io', clientToken: 'client-token' });
+
+        const route = this.owner.lookup('route:auth/two-fa');
+        const controller = { isChoosing: true, useRecoveryCode: true, verificationCode: '123', error: 'Wrong code', getExpirationDateFromClientToken: () => null };
+
+        route.setupController(controller);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        assert.false(controller.isChoosing);
+        assert.false(controller.useRecoveryCode);
+        assert.strictEqual(controller.verificationCode, '');
+        assert.strictEqual(controller.error, null);
     });
 
     test('setupController tolerates a store that restores nothing', async function (assert) {

@@ -41,6 +41,15 @@ export default class ConsoleSettingsAuthController extends Controller {
         }
     }
 
+    /** The settings bar's Save and Discard (B1). */
+    @task *saveSettings() {
+        yield this.saveAuthSettings.perform();
+    }
+
+    @task *discardSettings() {
+        yield this.loadAuthSettings.perform();
+    }
+
     @task *saveAuthSettings() {
         try {
             yield this.fetch.post('companies/auth-settings', {

@@ -1,0 +1,65 @@
+<Admin::Page @title="Updates" @description="The version this instance runs and what is new" @slot="console:admin:maintenance:updates">
+    <:actions>
+        <Button
+            @size="sm"
+            @icon="rotate"
+            @text="Check now"
+            @onClick={{perform this.check}}
+            @isLoading={{this.check.isRunning}}
+            @disabled={{or this.check.isRunning this.load.isRunning}}
+            data-test-admin-updates-check
+        />
+    </:actions>
+    <:default>
+        <Settings::Page class="console-admin-settings">
+            {{#if this.load.isRunning}}
+                <Skeleton::WindowSettings @embedded={{true}} @label="Loading the update status" />
+            {{else if this.status}}
+                <Settings::Section @title="Version">
+                    <Settings::Row @label="This instance runs">
+                        <span class="console-admin-mono" data-test-admin-updates-current>{{or this.status.current "—"}}</span>
+                    </Settings::Row>
+                    <Settings::Row @label="Latest release" @sub={{if this.status.released_at (concat "Released " this.status.released_at)}}>
+                        <span class="console-admin-mono">{{or this.status.latest "—"}}</span>
+                        <Badge @status={{this.tone}} @hideStatusDot={{false}}>{{this.label}}</Badge>
+                    </Settings::Row>
+                    {{#if this.status.minimum_supported}}
+                        <Settings::Row @label="Oldest supported">
+                            <span class="console-admin-mono">{{this.status.minimum_supported}}</span>
+                        </Settings::Row>
+                    {{/if}}
+                    <Settings::Row @label="Last checked">
+                        <span>{{if this.status.checked_at (format-date this.status.checked_at "d MMM yyyy, HH:mm") "Not checked yet"}}</span>
+                    </Settings::Row>
+                </Settings::Section>
+                {{#if this.status.security_advisories.length}}
+                    <Settings::Section @title="Security advisories">
+                        {{#each this.status.security_advisories as |advisory|}}
+                            <Settings::Row @label={{or advisory.title advisory.id}} @sub={{advisory.summary}}>
+                                <Badge @status="danger">{{or advisory.severity "Security"}}</Badge>
+                            </Settings::Row>
+                        {{/each}}
+                    </Settings::Section>
+                {{/if}}
+                {{#if (or this.status.release_notes_url this.status.upgrade_guide_url)}}
+                    <Settings::Section @title="Release">
+                        {{#if this.status.release_notes_url}}
+                            <Settings::Row @label="Release notes">
+                                <a href={{this.status.release_notes_url}} target="_blank" rel="noopener noreferrer" class="console-admin-link">Open
+                                    <FaIcon @icon="arrow-up-right-from-square" @size="xs" /></a>
+                            </Settings::Row>
+                        {{/if}}
+                        {{#if this.status.upgrade_guide_url}}
+                            <Settings::Row @label="Upgrade guide">
+                                <a href={{this.status.upgrade_guide_url}} target="_blank" rel="noopener noreferrer" class="console-admin-link">Open
+                                    <FaIcon @icon="arrow-up-right-from-square" @size="xs" /></a>
+                            </Settings::Row>
+                        {{/if}}
+                    </Settings::Section>
+                {{/if}}
+            {{else}}
+                <EmptyState @icon="rotate" @tone="neutral" @title="The update check did not answer" @description="Check now to try again." />
+            {{/if}}
+        </Settings::Page>
+    </:default>
+</Admin::Page>

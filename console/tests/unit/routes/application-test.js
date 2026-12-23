@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import Service from '@ember/service';
 import { setupTest } from '@fleetbase/console/tests/helpers';
+import { RESTART_DELAY } from '@fleetbase/console/routes/application';
 
 /**
  * Every hook on the application route delegates straight to one of its nine injected
@@ -290,5 +291,40 @@ module('Unit | Route | application', function (hooks) {
         route.afterModel();
 
         assert.ok(document.getElementById('boot-loader'), 'the loader stays up while the console boots');
+    });
+
+    module('errors before the first page', function (hooks) {
+        hooks.beforeEach(function () {
+            this.boot = window.fleetbaseBoot;
+            this.route = this.owner.lookup('route:application');
+            patch(this.route.installation, 'handleError', () => false);
+            this.seen = [];
+            this.listen = (event) => this.seen.push(event.detail);
+            window.addEventListener('fleetbase:boot', this.listen);
+        });
+
+        hooks.afterEach(function () {
+            window.removeEventListener('fleetbase:boot', this.listen);
+            window.fleetbaseBoot = this.boot;
+        });
+
+        test('the start screen says them', function (assert) {
+            window.fleetbaseBoot = { drawn: true, leave() {} };
+            addBootLoader();
+
+            assert.true(this.route.error({ status: 503 }));
+            assert.true(this.route.error(new Error('broken')));
+            assert.deepEqual(this.seen, [
+                { step: null, offline: true, retryIn: RESTART_DELAY, reload: true },
+                { step: null, state: 'failed' },
+            ]);
+        });
+
+        test('once it is gone the page says its own', function (assert) {
+            window.fleetbaseBoot = undefined;
+
+            assert.true(this.route.error(new Error('broken')));
+            assert.deepEqual(this.seen, []);
+        });
     });
 });

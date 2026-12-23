@@ -1,0 +1,111 @@
+{{! OV1: health checks lead, what needs attention beside them, the figures in a strip above. }}
+<Admin::Page @title="Overview" @description="Health, attention and the platform's figures" @slot="console:admin:dashboard:widgets" data-test-admin-overview>
+    <:actions>
+        <Button @size="sm" @icon="rotate" @text="Re-run checks" @onClick={{this.rerun}} @isLoading={{this.load.isRunning}} data-test-overview-rerun />
+    </:actions>
+    <:default>
+        <div class="console-admin-ops">
+            <div class="console-admin-ops-strip" data-test-overview-figures>
+                {{#each this.figures as |figure|}}
+                    <div class="console-admin-ops-figure" data-test-overview-figure={{figure.key}}>
+                        <span>{{figure.label}}</span>
+                        <strong>{{figure.value}}</strong>
+                        <small>{{figure.foot}}</small>
+                    </div>
+                {{/each}}
+            </div>
+            <div class="console-admin-ops-columns">
+                <section class="console-admin-ops-card is-wide" aria-labelledby="console-admin-overview-health" data-test-overview-health>
+                    <div class="console-admin-ops-card-head">
+                        <h2 id="console-admin-overview-health">Health</h2>
+                        {{#if this.checkedLabel}}<span class="console-admin-muted">{{this.checkedLabel}}</span>{{/if}}
+                        {{#unless this.isLive}}
+                            <span class="console-admin-ops-card-end" title={{this.adminCapabilities.note "health"}}><Admin::Pill @tone="violet">Live checks pending</Admin::Pill></span>
+                        {{/unless}}
+                    </div>
+                    {{#if this.isLoading}}
+                        <div class="console-admin-ops-loading"><Spinner /></div>
+                    {{else}}
+                        <table class="console-admin-table console-admin-ops-table">
+                            <thead>
+                                <tr>
+                                    <th class="console-admin-ops-col-14">Check</th>
+                                    <th>Detail</th>
+                                    <th class="console-admin-ops-col-38">Status</th>
+                                    <th class="console-admin-ops-col-16"><span class="console-admin-ops-sr">Action</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each this.checks as |check|}}
+                                    <tr data-test-overview-check={{check.key}}>
+                                        <td><strong>{{check.title}}</strong></td>
+                                        <td class="console-admin-muted" title={{or check.hint check.detail}}>{{check.detail}}</td>
+                                        <td data-label="Status">
+                                            <span class="console-admin-ops-status" title={{if check.pending (this.adminCapabilities.note "health")}}>
+                                                <Admin::Pill @tone={{check.tone}} @dot={{true}}>{{check.label}}</Admin::Pill>
+                                                {{#if check.metric}}<span class="console-admin-muted" title={{check.metric}} data-test-overview-check-metric>{{check.metric}}</span>{{/if}}
+                                            </span>
+                                        </td>
+                                        <td class="is-end">
+                                            {{#if check.action}}
+                                                <button
+                                                    type="button"
+                                                    class="console-admin-ops-action"
+                                                    disabled={{if check.action.run this.runBackup.isRunning}}
+                                                    {{on "click" (fn this.go check.action)}}
+                                                    data-test-overview-check-action={{check.key}}
+                                                >{{check.action.label}}</button>
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                        {{#unless this.isLive}}
+                            <p class="console-admin-ops-card-foot" data-test-overview-pending>
+                                <FaIcon @icon="hourglass-half" @size="xs" />
+                                <span>The queue worker, a mail test, a storage write and the realtime socket are checked live once the server reports health.
+                                    {{this.adminCapabilities.note "health"}}</span>
+                            </p>
+                        {{/unless}}
+                    {{/if}}
+                </section>
+                <section class="console-admin-ops-card" aria-labelledby="console-admin-overview-attention" data-test-overview-attention>
+                    <div class="console-admin-ops-card-head">
+                        <h2 id="console-admin-overview-attention">Needs attention</h2>
+                        {{#if this.attention.length}}<Admin::Pill @tone="warn">{{this.attention.length}}</Admin::Pill>{{/if}}
+                    </div>
+                    {{#if this.isLoading}}
+                        <div class="console-admin-ops-loading"><Spinner /></div>
+                    {{else if this.attention.length}}
+                        <table class="console-admin-table console-admin-ops-table">
+                            <thead>
+                                <tr>
+                                    <th>Needs attention</th>
+                                    <th class="console-admin-ops-col-20"><span class="console-admin-ops-sr">Action</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each this.attention as |item|}}
+                                    <tr data-test-overview-attention-item={{item.id}}>
+                                        <td title={{item.text}}>{{item.text}}</td>
+                                        <td class="is-end">
+                                            {{#if item.action}}
+                                                <Button @size="xs" @text={{item.action.label}} @onClick={{fn this.go item.action}} />
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    {{else}}
+                        <div class="console-admin-ops-empty">
+                            <FaIcon @icon="circle-check" />
+                            <span>Nothing needs attention.</span>
+                        </div>
+                    {{/if}}
+                </section>
+            </div>
+        </div>
+    </:default>
+</Admin::Page>

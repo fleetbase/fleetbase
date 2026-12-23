@@ -1,0 +1,99 @@
+{{! SA2: the platform token as a row; Rotate… opens confirm → copy-once. }}
+<Settings::Section @title="Platform API token" @tip={{t "console.admin.platform-api-token.description"}} data-test-admin-platform-token>
+    {{#if this.loadStatus.isRunning}}
+        <p class="console-sp-empty">{{t "console.admin.platform-api-token.loading"}}</p>
+    {{else}}
+        <Settings::Row @label="Token" @sub="Lets trusted platform integrations read the organization directory">
+            {{#if this.isConfigured}}
+                <Admin::Pill @tone="ok" @dot={{true}}>Configured</Admin::Pill>
+                <Button @size="xs" @icon="rotate" @text="Rotate…" @onClick={{this.openRotate}} @disabled={{this.revokeToken.isRunning}} data-test-platform-token-rotate />
+                <Button @size="xs" @text="Revoke" @onClick={{this.confirmRevokeToken}} @isLoading={{this.revokeToken.isRunning}} data-test-platform-token-revoke />
+            {{else}}
+                <Admin::Pill @tone="warn" @dot={{true}}>Not configured</Admin::Pill>
+                <Button @size="xs" @type="primary" @icon="key" @text="Generate…" @onClick={{this.openRotate}} data-test-platform-token-generate />
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Last used" @sub="{{this.lastUsedAt}} · rotated {{this.rotatedAt}}" />
+    {{/if}}
+</Settings::Section>
+
+{{#if this.step}}
+    {{! template-lint-disable no-invalid-interactive }}
+    <div class="console-admin-flow-backdrop" {{on "keydown" this.keydown}} data-test-platform-token-dialog={{this.step}}>
+        <div class="console-admin-flow is-warn" role="dialog" aria-modal="true" aria-label="Rotate platform API token">
+            <header class="console-admin-flow-head">
+                <span class="console-admin-flow-tile" aria-hidden="true"><FaIcon @icon="key" @size="sm" /></span>
+                <h2 class="console-admin-flow-title">{{if this.isConfigured "Rotate platform API token" "Generate platform API token"}}</h2>
+                <button type="button" class="console-admin-flow-close" aria-label="Close" disabled={{this.rotate.isRunning}} {{on "click" this.closeDialog}}><FaIcon
+                        @icon="xmark"
+                        @size="sm"
+                    /></button>
+            </header>
+            <ol class="console-admin-flow-steps" aria-label="Steps">
+                <li class="console-admin-flow-step {{if (eq this.step 'copy') 'is-done' 'is-current'}}" aria-current={{if (eq this.step "confirm") "step"}}>
+                    <button type="button" disabled>
+                        <span class="console-admin-flow-step-mark">{{#if (eq this.step "copy")}}<FaIcon @icon="check" @size="xs" />{{else}}1{{/if}}</span>
+                        Confirm
+                    </button>
+                </li>
+                <li class="console-admin-flow-step {{if (eq this.step 'copy') 'is-current'}}" aria-current={{if (eq this.step "copy") "step"}}>
+                    <button type="button" disabled>
+                        <span class="console-admin-flow-step-mark">2</span>
+                        Copy new token
+                    </button>
+                </li>
+            </ol>
+            <div class="console-admin-flow-body">
+                <div class="console-sp-token-state">
+                    {{#if this.isConfigured}}
+                        <Admin::Pill @tone="ok" @dot={{true}}>Configured</Admin::Pill>
+                    {{else}}
+                        <Admin::Pill @tone="warn" @dot={{true}}>Not configured</Admin::Pill>
+                    {{/if}}
+                    <span class="console-sp-hint">Last rotated {{this.rotatedAt}} · last used {{this.lastUsedAt}}</span>
+                </div>
+                {{#if (eq this.step "confirm")}}
+                    <div class="console-sp-callout is-warn">
+                        <FaIcon @icon="triangle-exclamation" @size="sm" />
+                        <span>The old token stops working as soon as you rotate. Integrations using it (the registry, AppHelm) need the new one.</span>
+                    </div>
+                {{else}}
+                    <div class="console-sp-reveal" data-test-platform-token-reveal>
+                        <div class="console-sp-reveal-head">
+                            <strong>New token</strong>
+                            <span class="console-sp-hint">shown once</span>
+                            <span class="console-sp-spacer"></span>
+                            <Button @size="xs" @icon={{if this.revealed "eye-slash" "eye"}} @helpText={{if this.revealed "Hide" "Show"}} @onClick={{this.toggleReveal}} />
+                            <Button @size="xs" @icon="copy" @text="Copy" @onClick={{this.copyNewToken}} data-test-platform-token-copy />
+                        </div>
+                        <div class="console-sp-reveal-value console-admin-mono">{{this.maskedToken}}</div>
+                    </div>
+                    <label class="console-sp-check">
+                        <Toggle @isToggled={{this.copied}} @onToggle={{this.toggleCopied}} aria-label="I have copied the token" />
+                        <span>I have copied the token</span>
+                    </label>
+                {{/if}}
+            </div>
+            <footer class="console-admin-flow-foot">
+                {{#if (eq this.step "confirm")}}
+                    <span class="console-admin-flow-spacer"></span>
+                    <Button @text="Cancel" @onClick={{this.closeDialog}} @disabled={{this.rotate.isRunning}} />
+                    <Button
+                        @type="warning"
+                        @icon="rotate"
+                        @text={{if this.isConfigured "Rotate" "Generate"}}
+                        @isLoading={{this.rotate.isRunning}}
+                        @onClick={{perform this.rotate}}
+                        data-test-platform-token-confirm
+                    />
+                {{else}}
+                    {{#if this.hasAudit}}
+                        <span class="console-sp-hint">Logged as “Platform token rotated”</span>
+                    {{/if}}
+                    <span class="console-admin-flow-spacer"></span>
+                    <Button @type="primary" @icon="check" @text="Done" @disabled={{not this.copied}} @onClick={{this.closeDialog}} data-test-platform-token-done />
+                {{/if}}
+            </footer>
+        </div>
+    </div>
+{{/if}}

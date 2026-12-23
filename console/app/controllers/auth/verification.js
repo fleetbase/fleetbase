@@ -2,8 +2,8 @@ import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { later, cancel } from '@ember/runloop';
 import { task } from 'ember-concurrency';
+import errorText from '../../utils/error-text';
 
 export default class AuthVerificationController extends Controller {
     @service fetch;
@@ -19,58 +19,19 @@ export default class AuthVerificationController extends Controller {
     @tracked token;
     @tracked code;
     @tracked email;
-    @tracked isReadyToSubmit = false;
-    @tracked waitTimeout = 1000 * 60 * 1.25;
-    @tracked stillWaiting = false;
+    /** Why the code was refused, under its boxes. */
+    @tracked error = null;
     @tracked queryParams = ['hello', 'token', 'code'];
 
-    constructor() {
-        super(...arguments);
-
-        this.stillWaitingTimer = later(this, this.markStillWaiting, this.waitTimeout);
-    }
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-
-        // Cancel the pending "still waiting" timer so it never fires on a torn-down
-        // controller (e.g. navigating away before the timeout elapses).
-        if (this.stillWaitingTimer) {
-            cancel(this.stillWaitingTimer);
-        }
-    }
-
-    /**
-     * Shows the "still waiting?" prompt once the code has taken too long to arrive.
-     * Extracted from the constructor's timer so it can be exercised without waiting out
-     * the full timeout.
-     */
-    markStillWaiting() {
-        this.stillWaiting = true;
-    }
-
-    @action onDidntReceiveCode() {
-        this.stillWaiting = true;
-    }
-
-    @action validateInput({ target: { value } }) {
-        if (value.length > 5) {
-            this.isReadyToSubmit = true;
-        } else {
-            this.isReadyToSubmit = false;
-        }
-    }
-
-    @action validateInitInput(el) {
-        const value = el.value;
-        if (value.length > 5) {
-            this.isReadyToSubmit = true;
-        } else {
-            this.isReadyToSubmit = false;
+    @action setCode(code) {
+        this.code = code;
+        if (code) {
+            this.error = null;
         }
     }
 
     @task *verifyCode() {
+        this.error = null;
         try {
             const { status, token } = yield this.fetch.post('auth/verify-email', { token: this.token, code: this.code, email: this.email, authenticate: true });
             if (status === 'ok') {
@@ -86,7 +47,7 @@ export default class AuthVerificationController extends Controller {
                 return this.router.transitionTo('auth.login');
             }
         } catch (error) {
-            this.notifications.serverError(error);
+            this.error = errorText(error, this.intl.t('auth.login.oauth.errors.generic'));
         }
     }
 
@@ -119,7 +80,7 @@ export default class AuthVerificationController extends Controller {
         this.modalsManager.show('modals/resend-verification-email', {
             title: 'Resend Verification Code',
             acceptButtonText: 'Send',
-            email: this.currentUser.email,
+            email: this.email ?? this.currentUser.email,
             confirm: async (modal) => {
                 modal.startLoading();
                 const email = modal.getOption('email');

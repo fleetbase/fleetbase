@@ -1,0 +1,5 @@
+<Layout::AuthShell @brand={{@brand}} @label={{t "onboard.index.title"}}>
+    {{#if @currentStepComponent}}
+        {{component (lazy-engine-component @currentStepComponent) context=@context orchestrator=@orchestrator brand=@brand}}
+    {{/if}}
+</Layout::AuthShell>

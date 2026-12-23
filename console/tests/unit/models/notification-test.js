@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 
 import { setupTest } from '@fleetbase/console/tests/helpers';
+import Service from '@ember/service';
 import { format, formatDistanceToNow } from 'date-fns';
 
 module('Unit | Model | notification', function (hooks) {
@@ -18,6 +19,18 @@ module('Unit | Model | notification | read state', function (hooks) {
     setupTest(hooks);
 
     hooks.beforeEach(function () {
+        const context = this;
+        this.requests = [];
+        // markAsRead goes through the signed-in user's own endpoint, not the record's save.
+        this.owner.register(
+            'service:fetch',
+            class extends Service {
+                put(path, payload) {
+                    context.requests.push({ path, payload });
+                    return Promise.resolve({ status: 'OK' });
+                }
+            }
+        );
         this.store = this.owner.lookup('service:store');
     });
 
@@ -39,7 +52,7 @@ module('Unit | Model | notification | read state', function (hooks) {
         assert.strictEqual(notification.readAt, format(readAt, 'yyyy-MM-dd HH:mm'));
     });
 
-    test('markAsRead stamps the time and saves', async function (assert) {
+    test('markAsRead stamps the time and marks it read through the notifications endpoint', async function (assert) {
         const notification = this.store.push({ data: { id: 'n_1', type: 'notification' } });
         let saved = 0;
         notification.save = () => {
@@ -49,7 +62,8 @@ module('Unit | Model | notification | read state', function (hooks) {
 
         await notification.markAsRead();
 
-        assert.strictEqual(saved, 1, 'the change is persisted');
+        assert.deepEqual(this.requests, [{ path: 'notifications/mark-as-read', payload: { notifications: ['n_1'] } }], 'the change is persisted');
+        assert.strictEqual(saved, 0, 'not through the record, which the generic update route cannot save');
         assert.true(notification.read_at instanceof Date, 'the read time is stamped');
         assert.true(notification.isRead);
     });
@@ -65,6 +79,7 @@ module('Unit | Model | notification | read state', function (hooks) {
 
         assert.strictEqual(await notification.markAsRead(), undefined);
         assert.strictEqual(saved, 0, 'nothing is re-saved');
+        assert.deepEqual(this.requests, [], 'and nothing is sent');
         assert.strictEqual(notification.read_at.getTime(), readAt.getTime(), 'the original read time is kept');
     });
 });

@@ -1,0 +1,33 @@
+/*
+ * Admin fields are the boards' size: 12.5px text in a 30px box, where the
+ * canvas's shared rule gives 13px in 34px. Scoped to System admin's window, so
+ * other modules keep the shared size. The `body[data-theme]:has(.fb-canvas)`
+ * prefix matches that rule, so this one outranks it by the admin class.
+ */
+body[data-theme]:has(.fb-canvas) .console-admin-canvas input.form-input:not([type='checkbox'], [type='radio']),
+body[data-theme]:has(.fb-canvas) .console-admin-canvas select.form-input,
+body[data-theme]:has(.fb-canvas) .console-admin-canvas .form-select {
+    min-height: 30px;
+    height: 30px;
+    font-size: 12.5px;
+}
+
+body[data-theme]:has(.fb-canvas) .console-admin-canvas textarea.form-input {
+    min-height: 30px;
+    font-size: 12.5px;
+}
+
+/* A select's one line is the box inside its border, so its text sits on the middle. */
+body[data-theme]:has(.fb-canvas) .console-admin-canvas select:is(.form-input, .form-select):not([multiple], [size]) {
+    line-height: 28px;
+}
+
+/* A number with its unit (Settings::Unit) is one box: the field's size, its input the same text. */
+body[data-theme]:has(.fb-canvas) .console-admin-canvas .fb-settings-unit {
+    height: 30px;
+}
+
+/* The :is() matches with or without .form-input, at the weight of the settings page's own unit rule, which it then outranks by the admin class. */
+body[data-theme]:has(.fb-canvas) .console-admin-canvas .fb-settings-unit > input:is(.form-input, :not(.form-input)) {
+    font-size: 12.5px;
+}

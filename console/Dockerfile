@@ -45,6 +45,9 @@ COPY . .
 # Build the application
 RUN pnpm build --environment $ENVIRONMENT
 
+# Compress the files whose names contain a hash; nginx.conf serves the copies as they are
+RUN node scripts/precompress-assets.mjs dist
+
 # ---- Serve Stage ----
 FROM nginx:alpine
 

@@ -1,0 +1,420 @@
+/* The start screen (boot-screen.js). The colours are ember-ui's tokens.css values, under names
+   of their own so neither sheet changes the other: change them together. */
+html[data-boot-theme] {
+    --boot-bg: #eef1f5;
+    --boot-surface: #fff;
+    --boot-chrome: rgb(255 255 255 / 92%);
+    --boot-line: rgb(15 23 42 / 9%);
+    --boot-border: #e3e8ef;
+    --boot-text: #0f172a;
+    --boot-muted: #526077;
+    --boot-accent: #2563eb;
+    --boot-primary: #2563eb;
+    --boot-warn: #92400e;
+    --boot-ok: #166534;
+    --boot-bar: #dfe4eb;
+    --boot-block: #e6eaf0;
+    --boot-dot: #b8c3d1;
+    --boot-shadow: 0 8px 24px rgb(15 23 42 / 10%);
+    --boot-deep: 0 24px 60px rgb(15 23 42 / 18%);
+}
+
+html[data-boot-theme='dark'] {
+    --boot-bg: #0b1220;
+    --boot-surface: #0f1726;
+    --boot-chrome: rgb(15 23 38 / 90%);
+    --boot-line: rgb(148 163 184 / 22%);
+    --boot-border: #2a3852;
+    --boot-text: #e7ecf4;
+    --boot-muted: #9aa7bd;
+    --boot-accent: #3b82f6;
+    --boot-warn: #fde68a;
+    --boot-ok: #bbf7d0;
+    --boot-bar: #243047;
+    --boot-block: #182235;
+    --boot-dot: #26344f;
+    --boot-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+    --boot-deep: 0 24px 60px rgb(0 0 0 / 55%);
+}
+
+#boot-loader.is-drawn {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    overflow: hidden;
+    text-align: left;
+    background: var(--boot-bg);
+    color: var(--boot-text);
+    font:
+        400 13px/1.45 Inter,
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        sans-serif;
+}
+
+#boot-loader.is-drawn.is-auth {
+    background: radial-gradient(var(--boot-dot) 1.2px, transparent 1.4px) 0 0 / 22px 22px var(--boot-bg);
+}
+
+#boot-loader.is-drawn > .loader-container {
+    display: none;
+}
+
+#boot-loader.is-leaving {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+}
+
+.boot-desk,
+.boot-group {
+    position: absolute;
+}
+
+.boot-desk {
+    inset: 0;
+}
+
+.boot-group {
+    overflow: hidden;
+}
+
+.boot-group.is-chrome {
+    overflow: visible;
+}
+
+.boot-group > * {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+.boot-bar {
+    border-radius: 4px;
+    background: var(--boot-bar);
+}
+
+.boot-block {
+    background: var(--boot-block);
+}
+
+.boot-label {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.is-slow .boot-bar {
+    animation: boot-breathe 1.6s ease-in-out infinite;
+}
+
+/* The signed-out page when it was not kept: ember-ui's layout/auth.css in outline. */
+.boot-column {
+    position: absolute;
+    inset: 64px 16px 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding-bottom: 36px;
+}
+
+.boot-column i,
+.boot-pill {
+    display: block;
+    background: var(--boot-bar);
+}
+
+.boot-column i.boot-logo {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+}
+
+.boot-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 400px;
+    max-width: 100%;
+    padding: 26px 28px;
+    border: 1px solid var(--boot-border);
+    border-radius: 18px;
+    background: var(--boot-surface);
+    box-shadow: var(--boot-deep);
+}
+
+.boot-card i {
+    height: 42px;
+    border-radius: 11px;
+    opacity: 0.7;
+}
+
+.boot-card i.is-title {
+    align-self: center;
+    width: 58%;
+    height: 22px;
+    border-radius: 6px;
+    opacity: 1;
+}
+
+.boot-card i.is-label {
+    width: 26%;
+    height: 12px;
+    margin-bottom: -8px;
+    border-radius: 4px;
+}
+
+.boot-card i.is-line {
+    align-self: center;
+    width: 44%;
+    height: 12px;
+    border-radius: 4px;
+}
+
+.boot-card i.is-row {
+    height: 56px;
+}
+
+.boot-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 168px;
+    height: 40px;
+    border-radius: 12px;
+    opacity: 0.7;
+}
+
+.boot-note {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 24px));
+    padding: 10px 14px;
+    transform: translateX(-50%);
+    border: 1px solid var(--boot-line);
+    border-radius: 12px;
+    background: var(--boot-surface);
+    box-shadow: var(--boot-deep);
+    font-weight: 500;
+    animation: boot-in 160ms ease-out;
+}
+
+.boot-note.is-open {
+    width: min(440px, calc(100vw - 24px));
+    padding: 16px;
+}
+
+.boot-note p {
+    margin: 6px 0 0;
+    color: var(--boot-muted);
+    font-weight: 400;
+}
+
+.boot-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.boot-head strong {
+    font-weight: 600;
+}
+
+.boot-head span {
+    flex: 1;
+}
+
+.boot-dots {
+    flex: none;
+    display: flex;
+    gap: 3px;
+}
+
+.boot-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--boot-accent);
+    animation: boot-dot 1.2s ease-in-out infinite;
+}
+
+.boot-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.boot-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.is-stopped .boot-dots i {
+    animation: none;
+    background: var(--boot-warn);
+}
+
+.boot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.boot-note button {
+    margin: 0;
+    padding: 6px 12px;
+    min-height: 32px;
+    border: 1px solid var(--boot-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--boot-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.boot-note button.is-primary {
+    border-color: var(--boot-primary);
+    background: var(--boot-primary);
+    color: #fff;
+}
+
+.boot-note button.is-quiet {
+    border-color: transparent;
+    color: var(--boot-muted);
+}
+
+.boot-note button:focus-visible {
+    outline: 2px solid var(--boot-accent);
+    outline-offset: 2px;
+}
+
+.boot-steps {
+    margin: 14px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--boot-border);
+    list-style: none;
+}
+
+.boot-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    color: var(--boot-muted);
+    font-weight: 400;
+}
+
+.boot-steps li::before {
+    content: '';
+    flex: none;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--boot-border);
+    border-radius: 50%;
+}
+
+.boot-steps li span {
+    margin-left: auto;
+    text-align: right;
+}
+
+.boot-steps li.is-now {
+    color: var(--boot-text);
+    font-weight: 600;
+}
+
+.boot-steps li.is-now::before {
+    border-color: var(--boot-accent);
+}
+
+.boot-steps li.is-done {
+    color: var(--boot-text);
+}
+
+.boot-steps li.is-done::before {
+    border-color: var(--boot-ok);
+    background: var(--boot-ok);
+}
+
+.boot-steps li.is-bad::before {
+    border-color: var(--boot-warn);
+    background: var(--boot-warn);
+}
+
+.boot-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (width <= 599px) {
+    .boot-column {
+        left: 12px;
+        right: 12px;
+    }
+
+    .boot-card {
+        padding: 22px 20px;
+    }
+}
+
+@media (width <= 640px) {
+    .boot-note {
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@keyframes boot-breathe {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+@keyframes boot-dot {
+    0%,
+    60%,
+    100% {
+        opacity: 0.3;
+    }
+
+    30% {
+        opacity: 1;
+    }
+}
+
+@keyframes boot-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-slow .boot-bar,
+    .boot-dots i,
+    .boot-note {
+        animation: none;
+    }
+
+    #boot-loader.is-leaving {
+        transition: none;
+    }
+}
+
+/* The page takes the drawing's place as it stands: its windows, sheets and menu do not move in under it.
+   A duration, not `none`: that would play the animation once this rule goes. */
+html[data-booting] .fb-window,
+html[data-booting] .fb-window-body > *,
+html[data-booting] .fb-sheet,
+html[data-booting] .fb-dock-flyout > *,
+html[data-booting] .fb-settings-rail > * {
+    animation-duration: 0s !important;
+}

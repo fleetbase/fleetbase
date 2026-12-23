@@ -1,6 +1,6 @@
 <div class="space-y-6" ...attributes>
     <ContentPanel @title="SMS Guard" @open={{true}} @wrapperClass="bordered-classic">
-        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mb-4 text-sm text-muted">
             Every text message passes the guard before a provider is called.
             It refuses numbers that cannot receive a text, enforces a budget per organization and for the platform as a whole,
             and pauses an organization automatically when its traffic looks like SMS pumping. Changes here apply within a minute, without a deployment.
@@ -20,7 +20,7 @@
 
         {{#unless this.enabled}}
             <div
-                class="mb-4 flex items-center rounded-md border border-red-400 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-100"
+                class="mb-4 flex items-center rounded-md border border-critical bg-critical-subtle px-3 py-2 text-xs text-critical"
                 data-test-disabled-warning
             >
                 <FaIcon @icon="triangle-exclamation" class="mr-2" />
@@ -30,7 +30,7 @@
 
         {{#if this.isMonitoring}}
             <div
-                class="mb-4 flex items-center rounded-md border border-yellow-400 bg-yellow-50 px-3 py-2 text-xs text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900 dark:text-yellow-100"
+                class="mb-4 flex items-center rounded-md border border-warn bg-warn-subtle px-3 py-2 text-xs text-warn"
                 data-test-monitor-warning
             >
                 <FaIcon @icon="eye" class="mr-2" />
@@ -40,7 +40,7 @@
     </ContentPanel>
 
     <ContentPanel @title="Budgets" @open={{true}} @wrapperClass="bordered-classic">
-        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mb-4 text-sm text-muted">
             Messages, not money. A blank field means no limit for that window. The organization budget is the default for every organization; add an exception below for one that needs more.
         </p>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -72,7 +72,7 @@
     </ContentPanel>
 
     <ContentPanel @title="Circuit Breaker and Destinations" @open={{true}} @wrapperClass="bordered-classic">
-        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mb-4 text-sm text-muted">
             An organization is paused for the pause length when it uses up its daily budget, hits its hourly budget twice, texts a burst of distinct new numbers, texts a country it never has
             before, or has codes going unverified. Administrators are alerted each time.
         </p>
@@ -124,7 +124,7 @@
     </ContentPanel>
 
     <ContentPanel @title="Organization Exceptions" @open={{true}} @wrapperClass="bordered-classic" @panelBodyClass="p-0i" @panelBodyWrapperClass="p-0i">
-        <p class="px-4 pt-4 text-sm text-gray-600 dark:text-gray-400">
+        <p class="px-4 pt-4 text-sm text-muted">
             Give an organization a larger (or smaller) daily budget, lift it entirely, or restrict the countries it may text.
         </p>
         <div class="px-4 py-4">
@@ -145,14 +145,14 @@
             </InputGroup>
         </div>
         {{#if this.overrides.length}}
-            <div class="border-t border-gray-200 dark:border-gray-700" data-test-overrides-table>
+            <div class="border-t border-border" data-test-overrides-table>
                 <Table @rows={{this.overrides}} @columns={{this.overrideColumns}} />
             </div>
         {{/if}}
     </ContentPanel>
 
     <ContentPanel @title="Pauses" @open={{true}} @wrapperClass="bordered-classic" @panelBodyClass="p-0i" @panelBodyWrapperClass="p-0i">
-        <p class="px-4 pt-4 text-sm text-gray-600 dark:text-gray-400">
+        <p class="px-4 pt-4 text-sm text-muted">
             A paused organization sends no text messages; flows with an email fallback keep working by email. Pauses the breaker set expire on their own; lift one early here.
         </p>
         <div class="grid grid-cols-1 gap-4 px-4 py-4 md:grid-cols-4">
@@ -195,11 +195,11 @@
             </div>
         </div>
         {{#if this.pauses.length}}
-            <div class="border-t border-gray-200 dark:border-gray-700" data-test-pauses-table>
+            <div class="border-t border-border" data-test-pauses-table>
                 <Table @rows={{this.pauses}} @columns={{this.pauseColumns}} />
             </div>
         {{else}}
-            <p class="px-4 pb-4 text-xs text-gray-500 dark:text-gray-400" data-test-no-pauses>Nothing is paused.</p>
+            <p class="px-4 pb-4 text-xs text-muted" data-test-no-pauses>Nothing is paused.</p>
         {{/if}}
     </ContentPanel>
 
@@ -210,10 +210,10 @@
                     <Table @rows={{this.usage}} @columns={{this.usageColumns}} />
                 </div>
             {{else}}
-                <p class="px-4 py-4 text-xs text-gray-500 dark:text-gray-400" data-test-no-usage>No text messages were sent in this window.</p>
+                <p class="px-4 py-4 text-xs text-muted" data-test-no-usage>No text messages were sent in this window.</p>
             {{/if}}
         {{else}}
-            <p class="px-4 py-4 text-xs text-gray-500 dark:text-gray-400" data-test-no-ledger>The send ledger is not available: run the pending migrations.</p>
+            <p class="px-4 py-4 text-xs text-muted" data-test-no-ledger>The send ledger is not available: run the pending migrations.</p>
         {{/if}}
     </ContentPanel>
 </div>

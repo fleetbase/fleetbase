@@ -42,11 +42,6 @@ export default class ConsoleAccountIndexController extends Controller {
      */
     @tracked timezones = [];
 
-    constructor() {
-        super(...arguments);
-        this.loadTimezones.perform();
-    }
-
     /**
      * Handle upload of new photo
      *
@@ -93,6 +88,24 @@ export default class ConsoleAccountIndexController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+    }
+
+    /**
+     * The settings bar's Save (B1).
+     *
+     * @memberof ConsoleAccountIndexController
+     */
+    @task *saveSettings() {
+        yield this.saveProfile.perform();
+    }
+
+    /**
+     * The settings bar's Discard: the profile as it was saved.
+     *
+     * @memberof ConsoleAccountIndexController
+     */
+    @action discardSettings() {
+        this.user.rollbackAttributes();
     }
 
     /**

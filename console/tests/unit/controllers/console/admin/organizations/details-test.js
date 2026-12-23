@@ -32,18 +32,6 @@ class ModalsManagerStub extends Service {
     }
 }
 
-function fakeModal() {
-    return {
-        loading: false,
-        startLoading() {
-            this.loading = true;
-        },
-        stopLoading() {
-            this.loading = false;
-        },
-    };
-}
-
 function organization(attrs = {}) {
     return {
         public_id: 'pub_1',
@@ -111,12 +99,10 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
     test('the status getters fall back sensibly', function (assert) {
         assert.strictEqual(this.controller.organizationStatus, 'active', 'no organization reads as active');
         assert.strictEqual(this.controller.onboardingStatus, 'incomplete');
-        assert.strictEqual(this.controller.billingStatus, 'not configured');
 
-        this.controller.model = organization({ status: 'suspended', onboarding_completed: true, billing_status: 'paid' });
+        this.controller.model = organization({ status: 'suspended', onboarding_completed: true });
         assert.strictEqual(this.controller.organizationStatus, 'suspended');
         assert.strictEqual(this.controller.onboardingStatus, 'complete');
-        assert.strictEqual(this.controller.billingStatus, 'paid');
         assert.strictEqual(this.controller.organization, this.controller.model, 'organization proxies the model');
     });
 
@@ -263,18 +249,19 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         assert.strictEqual(this.refreshed, 1);
     });
 
-    test('editOrganization saves the organization and refreshes', async function (assert) {
+    test('editOrganization opens the sheet; saving it saves the organization and refreshes', async function (assert) {
         const org = organization();
         this.controller.model = org;
 
         this.controller.editOrganization();
-        assert.strictEqual(this.modals.shown.at(-1), 'modals/edit-organization');
+        assert.true(this.controller.isEditing);
 
-        await this.modals.lastOptions.confirm(fakeModal());
+        assert.true(await this.controller.saveOrganization(org));
 
         assert.strictEqual(org.saved, 1);
         assert.deepEqual(this.notifications.successes.at(-1), 'Organization updated.');
         assert.strictEqual(this.refreshed, 1);
+        assert.false(this.controller.isEditing);
     });
 
     test('a failed save is reported and does not refresh', async function (assert) {
@@ -283,10 +270,38 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         });
 
         this.controller.editOrganization();
-        await this.modals.lastOptions.confirm(fakeModal());
+        assert.false(await this.controller.saveOrganization(this.controller.model));
 
         assert.strictEqual(this.notifications.errors.length, 1);
         assert.strictEqual(this.refreshed, 0);
+        assert.true(this.controller.isEditing, 'the sheet stays open');
+    });
+
+    test('closing the sheet drops unsaved edits', function (assert) {
+        let rolledBack = 0;
+        this.controller.model = organization({ rollbackAttributes: () => rolledBack++ });
+
+        this.controller.editOrganization();
+        this.controller.closeEdit();
+
+        assert.false(this.controller.isEditing);
+        assert.strictEqual(rolledBack, 1);
+    });
+
+    test('the sheet starts closed, and closing it keeps edits that are saving or cannot be rolled back', function (assert) {
+        assert.false(this.controller.isEditing);
+
+        let rolledBack = 0;
+        this.controller.model = organization({ isSaving: true, rollbackAttributes: () => rolledBack++ });
+        this.controller.editOrganization();
+        this.controller.closeEdit();
+        assert.false(this.controller.isEditing);
+        assert.strictEqual(rolledBack, 0, 'a save in flight is left alone');
+
+        this.controller.model = { name: 'A plain object' };
+        this.controller.editOrganization();
+        this.controller.closeEdit();
+        assert.false(this.controller.isEditing, 'nothing to roll back');
     });
 
     test('runRegisteredAction prefers onClick, then a route', function (assert) {
@@ -465,7 +480,6 @@ module('Unit | Controller | console/admin/organizations/details | registry fallb
 
         assert.strictEqual(this.controller.organizationStatus, 'active');
         assert.strictEqual(this.controller.onboardingStatus, 'incomplete');
-        assert.strictEqual(this.controller.billingStatus, 'not configured');
         assert.strictEqual(this.controller.ownerName, undefined);
         assert.strictEqual(this.controller.ownerEmail, undefined);
     });
@@ -474,13 +488,11 @@ module('Unit | Controller | console/admin/organizations/details | registry fallb
         this.controller.model = {
             status: 'suspended',
             onboarding_completed: true,
-            billing_status: 'past due',
             owner: { name: 'Ron', email: 'ron@fleetbase.io' },
         };
 
         assert.strictEqual(this.controller.organizationStatus, 'suspended');
         assert.strictEqual(this.controller.onboardingStatus, 'complete');
-        assert.strictEqual(this.controller.billingStatus, 'past due');
         assert.strictEqual(this.controller.ownerName, 'Ron');
         assert.strictEqual(this.controller.ownerEmail, 'ron@fleetbase.io');
     });

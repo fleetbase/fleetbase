@@ -22,8 +22,15 @@ export default class FleetbaseBlogComponent extends Component {
             return {
                 ...post,
                 formattedDate: this.formatPublishedDate(post.pubDate),
+                isoDate: this.isoPublishedDate(post.pubDate),
             };
         });
+    }
+
+    isoPublishedDate(value) {
+        const date = value ? new Date(value) : null;
+
+        return date && isValid(date) ? date.toISOString() : null;
     }
 
     formatPublishedDate(value) {

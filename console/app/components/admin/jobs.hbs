@@ -1,0 +1,21 @@
+{{! MA2: Scheduled tasks, Failed jobs and Queues. }}
+<Admin::Page
+    @title="Jobs and schedule"
+    @description="Scheduled tasks, failed jobs and queue depth"
+    @slot="console:admin:maintenance:jobs"
+    @tabs={{this.tabs}}
+    @tab={{this.currentTab}}
+    @onTab={{@onTab}}
+    @flush={{true}}
+    data-test-admin-jobs
+>
+    <:default as |tab|>
+        {{#if (eq tab "failed")}}
+            <Admin::Jobs::Failed @count={{this.failedCount}} @onCount={{perform this.loadCount}} />
+        {{else if (eq tab "queues")}}
+            <Admin::Jobs::Queues />
+        {{else}}
+            <Admin::Jobs::Schedule @tasks={{@tasks}} @onOpenLogs={{@onOpenLogs}} @onRefresh={{@onRefresh}} />
+        {{/if}}
+    </:default>
+</Admin::Page>

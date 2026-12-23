@@ -19,6 +19,7 @@ export function initialize(appInstance) {
         'console:admin:organization:tabs',
         'console:admin:organization:actions',
         'console:admin:organization:overview-panels',
+        'console:admin:organization:limits-panels',
         'console:admin:organization:settings-panels',
         'console:admin:organization:extensions',
         'console:admin:organization:activity',

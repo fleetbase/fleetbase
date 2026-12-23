@@ -1,0 +1,184 @@
+{{! Messaging › Push: Apple and Firebase as provider rows with Edit (a sheet) and Test (a popover), as PS3's SMS providers. }}
+<Settings::Page @isLoading={{this.isLoading}} @loadingLabel="Loading push settings" class="console-admin-settings" data-test-admin-push ...attributes>
+    <Settings::Section @title="Providers" @tip="Apps on the platform send push notifications through these; Navigator and the customer apps use both." data-test-push-providers>
+        {{#each this.rows key="key" as |row|}}
+            <Settings::Row @label={{row.name}} @sub={{row.sub}} class="console-sp-anchor" data-test-push-provider={{row.key}}>
+                <Admin::Pill @tone={{row.pill.tone}} @dot={{true}}>{{row.pill.label}}</Admin::Pill>
+                {{#if (eq row.state "off")}}
+                    <Button @size="xs" @text="Set up" @onClick={{fn this.edit row.key}} data-test-push-edit={{row.key}} />
+                {{else}}
+                    <Button @size="xs" @text="Edit" @onClick={{fn this.edit row.key}} data-test-push-edit={{row.key}} />
+                    <Button @size="xs" @text="Test" @onClick={{fn this.toggleTest row.key}} data-test-push-test={{row.key}} />
+                {{/if}}
+                {{#if (eq this.testingProvider row.key)}}
+                    <div class="console-sp-popover" role="dialog" aria-label="Send a test push through {{row.name}}" data-settings-ignore data-test-push-test-popover>
+                        <strong>Send a test push through {{row.name}}</strong>
+                        <div class="console-sp-field">
+                            <label for="push-test-token">{{row.tokenLabel}}</label>
+                            <input
+                                id="push-test-token"
+                                class="form-input console-admin-mono"
+                                value={{this.testToken}}
+                                placeholder="The device's token"
+                                autocomplete="off"
+                                {{on "input" (fn this.setTestValue row.tokenKey)}}
+                            />
+                        </div>
+                        <div class="console-sp-field">
+                            <label for="push-test-title">Title</label>
+                            <input id="push-test-title" class="form-input" value={{this.testTitle}} placeholder="Test notification" {{on "input" (fn this.setTestValue "testTitle")}} />
+                        </div>
+                        <div class="console-sp-field">
+                            <label for="push-test-message">Message</label>
+                            <input id="push-test-message" class="form-input" value={{this.testMessage}} placeholder="This is a test from Fleetbase" {{on "input" (fn this.setTestValue "testMessage")}} />
+                            <small>Sent through the settings as they stand, saved or not.</small>
+                        </div>
+                        <div class="console-sp-popover-actions">
+                            <Button @size="xs" @text="Cancel" @onClick={{fn this.toggleTest row.key}} />
+                            <span class="console-sp-spacer"></span>
+                            <Button
+                                @size="xs"
+                                @type="primary"
+                                @icon="paper-plane"
+                                @text="Send"
+                                @disabled={{not this.testToken}}
+                                @isLoading={{this.sendTest.isRunning}}
+                                @onClick={{perform this.sendTest}}
+                                data-test-push-send
+                            />
+                        </div>
+                        {{#if this.testResponse}}
+                            <div class="console-sp-callout {{if this.testSucceeded 'is-ok' 'is-critical'}}" role="status" data-test-push-test-result>
+                                <FaIcon @icon={{if this.testSucceeded "circle-check" "triangle-exclamation"}} @size="sm" />
+                                <span>{{#if this.testSucceeded}}Sent in {{this.testTook}} s. {{/if}}{{this.testResponse.message}}</span>
+                            </div>
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </Settings::Row>
+        {{/each}}
+    </Settings::Section>
+</Settings::Page>
+
+{{#if this.editingRow}}
+    {{#let this.editingRow as |row|}}
+        <Sheet @title={{row.name}} @width="md" @onClose={{this.closeEditor}} class="console-admin-sheet" data-test-push-sheet={{row.key}}>
+            <:header>
+                <div class="console-admin-sheet-head">
+                    <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon={{row.icon}} @prefix={{row.prefix}} /></span>
+                    <div class="console-admin-sheet-titles">
+                        <h2 class="console-admin-sheet-title">{{row.name}}</h2>
+                        <div class="console-admin-sheet-badges">
+                            <Admin::Pill @tone={{row.pill.tone}} @dot={{true}}>{{row.pill.label}}</Admin::Pill>
+                        </div>
+                        <span class="console-admin-sheet-meta">Changes are saved with the page</span>
+                    </div>
+                </div>
+            </:header>
+            <:body>
+                <div class="console-admin-sheet-body console-sp-sheet-body console-ma-sheet">
+                    {{#if (eq row.key "apn")}}
+                        <Settings::Section @title="Key">
+                            <Settings::Row @label="Key ID" @sub="Of the .p8 key" @for="push-apn-key-id">
+                                <input
+                                    id="push-apn-key-id"
+                                    class="form-input console-admin-mono"
+                                    value={{this.apn.key_id}}
+                                    placeholder="ABC123DEFG"
+                                    autocomplete="off"
+                                    {{on "input" (fn this.setApnField "key_id")}}
+                                />
+                            </Settings::Row>
+                            <Settings::Row @label="Team ID" @sub="Apple Developer team" @for="push-apn-team-id">
+                                <input
+                                    id="push-apn-team-id"
+                                    class="form-input console-admin-mono"
+                                    value={{this.apn.team_id}}
+                                    placeholder="DEF123GHIJ"
+                                    autocomplete="off"
+                                    {{on "input" (fn this.setApnField "team_id")}}
+                                />
+                            </Settings::Row>
+                            <Settings::Row @label="Bundle ID" @sub="The app that gets them" @for="push-apn-bundle-id">
+                                <input
+                                    id="push-apn-bundle-id"
+                                    class="form-input console-admin-mono"
+                                    value={{this.apn.app_bundle_id}}
+                                    placeholder="com.example.app"
+                                    autocomplete="off"
+                                    {{on "input" (fn this.setApnField "app_bundle_id")}}
+                                />
+                            </Settings::Row>
+                            <Settings::Row
+                                @label="Private key"
+                                @sub={{if this.apn.private_key_file this.apn.private_key_file.original_filename (if this.apn.private_key_file_id "Uploaded" "A .p8 file")}}
+                            >
+                                <FileUpload
+                                    @name="apn-key"
+                                    @accept="text/plain,application/x-pem-file,application/x-pkcs12,application/x-x509-ca-cert,.p12,.pem,.p8"
+                                    @onFileAdded={{this.uploadApnKey}}
+                                    @labelClass="mb-0i"
+                                    as |queue|
+                                >
+                                    <a tabindex={{0}} class="btn btn-xs btn-default console-sp-upload" disabled={{queue.files.length}} data-test-push-apn-upload>
+                                        <FaIcon @icon={{if queue.files.length "spinner" "upload"}} @spin={{queue.files.length}} @size="xs" />
+                                        <span>{{if this.apn.private_key_file_id "Replace" "Upload"}}</span>
+                                    </a>
+                                </FileUpload>
+                                {{#if this.apn.private_key_file_id}}
+                                    <Button @size="xs" @text="Remove" @onClick={{this.removeApnFile}} />
+                                {{/if}}
+                            </Settings::Row>
+                        </Settings::Section>
+                        <Settings::Section @title="Environment">
+                            <Settings::Row @label="Production" @sub={{if this.apn.production "App Store and TestFlight builds" "Sandbox: builds run from Xcode"}}>
+                                <Toggle @isToggled={{this.apn.production}} @onToggle={{this.toggleApnProduction}} aria-label="Production" />
+                            </Settings::Row>
+                        </Settings::Section>
+                    {{else}}
+                        <Settings::Section @title="Service account">
+                            <Settings::Row
+                                @label="Credentials"
+                                @sub={{if
+                                    this.firebase.credentials_file
+                                    this.firebase.credentials_file.original_filename
+                                    (if (eq row.state "ready") "Uploaded" "The service account's JSON key")
+                                }}
+                            >
+                                <FileUpload
+                                    @name="firebase-service-account"
+                                    @accept="text/plain,text/javascript,application/json"
+                                    @onFileAdded={{this.uploadFirebaseCredentials}}
+                                    @labelClass="mb-0i"
+                                    as |queue|
+                                >
+                                    <a tabindex={{0}} class="btn btn-xs btn-default console-sp-upload" disabled={{queue.files.length}} data-test-push-fcm-upload>
+                                        <FaIcon @icon={{if queue.files.length "spinner" "upload"}} @spin={{queue.files.length}} @size="xs" />
+                                        <span>{{if (eq row.state "ready") "Replace" "Upload"}}</span>
+                                    </a>
+                                </FileUpload>
+                                {{#if (eq row.state "ready")}}
+                                    <Button @size="xs" @text="Remove" @onClick={{this.removeFirebaseCredentialsFile}} />
+                                {{/if}}
+                            </Settings::Row>
+                            {{#if this.firebaseProject}}
+                                <Settings::Row @label="Project">
+                                    <span class="console-sp-value console-admin-mono">{{this.firebaseProject}}</span>
+                                </Settings::Row>
+                            {{/if}}
+                        </Settings::Section>
+                        <p class="console-sp-hint console-ma-sheet-hint">Firebase console › Project settings › Service accounts › Generate new private key.</p>
+                    {{/if}}
+                </div>
+            </:body>
+            <:footer>
+                <div class="console-sp-sheet-foot">
+                    <span class="console-sp-spacer"></span>
+                    <Button @size="sm" @type="primary" @text="Done" @onClick={{this.closeEditor}} />
+                </div>
+            </:footer>
+        </Sheet>
+    {{/let}}
+{{/if}}
+
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-push-draft />

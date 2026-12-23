@@ -74,7 +74,6 @@ export default class ConsoleAdminOrganizationsController extends Controller {
     @tracked updated_at_after;
     @tracked updated_at_before;
     @tracked onboarding_completed;
-    @tracked billing_status;
     @tracked created_at;
     @tracked needs_attention;
     @tracked missing_owner;
@@ -113,12 +112,19 @@ export default class ConsoleAdminOrganizationsController extends Controller {
         'updated_at_after',
         'updated_at_before',
         'onboarding_completed',
-        'billing_status',
         'created_at',
         'needs_attention',
         'missing_owner',
         'inactive_status',
+        'org',
+        'orgTab',
+        'member',
     ];
+
+    /** The organization open in the sheet over the list (OS1–OS6): its public id, the sheet's tab, and a member's user sheet on top. */
+    @tracked org = null;
+    @tracked orgTab = null;
+    @tracked member = null;
 
     get actionButtons() {
         return [
@@ -247,24 +253,6 @@ export default class ConsoleAdminOrganizationsController extends Controller {
             filterOptions: [
                 { label: 'Complete', value: 'true' },
                 { label: 'Incomplete', value: 'false' },
-            ],
-        },
-        {
-            label: 'Billing',
-            valuePath: 'billing_status',
-            width: '140px',
-            cellComponent: 'table/cell/status',
-            resizable: true,
-            sortable: false,
-            filterable: true,
-            filterParam: 'billing_status',
-            filterComponent: 'filter/select',
-            filterOptions: [
-                { label: 'Active', value: 'active' },
-                { label: 'Trialing', value: 'trialing' },
-                { label: 'Past due', value: 'past_due' },
-                { label: 'Canceled', value: 'canceled' },
-                { label: 'Legacy plan', value: 'legacy' },
             ],
         },
         {

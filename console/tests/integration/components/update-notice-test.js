@@ -48,10 +48,10 @@ function registerServices(owner, { isAdmin = true, response = status() } = {}) {
 module('Integration | Component | update-notice', function (hooks) {
     setupRenderingTest(hooks);
 
-    hooks.beforeEach(function () {
+    hooks.beforeEach(async function () {
         // Components using {{t}} need the locale resolved before render, otherwise
         // ember-intl sets _locale mid-render and trips the tracked-property assertion.
-        this.owner.lookup('service:intl').setLocale('en-us');
+        await this.owner.lookup('service:intl').setLocale('en-us');
     });
 
     test('an administrator is told a newer release is available', async function (assert) {
@@ -66,6 +66,8 @@ module('Integration | Component | update-notice', function (hooks) {
         assert.dom('.update-notice-upgrade-guide').doesNotExist('a link the manifest did not give is not rendered');
         assert.dom('.update-notice-advisory').doesNotExist();
         assert.dom('#update-notice-dismiss-button').exists('an ordinary update can be dismissed');
+        assert.dom('#update-notice-dismiss-button').hasAttribute('aria-label', 'Dismiss', 'an icon button carries its name');
+        assert.dom('.update-notice-icon').exists();
     });
 
     test('dismissing an update hides it and remembers the release', async function (assert) {

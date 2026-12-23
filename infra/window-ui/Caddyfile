@@ -1,0 +1,34 @@
+(common) {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	header Strict-Transport-Security "max-age=86400"
+}
+
+{$CONSOLE_DOMAIN} {
+	import common
+	reverse_proxy console:4200
+}
+
+{$API_DOMAIN} {
+	import common
+
+	# Invite only: nobody can sign themselves up.
+	@signup {
+		method POST
+		path */onboard/create-account
+	}
+	handle @signup {
+		header Access-Control-Allow-Origin "https://{$CONSOLE_DOMAIN}"
+		header Access-Control-Allow-Credentials true
+		header Content-Type application/json
+		respond `{"errors":["Sign-up is closed on this server. Ask Fleetbase for an invitation."]}` 403
+	}
+
+	handle /socketcluster/* {
+		reverse_proxy socket:8000
+	}
+
+	handle {
+		reverse_proxy application:8000
+	}
+}

@@ -1,38 +1,20 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import Service from '@ember/service';
-import { cancel } from '@ember/runloop';
 
 module('Unit | Controller | auth/verification', function (hooks) {
     setupTest(hooks);
 
-    test('validateInput toggles isReadyToSubmit on input length', function (assert) {
+    test('typing a new code takes the last error away; emptying the boxes does not', function (assert) {
         const controller = this.owner.lookup('controller:auth/verification');
+        controller.error = 'Wrong code';
 
-        controller.validateInput({ target: { value: '123456' } });
-        assert.true(controller.isReadyToSubmit);
+        controller.setCode('');
+        assert.strictEqual(controller.error, 'Wrong code');
 
-        controller.validateInput({ target: { value: '123' } });
-        assert.false(controller.isReadyToSubmit);
-    });
-
-    test('validateInitInput toggles isReadyToSubmit on element value length', function (assert) {
-        const controller = this.owner.lookup('controller:auth/verification');
-
-        controller.validateInitInput({ value: 'abcdef' });
-        assert.true(controller.isReadyToSubmit);
-
-        controller.validateInitInput({ value: 'ab' });
-        assert.false(controller.isReadyToSubmit);
-    });
-
-    test('onDidntReceiveCode flags the controller as still waiting', function (assert) {
-        const controller = this.owner.lookup('controller:auth/verification');
-        assert.false(controller.stillWaiting);
-
-        controller.onDidntReceiveCode();
-
-        assert.true(controller.stillWaiting);
+        controller.setCode('1');
+        assert.strictEqual(controller.code, '1');
+        assert.strictEqual(controller.error, null);
     });
 
     test('verifyCode authenticates and transitions to console when a token is returned', async function (assert) {
@@ -101,11 +83,6 @@ module('Unit | Controller | auth/verification', function (hooks) {
     });
 });
 
-/**
- * The controller's constructor schedules a 75-second "still waiting" timer. willDestroy
- * cancels it at teardown, but nothing here may await settled() after the lookup or the run
- * loop would sit on that timer until the test times out.
- */
 module('Unit | Controller | auth/verification | resend and verify', function (hooks) {
     setupTest(hooks);
 
@@ -222,14 +199,19 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
         assert.deepEqual(this.notifications().successes, [], 'nothing is reported as verified');
     });
 
-    test('verifyCode reports a failed request as a server error', async function (assert) {
-        const failure = new Error('verification service down');
-        this.postRejectsWith = failure;
+    test('verifyCode shows why a code was refused', async function (assert) {
+        this.postRejectsWith = new Error('verification service down');
         const controller = this.build();
 
         await controller.verifyCode.perform();
 
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
+        assert.strictEqual(controller.error, 'verification service down');
+        assert.deepEqual(this.notifications().serverErrors, [], 'no notification beside it');
+        assert.deepEqual(this.transitions, []);
+
+        this.postRejectsWith = null;
+        await controller.verifyCode.perform();
+        assert.strictEqual(controller.error, null, 'the next try starts clean');
     });
 
     test('resendBySms opens the phone modal and sends the code with the session', async function (assert) {
@@ -291,6 +273,15 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
         assert.deepEqual(this.notifications().successes, ['Verification code email sent!']);
     });
 
+    test('resendEmail starts with the address that was signed in with', function (assert) {
+        const controller = this.build();
+        controller.email = 'ada@example.com';
+
+        controller.resendEmail();
+
+        assert.strictEqual(this.owner.lookup('service:modals-manager').shown[0].options.email, 'ada@example.com');
+    });
+
     test('confirming the email modal without an address reports it', async function (assert) {
         const controller = this.build();
         controller.resendEmail();
@@ -311,42 +302,5 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
 
         assert.deepEqual(this.notifications().serverErrors, [failure]);
         assert.deepEqual(modal.calls, ['startLoading', 'stopLoading']);
-    });
-
-    test('willDestroy cancels the still-waiting timer', function (assert) {
-        const controller = this.build();
-        assert.notStrictEqual(controller.stillWaitingTimer, undefined, 'a timer was scheduled on construction');
-
-        controller.willDestroy();
-
-        assert.false(controller.stillWaiting, 'the timer never fired, so the flag is untouched');
-    });
-});
-
-module('Unit | Controller | auth/verification | still-waiting timer', function (hooks) {
-    setupTest(hooks);
-
-    test('the wait timer shows the "still waiting" prompt when it fires', function (assert) {
-        // Looked up without settling: the constructor schedules this for waitTimeout ms,
-        // which is far longer than a test may run, so the callback is driven directly.
-        const controller = this.owner.lookup('controller:auth/verification');
-
-        assert.false(controller.stillWaiting, 'nothing is shown while the code is still expected');
-
-        controller.markStillWaiting();
-
-        assert.true(controller.stillWaiting, 'the prompt appears once the code is overdue');
-    });
-
-    test('teardown with no pending timer is a no-op', function (assert) {
-        const controller = this.owner.lookup('controller:auth/verification');
-        // Cancel the real timer before clearing the handle: with nothing left to cancel,
-        // teardown's settled() would otherwise wait out the whole waitTimeout.
-        cancel(controller.stillWaitingTimer);
-        controller.stillWaitingTimer = null;
-
-        controller.willDestroy();
-
-        assert.strictEqual(controller.stillWaitingTimer, null, 'there is nothing to cancel and nothing throws');
     });
 });

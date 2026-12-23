@@ -1,34 +1,40 @@
 {{page-title (t "app.name")}}
-<Layout::Container>
-    <Layout::Header
-        @brand={{@model}}
-        @menuItems={{this.menuItems}}
-        @organizationMenuItems={{this.organizationMenuItems}}
-        @userMenuItems={{this.userMenuItems}}
-        @onAction={{this.onAction}}
-        @showSidebarToggle={{true}}
-    />
-    <Layout::Main class={{this.currentRouteClass}}>
-        <Layout::Sidebar />
-        <Layout::Section>
+{{#if this.consoleLayout.isSplitPane}}
+    {{! The right pane of a split view: the page alone, on a canvas without chrome. }}
+    <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="pane">
+        <Layout::Section class="console-canvas-section fb-canvas-passthrough">
             {{outlet}}
         </Layout::Section>
         <ResourceContextPanel />
-        <DocsPanel />
-    </Layout::Main>
-    <Layout::MobileNavbar
-        @brand={{@model}}
-        @user={{this.user}}
-        @organizations={{this.organizations}}
-        @menuItems={{this.menuItems}}
-        @extensions={{this.extensions}}
-        @onAction={{this.onAction}}
-    />
-</Layout::Container>
-<ChatContainer />
-<ConsoleWormhole />
-<ImpersonatorTray />
-{{! template-lint-disable no-potential-path-strings }}
-<RegistryYield @registry="@fleetbase/console" as |RegistryComponent|>
-    <RegistryComponent @controller={{this}} />
-</RegistryYield>
+    </Layout::Canvas>
+{{else}}
+    <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="canvas">
+        <:default>
+            <Layout::Window>
+                <Layout::Section class="console-canvas-section fb-canvas-passthrough">
+                    {{outlet}}
+                </Layout::Section>
+                {{! The record stack opens in the window, so a record opened from a record stays with its page. }}
+                <ResourceContextPanel />
+            </Layout::Window>
+            <DocsPanel />
+        </:default>
+        <:chrome>
+            <Layout::ContextBar @brand={{@model}} />
+            <Layout::Dock />
+            <Layout::TopBar @onAction={{this.onAction}} @accountLinks={{this.accountLinks}} @version={{this.version}} />
+            <Layout::Taskbar @version={{this.version}} />
+            <Layout::PhoneNav />
+        </:chrome>
+    </Layout::Canvas>
+    <CommandPalette />
+{{/if}}
+{{#unless this.consoleLayout.isSplitPane}}
+    <ChatContainer />
+    <ConsoleWormhole />
+    <ImpersonatorTray />
+    {{! template-lint-disable no-potential-path-strings }}
+    <RegistryYield @registry="@fleetbase/console" as |RegistryComponent|>
+        <RegistryComponent @controller={{this}} />
+    </RegistryYield>
+{{/unless}}

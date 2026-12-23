@@ -1,0 +1,33 @@
+{{! Infrastructure › Database: one read-only card; the connection and the cache are set on the server. }}
+<Settings::Page @isLoading={{not this.loaded}} @loadingLabel="Checking the database" class="console-admin-settings" data-test-admin-database ...attributes>
+    <Settings::Section @title="Database and cache" @tip="Both come from the server's environment (the DB_*, CACHE_* and REDIS_* variables), so they can't be changed here.">
+        <Settings::Row
+            @label="Database"
+            @sub={{if this.database (or this.database.detail this.database.summary) (if this.hasLiveChecks "Not reported" this.pendingNote)}}
+            data-test-database-connection
+        >
+            {{#if this.database}}
+                <Admin::Pill @tone={{this.database.tone}} @dot={{true}} title={{this.database.summary}}>{{this.database.label}}</Admin::Pill>
+            {{else if this.hasLiveChecks}}
+                <Admin::Pill @dot={{true}}>Unknown</Admin::Pill>
+            {{else}}
+                <Admin::Pill @tone="violet">Live checks pending</Admin::Pill>
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Cache" @sub={{if this.cache (or this.cache.detail this.cache.summary) (if this.hasLiveChecks "Not reported" this.pendingNote)}} data-test-database-cache>
+            {{#if this.cache}}
+                <Admin::Pill @tone={{this.cache.tone}} @dot={{true}} title={{this.cache.summary}}>{{this.cache.label}}</Admin::Pill>
+            {{else if this.hasLiveChecks}}
+                <Admin::Pill @dot={{true}}>Unknown</Admin::Pill>
+            {{else}}
+                <Admin::Pill @tone="violet">Live checks pending</Admin::Pill>
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Connection settings" @sub="DB_CONNECTION, DB_HOST, DB_DATABASE … in the API's environment">
+            <Admin::Pill>Set on the server</Admin::Pill>
+        </Settings::Row>
+        <Settings::Row @label="Backups" @sub="Scheduled copies of the database, and restores">
+            <LinkTo @route="console.admin.virtual" @model="maintenance" @query={{hash view="backups" tab=null}} class="btn btn-default btn-xs console-admin-button">Open</LinkTo>
+        </Settings::Row>
+    </Settings::Section>
+</Settings::Page>

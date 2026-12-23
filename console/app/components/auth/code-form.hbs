@@ -1,0 +1,28 @@
+<form class="fb-auth-code-form" aria-busy={{if @isRunning "true" "false"}} {{on "submit" this.submit}} ...attributes>
+    {{#unless this.isFilledIn}}
+        {{! A new field after each wrong code: it holds its own digits. }}
+        {{#each (array this.attempt) key="@identity"}}
+            <OtpInput
+                @variant="boxes"
+                @size={{6}}
+                @value={{this.code}}
+                @ariaLabel={{t "auth.code.label"}}
+                @isInvalid={{this.hasError}}
+                @onInput={{this.change}}
+                @onInputCompleted={{this.complete}}
+                readonly={{@isRunning}}
+                aria-describedby={{if this.hasError this.errorId}}
+            />
+        {{/each}}
+    {{/unless}}
+    {{#if @error}}
+        <p id={{this.errorId}} class="fb-auth-error is-centered" role="alert" data-test-auth-error>{{@error}}</p>
+    {{/if}}
+    <button type="submit" class="fb-auth-submit" disabled={{or (not this.isComplete) @isRunning}} data-test-code-submit>
+        {{#if @isRunning}}
+            <Spinner />
+        {{/if}}
+        {{@text}}
+    </button>
+    {{yield}}
+</form>

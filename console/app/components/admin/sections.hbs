@@ -1,0 +1,10 @@
+{{! The sections extensions add to an admin page (registerRenderableComponent into its slot): in the page's settings column, after the page's own. }}
+{{#if this.hasSections}}
+    <Settings::Page @legacy={{true}} @wide={{@wide}} class="console-admin-sections" data-test-admin-sections={{@registry}}>
+        <RegistryYield @registry={{@registry}} @context={{@context}} as |Section context|>
+            <div class="console-admin-section" data-test-admin-section>
+                <Section @context={{context}} @registry={{@registry}} @inSection={{true}} />
+            </div>
+        </RegistryYield>
+    </Settings::Page>
+{{/if}}

@@ -1,0 +1,148 @@
+{{! TA1: the default limit and the organization overrides as rows; an orphaned override says so. }}
+<Settings::Page @isLoading={{this.load.isRunning}} @loadingLabel="Loading rate limits" class="console-admin-settings" data-test-admin-rate-limits ...attributes>
+    <Settings::Section
+        @title="Default limit"
+        @tip="Each API consumer (an API key, an access token, or an anonymous address) is limited on its own, so one busy integration is throttled without slowing anyone else."
+    >
+        <:actions>
+            {{#if this.differsFromDefaults}}
+                <Button
+                    @size="xs"
+                    @icon="rotate-left"
+                    @text="Reset to defaults"
+                    @onClick={{perform this.reset}}
+                    @isLoading={{this.reset.isRunning}}
+                    @disabled={{this.isBusy}}
+                    data-test-reset
+                />
+            {{/if}}
+        </:actions>
+        <:default>
+            <Settings::Row @label="Rate limiting" @sub={{if this.enabled "Throttle API requests per consumer" "Off: any consumer can send unlimited requests"}}>
+                <Toggle @isToggled={{this.enabled}} @onToggle={{this.toggleEnabled}} @disabled={{this.isBusy}} aria-label="Rate limiting" />
+            </Settings::Row>
+            <Settings::Row @label="Requests per minute" @sub="Environment default {{this.defaults.max_attempts}}" @for="rate-limit-max">
+                <Settings::Unit @unit="/ {{this.windowLabel}}" class="is-wide">
+                    <input
+                        id="rate-limit-max"
+                        type="number"
+                        min="1"
+                        class="fb-settings-unit-input"
+                        value={{this.maxAttempts}}
+                        placeholder="60"
+                        disabled={{this.isBusy}}
+                        {{on "input" (fn this.setNumber "maxAttempts")}}
+                        data-test-max-attempts
+                    />
+                </Settings::Unit>
+            </Settings::Row>
+            <Settings::Row @label="Window" @sub="Environment default {{this.defaults.decay_minutes}} min" @indent={{true}} @for="rate-limit-window">
+                <Settings::Unit @unit="min">
+                    <input
+                        id="rate-limit-window"
+                        type="number"
+                        min="1"
+                        class="fb-settings-unit-input"
+                        value={{this.decayMinutes}}
+                        placeholder="1"
+                        disabled={{this.isBusy}}
+                        {{on "input" (fn this.setNumber "decayMinutes")}}
+                        data-test-decay-minutes
+                    />
+                </Settings::Unit>
+            </Settings::Row>
+            <Settings::Row @label="Track consumers" @sub="Record who drives traffic (needs Redis)">
+                <Toggle @isToggled={{this.trackConsumers}} @onToggle={{this.toggleTrackConsumers}} @disabled={{this.isBusy}} aria-label="Track consumers" />
+            </Settings::Row>
+            {{#if this.unlimitedKeys}}
+                <Settings::Row @label="Unlimited API keys" @sub="Set by THROTTLE_UNLIMITED_API_KEYS on the server" data-test-unlimited-keys>
+                    <Admin::Pill>{{this.unlimitedKeys}}</Admin::Pill>
+                </Settings::Row>
+            {{/if}}
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section @title="Organization overrides" @tip="A different limit, or none, for one organization's consumers: for high-volume integrations." data-test-overrides>
+        <:actions>
+            <Button @size="xs" @icon="plus" @text="Add override" @onClick={{this.toggleAdding}} data-test-add-override />
+        </:actions>
+        <:default>
+            {{#if this.adding}}
+                <Settings::Row @label="Organization" @sub="Starts at twice the default">
+                    <div class="console-sp-picker">
+                        <ModelSelect
+                            @modelName="company"
+                            @selectedModel={{this.companyToAdd}}
+                            @placeholder="Search organizations"
+                            @triggerClass="form-select form-input"
+                            @infiniteScroll={{false}}
+                            @renderInPlace={{true}}
+                            @onChange={{this.pick}}
+                            @query={{hash view="admin" sort="name"}}
+                            as |company|
+                        >
+                            <SelectOption::Company @option={{company}} />
+                        </ModelSelect>
+                    </div>
+                </Settings::Row>
+            {{/if}}
+            {{#each this.rows as |row|}}
+                <Settings::Row @sub={{row.sub}} class={{if row.orphaned "is-orphaned"}} data-test-override-row={{row.override.company_uuid}}>
+                    <:label>
+                        {{#if row.orphaned}}
+                            <span class="console-sp-orphan">{{row.name}}</span>
+                        {{else}}
+                            {{row.name}}
+                        {{/if}}
+                    </:label>
+                    <:default>
+                        {{#if row.orphaned}}
+                            <Admin::Pill @tone="critical" @dot={{true}}>Orphaned</Admin::Pill>
+                            <Button @size="xs" @text="Remove" @onClick={{fn this.remove row.override}} data-test-override-remove />
+                        {{else}}
+                            <Button @size="xs" @text={{if row.isEditing "Close" "Edit"}} @onClick={{fn this.edit row.override}} data-test-override-edit />
+                        {{/if}}
+                    </:default>
+                </Settings::Row>
+                {{#if row.isEditing}}
+                    <Settings::Row @label="No limit" @indent={{true}}>
+                        <Toggle @isToggled={{row.override.unlimited}} @onToggle={{fn this.setOverride row.override "unlimited"}} aria-label="No limit" />
+                    </Settings::Row>
+                    {{#unless row.override.unlimited}}
+                        <Settings::Row @label="Requests" @indent={{true}}>
+                            <Settings::Unit @unit="/ {{this.windowLabel}}" class="is-wide">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    class="fb-settings-unit-input"
+                                    value={{row.override.max_attempts}}
+                                    placeholder="60"
+                                    aria-label="Requests for {{row.name}}"
+                                    {{on "input" (fn this.setOverride row.override "max_attempts")}}
+                                />
+                            </Settings::Unit>
+                        </Settings::Row>
+                    {{/unless}}
+                    <Settings::Row @label="Note" @indent={{true}}>
+                        <input
+                            type="text"
+                            class="form-input"
+                            value={{row.override.note}}
+                            placeholder="Why this override exists"
+                            aria-label="Note for {{row.name}}"
+                            {{on "input" (fn this.setOverride row.override "note")}}
+                        />
+                    </Settings::Row>
+                    <Settings::Row @indent={{true}}>
+                        <Button @size="xs" @text="Remove override" @onClick={{fn this.remove row.override}} />
+                    </Settings::Row>
+                {{/if}}
+            {{else}}
+                {{#unless this.adding}}
+                    <p class="console-sp-empty">No overrides: every organization has the default limit.</p>
+                {{/unless}}
+            {{/each}}
+        </:default>
+    </Settings::Section>
+</Settings::Page>
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.save}} @onDiscard={{this.discard}} data-test-rate-limits-draft />

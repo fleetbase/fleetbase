@@ -1,0 +1,320 @@
+/* ── Console dashboard widgets (Fleetbase Blog, GitHub card) ──────────────
+   The same card language as the engines' widgets (Ledger's Recent Financial
+   Activity, Fleet-Ops' dashboard cards): a title and a short subtitle with an
+   icon action at the right, single-line rows, the --fb-* tokens for light and
+   dark. Off the canvas each widget is a card of its own; on the canvas the
+   grid item already is the card, so the widget draws none. */
+
+.fb-console-widget {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 16px;
+    background-color: var(--fb-surface);
+    color: var(--fb-text);
+    container-type: inline-size;
+    font-variant-numeric: tabular-nums;
+}
+
+.fb-dashboard-canvas .fb-console-widget {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.fb-console-widget-header {
+    display: flex;
+    flex: none;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.fb-console-widget-heading {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.fb-console-widget-title {
+    overflow: hidden;
+    color: var(--fb-text);
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fb-console-widget-subtitle {
+    margin-top: 0.15rem;
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 0.69rem;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fb-console-widget-icon-button {
+    display: inline-flex;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--fb-muted);
+    font-size: 0.8rem;
+}
+
+.fb-console-widget-icon-button:hover,
+.fb-console-widget-icon-button:focus-visible {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.fb-console-widget-body {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.fb-console-widget-empty {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    color: var(--fb-muted);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* Blog: one line per post, the title ellipsized and the date at the right. */
+.fb-blog-widget-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fb-blog-widget-list > li + li {
+    border-top: 1px solid var(--fb-border);
+}
+
+.fb-blog-widget-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    color: var(--fb-text);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+.fb-blog-widget-row:hover,
+.fb-blog-widget-row:focus-visible {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.fb-blog-widget-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fb-blog-widget-row:hover .fb-blog-widget-title {
+    color: var(--fb-accent);
+}
+
+.fb-blog-widget-date {
+    flex: none;
+    color: var(--fb-muted);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+/* GitHub: the repository as the header, a compact Star action, the clamped
+   description with the latest release, and the counters as a footer row. */
+.fb-github-widget-repo {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--fb-text);
+    text-decoration: none;
+}
+
+.fb-github-widget-repo:hover .fb-console-widget-title {
+    color: var(--fb-accent);
+}
+
+.fb-github-widget-mark {
+    display: flex;
+    flex: none;
+    width: 1.65rem;
+    height: 1.65rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.45rem;
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+    font-size: 0.9rem;
+}
+
+.fb-github-widget-star {
+    display: inline-flex;
+    flex: none;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--fb-border);
+    border-radius: 0.5rem;
+    color: var(--fb-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fb-github-widget-star > svg {
+    color: var(--fb-warn-dot);
+    font-size: 0.7rem;
+}
+
+.fb-github-widget-star:hover,
+.fb-github-widget-star:focus-visible {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.fb-github-widget-body {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.5rem;
+    overflow: hidden;
+    padding: 0.5rem 0.75rem;
+}
+
+.fb-github-widget-description {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.fb-github-widget-release {
+    display: inline-flex;
+    flex: none;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.35rem;
+    height: 1.35rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 0.69rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.fb-github-widget-release > svg {
+    font-size: 0.6rem;
+}
+
+.fb-github-widget-release-name {
+    overflow: hidden;
+    color: var(--fb-text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+
+.fb-github-widget-release:hover,
+.fb-github-widget-release:focus-visible {
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-accent);
+}
+
+.fb-github-widget-release:hover .fb-github-widget-release-name {
+    color: var(--fb-accent);
+}
+
+.fb-github-widget-stats {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--fb-border);
+}
+
+.fb-github-widget-stat {
+    display: flex;
+    min-width: 0;
+    height: 2.1rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+    color: var(--fb-muted);
+    font-size: 0.72rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.fb-github-widget-stat + .fb-github-widget-stat {
+    border-left: 1px solid var(--fb-border);
+}
+
+.fb-github-widget-stat:hover,
+.fb-github-widget-stat:focus-visible {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.fb-github-widget-stat-icon {
+    flex: none;
+    font-size: 0.65rem;
+}
+
+.fb-github-widget-stat-value {
+    color: var(--fb-text);
+    font-weight: 700;
+}
+
+.fb-github-widget-stat-label {
+    display: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The labels join the counters once the card is wide enough to hold them. */
+@container (min-width: 420px) {
+    .fb-github-widget-stat-label {
+        display: inline;
+    }
+}

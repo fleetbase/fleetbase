@@ -106,4 +106,13 @@ module('Unit | Controller | console/settings/auth', function (hooks) {
         assert.deepEqual(this.notifications.successes, []);
         assert.false(this.controller.allowUsersChangePassword);
     });
+    test('the settings bar saves the policy, and Discard loads the saved one again', async function (assert) {
+        this.controller.onAllowUsersChangePasswordToggled(true);
+        await this.controller.saveSettings.perform();
+        assert.deepEqual(this.requests.at(-1), { method: 'post', path: 'companies/auth-settings', payload: { allow_users_change_password: true } });
+
+        await this.controller.discardSettings.perform();
+        assert.deepEqual(this.requests.at(-1), { method: 'get', path: 'companies/auth-settings' });
+        assert.false(this.controller.allowUsersChangePassword, 'the saved policy is back');
+    });
 });

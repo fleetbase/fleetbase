@@ -24,7 +24,7 @@ module('Unit | Route | console/settings/notifications', function (hooks) {
         const route = this.owner.lookup('route:console/settings/notifications');
         route.currentUser.loadCompany = () => Promise.resolve('acme');
 
-        const controller = {};
+        const controller = { getSettings: { perform() {} } };
         const registry = [
             { package: 'core', name: 'a' },
             { package: 'core', name: 'b' },
@@ -37,5 +37,19 @@ module('Unit | Route | console/settings/notifications', function (hooks) {
         assert.strictEqual(controller.groupedNotifications.core.length, 2);
         assert.deepEqual(controller.notifiables, ['user']);
         assert.strictEqual(controller.company, 'acme');
+    });
+
+    test('setupController loads the saved settings on the first visit only', async function (assert) {
+        const route = this.owner.lookup('route:console/settings/notifications');
+        route.currentUser.loadCompany = () => Promise.resolve('acme');
+        let loads = 0;
+        const controller = { settingsRequested: false, getSettings: { perform: () => loads++ } };
+
+        await route.setupController(controller, { registry: [], notifiables: [] });
+        assert.strictEqual(loads, 1);
+        assert.true(controller.settingsRequested);
+
+        await route.setupController(controller, { registry: [], notifiables: [] });
+        assert.strictEqual(loads, 1, 'a later visit keeps the settings the controller holds, edits included');
     });
 });

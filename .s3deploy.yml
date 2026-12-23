@@ -1,4 +1,14 @@
 routes:
+  # Files whose name contains a hash of their content (console/scripts/hashed-assets.mjs): a new
+  # build renames them, so browsers keep them for a year. The first matching rule applies.
+  - route: "(-[0-9a-f]{32}|/chunk\\.[^/]+\\.[0-9a-f]{20})\\.(js|css|svg|ttf|json)$"
+    headers:
+      Cache-Control: "max-age=31536000, no-transform, public, immutable"
+    gzip: true
+  - route: "(-[0-9a-f]{32}|/chunk\\.[^/]+\\.[0-9a-f]{20})\\.(png|jpe?g|gif|webp|woff2?|mp3)$"
+    headers:
+      Cache-Control: "max-age=31536000, no-transform, public, immutable"
+    gzip: false
   - route: "^.+\\.(js|css|svg|ttf)$"
     headers:
       Cache-Control: "max-age=600, no-transform, public"

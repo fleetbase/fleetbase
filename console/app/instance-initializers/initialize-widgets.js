@@ -1,5 +1,5 @@
 import { Widget } from '@fleetbase/ember-core/contracts';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 import { debug } from '@ember/debug';
 
 /**

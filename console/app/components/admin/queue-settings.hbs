@@ -1,0 +1,41 @@
+{{! Infrastructure › Queue: the driver and its connection as rows, the worker's state, a test beside the connection. }}
+<Settings::Page @isLoading={{this.isFirstLoad}} @loadingLabel="Loading queue settings" class="console-admin-settings" data-test-admin-queue ...attributes>
+    <Settings::Section @title="Connection" @tip="The connection jobs are queued on. The test pushes a message onto the driver chosen below, saved or not.">
+        <Settings::Row @label="Driver" @sub={{this.driverSub}} @for="queue-driver">
+            <select id="queue-driver" class="form-select form-input console-sp-select" disabled={{this.isLoading}} {{on "change" this.selectDriver}} data-test-queue-driver>
+                {{#each this.driverOptions as |choice|}}
+                    <option value={{choice.key}} selected={{eq choice.key this.driver}}>{{choice.label}}</option>
+                {{/each}}
+            </select>
+        </Settings::Row>
+        {{#each this.fields as |field|}}
+            <Settings::Row @label={{field.label}} @sub={{field.sub}} @indent={{true}} @for="queue-{{field.key}}">
+                <input id="queue-{{field.key}}" class="form-input" value={{field.value}} placeholder={{field.label}} autocomplete="off" disabled={{this.isLoading}} {{on "input" (fn this.set field.key)}} />
+            </Settings::Row>
+        {{/each}}
+        <Settings::Row @label="Test" @sub={{if this.testResult this.testResult.message (concat "Pushes a test message onto " this.driverName)}} data-test-queue-test>
+            {{#if this.testResult}}
+                <Admin::Pill @tone={{this.testResult.tone}} @dot={{true}}>{{this.testResult.label}}</Admin::Pill>
+            {{/if}}
+            <Button @size="xs" @icon="plug" @text="Test" @isLoading={{this.runTest.isRunning}} @onClick={{perform this.runTest}} data-test-queue-run-test />
+        </Settings::Row>
+    </Settings::Section>
+
+    <Settings::Section @title="Worker">
+        <Settings::Row
+            @label="Queue worker"
+            @sub={{if this.worker (or this.worker.detail this.worker.summary) (if this.hasLiveChecks "Not reported" this.pendingNote)}}
+            data-test-queue-worker
+        >
+            {{#if this.worker}}
+                <Admin::Pill @tone={{this.worker.tone}} @dot={{true}} title={{this.worker.summary}}>{{this.worker.label}}</Admin::Pill>
+            {{else if this.hasLiveChecks}}
+                <Admin::Pill @dot={{true}}>Unknown</Admin::Pill>
+            {{else}}
+                <Admin::Pill @tone="violet">Live checks pending</Admin::Pill>
+            {{/if}}
+            <LinkTo @route="console.admin.schedule-monitor" class="btn btn-default btn-xs console-admin-button">Jobs</LinkTo>
+        </Settings::Row>
+    </Settings::Section>
+</Settings::Page>
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-queue-draft />

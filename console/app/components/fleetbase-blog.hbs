@@ -1,42 +1,38 @@
-<div class="fleetbase-blog flex h-full min-h-0 w-full" ...attributes>
-    <div class="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-gray-50 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <div class="sticky top-0 flex flex-shrink-0 flex-row items-center justify-between rounded-t-lg border-b border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
-            <span class="text-base font-bold text-black dark:text-gray-100">Fleetbase Blog</span>
-            <a href="https://www.fleetbase.io/blog" target="_blog" class="flex flex-row items-center text-sm">
-                <FaIcon @icon="arrow-up-right-from-square" @size="xs" class="mr-2" />
-                <span>Visit Blog</span>
-            </a>
+<section class="fb-console-widget fleetbase-blog" aria-label={{t "component.fleetbase-blog.title"}} ...attributes>
+    <header class="fb-console-widget-header">
+        <div class="fb-console-widget-heading">
+            <div class="fb-console-widget-title">{{t "component.fleetbase-blog.title"}}</div>
+            <div class="fb-console-widget-subtitle">{{t "component.fleetbase-blog.subtitle"}}</div>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto">
-            {{#if this.loadBlogPosts.isRunning}}
-                <div class="p-4">
-                    <Spinner />
-                </div>
-            {{else}}
-                {{#if this.formattedPosts.length}}
-                    <ul class="divide-y divide-gray-200 dark:divide-gray-700">
-                        {{#each this.formattedPosts as |post|}}
-                            <li class="text-sm">
-                                <a
-                                    href={{post.link}}
-                                    target="_blog"
-                                    rel="noopener noreferrer"
-                                    class="group flex items-start justify-between gap-4 px-4 py-3 text-gray-900 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-gray-100 dark:hover:bg-gray-700 dark:hover:text-blue-300"
-                                >
-                                    <span class="min-w-0 flex-1 whitespace-normal break-words font-medium leading-5">{{post.title}}</span>
-                                    {{#if post.formattedDate}}
-                                        <span class="flex-shrink-0 whitespace-nowrap text-right text-xs text-gray-500 transition-colors group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-300">{{post.formattedDate}}</span>
-                                    {{/if}}
-                                </a>
-                            </li>
-                        {{/each}}
-                    </ul>
-                {{else}}
-                    <div class="p-4 text-sm text-gray-700 dark:text-gray-300">
-                        No blog posts are available right now.
-                    </div>
-                {{/if}}
-            {{/if}}
-        </div>
+        <a
+            href="https://www.fleetbase.io/blog"
+            target="_blog"
+            rel="noopener noreferrer"
+            class="fb-console-widget-icon-button"
+            title={{t "component.fleetbase-blog.visit-blog"}}
+            aria-label={{t "component.fleetbase-blog.visit-blog"}}
+        >
+            <FaIcon @icon="arrow-up-right-from-square" />
+        </a>
+    </header>
+    <div class="fb-console-widget-body">
+        {{#if this.loadBlogPosts.isRunning}}
+            <div class="fb-console-widget-empty"><Spinner /></div>
+        {{else if this.formattedPosts.length}}
+            <ul class="fb-blog-widget-list">
+                {{#each this.formattedPosts as |post|}}
+                    <li>
+                        <a href={{post.link}} target="_blog" rel="noopener noreferrer" class="fb-blog-widget-row" title={{post.title}}>
+                            <span class="fb-blog-widget-title">{{post.title}}</span>
+                            {{#if post.formattedDate}}
+                                <time class="fb-blog-widget-date" datetime={{post.isoDate}}>{{post.formattedDate}}</time>
+                            {{/if}}
+                        </a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <div class="fb-console-widget-empty">{{t "component.fleetbase-blog.empty"}}</div>
+        {{/if}}
     </div>
-</div>
+</section>

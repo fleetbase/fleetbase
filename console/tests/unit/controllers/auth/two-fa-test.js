@@ -1,7 +1,6 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
 import Service from '@ember/service';
-import { settled } from '@ember/test-helpers';
 
 module('Unit | Controller | auth/two-fa', function (hooks) {
     setupTest(hooks);
@@ -39,7 +38,7 @@ module('Unit | Controller | auth/two-fa', function (hooks) {
         const controller = this.owner.lookup('controller:auth/two-fa');
         controller.clientToken = null;
 
-        await controller.verifyCode();
+        await controller.verifyCode.perform();
 
         assert.true(this.owner.lookup('service:notifications').errored, 'reports an invalid-session error');
     });
@@ -115,7 +114,7 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         controller.identity = 'ron@fleetbase.io';
         controller.verificationCode = '123456';
 
-        await controller.verifyCode();
+        await controller.verifyCode.perform();
 
         assert.deepEqual(this.posted, [{ path: 'two-fa/verify', payload: { token: 'tok', code: '123456', clientToken: 'client-tok', identity: 'ron@fleetbase.io' } }]);
         assert.deepEqual(this.owner.lookup('service:session').authenticated, [
@@ -130,32 +129,36 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         controller.clientToken = 'client-tok';
         let prevented = false;
 
-        await controller.verifyCode({ preventDefault: () => (prevented = true) });
+        await controller.verifyCode.perform({ preventDefault: () => (prevented = true) });
 
         assert.true(prevented);
     });
 
-    test('an expired code is reported as information rather than an error', async function (assert) {
+    test('an expired code says so under the boxes', async function (assert) {
         this.postRejectsWith = new Error('Verification code has expired');
         const controller = this.build();
         controller.clientToken = 'client-tok';
 
-        await controller.verifyCode();
+        await controller.verifyCode.perform();
 
-        assert.strictEqual(this.notifications().infos.length, 1, 'the user is told the code lapsed');
-        assert.strictEqual(this.notifications().errors.length, 0, 'and it is not framed as a failure');
+        assert.strictEqual(controller.error, controller.intl.t('auth.two-fa.verify-code.verification-code-expired-notification'));
+        assert.deepEqual(this.notifications().errors, [], 'no notification beside it');
         assert.deepEqual(this.transitions, [], 'nothing navigates');
     });
 
-    test('any other verification failure is reported as an error', async function (assert) {
+    test('any other verification failure says the code is not right, until the next try', async function (assert) {
         this.postRejectsWith = new Error('invalid code');
         const controller = this.build();
         controller.clientToken = 'client-tok';
 
-        await controller.verifyCode();
+        await controller.verifyCode.perform();
 
-        assert.strictEqual(this.notifications().errors.length, 1);
-        assert.strictEqual(this.notifications().infos.length, 0);
+        assert.strictEqual(controller.error, controller.intl.t('auth.two-fa.wrong-code'));
+        assert.deepEqual(this.notifications().errors, [], 'no notification beside it');
+
+        this.postRejectsWith = null;
+        await controller.verifyCode.perform();
+        assert.strictEqual(controller.error, null);
     });
 
     test('too many wrong codes sends the user back to sign in again', async function (assert) {
@@ -163,21 +166,38 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         const controller = this.build();
         controller.clientToken = 'client-tok';
 
-        await controller.verifyCode();
+        await controller.verifyCode.perform();
 
         assert.deepEqual(this.notifications().errors, [controller.intl.t('auth.two-fa.verify-code.too-many-attempts-notification')]);
         assert.strictEqual(this.transitions.at(-1), 'auth.login', 'the dead 2FA session is abandoned');
     });
 
-    test('handleOtpInput stores the code and immediately verifies it', async function (assert) {
+    test('typing a new code takes the last error away; emptying the boxes does not', function (assert) {
         const controller = this.build();
-        controller.clientToken = 'client-tok';
+        controller.error = 'Wrong code';
 
-        controller.handleOtpInput('654321');
+        controller.setCode('');
+        assert.strictEqual(controller.error, 'Wrong code');
 
-        assert.strictEqual(controller.verificationCode, '654321');
-        await settled();
-        assert.strictEqual(this.posted.at(-1).payload.code, '654321', 'the entered code is submitted without a further click');
+        controller.setCode('1');
+        assert.strictEqual(controller.verificationCode, '1');
+        assert.strictEqual(controller.error, null);
+    });
+
+    test('somebody with an app can look at the other ways and come back to it', function (assert) {
+        const controller = this.build();
+        Object.assign(controller, { method: 'email', verificationCode: '123', error: 'Wrong code' });
+
+        controller.chooseAnotherWay();
+        assert.true(controller.isChoosing);
+        assert.strictEqual(controller.verificationCode, '', 'the half-typed code is cleared');
+        assert.strictEqual(controller.error, null);
+
+        controller.useRecoveryCode = true;
+        controller.useAuthenticatorCode();
+        assert.false(controller.isChoosing);
+        assert.false(controller.useRecoveryCode);
+        assert.true(controller.isAuthenticatorApp);
     });
 
     test('resendCode restarts the countdown with the new client token', async function (assert) {
@@ -188,7 +208,7 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         controller.token = 'tok';
         controller.isCodeExpired = true;
 
-        await controller.resendCode();
+        await controller.resendCode.perform();
 
         assert.deepEqual(this.posted, [{ path: 'two-fa/resend', payload: { identity: 'ron@fleetbase.io', token: 'tok' } }]);
         assert.strictEqual(controller.clientToken, this.postResponse.clientToken);
@@ -206,6 +226,8 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         controller.token = 'tok';
         controller.method = 'authenticator_app';
         controller.useRecoveryCode = true;
+        controller.isChoosing = true;
+        controller.verificationCode = '123';
         const event = {
             defaultPrevented: false,
             preventDefault() {
@@ -213,12 +235,14 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
             },
         };
 
-        await controller.resendCode(event);
+        await controller.resendCode.perform(event);
 
         assert.true(event.defaultPrevented, 'the link does not navigate');
         assert.strictEqual(controller.method, 'email');
         assert.false(controller.isAuthenticatorApp);
         assert.false(controller.useRecoveryCode);
+        assert.false(controller.isChoosing, 'the list of ways closes');
+        assert.strictEqual(controller.verificationCode, '');
         assert.true(controller.countdownReady, 'a sent code counts down');
         assert.deepEqual(this.owner.lookup('service:session').persisted, [{ identity: 'ron@fleetbase.io', token: 'tok', clientToken: this.postResponse.clientToken, method: 'email' }]);
     });
@@ -227,12 +251,16 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         const controller = this.build();
         controller.method = 'authenticator_app';
         controller.verificationCode = '123';
+        controller.isChoosing = true;
+        controller.error = 'Wrong code';
 
         assert.true(controller.isAuthenticatorApp);
 
         controller.toggleRecoveryCode();
         assert.true(controller.useRecoveryCode);
         assert.strictEqual(controller.verificationCode, '', 'the half-typed code is cleared');
+        assert.false(controller.isChoosing, 'the list of ways closes');
+        assert.strictEqual(controller.error, null);
 
         controller.toggleRecoveryCode();
         assert.false(controller.useRecoveryCode);
@@ -247,7 +275,7 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         controller.useRecoveryCode = true;
         controller.verificationCode = 'k7d2m-9xq4p';
 
-        await controller.verifyCode();
+        await controller.verifyCode.perform();
 
         assert.deepEqual(this.posted, [{ path: 'two-fa/verify', payload: { token: 'tok', code: 'k7d2m-9xq4p', clientToken: 'client', identity: 'ron@fleetbase.io' } }]);
         assert.deepEqual(this.transitions, ['console']);
@@ -257,7 +285,7 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         this.postResponse = {};
         const controller = this.build();
 
-        await controller.resendCode();
+        await controller.resendCode.perform();
 
         assert.strictEqual(this.notifications().errors.length, 1);
         assert.false(controller.countdownReady, 'the countdown stays stopped');
@@ -267,7 +295,7 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         this.postRejectsWith = new Error('resend unavailable');
         const controller = this.build();
 
-        await controller.resendCode();
+        await controller.resendCode.perform();
 
         assert.strictEqual(this.notifications().errors.length, 1);
         assert.false(controller.countdownReady);
@@ -278,10 +306,78 @@ module('Unit | Controller | auth/two-fa | verification flow', function (hooks) {
         controller.identity = 'ron@fleetbase.io';
         controller.token = 'tok';
 
-        await controller.cancelTwoFactor();
+        await controller.cancelTwoFactor.perform();
 
         assert.deepEqual(this.posted, [{ path: 'two-fa/invalidate', payload: { identity: 'ron@fleetbase.io', token: 'tok' } }]);
         assert.deepEqual(this.transitions, ['auth.login']);
+    });
+
+    test('cancelTwoFactor from a link keeps the browser from following it', async function (assert) {
+        const controller = this.build();
+        let prevented = 0;
+
+        await controller.cancelTwoFactor.perform({ preventDefault: () => prevented++ });
+
+        assert.strictEqual(prevented, 1);
+        assert.deepEqual(this.transitions, ['auth.login']);
+    });
+
+    test('a second submit while a code is verifying is dropped, and the page is busy until it finishes', async function (assert) {
+        let release;
+        this.postResponse = new Promise((resolve) => (release = () => resolve({ authToken: 'auth-token' })));
+        const controller = this.build();
+        controller.clientToken = 'client-tok';
+        controller.verificationCode = '123456';
+
+        assert.false(controller.isBusy);
+        const first = controller.verifyCode.perform();
+        controller.verifyCode.perform();
+
+        assert.strictEqual(this.posted.length, 1, 'only one verify request');
+        assert.true(controller.isBusy, 'the links and the submit button are disabled');
+
+        release();
+        await first;
+        assert.false(controller.isBusy);
+        assert.deepEqual(this.transitions, ['console']);
+    });
+
+    test('resend, cancel and the recovery-code switch do nothing while a code is verifying', async function (assert) {
+        let release;
+        this.postResponse = new Promise((resolve) => (release = () => resolve({ authToken: 'auth-token' })));
+        const controller = this.build();
+        controller.clientToken = 'client-tok';
+        controller.method = 'authenticator_app';
+
+        const verifying = controller.verifyCode.perform();
+        await controller.resendCode.perform();
+        await controller.cancelTwoFactor.perform();
+        controller.toggleRecoveryCode();
+
+        assert.deepEqual(
+            this.posted.map(({ path }) => path),
+            ['two-fa/verify'],
+            'neither a resend nor an invalidate is sent'
+        );
+        assert.false(controller.useRecoveryCode, 'the code mode does not switch mid-verification');
+
+        release();
+        await verifying;
+    });
+
+    test('a resend in flight keeps the page busy and drops a second resend', async function (assert) {
+        let release;
+        this.postResponse = new Promise((resolve) => (release = () => resolve({ clientToken: btoa('2026-03-01T12:00:00|session') })));
+        const controller = this.build();
+
+        const first = controller.resendCode.perform();
+        controller.resendCode.perform();
+        assert.true(controller.isBusy);
+        assert.strictEqual(this.posted.length, 1);
+
+        release();
+        await first;
+        assert.false(controller.isBusy);
     });
 
     test('convertUtcToClientTime shifts a UTC stamp by the local offset', function (assert) {
@@ -330,5 +426,11 @@ module('Unit | Controller | auth/two-fa | client token expiry', function (hooks)
 
     test('a token that is not valid base64 yields no expiry instead of throwing', function (assert) {
         assert.strictEqual(this.controller.getExpirationDateFromClientToken('!!!'), null);
+    });
+    test('focus puts the cursor in the field it is given', function (assert) {
+        const controller = this.owner.lookup('controller:auth/two-fa');
+        let focused = 0;
+        controller.focus({ focus: () => focused++ });
+        assert.strictEqual(focused, 1);
     });
 });

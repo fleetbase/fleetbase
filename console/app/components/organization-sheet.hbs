@@ -1,0 +1,31 @@
+{{! Creating or editing an organization: a sheet over the page on the canvas, the right-hand overlay in the classic layout. }}
+<Layout::OverlaySheet @title={{@title}} @width="480px" @onClose={{@onClose}} @backdrop={{true}} @bodyClass="console-organization-sheet" data-test-organization-sheet>
+    <:header>
+        <div class="console-sheet-title">{{@title}}</div>
+    </:header>
+    <:body>
+        <form class="console-sheet-form" {{on "submit" (perform this.save)}}>
+            <InputGroup @name={{t "console.settings.index.organization-name"}} @value={{@organization.name}} @required={{true}} />
+            <InputGroup @name={{t "console.settings.index.organization-description"}} @value={{@organization.description}} />
+            <InputGroup @name={{t "console.settings.index.organization-phone"}}>
+                <PhoneInput @value={{@organization.phone}} @onInput={{fn (mut @organization.phone)}} class="form-input w-full" />
+            </InputGroup>
+            <InputGroup @name={{t "console.settings.index.organization-currency"}}>
+                <CurrencySelect @currency={{@organization.currency}} @onCurrencyChange={{fn (mut @organization.currency)}} @triggerClass="w-full form-select" />
+            </InputGroup>
+        </form>
+    </:body>
+    <:footer>
+        <div class="console-sheet-footer">
+            <Button @text={{t "common.cancel"}} @onClick={{@onClose}} @disabled={{this.save.isRunning}} />
+            <Button
+                @type="primary"
+                @icon={{or @saveIcon "save"}}
+                @text={{or @saveText (t "common.save-changes")}}
+                @isLoading={{this.save.isRunning}}
+                @disabled={{not @organization.name}}
+                @onClick={{perform this.save}}
+            />
+        </div>
+    </:footer>
+</Layout::OverlaySheet>

@@ -1,0 +1,37 @@
+{{! MA1: runs first (Download, Verify, Restore…), the schedule and storage second. }}
+<Admin::Page
+    @title="Backups"
+    @description={{this.description}}
+    @slot="console:admin:maintenance:backups"
+    @tabs={{this.tabs}}
+    @tab={{this.currentTab}}
+    @onTab={{@controller.setTab}}
+    @flush={{this.isRuns}}
+    data-test-admin-backups
+>
+    <:actions>
+        {{! The settings tab puts its own Reset and Save here. }}
+        {{#if this.isRuns}}
+            <Button @size="sm" @icon="arrows-rotate" @text="Refresh" @onClick={{this.refresh}} @isLoading={{this.load.isRunning}} data-test-backups-refresh />
+            <Button @type="primary" @size="sm" @icon="play" @text="Run backup now" @onClick={{perform this.runNow}} @isLoading={{this.runNow.isRunning}} data-test-backups-run-now />
+        {{/if}}
+    </:actions>
+    <:default as |tab|>
+        {{#if (eq tab "settings")}}
+            <Settings::Page @legacy={{true}} @wide={{true}} class="console-admin-settings">
+                <Admin::DatabaseBackups @settingsOnly={{true}} />
+            </Settings::Page>
+        {{else}}
+            <Admin::Backups::Runs
+                @runs={{this.runs}}
+                @settings={{this.settings}}
+                @lastSuccess={{this.lastSuccess}}
+                @tasks={{this.tasks}}
+                @loaded={{this.loaded}}
+                @isLoading={{this.load.isRunning}}
+                @onRefresh={{this.refresh}}
+                @onSettings={{this.showSettings}}
+            />
+        {{/if}}
+    </:default>
+</Admin::Page>

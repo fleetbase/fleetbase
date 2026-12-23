@@ -1,0 +1,27 @@
+<Admin::Page @title="Users" @description="Everyone on this instance, across organizations" @slot="console:admin:people:users" @flush={{this.adminCapabilities.has "user_directory"}}>
+    <:actions>
+        {{#if (this.adminCapabilities.has "user_directory")}}
+            <Button
+                @size="sm"
+                @icon="user-shield"
+                @text={{if this.picking "Cancel" "Grant admin…"}}
+                @disabled={{not (this.adminCapabilities.has "user_admin_grant")}}
+                title={{this.adminCapabilities.note "user_admin_grant"}}
+                @onClick={{this.togglePicking}}
+                data-test-users-grant-admin
+            />
+        {{/if}}
+    </:actions>
+    <:default>
+        {{#if (this.adminCapabilities.has "user_directory")}}
+            <Admin::Users::List @controller={{@controller}} @picking={{this.picking}} @onStopPicking={{this.stopPicking}} />
+        {{else}}
+            <Admin::Pending
+                @feature="user_directory"
+                @icon="users"
+                @title="Users across organizations"
+                @description="Find a person in any organization and open their sheet. Until then, members are listed in each organization's sheet."
+            />
+        {{/if}}
+    </:default>
+</Admin::Page>

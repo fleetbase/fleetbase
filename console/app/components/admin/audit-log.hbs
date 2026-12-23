@@ -1,0 +1,69 @@
+{{! MA3: the admin audit log. Views by group, search and export; a row opens the change field by field. }}
+<div class="console-admin-toolbar" data-test-admin-audit-log>
+    <div class="console-admin-segments" role="tablist" aria-label="Audit log views">
+        {{#each this.views as |item|}}
+            <button
+                type="button"
+                role="tab"
+                class="console-admin-segment {{if (eq item.id this.view) 'is-active'}}"
+                aria-selected={{if (eq item.id this.view) "true" "false"}}
+                data-test-audit-view={{item.id}}
+                {{on "click" (fn this.setView item.id)}}
+            >{{item.label}}</button>
+        {{/each}}
+    </div>
+    <div class="console-admin-toolbar-end">
+        <label class="console-admin-filter">
+            <FaIcon @icon="magnifying-glass" @size="xs" />
+            <input type="search" placeholder="Search actions" aria-label="Search actions" value={{this.query}} {{on "input" (perform this.search)}} />
+        </label>
+        <Button @size="sm" @icon="download" @text="Export" @isLoading={{this.export.isRunning}} @onClick={{perform this.export}} />
+    </div>
+</div>
+{{#if this.failed}}
+    <div class="console-admin-pending">
+        <EmptyState @icon="triangle-exclamation" @tone="warning" @title="The audit log could not be loaded" @description="Try again in a moment." />
+    </div>
+{{else if (and (not this.load.isRunning) (eq this.entries.length 0))}}
+    <div class="console-admin-pending">
+        <EmptyState
+            @icon="file-lines"
+            @tone="neutral"
+            @title="Nothing recorded here yet"
+            @description="Admin actions are recorded from now on and kept 365 days by default (Data retention)."
+        />
+    </div>
+{{else}}
+    <div class="console-admin-table-wrap is-bleed">
+        <table class="console-admin-table" data-test-audit-table>
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Who</th>
+                    <th>Action</th>
+                    <th>Where</th>
+                    <th>Change</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.rows as |row|}}
+                    <tr class="is-clickable {{if (eq row.entry this.selected) 'is-selected'}}" data-test-audit-row={{row.id}} {{on "click" (fn this.open row)}}>
+                        <td class="console-admin-muted">{{format-date-fns row.when "d MMM HH:mm"}}</td>
+                        <td>{{row.who}}</td>
+                        <td><button type="button" class="console-admin-cell-button" {{on "click" (fn this.open row)}}><strong>{{row.action}}</strong></button></td>
+                        <td class="console-admin-muted">{{row.where}}</td>
+                        <td class="console-admin-muted">{{row.change}}</td>
+                    </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        {{#if this.hasMore}}
+            <div class="console-admin-table-more">
+                <Button @size="xs" @text="Show more" @isLoading={{this.load.isRunning}} @onClick={{this.more}} />
+            </div>
+        {{/if}}
+    </div>
+{{/if}}
+{{#if this.selected}}
+    <Admin::AuditLog::Sheet @entry={{this.selected}} @changes={{this.changes}} @onClose={{this.close}} />
+{{/if}}

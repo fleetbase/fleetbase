@@ -3,7 +3,12 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import isElectron from '@fleetbase/ember-core/utils/is-electron';
 import pathToRoute from '@fleetbase/ember-core/utils/path-to-route';
-import removeBootLoader from '../utils/remove-boot-loader';
+import { isServerUnreachable } from '@fleetbase/ember-core/services/session';
+import removeBootLoader, { keepBootLoader } from '../utils/remove-boot-loader';
+import bootReport from '../utils/boot-report';
+
+/** How long the start screen waits before it loads the page again when the server cannot be reached, in ms. */
+export const RESTART_DELAY = 10000;
 
 export default class ApplicationRoute extends Route {
     @service('universe/hook-service') hookService;
@@ -63,6 +68,17 @@ export default class ApplicationRoute extends Route {
             return false;
         }
 
+        // Before the first page there is nothing to show an error on: the start screen says it,
+        // at the step it had reached. Later the page shows its own.
+        if (!keepBootLoader()) {
+            return true;
+        }
+        if (isServerUnreachable(error)) {
+            bootReport(null, { offline: true, retryIn: RESTART_DELAY, reload: true });
+        } else {
+            bootReport(null, { state: 'failed' });
+        }
+
         return true;
     }
 
@@ -91,7 +107,9 @@ export default class ApplicationRoute extends Route {
      * @memberof ApplicationRoute
      */
     afterModel() {
-        if (!this.session.isAuthenticated) removeBootLoader();
+        if (!this.session.isAuthenticated) {
+            removeBootLoader({ opened: new Promise((resolve) => this.router.one('routeDidChange', resolve)) });
+        }
     }
 
     /**

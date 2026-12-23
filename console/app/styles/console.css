@@ -259,6 +259,1394 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google {
     padding: 2px;
 }
 
+/*
+ * Map-Canvas+ shell (layout option `canvas`). The canvas fills the viewport; the
+ * chrome floats over it and the route renders in the content layer between the insets.
+ */
+.console-canvas {
+    position: fixed;
+    inset: 0;
+}
+
+.console-canvas .console-canvas-section {
+    height: 100%;
+    min-height: 0;
+}
+
+/*
+ * System admin (SH1): one window, the grouped rail beside the page. Pages are
+ * Admin::Page: a header (16px title, 12px line), optional underline tabs, then
+ * the page. Tables, pills and sheets follow the admin mockups.
+ */
+.console-admin-canvas {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    background-color: var(--fb-surface);
+}
+
+.console-admin-main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Search in the window bar. */
+.console-admin-search {
+    position: relative;
+}
+
+.console-admin-search-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 230px;
+    height: 28px;
+    padding: 0 6px 0 9px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-surface);
+    color: var(--fb-muted);
+}
+
+.console-admin-search-field:focus-within {
+    border-color: var(--fb-accent);
+}
+
+.console-admin-search-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font-size: 12.5px;
+    box-shadow: none;
+    outline: none;
+}
+
+.console-admin-search-field input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.console-admin-search-field kbd {
+    padding: 0 5px;
+    border: 1px solid var(--fb-border);
+    border-radius: 4px;
+    color: var(--fb-muted);
+    font: 600 10px/16px inherit;
+}
+
+.console-admin-search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: var(--fb-z-popover);
+    width: 360px;
+    padding: 6px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+    box-shadow: var(--fb-shadow-sheet);
+}
+
+.console-admin-search-heading,
+.console-admin-search-empty {
+    padding: 4px 8px;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-search-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--fb-text);
+    text-align: left;
+}
+
+.console-admin-search-result.is-active,
+.console-admin-search-result:hover {
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-search-icon {
+    flex: none;
+    color: var(--fb-muted);
+}
+
+.console-admin-search-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-admin-search-text strong {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.console-admin-search-text span {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-search-foot {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 8px 8px 4px;
+    border-top: 1px solid var(--fb-border);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-search-foot a {
+    color: var(--fb-muted);
+}
+
+/* A page. */
+.console-admin-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.console-admin-view-head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 18px 10px;
+}
+
+.console-admin-view-titles {
+    display: flex;
+    flex: 1 1 160px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.console-admin-view-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.console-admin-view-description {
+    overflow: hidden;
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-view-actions,
+.console-admin-view-actions-legacy {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+}
+
+.console-admin-tabs {
+    display: flex;
+    flex: none;
+    gap: 18px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.console-admin-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--fb-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.console-admin-tab:hover {
+    color: var(--fb-text);
+}
+
+.console-admin-tab.is-active {
+    border-color: var(--fb-accent);
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-admin-tab-count {
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.console-admin-view-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.console-admin-view-body > .fb-settings-page {
+    flex: 1 0 auto;
+    height: auto;
+    overflow: visible;
+}
+
+/* A page of tables fills the body; its own regions scroll. */
+.console-admin-view-body.is-flush {
+    overflow: hidden;
+}
+
+/* Sections extensions add, after the page's own column. */
+.console-admin-view-body > .fb-settings-page:not(:last-child) {
+    padding-bottom: 0;
+}
+
+.console-admin-view.is-extension-page .console-admin-view-body > .fb-settings-page {
+    padding-top: 8px;
+}
+
+.console-admin-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.console-admin-view-body > .console-admin-sections {
+    padding-top: 20px;
+}
+
+.console-admin-section + .console-admin-section {
+    margin-top: 20px;
+}
+
+.console-admin-section-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 12px;
+}
+
+.console-admin-settings .fb-settings-page-column > * + * {
+    margin-top: 20px;
+}
+
+.console-admin-note {
+    margin: 12px 0 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-admin-note a,
+.console-admin-link {
+    color: var(--fb-accent);
+}
+
+.console-admin-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 12px;
+}
+
+.console-admin-pending {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+}
+
+/* A page's toolbar: views on the left (segments), search and export on the right (MA3, OR1). */
+.console-admin-toolbar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 0 18px 10px;
+}
+
+.console-admin-toolbar-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.console-admin-segments {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--fb-border);
+    border-radius: 9px;
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-segment {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.console-admin-segment:hover {
+    color: var(--fb-text);
+}
+
+.console-admin-segment.is-active {
+    background-color: var(--fb-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-admin-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 200px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-surface);
+    color: var(--fb-muted);
+}
+
+.console-admin-filter:focus-within {
+    border-color: var(--fb-accent);
+}
+
+.console-admin-filter input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font-size: 12px;
+    outline: none;
+    box-shadow: none;
+}
+
+.console-admin-table-more {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+}
+
+.console-admin-table-wrap.is-inline {
+    flex: none;
+    margin: 0;
+}
+
+.console-admin-sheet-text {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.console-admin-note.is-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
+}
+
+.console-admin-settings .fb-settings-unit {
+    width: 112px;
+}
+
+.console-admin-settings .fb-settings-unit.is-edited {
+    border-color: var(--fb-warn);
+}
+
+.console-admin-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.console-admin-muted {
+    color: var(--fb-muted);
+}
+
+.console-admin-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Tables: one line per cell (never two stacked). */
+.console-admin-table-wrap {
+    flex: 1;
+    min-height: 0;
+    margin: 0 18px 14px;
+    overflow: auto;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+}
+
+.console-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.console-admin-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--fb-border);
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.console-admin-table td {
+    height: 40px;
+    max-width: 360px;
+    padding: 0 12px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--fb-border);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-table tr.is-selected td {
+    background-color: var(--fb-unread-row);
+}
+
+.console-admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.console-admin-table tr.is-clickable {
+    cursor: pointer;
+}
+
+.console-admin-table tr.is-clickable:hover td {
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-table .is-numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.console-admin-cell-button {
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+/* Pills (the mockups' status badges). */
+.console-admin-pill {
+    --pill: var(--fb-neutral);
+    --pill-bg: var(--fb-neutral-subtle);
+    --pill-dot: var(--fb-neutral-dot);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid color-mix(in srgb, var(--pill) 16%, transparent);
+    border-radius: 6px;
+    background-color: var(--pill-bg);
+    color: var(--pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.console-admin-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--pill-dot);
+}
+
+.console-admin-pill.is-ok {
+    --pill: var(--fb-ok);
+    --pill-bg: var(--fb-ok-subtle);
+    --pill-dot: var(--fb-ok-dot);
+}
+
+.console-admin-pill.is-warn {
+    --pill: var(--fb-warn);
+    --pill-bg: var(--fb-warn-subtle);
+    --pill-dot: var(--fb-warn-dot);
+}
+
+.console-admin-pill.is-crit {
+    --pill: var(--fb-critical);
+    --pill-bg: var(--fb-critical-subtle);
+    --pill-dot: var(--fb-critical-dot);
+}
+
+.console-admin-pill.is-info {
+    --pill: var(--fb-info);
+    --pill-bg: var(--fb-info-subtle);
+    --pill-dot: var(--fb-info-dot);
+}
+
+.console-admin-pill.is-violet {
+    --pill: var(--fb-hue-violet);
+    --pill-bg: var(--fb-hue-violet-subtle);
+    --pill-dot: var(--fb-hue-violet-dot);
+}
+
+/* Sheets over a list. */
+.console-admin-sheet-head {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.console-admin-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background-color: color-mix(in srgb, var(--fb-accent) 14%, var(--fb-surface));
+    color: var(--fb-accent);
+}
+
+.console-admin-sheet-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.console-admin-sheet-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.console-admin-sheet-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.console-admin-sheet-meta {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+}
+
+.console-admin-subhead {
+    margin: 6px 0 0;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.console-admin-list-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-admin-list-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.console-admin-list-text strong {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.console-admin-list-text span {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* An app's consent, in the signed-out shell. */
+.console-oauth {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.console-oauth-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.console-oauth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--fb-accent);
+    color: var(--fb-accent-fg);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.console-oauth-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.console-oauth-app-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    text-align: center;
+}
+
+.console-oauth-by {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-oauth-by a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.console-oauth-badge {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+    font-weight: 600;
+}
+
+.console-oauth-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-subtle);
+    font-size: 13px;
+}
+
+.console-oauth-account-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-oauth-scopes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.console-oauth-scopes-label {
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.console-oauth-scopes ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.console-oauth-scopes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.console-oauth-scope-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.console-oauth-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.console-oauth-cancel {
+    height: 44px;
+    border: 1px solid var(--fb-auth-field-border);
+    border-radius: 11px;
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.console-oauth-cancel:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.console-oauth-loading {
+    display: flex;
+    justify-content: center;
+    padding: 32px 0;
+}
+
+.fb-auth-input > select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+}
+
+/* ── Console settings and account pages (Settings::Page, B1) ─────────────── */
+
+.console-settings-virtual {
+    --fb-settings-page-column: 860px;
+}
+
+.console-settings-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    cursor: copy;
+}
+
+.console-settings-image {
+    width: 160px;
+    height: 48px;
+    object-fit: contain;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+}
+
+.console-settings-avatar {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-settings-upload {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* Rows in a wrapper that only groups them (a test hook): they stay the card's rows, separated alike. */
+.console-settings-rows,
+.console-settings-form {
+    display: contents;
+}
+
+.console-settings-rows + .console-settings-rows > .fb-settings-row:first-child {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-settings-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 16px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-settings-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.console-settings-identity-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-settings-identity-logo {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.console-settings-scopes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.console-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.console-tag.is-accent {
+    background-color: var(--fb-accent-subtle, var(--fb-info-subtle));
+    color: var(--fb-accent);
+}
+
+.console-tag.is-ok {
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.console-tag.is-warn {
+    background-color: var(--fb-warn-subtle);
+    color: var(--fb-warn);
+}
+
+.console-tag.is-critical {
+    background-color: var(--fb-critical-subtle);
+    color: var(--fb-critical);
+}
+
+.console-two-fa-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.console-two-fa-method {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.console-two-fa-method.is-selected {
+    border-color: var(--fb-accent);
+    box-shadow: 0 0 0 3px var(--fb-focus-ring-soft);
+}
+
+.console-two-fa-method > input {
+    margin-top: 3px;
+}
+
+.console-two-fa-method-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.console-two-fa-method-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fb-text);
+    font-weight: 500;
+}
+
+.console-two-fa-method-description {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* ── Form sheets (an organization) ── */
+
+.console-sheet-title {
+    color: var(--fb-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.console-sheet-form {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+}
+
+.console-sheet-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ── Notifications (a window) ── */
+
+.console-notifications {
+    overflow-y: auto;
+}
+
+.console-notifications-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.console-notification {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--fb-border);
+    color: var(--fb-text);
+    font-size: 13px;
+}
+
+.console-notification:hover {
+    background-color: var(--fb-row-hover, var(--fb-subtle));
+}
+
+.console-notification.is-selected {
+    background-color: var(--fb-info-subtle);
+}
+
+.console-notification-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.console-notification-icon {
+    flex: none;
+    color: var(--fb-muted);
+}
+
+.console-notification.is-unread .console-notification-icon {
+    color: var(--fb-accent);
+}
+
+.console-notification-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-notification-subject {
+    overflow: hidden;
+    color: var(--fb-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-notification.is-unread .console-notification-subject {
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-notification-message {
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-notification-time {
+    flex: none;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.console-notifications-empty {
+    padding: 48px 20px;
+    color: var(--fb-muted);
+    text-align: center;
+}
+
+.console-settings-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* ── A scheduled task's logs (a sheet) ── */
+
+.console-task-logs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.console-task-logs-count {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-task-log {
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background-color: var(--fb-surface);
+    font-size: 12px;
+}
+
+.console-task-log-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 12px;
+    margin: 0 0 8px;
+}
+
+.console-task-log-meta dt {
+    color: var(--fb-muted);
+}
+
+.console-task-log-meta dd {
+    margin: 0;
+    color: var(--fb-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.console-task-log-label {
+    margin-bottom: 4px;
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.console-task-log-output {
+    max-height: 240px;
+    margin: 0;
+    overflow: auto;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+/*
+ * The update notice: a compact card in the shell's style. Its tint, hairline and
+ * text come from the theme's status tokens (info, warn, critical), in either layout.
+ */
+.update-notice {
+    --notice-fg: var(--fb-info);
+    --notice-bg: var(--fb-info-subtle);
+    --notice-dot: var(--fb-info-dot, var(--fb-info));
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 10px 10px 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--notice-fg) 24%, var(--notice-bg));
+    border-radius: 12px;
+    background-color: var(--notice-bg);
+    color: var(--notice-fg);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.update-notice[data-level='warning'] {
+    --notice-fg: var(--fb-warn);
+    --notice-bg: var(--fb-warn-subtle);
+    --notice-dot: var(--fb-warn-dot, var(--fb-warn));
+}
+
+.update-notice[data-level='critical'] {
+    --notice-fg: var(--fb-critical);
+    --notice-bg: var(--fb-critical-subtle);
+    --notice-dot: var(--fb-critical-dot, var(--fb-critical));
+}
+
+.update-notice-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 19px;
+    color: var(--notice-dot);
+}
+
+.update-notice-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.update-notice-message {
+    margin: 0;
+    font-weight: 600;
+}
+
+.update-notice-advisory {
+    margin: 0;
+}
+
+.update-notice-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.update-notice a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    text-underline-offset: 2px;
+}
+
+.update-notice a:hover {
+    text-decoration-color: currentcolor;
+}
+
+.update-notice a svg {
+    width: 10px;
+    height: 10px;
+    opacity: 0.7;
+}
+
+.update-notice-dismiss {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin: -3px 0 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--notice-fg);
+    opacity: 0.7;
+}
+
+.update-notice-dismiss:hover {
+    background-color: color-mix(in srgb, var(--notice-fg) 12%, transparent);
+    opacity: 1;
+}
+
+.update-notice-dismiss:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 1px;
+}
+
+/* On the canvas the dashboard window is see-through and runs under the floating top
+   bars: the notice takes the dashboard's own inset, in line with its cards (which sit
+   6px outside its 16px padding), and the dashboard closes up beneath it. */
+body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .update-notice {
+    margin: calc(var(--fb-inset-top) + 16px) 10px 0;
+    box-shadow: var(--fb-shadow-chrome);
+}
+
+body .fb-canvas .fb-canvas-content .fb-window:not(.is-framed) .next-view-section-body:has(> .update-notice) > .fb-dashboard-canvas {
+    padding-top: 18px;
+}
+
+/* A list that fills its page edge to edge (EX1, OR1, US1): no card, a rule above the header. */
+.console-admin-table-wrap.is-bleed {
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+}
+
+.console-admin-table-wrap.is-bleed .console-admin-table th:first-child,
+.console-admin-table-wrap.is-bleed .console-admin-table td:first-child {
+    padding-left: 18px;
+}
+
+.console-admin-table-wrap.is-bleed .console-admin-table th:last-child,
+.console-admin-table-wrap.is-bleed .console-admin-table td:last-child {
+    padding-right: 18px;
+}
+
+.console-admin-table-wrap.is-bleed .console-admin-table tbody tr:last-child td {
+    border-bottom: 1px solid var(--fb-border);
+}
+
+/* The Organizations page: an invitation is a row of its card, an organization one of the table. */
+.console-org-invitation {
+    padding: 10px 14px;
+}
+
+.console-org-invitation + .console-org-invitation {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-org-name,
+.console-org-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.console-org-name-text {
+    overflow: hidden;
+    max-width: 260px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-org-name .console-tag,
+.console-org-cell {
+    white-space: nowrap;
+}
+
+.console-org-actions {
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.fb-chrome-menu-trigger.console-org-more {
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--fb-muted);
+}
+
+.fb-chrome-menu-trigger.console-org-more:hover,
+.fb-chrome-menu-trigger.console-org-more[aria-expanded='true'] {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.console-leave-org {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.console-leave-org p {
+    margin: 0;
+}
+
+.console-leave-org .is-hint {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* Last: these out-specify plain links above (stylelint no-descending-specificity). */
+.console-admin-search-foot a:hover {
+    color: var(--fb-accent);
+}
+
 body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     width: 14px;
     height: 14px;

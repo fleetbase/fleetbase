@@ -2,6 +2,7 @@ import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
+import { task } from 'ember-concurrency';
 
 /**
  * Controller responsible for handling two-factor authentication.
@@ -127,6 +128,15 @@ export default class AuthTwoFaController extends Controller {
      */
     @tracked useRecoveryCode = false;
 
+    /** The list of other ways is open. */
+    @tracked isChoosing = false;
+
+    /** The person has an authenticator app, whichever way they are using now. */
+    @tracked startedWithApp = false;
+
+    /** Why the code was refused, under its boxes. */
+    @tracked error = null;
+
     /**
      * Query parameters for the controller.
      *
@@ -143,6 +153,31 @@ export default class AuthTwoFaController extends Controller {
         return this.method === 'authenticator_app';
     }
 
+    @action setCode(code) {
+        this.verificationCode = code;
+        if (code) {
+            this.error = null;
+        }
+    }
+
+    @action focus(element) {
+        element.focus();
+    }
+
+    @action chooseAnotherWay() {
+        this.error = null;
+        this.verificationCode = '';
+        this.isChoosing = true;
+    }
+
+    /** Back to the code from the app, after another way was looked at or tried. */
+    @action useAuthenticatorCode() {
+        this.method = 'authenticator_app';
+        this.useRecoveryCode = false;
+        this.verificationCode = '';
+        this.isChoosing = false;
+    }
+
     /**
      * Switch between the authenticator app code and a recovery code.
      *
@@ -151,23 +186,32 @@ export default class AuthTwoFaController extends Controller {
      */
     @action toggleRecoveryCode(event) {
         event?.preventDefault?.();
+        if (this.isBusy) {
+            return;
+        }
         this.useRecoveryCode = !this.useRecoveryCode;
         this.verificationCode = '';
+        this.error = null;
+        this.isChoosing = false;
     }
 
     /**
-     * Action method for verifying the entered verification code.
+     * Verifies the entered code, then signs the user in and opens the console.
+     * Dropped while running, so a second submit (Enter, the button, or the OTP
+     * boxes completing again) can't fire another request; the button shows its
+     * loading state until the sign-in and transition have finished.
      *
      * @method verifyCode
-     * @action
+     * @task
      */
-    @action async verifyCode(event) {
+    @task({ drop: true }) *verifyCode(event) {
         // prevent form default behaviour
         if (event && typeof event.preventDefault === 'function') {
             event.preventDefault();
         }
 
         try {
+            this.error = null;
             const { token, verificationCode, clientToken, identity } = this;
 
             if (!clientToken) {
@@ -176,7 +220,7 @@ export default class AuthTwoFaController extends Controller {
             }
 
             // Call the backend API to verify the entered verification code
-            const { authToken } = await this.fetch.post('two-fa/verify', {
+            const { authToken } = yield this.fetch.post('two-fa/verify', {
                 token,
                 code: verificationCode,
                 clientToken,
@@ -187,38 +231,50 @@ export default class AuthTwoFaController extends Controller {
             this.notifications.success(this.intl.t('auth.two-fa.verify-code.verification-successful-notification'));
 
             // authenticate user
-            return this.session.authenticate('authenticator:fleetbase', { authToken, identity }).then(() => {
-                return this.router.transitionTo('console');
-            });
+            yield this.session.authenticate('authenticator:fleetbase', { authToken, identity });
+            yield this.router.transitionTo('console');
         } catch (error) {
             if (error?.message?.includes('Verification code has expired')) {
-                this.notifications.info(this.intl.t('auth.two-fa.verify-code.verification-code-expired-notification'));
+                this.error = this.intl.t('auth.two-fa.verify-code.verification-code-expired-notification');
             } else if (error?.message?.includes('Too many failed verification attempts')) {
                 // The server has ended this 2FA session; only a fresh sign-in starts another.
                 this.notifications.error(this.intl.t('auth.two-fa.verify-code.too-many-attempts-notification'));
                 return this.router.transitionTo('auth.login');
             } else {
-                this.notifications.error(this.intl.t('auth.two-fa.verify-code.verification-code-failed-notification'));
+                this.error = this.intl.t('auth.two-fa.wrong-code');
             }
         }
+    }
+
+    /**
+     * Whether a verification, a resend or a cancel is in flight.
+     *
+     * @property {Boolean} isBusy
+     */
+    get isBusy() {
+        return this.verifyCode.isRunning || this.resendCode.isRunning || this.cancelTwoFactor.isRunning;
     }
 
     /**
      * Resends the verification code for Two-Factor Authentication.
      * Disables the countdown timer while processing and handles success or error notifications.
      *
-     * @returns {Promise<void>}
-     * @action
+     * Dropped while running, and skipped while a code is being verified.
+     *
+     * @task
      */
-    @action async resendCode(event) {
+    @task({ drop: true }) *resendCode(event) {
         event?.preventDefault?.();
+        if (this.verifyCode.isRunning) {
+            return;
+        }
 
         // disable countdown timer
         this.countdownReady = false;
 
         try {
             const { identity, token } = this;
-            const { clientToken, method } = await this.fetch.post('two-fa/resend', {
+            const { clientToken, method } = yield this.fetch.post('two-fa/resend', {
                 identity,
                 token,
             });
@@ -227,6 +283,9 @@ export default class AuthTwoFaController extends Controller {
                 // An authenticator app user asking for a code gets one by email or SMS
                 this.method = method;
                 this.useRecoveryCode = false;
+                this.isChoosing = false;
+                this.verificationCode = '';
+                this.error = null;
                 this.clientToken = clientToken;
                 this.session.store.persist({ identity, token, clientToken, method });
                 this.twoFactorSessionExpiresAfter = this.getExpirationDateFromClientToken(clientToken);
@@ -245,18 +304,19 @@ export default class AuthTwoFaController extends Controller {
     /**
      * Cancels the current Two-Fa session and redirects to login screen.
      *
-     * @returns {Promise<Transition>}
+     * @task
      * @memberof AuthTwoFaController
      */
-    @action cancelTwoFactor() {
-        return this.fetch
-            .post('two-fa/invalidate', {
-                identity: this.identity,
-                token: this.token,
-            })
-            .then(() => {
-                return this.router.transitionTo('auth.login');
-            });
+    @task({ drop: true }) *cancelTwoFactor(event) {
+        event?.preventDefault?.();
+        if (this.verifyCode.isRunning) {
+            return;
+        }
+        yield this.fetch.post('two-fa/invalidate', {
+            identity: this.identity,
+            token: this.token,
+        });
+        yield this.router.transitionTo('auth.login');
     }
 
     /**
@@ -276,11 +336,6 @@ export default class AuthTwoFaController extends Controller {
      * @returns {void}
      * @action
      */
-    @action handleOtpInput(otpValue) {
-        this.verificationCode = otpValue;
-        this.verifyCode();
-    }
-
     /**
      * Converts a base64 encoded client token to a Date representing the expiration date.
      *

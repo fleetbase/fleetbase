@@ -1,0 +1,188 @@
+{{! FO1–FO4 and the smaller organization actions, each one Admin::Flow. }}
+<Admin::Flow
+    @id={{this.id}}
+    @title={{this.title}}
+    @icon={{this.icon}}
+    @tone={{this.tone}}
+    @canContinue={{this.canContinue}}
+    @hasPreview={{includes this.id (array "suspend" "archive" "impersonate" "limits")}}
+    @twoFa={{not this.legacy}}
+    @phrase={{if (includes this.id (array "suspend" "archive")) this.name}}
+    @phraseLabel="Type the organization name"
+    @confirmNote={{this.confirmNote}}
+    @confirmTone={{if (eq this.id "archive") "critical" "info"}}
+    @submitText={{this.submitText}}
+    @onSubmit={{this.submit}}
+    @onClose={{this.close}}
+>
+    <:details>
+        {{#if this.legacy}}
+            <div class="console-admin-flow-note is-warn">
+                <FaIcon @icon="circle-info" @size="sm" />
+                <span>This server runs the action as it does today: no reason recorded, no 2FA re-confirm, no audit entry. {{this.adminCapabilities.note this.capability}}</span>
+            </div>
+        {{/if}}
+        {{#if (eq this.id "transfer")}}
+            <label class="console-admin-flow-field">
+                <span>New owner</span>
+                <select class="form-select" {{on "change" this.setNewOwner}} data-test-flow-new-owner>
+                    <option value="">Choose a member…</option>
+                    {{#each this.candidates as |member|}}
+                        <option value={{or member.uuid member.id}}>{{member.name}} · {{member.email}}</option>
+                    {{/each}}
+                </select>
+                <small>The current owner, {{or this.owner.name "—"}}, stays a member.</small>
+            </label>
+        {{else if (includes this.id (array "unsuspend" "restore" "cancel-deletion"))}}
+            <p class="console-admin-sheet-text">{{this.restoreText}}</p>
+            {{#unless this.legacy}}
+                <label class="console-admin-flow-field">
+                    <span>Reason (optional, recorded)</span>
+                    <input type="text" class="form-input" value={{this.reason}} placeholder="Why you are restoring it" {{on "input" (fn this.setField "reason")}} />
+                </label>
+            {{/unless}}
+        {{else}}
+            <label class="console-admin-flow-field">
+                <span>Reason</span>
+                <select class="form-select" {{on "change" this.setReason}} data-test-flow-reason>
+                    <option value="">Choose a reason…</option>
+                    {{#each this.reasons as |reason|}}
+                        <option value={{reason}} selected={{eq reason this.reason}}>{{reason}}</option>
+                    {{/each}}
+                </select>
+            </label>
+            {{#if (eq this.reason "Other")}}
+                <label class="console-admin-flow-field">
+                    <span>Describe the reason</span>
+                    <input type="text" class="form-input" value={{this.otherReason}} placeholder="What happened, in a few words" {{on "input" (fn this.setField "otherReason")}} />
+                </label>
+            {{/if}}
+            {{#if (includes this.id (array "suspend" "archive"))}}
+                <label class="console-admin-flow-field">
+                    <span>Note to the owner (optional, sent by email)</span>
+                    <textarea placeholder="Anything the owner should know" class="form-input" rows="3" {{on "input" (fn this.setField "note")}}>{{this.note}}</textarea>
+                </label>
+                <div class="console-admin-flow-options">
+                    {{#if (eq this.id "suspend")}}
+                        <div class="console-admin-flow-option">
+                            <div class="console-admin-flow-option-text">
+                                <strong>Sign members out now</strong>
+                                <span>{{this.members_count}} members, every session and device</span>
+                            </div>
+                            <Toggle @isToggled={{this.signOut}} @onToggle={{fn this.setToggle "signOut"}} @disabled={{this.legacy}} />
+                        </div>
+                    {{/if}}
+                    <div class="console-admin-flow-option">
+                        <div class="console-admin-flow-option-text">
+                            <strong>Email the owner</strong>
+                            <span>{{this.maskedOwnerEmail}}</span>
+                        </div>
+                        <Toggle @isToggled={{this.emailOwner}} @onToggle={{fn this.setToggle "emailOwner"}} @disabled={{this.legacy}} />
+                    </div>
+                </div>
+            {{else if (eq this.id "impersonate")}}
+                <label class="console-admin-flow-field">
+                    <span>Time limit</span>
+                    <select class="form-select" {{on "change" this.setMinutes}} disabled={{this.legacy}}>
+                        {{#each (array 15 30 60) as |minutes|}}
+                            <option value={{minutes}} selected={{eq minutes this.minutes}}>{{minutes}} minutes</option>
+                        {{/each}}
+                    </select>
+                    <small>The session ends on its own; account changes are blocked while impersonating.</small>
+                </label>
+                <div class="console-admin-flow-options">
+                    <div class="console-admin-flow-option">
+                        <div class="console-admin-flow-option-text">
+                            <strong>Tell {{or this.owner.name "the owner"}}</strong>
+                            <span>An email that an admin signed in as them, and why</span>
+                        </div>
+                        <Toggle @isToggled={{this.notifyUser}} @onToggle={{fn this.setToggle "notifyUser"}} @disabled={{this.legacy}} />
+                    </div>
+                </div>
+            {{else if (eq this.id "limits")}}
+                <div class="console-admin-table-wrap is-inline">
+                    <table class="console-admin-table">
+                        <thead>
+                            <tr>
+                                <th>Limit</th>
+                                <th class="is-number">Used</th>
+                                <th>New limit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each this.limits as |limit|}}
+                                <tr>
+                                    <td>{{limit.title}}</td>
+                                    <td class="is-number">{{or limit.usage "—"}}</td>
+                                    <td><input
+                                            type="number"
+                                            class="form-input console-admin-limit-input"
+                                            aria-label="{{limit.title}} limit"
+                                            placeholder={{or limit.default "No limit"}}
+                                            value={{limit.limit}}
+                                            {{on "change" (fn this.setLimit limit)}}
+                                        /></td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="console-admin-flow-options">
+                    <div class="console-admin-flow-option">
+                        <div class="console-admin-flow-option-text">
+                            <strong>Email the owner the new limits</strong>
+                            <span>{{this.maskedOwnerEmail}}</span>
+                        </div>
+                        <Toggle @isToggled={{this.emailOwner}} @onToggle={{fn this.setToggle "emailOwner"}} />
+                    </div>
+                </div>
+            {{/if}}
+        {{/if}}
+    </:details>
+    <:preview>
+        {{#if (eq this.id "impersonate")}}
+            <div class="console-admin-flow-impact">
+                <div class="console-admin-flow-impact-row"><span>Signed in as</span><strong>{{this.owner.name}}</strong></div>
+                <div class="console-admin-flow-impact-row"><span>Organization</span><strong>{{this.name}}</strong></div>
+                <div class="console-admin-flow-impact-row"><span>Ends after</span><strong>{{if this.legacy "until you end it" (concat this.minutes " minutes")}}</strong></div>
+                <div class="console-admin-flow-impact-row"><span>Banner while impersonating</span><strong>Yes, with End</strong></div>
+                <div class="console-admin-flow-impact-row"><span>Logged in the audit log</span><strong>{{if this.legacy "No" "Yes"}}</strong></div>
+            </div>
+        {{else if (eq this.id "limits")}}
+            <div class="console-admin-flow-impact">
+                {{#each-in this.limitDraft as |key value|}}
+                    <div class="console-admin-flow-impact-row"><span>{{key}}</span><strong>{{if (eq value null) "No limit" value}}</strong></div>
+                {{/each-in}}
+            </div>
+        {{else}}
+            <div class="console-admin-flow-impact" data-test-flow-impact>
+                {{#each this.impactRows as |row|}}
+                    <div class="console-admin-flow-impact-row"><span>{{row.label}}</span><strong>{{row.value}}</strong></div>
+                {{/each}}
+            </div>
+            {{#if (and this.emailOwner (not this.legacy))}}
+                <div class="console-admin-flow-email">
+                    <small>Email to the owner · {{this.maskedOwnerEmail}}</small>
+                    <strong>Your Fleetbase organization {{this.name}} is {{if (eq this.id "archive") "archived" "suspended"}}</strong>
+                    <p>Reason: {{this.finalReason}}</p>
+                    {{#if this.note}}<p>{{this.note}}</p>{{/if}}
+                </div>
+            {{/if}}
+        {{/if}}
+    </:preview>
+    <:result as |result|>
+        <div class="console-admin-flow-note is-ok"><FaIcon @icon="circle-check" @size="sm" /><span>{{result.title}}</span></div>
+        {{#if result.lines.length}}
+            <div class="console-admin-flow-impact">
+                {{#each result.lines as |line|}}
+                    <div class="console-admin-flow-impact-row"><span>{{line.label}}</span><strong>{{line.value}}</strong></div>
+                {{/each}}
+            </div>
+        {{/if}}
+        {{#if result.audit}}
+            <p class="console-admin-note">Recorded in the audit log as {{or result.audit.id result.audit.public_id}}.</p>
+        {{else if result.legacy}}
+            <p class="console-admin-note">Not recorded in the audit log on this server.</p>
+        {{/if}}
+    </:result>
+</Admin::Flow>

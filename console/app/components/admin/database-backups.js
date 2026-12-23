@@ -137,7 +137,9 @@ export default class AdminDatabaseBackupsComponent extends Component {
     constructor() {
         super(...arguments);
         this.load.perform();
-        this.loadRuns.perform();
+        if (!this.args.settingsOnly) {
+            this.loadRuns.perform();
+        }
     }
 
     get isBusy() {

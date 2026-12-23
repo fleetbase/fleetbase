@@ -72,11 +72,10 @@ module('Unit | Controller | onboard/verify-email', function (hooks) {
 module('Unit | Controller | onboard/verify-email | failure', function (hooks) {
     setupTest(hooks);
 
-    test('a failed verification is reported as a server error', async function (assert) {
-        const failure = new Error('verification service down');
+    test('a failed verification shows why', async function (assert) {
         class FetchStub extends Service {
             post() {
-                return Promise.reject(failure);
+                return Promise.reject(new Error('verification service down'));
             }
         }
         class NotificationsStub extends Service {
@@ -96,7 +95,8 @@ module('Unit | Controller | onboard/verify-email | failure', function (hooks) {
 
         await controller.verifyCode.perform();
 
-        assert.deepEqual(this.owner.lookup('service:notifications').serverErrors, [failure]);
+        assert.strictEqual(controller.error, 'verification service down');
+        assert.deepEqual(this.owner.lookup('service:notifications').serverErrors, [], 'no notification beside it');
         assert.false(transitioned, 'the user stays on the verification screen');
     });
 });

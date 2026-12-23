@@ -139,7 +139,9 @@ module('Integration | Component | admin/api-consumers', function (hooks) {
         assert.dom('[data-test-api-consumer-label]').exists({ count: 4 });
         assert.dom('[data-test-consumers-table]').containsText('Pharma integration');
         assert.dom('[data-test-consumers-table]').containsText('Acme Pharma');
-        assert.dom('[data-test-api-consumer-detail]').containsText('flb_live_abc… · 41.0.0.1');
+        assert
+            .dom('[data-test-api-consumer-cell] .console-admin-consumers-who')
+            .hasAttribute('title', 'API key · flb_live_abc… · 41.0.0.1', "the type, key and address are in the consumer cell's tooltip");
         assert.dom('[data-test-throttled-cell]').exists();
         assert.dom('[data-test-share-cell]').exists();
         assert.dom('[data-test-date-time-cell]').exists();
@@ -219,24 +221,21 @@ module('Integration | Component | admin/api-consumers', function (hooks) {
         assert.strictEqual(this.requests.length, 5);
     });
 
-    test('its row actions clear a window, open the organization and manage limits', async function (assert) {
+    test('its row actions clear a window and open the organization', async function (assert) {
         const component = await this.build();
-        const actions = component.columns.at(-1).actions;
-        const [key, anon] = component.consumers;
 
-        await actions[0].fn(key);
+        await click('[data-test-api-consumer-cell] [data-test-reset-consumer]');
         await component.resetConsumer.perform({ signature: 'd'.repeat(40) });
-        actions[1].fn(key);
-        actions[1].fn(anon);
-        actions[2].fn(key);
+        await click('[data-test-api-consumer-cell] .console-admin-cell-button');
         component.openOrganization(undefined);
+        component.openOrganization({ name: 'No public id' });
 
         assert.deepEqual(
             this.requests.filter((request) => request.method === 'post').map((request) => request.path),
             [`rate-limits/consumers/${KEY}/reset`, `rate-limits/consumers/${'d'.repeat(40)}/reset`]
         );
         assert.deepEqual(this.notifications().successes, ['Rate limit window cleared for Pharma integration.', 'Rate limit window cleared for consumer.']);
-        assert.deepEqual(this.transitions, [['console.admin.organizations.details', 'company_abc'], ['console.admin.rate-limits']], 'no organization, no transition');
+        assert.deepEqual(this.transitions, [['console.admin.organizations.details', 'company_abc']], 'no public id, no transition');
     });
 
     test('it formats times in the viewer timezone and survives an unknown zone', async function (assert) {
@@ -283,7 +282,8 @@ module('Integration | Component | admin/api-consumers', function (hooks) {
 
         assert.dom('[data-test-unavailable]').exists();
         assert.dom('[data-test-not-tracking]').exists();
-        assert.dom('[data-test-empty]').containsText('No API requests in the last 15 minutes');
+        assert.dom('[data-test-empty]').containsText('No API requests');
+        assert.dom('[data-test-empty]').containsText('Nothing called the API in the last 15 minutes.');
         assert.dom('[data-test-timeline]').doesNotExist();
         assert.strictEqual(component.throttledRate, 0);
 

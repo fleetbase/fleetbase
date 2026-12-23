@@ -34,6 +34,14 @@ module('Unit | Model | company', function (hooks) {
         assert.strictEqual(this.company({ onboarding_completed: true }).onboardingStatus, 'complete');
     });
 
+    test('ownerId is the owner however the server named them', function (assert) {
+        const push = (data) => this.store.push({ data: { type: 'company', ...data } });
+
+        assert.strictEqual(push({ id: 'co_1', attributes: { owner_uuid: 'user_1' } }).ownerId, 'user_1');
+        assert.strictEqual(push({ id: 'co_2', relationships: { owner: { data: { type: 'user', id: 'user_2' } } } }).ownerId, 'user_2');
+        assert.strictEqual(push({ id: 'co_3' }).ownerId, null);
+    });
+
     test('phoneCountryCode falls back to the country', function (assert) {
         assert.strictEqual(this.company({ country: 'SG' }).phoneCountryCode, 'SG');
     });

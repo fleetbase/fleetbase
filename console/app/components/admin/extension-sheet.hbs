@@ -1,0 +1,43 @@
+{{! EX1: an extension's sheet over the hub — where it adds admin pages and sections in core pages. }}
+<Sheet @title={{@extension.title}} @width="md" @onClose={{@onClose}} class="console-admin-sheet" data-test-admin-extension-sheet>
+    <:header>
+        <div class="console-admin-sheet-head">
+            <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon="puzzle-piece" /></span>
+            <div class="console-admin-sheet-titles">
+                <h2 class="console-admin-sheet-title">{{@extension.title}}</h2>
+                <div class="console-admin-sheet-badges">
+                    <Admin::Pill @tone="ok">Installed</Admin::Pill>
+                    <Admin::Pill>{{@extension.version}}</Admin::Pill>
+                </div>
+                <span class="console-admin-sheet-meta console-admin-mono">{{@extension.name}}</span>
+            </div>
+        </div>
+    </:header>
+    <:body>
+        <div class="console-admin-sheet-body">
+            <h3 class="console-admin-subhead">Pages</h3>
+            {{#each @extension.pages as |page|}}
+                <div class="console-admin-list-row">
+                    <div class="console-admin-list-text">
+                        <strong>{{page.path}}</strong>
+                        {{#if page.description}}<span>{{page.description}}</span>{{/if}}
+                    </div>
+                    <Button @size="xs" @icon="arrow-up-right-from-square" @text="Open" @onClick={{fn @onOpenPage page}} />
+                </div>
+            {{else}}
+                <p class="console-admin-muted">No admin pages of its own.</p>
+            {{/each}}
+            <h3 class="console-admin-subhead">Sections in core pages</h3>
+            {{#each @extension.sections as |section|}}
+                <div class="console-admin-list-row">
+                    <div class="console-admin-list-text">
+                        <strong>{{section.label}}</strong>
+                        <span class="console-admin-mono">{{section.registry}}</span>
+                    </div>
+                </div>
+            {{else}}
+                <p class="console-admin-muted">No sections in core pages.</p>
+            {{/each}}
+        </div>
+    </:body>
+</Sheet>

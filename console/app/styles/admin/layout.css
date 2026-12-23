@@ -1,0 +1,59 @@
+/*
+ * Every System admin page has the boards' layout, whichever package draws it:
+ * a 760px column at the left of the body, sections 14px apart, rows 44px with
+ * 7px above and below. The security and platform pages had it (`.console-sp`);
+ * Branding, Data retention, Updates and the extension pages (AI, Navigator app)
+ * fell back to the shared settings page, a centred 680px column with 28–48px
+ * between sections. Sheets (`.is-sheet`) and wide pages keep their own.
+ */
+
+/* An extension's page that draws its own Settings::Page sits in the admin page's column: one page, not one inside another. */
+.console-admin-canvas .fb-settings-page-column > .fb-settings-page {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+}
+
+.console-admin-canvas .console-admin-view .console-admin-view-body > .fb-settings-page {
+    padding: 4px 18px 24px;
+}
+
+/* A page's own column, then the sections extensions add: one gap between them. */
+.console-admin-canvas .console-admin-view .console-admin-view-body > .fb-settings-page:not(:last-child) {
+    padding-bottom: 0;
+}
+
+.console-admin-canvas .console-admin-view .console-admin-view-body > .console-admin-sections {
+    padding-top: 14px;
+}
+
+.console-admin-canvas .fb-settings-page-column:not(.is-sheet) {
+    gap: 14px;
+    width: min(760px, 100%);
+    margin: 0;
+}
+
+.console-admin-canvas .fb-settings-page.is-wide > .fb-settings-page-column {
+    width: auto;
+}
+
+.console-admin-canvas .fb-settings-page-column > .fb-settings-page > .fb-settings-page-column:not(.is-sheet) {
+    width: 100%;
+}
+
+.console-admin-canvas .fb-settings-page-column:not(.is-sheet) > * + *,
+.console-admin-canvas .console-admin-section + .console-admin-section {
+    margin-top: 0;
+}
+
+.console-admin-canvas .console-admin-sections .fb-settings-page-column > .console-admin-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.console-admin-canvas .fb-settings-page-column:not(.is-sheet) .fb-settings-card > .fb-settings-row {
+    min-height: 44px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+}

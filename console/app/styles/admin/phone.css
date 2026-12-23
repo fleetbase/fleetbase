@@ -1,0 +1,175 @@
+/*
+ * System admin on a phone. Cards stand one under another, and a table's row
+ * reads as a record: its first cell and its action on the first line, then one
+ * line per cell, the column's name (`data-label`) at its left; a sentence goes
+ * without its name. Nothing is cut: a long one wraps. The Organizations page of the account has the same rows.
+ */
+
+@media (width <= 640px) {
+    /* A page's buttons go under its title when they do not fit beside it. */
+    .console-admin-view-head {
+        flex-wrap: wrap;
+    }
+
+    .console-admin-view-actions,
+    .console-admin-view-actions-legacy,
+    .console-admin-consumers-actions {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .console-admin-view-description {
+        white-space: normal;
+    }
+
+    .console-admin-consumers-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .console-admin-consumers-stat:nth-child(odd) {
+        border-left: 0;
+    }
+
+    .console-admin-consumers-stat:nth-child(n + 3) {
+        border-top: 1px solid var(--fb-border);
+    }
+
+    .console-admin-consumers-stat:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .console-admin-ops-strip {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: row;
+    }
+
+    .console-admin-ops-figure:nth-child(odd) {
+        border-left: 0;
+    }
+
+    .console-admin-ops-figure:nth-child(n + 3) {
+        border-top: 1px solid var(--fb-border);
+    }
+
+    .console-admin-ops-columns {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .console-admin-ops-card,
+    .console-admin-ops-card.is-wide {
+        flex: none;
+    }
+
+    :is(.console-admin-ops-table, .console-orgs),
+    :is(.console-admin-ops-table, .console-orgs) tbody {
+        display: block;
+    }
+
+    /* The column names stay for a screen reader. */
+    :is(.console-admin-ops-table, .console-orgs) thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 9px 14px;
+        border-bottom: 1px solid var(--fb-border);
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) tbody tr td:nth-child(n) {
+        display: flex;
+        grid-column: 1 / -1;
+        align-items: baseline;
+        gap: 14px;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        height: auto;
+        padding: 0;
+        overflow: visible;
+        border: 0;
+        background: none;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) tbody tr td[data-label] {
+        justify-content: space-between;
+        text-align: right;
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) td[data-label]::before {
+        flex: none;
+        color: var(--fb-muted);
+        content: attr(data-label);
+        font-family: 'Inter UI', Arial, Helvetica, sans-serif;
+        font-size: 11.5px;
+        font-weight: 400;
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) tbody tr td:first-child:not([colspan]) {
+        grid-column: 1;
+    }
+
+    :is(.console-admin-ops-table, .console-orgs) tbody tr td:last-child:not([data-label], [colspan]) {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    /* A list edge to edge: its gutter and its last rule are the row's. */
+    .console-admin-table-wrap.is-bleed .console-admin-ops-table tbody tr td:nth-child(n) {
+        padding: 0;
+        border: 0;
+    }
+
+    .console-admin-table-wrap.is-bleed .console-admin-ops-table tbody tr {
+        padding: 9px 18px;
+        border-bottom: 1px solid var(--fb-border);
+    }
+
+    /* A quiet button's label ends where the values below it do. */
+    .console-admin-ops-table td.is-end .console-admin-ops-action:last-child {
+        margin-right: -8px;
+    }
+
+    .console-admin-ops-table tr.is-clickable:hover {
+        background-color: var(--fb-subtle);
+    }
+
+    .console-admin-ops-table tr.is-selected {
+        background-color: var(--fb-unread-row);
+    }
+
+    .console-admin-ops-status {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        white-space: normal;
+    }
+
+    .console-org-name-text {
+        max-width: none;
+        white-space: normal;
+    }
+
+    .console-ma-table tr.console-ma-edit-row {
+        background-color: var(--fb-subtle);
+    }
+
+    .console-ma-edit {
+        flex: 1;
+        flex-wrap: wrap;
+    }
+}

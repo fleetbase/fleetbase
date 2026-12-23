@@ -1,5 +1,6 @@
 import Model, { attr } from '@ember-data/model';
 import { computed } from '@ember/object';
+import { getOwner } from '@ember/application';
 import { format, formatDistanceToNow } from 'date-fns';
 
 export default class NotificationModel extends Model {
@@ -41,12 +42,20 @@ export default class NotificationModel extends Model {
     }
 
     /** @actions */
+    /**
+     * Marks it read through the endpoint for the signed-in user's own notifications;
+     * the generic update route cannot save a notification.
+     *
+     * @return {Promise}
+     */
     markAsRead() {
         if (this.isRead) {
-            return;
+            return Promise.resolve();
         }
 
         this.set('read_at', new Date());
-        return this.save();
+        return getOwner(this)
+            .lookup('service:fetch')
+            .put('notifications/mark-as-read', { notifications: [this.id] });
     }
 }

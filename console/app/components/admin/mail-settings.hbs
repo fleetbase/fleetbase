@@ -1,0 +1,98 @@
+{{! PS1: delivery, sender and branding; Send test opens a popover and reports inline. }}
+<Settings::Page @isLoading={{this.loadConfigValues.isRunning}} @loadingLabel="Loading mail settings" class="console-admin-settings" data-test-admin-mail ...attributes>
+    <Settings::Section @title="Delivery" class="console-sp-has-popover">
+        <:actions>
+            <Button @size="xs" @icon="paper-plane" @text="Send test" @onClick={{this.toggleTest}} data-test-mail-send-test />
+            {{#if this.testing}}
+                <div class="console-sp-popover" role="dialog" aria-label="Send a test email" data-test-mail-test>
+                    <strong>Send a test email</strong>
+                    <div class="console-sp-field">
+                        <label for="mail-test-to">To</label>
+                        <input id="mail-test-to" class="form-input" value={{this.currentUser.email}} placeholder="you@company.com" readonly />
+                        <small>Goes to you, through the settings below as they stand, saved or not.</small>
+                    </div>
+                    <div class="console-sp-popover-actions">
+                        <Button @size="xs" @text="Cancel" @onClick={{this.toggleTest}} />
+                        <span class="console-sp-spacer"></span>
+                        <Button @size="xs" @type="primary" @icon="paper-plane" @text="Send" @isLoading={{this.sendTest.isRunning}} @onClick={{perform this.sendTest}} />
+                    </div>
+                    {{#if this.testResponse}}
+                        <div class="console-sp-callout {{if this.testSucceeded 'is-ok' 'is-critical'}}" role="status">
+                            <FaIcon @icon={{if this.testSucceeded "circle-check" "triangle-exclamation"}} @size="sm" />
+                            <span>
+                                {{#if this.testSucceeded}}Sent through {{this.mailerName}} in {{this.testTook}} s.{{/if}}
+                                {{this.testResponse.message}}
+                            </span>
+                        </div>
+                    {{/if}}
+                </div>
+            {{/if}}
+        </:actions>
+        <:default>
+            <Settings::Row @label="Mailer" @sub="How the platform sends email" @for="mail-mailer">
+                <select id="mail-mailer" class="form-select form-input console-sp-select" {{on "change" this.selectMailer}} data-test-mail-mailer>
+                    {{#each this.mailerOptions as |mailerOption|}}
+                        <option value={{mailerOption.key}} selected={{eq mailerOption.key this.mailer}}>{{mailerOption.label}}</option>
+                    {{/each}}
+                </select>
+            </Settings::Row>
+            {{#if this.isSes}}
+                <Settings::Row @label="Region" @sub="From Services › AWS">
+                    <span class="console-sp-value console-admin-mono">{{or this.aws.region "—"}}</span>
+                </Settings::Row>
+                <Settings::Row @label="Credentials" @sub="AWS keys from Services">
+                    <Admin::Pill @tone={{if this.aws.configured "info" "warn"}}>{{if this.aws.configured "Shared with AWS" "No AWS keys"}}</Admin::Pill>
+                    <LinkTo @route="console.admin.virtual" @model="platform" @query={{hash view="services" tab=null}} class="btn btn-default btn-xs console-admin-button">Open</LinkTo>
+                </Settings::Row>
+            {{/if}}
+            {{#each this.fields as |field|}}
+                <Settings::Row @label={{field.label}} @sub={{field.sub}} @for="mail-{{field.key}}">
+                    <input
+                        id="mail-{{field.key}}"
+                        class="form-input"
+                        type={{if field.secret "password" (or field.type "text")}}
+                        autocomplete={{if field.secret "new-password" "off"}}
+                        value={{field.value}}
+                        placeholder={{field.label}}
+                        {{on "input" (fn this.set field.key)}}
+                    />
+                </Settings::Row>
+            {{/each}}
+            {{#if (eq this.mailer "smtp")}}
+                <Settings::Row @label="Encryption" @sub="TLS">
+                    <Toggle @isToggled={{eq this.smtpEncryption "tls"}} @onToggle={{this.enableSmtpEncryption}} aria-label="TLS encryption" />
+                </Settings::Row>
+            {{/if}}
+            {{#if (eq this.mailer "microsoft-graph")}}
+                <Settings::Row @label="Save to sent items">
+                    <Toggle @isToggled={{this.microsoftGraphSave_to_sent_items}} @onToggle={{fn this.set "microsoftGraphSave_to_sent_items"}} aria-label="Save to sent items" />
+                </Settings::Row>
+            {{/if}}
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section @title="Sender">
+        <Settings::Row @label="From name" @for="mail-from-name">
+            <input id="mail-from-name" class="form-input" value={{this.fromName}} placeholder="Fleetbase" {{on "input" (fn this.set "fromName")}} />
+        </Settings::Row>
+        <Settings::Row @label="From address" @sub={{if this.isSes "Must be verified in SES"}} @for="mail-from-address">
+            <input id="mail-from-address" class="form-input" type="email" value={{this.fromAddress}} placeholder="hello@example.com" {{on "input" (fn this.set "fromAddress")}} />
+        </Settings::Row>
+    </Settings::Section>
+
+    <Settings::Section @title="Branding">
+        <:actions>
+            <span class="console-sp-gap" title="Email branding has no server setting yet.">backend gap</span>
+        </:actions>
+        <:default>
+            <Settings::Row @label="Email logo" @sub="Uses the console logo">
+                <Admin::Pill>Inherited</Admin::Pill>
+                <Button @size="xs" @text="Change" @disabled={{true}} />
+            </Settings::Row>
+            <Settings::Row @label="Footer" @sub="Address and unsubscribe text">
+                <Button @size="xs" @text="Edit" @disabled={{true}} />
+            </Settings::Row>
+        </:default>
+    </Settings::Section>
+</Settings::Page>
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-mail-draft />

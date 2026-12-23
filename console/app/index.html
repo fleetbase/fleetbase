@@ -17,8 +17,10 @@
     <link rel="icon" type="image/png" sizes="256x256" href="/favicon/android-chrome-256x256.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
     <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#5bbad5" />
+    {{content-for "boot-head"}}
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/vendor.css">
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/@fleetbase/console.css">
+    <!-- /boot-head: this line ends the comment boot-head.js opens. Put no other comment above it, after boot-head. -->
 
     {{content-for "head-footer"}}
   </head>
@@ -30,8 +32,10 @@
         <div class="loading-message">Starting up...</div>
       </div>
     </div>
+    {{content-for "boot-screen"}}
     <script src="{{rootURL}}assets/vendor.js"></script>
     <script src="{{rootURL}}assets/@fleetbase/console.js"></script>
+    <!-- /boot-screen: this line ends the comment boot-screen.js opens. Put no other comment above it, after boot-screen. -->
 
     {{content-for "body-footer"}}
   </body>

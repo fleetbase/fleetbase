@@ -29,7 +29,8 @@ return [
 
     'exposed_headers' => ['x-compressed-json', 'access-console-sandbox', 'access-console-sandbox-key', 'content-disposition'],
 
-    'max_age' => 0,
+    // Browsers may reuse a preflight for a day; 0 sent an OPTIONS before every console request (perf audit X-1).
+    'max_age' => 86400,
 
     'supports_credentials' => true,
 
