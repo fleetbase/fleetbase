@@ -16,7 +16,7 @@
 - **Sign-in and organizations** redesigned: one card on the canvas, one-time code boxes, and one dialog to create, join or switch organizations with invitations waiting for you.
 - **Phone and tablet layouts** with a tab bar and a Go to sheet.
 - **Pallet** — warehouses, inventory, purchase and sales orders — is part of Fleetbase.
-- **Carriers.** core-api's carrier framework lets extensions add carriers (rates, booking, labels, tracking, pickups); Fleet-Ops can dispatch an order to a carrier or overflow to one by rule, with dispatcher approval.
+- **Carriers.** core-api's carrier framework lets extensions add carriers (rates, booking, labels, tracking, pickups); Fleet-Ops can dispatch an order to a carrier or overflow to one by rule, with dispatcher approval. **DHL Express** and **Lalamove** are the first carrier extensions, in the extensions registry.
 - **System admin**: organizations, users and impersonation, health checks, queues and failed jobs, scheduled tasks, database backups with verify and restore, and an audit log of admin actions with 2FA re-confirmation.
 
 ---
