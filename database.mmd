@@ -31,6 +31,48 @@ erDiagram
     TIMESTAMP updated_at
   }
 
+  fleetbase_admin_audit_logs {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR admin_uuid
+    VARCHAR admin_name
+    VARCHAR action
+    VARCHAR group
+    VARCHAR subject_type
+    VARCHAR subject_uuid
+    VARCHAR subject_name
+    CHAR company_uuid
+    TEXT reason
+    TEXT note
+    JSON before
+    JSON after
+    JSON meta
+    TIMESTAMP created_at
+  }
+
+  fleetbase_admin_impersonations {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR admin_uuid
+    CHAR user_uuid
+    CHAR company_uuid
+    TEXT reason
+    INTUNSIGNED minutes
+    BIT notify_user
+    BIT read_only
+    BIGINTUNSIGNED token_id
+    VARCHAR ip_address
+    VARCHAR user_agent
+    TIMESTAMP started_at
+    TIMESTAMP expires_at
+    TIMESTAMP ended_at
+    VARCHAR end_reason
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
   fleetbase_ai_admin_access_logs {
     INTUNSIGNED id PK, UK
     CHAR uuid UK
@@ -357,6 +399,84 @@ erDiagram
     DECIMAL reefer_engine_hours
   }
 
+  fleetbase_carrier_accounts {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR carrier
+    VARCHAR name
+    TEXT credentials
+    VARCHAR credentials_source
+    JSON options
+    JSON modules
+    BIT is_sandbox
+    BIT is_enabled
+    VARCHAR status
+    TEXT status_message
+    TIMESTAMP tested_at
+    VARCHAR created_by_uuid
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_carrier_bookings {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid
+    CHAR order_uuid
+    CHAR carrier_account_uuid
+    VARCHAR carrier
+    VARCHAR carrier_name
+    VARCHAR request_reference UK
+    VARCHAR reference
+    VARCHAR tracking_number
+    VARCHAR tracking_url
+    VARCHAR service
+    VARCHAR service_name
+    VARCHAR status
+    VARCHAR status_note
+    INT cost
+    INT customer_price
+    VARCHAR currency
+    VARCHAR booked_by
+    CHAR booked_by_uuid
+    JSON driver
+    JSON position
+    JSON events
+    JSON meta
+    TIMESTAMP arrives_at
+    TIMESTAMP status_at
+    TIMESTAMP checked_at
+    TIMESTAMP closed_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_carrier_rules {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid
+    VARCHAR name
+    BIT is_enabled
+    INT sort
+    INT wait_minutes
+    JSON conditions
+    JSON accounts
+    VARCHAR pick
+    INT approval_limit
+    INT daily_budget
+    VARCHAR currency
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
   fleetbase_cash_handovers {
     INTUNSIGNED id PK, UK
     CHAR uuid UK
@@ -544,6 +664,10 @@ erDiagram
     TIMESTAMP updated_at
     TIMESTAMP onboarding_completed_at
     VARCHAR onboarding_completed_by_uuid
+    TEXT status_reason
+    TIMESTAMP suspended_at
+    TIMESTAMP archived_at
+    TIMESTAMP purge_at
   }
 
   fleetbase_company_users {
@@ -661,11 +785,36 @@ erDiagram
     VARCHAR disk
     VARCHAR path
     BIGINTUNSIGNED size_bytes
+    VARCHAR checksum
+    VARCHAR app_version
     BIGINTUNSIGNED duration_ms
     TEXT error
     TIMESTAMP started_at
     TIMESTAMP completed_at
     TIMESTAMP pruned_at
+    TIMESTAMP verified_at
+    JSON verification
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_database_restores {
+    CHAR uuid PK, UK
+    CHAR run_uuid
+    CHAR safety_run_uuid
+    VARCHAR target
+    VARCHAR connection_name
+    VARCHAR database
+    VARCHAR status
+    JSON steps
+    TEXT error
+    JSON run_snapshot
+    JSON safety_run_snapshot
+    JSON paused_queues
+    BIT maintenance_active
+    CHAR admin_uuid
+    TIMESTAMP started_at
+    TIMESTAMP completed_at
     TIMESTAMP created_at
     TIMESTAMP updated_at
   }
@@ -805,6 +954,18 @@ erDiagram
     TIMESTAMP created_at
     TIMESTAMP updated_at
     TIMESTAMP deleted_at
+  }
+
+  fleetbase_dock_role_defaults {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid UK
+    CHAR role_uuid UK
+    JSON order
+    JSON locked
+    CHAR updated_by_uuid
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
   }
 
   fleetbase_driver_breaks {
@@ -1384,26 +1545,6 @@ erDiagram
     TIMESTAMP updated_at
   }
 
-  fleetbase_integrated_vendors {
-    BIGINTUNSIGNED id PK, UK
-    VARCHAR _key
-    CHAR uuid UK
-    CHAR company_uuid FK
-    CHAR created_by_uuid FK
-    VARCHAR public_id
-    VARCHAR host
-    VARCHAR namespace
-    VARCHAR webhook_url
-    VARCHAR provider
-    JSON provider_options
-    JSON credentials
-    JSON options
-    BIT sandbox
-    TIMESTAMP deleted_at
-    TIMESTAMP created_at
-    TIMESTAMP updated_at
-  }
-
   fleetbase_invites {
     BIGINTUNSIGNED id PK, UK
     VARCHAR _key
@@ -1639,6 +1780,67 @@ erDiagram
     TIMESTAMP updated_at
   }
 
+  fleetbase_ledger_credit_applications {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR credit_note_uuid
+    CHAR invoice_uuid
+    CHAR created_by_uuid
+    BIGINT amount
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_credit_note_items {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR credit_note_uuid
+    CHAR invoice_item_uuid
+    TEXT description
+    INT quantity
+    BIGINT unit_price
+    BIGINT amount
+    DECIMAL tax_rate
+    BIGINT tax_amount
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_ledger_credit_notes {
+    BIGINTUNSIGNED id PK, UK
+    VARCHAR _key
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid
+    CHAR created_by_uuid
+    CHAR invoice_uuid
+    CHAR customer_uuid
+    VARCHAR customer_type
+    VARCHAR number UK
+    DATE date
+    VARCHAR currency
+    BIGINT subtotal
+    BIGINT tax
+    BIGINT total_amount
+    BIGINT applied_amount
+    BIGINT refund_amount
+    BIGINT refunded_amount
+    VARCHAR refund_status
+    VARCHAR refund_method
+    VARCHAR status
+    TEXT reason
+    TEXT notes
+    VARCHAR source_key UK
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
   fleetbase_ledger_gateway_transactions {
     BIGINTUNSIGNED id PK, UK
     CHAR uuid UK
@@ -1688,6 +1890,19 @@ erDiagram
     TIMESTAMP updated_at
   }
 
+  fleetbase_ledger_invoice_activities {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR invoice_uuid
+    CHAR user_uuid
+    VARCHAR event
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
   fleetbase_ledger_invoice_items {
     INTUNSIGNED id PK, UK
     VARCHAR _key
@@ -1703,6 +1918,7 @@ erDiagram
     TIMESTAMP deleted_at
     TIMESTAMP created_at
     TIMESTAMP updated_at
+    CHAR order_uuid
   }
 
   fleetbase_ledger_invoices {
@@ -1716,6 +1932,8 @@ erDiagram
     CHAR customer_uuid
     VARCHAR customer_type
     CHAR order_uuid
+    VARCHAR subject_type
+    CHAR subject_uuid
     CHAR transaction_uuid
     CHAR template_uuid
     VARCHAR number UK
@@ -1737,6 +1955,8 @@ erDiagram
     TIMESTAMP sent_at
     TIMESTAMP viewed_at
     TIMESTAMP paid_at
+    BIT remind
+    TIMESTAMP reminded_at
   }
 
   fleetbase_ledger_journals {
@@ -1935,6 +2155,8 @@ erDiagram
     VARCHAR status
     INTUNSIGNED revision
     DATE scheduled_date
+    TIMESTAMP published_at
+    TIMESTAMP publish_at
     TIMESTAMP started_at
     TIMESTAMP completed_at
     TIMESTAMP optimized_at
@@ -2113,6 +2335,26 @@ erDiagram
     TIMESTAMP updated_at
   }
 
+  fleetbase_orchestration_runs {
+    CHAR uuid PK, UK
+    VARCHAR public_id UK
+    CHAR company_uuid
+    CHAR created_by_uuid
+    VARCHAR mode
+    VARCHAR engine
+    DATE scheduled_date
+    JSON order_ids
+    JSON assignments
+    JSON unassigned
+    JSON unassigned_reasons
+    JSON summary
+    JSON manifest_ids
+    TIMESTAMP committed_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
   fleetbase_order_configs {
     INTUNSIGNED id PK, UK
     CHAR uuid UK
@@ -2205,6 +2447,1602 @@ erDiagram
     TIMESTAMP created_at
     TIMESTAMP updated_at
     CHAR chat_channel_uuid
+  }
+
+  fleetbase_pallet_audits {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR performed_by_uuid FK
+    CHAR auditable_uuid
+    VARCHAR auditable_type
+    VARCHAR event_type
+    VARCHAR action
+    VARCHAR type
+    MEDIUMTEXT reason
+    MEDIUMTEXT comments
+    JSON old_values
+    JSON new_values
+    JSON meta
+    TIMESTAMP scheduled_at
+    TIMESTAMP completed_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_batches {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    VARCHAR batch_number
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    INT quantity
+    JSON meta
+    TIMESTAMP manufacture_date_at
+    TIMESTAMP expiry_date_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR status
+    TEXT status_reason
+    VARCHAR supplier_lot
+  }
+
+  fleetbase_pallet_bin_locations {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR zone_uuid FK
+    CHAR aisle_uuid FK
+    CHAR rack_uuid FK
+    CHAR section_uuid FK
+    VARCHAR bin_number
+    VARCHAR aisle_code
+    VARCHAR rack_code
+    VARCHAR level_code
+    VARCHAR barcode
+    VARCHAR type
+    VARCHAR status
+    DECIMAL capacity
+    DECIMAL current_volume
+    JSON dimensions
+    BIT is_pickable
+    BIT is_replenishable
+    INT priority
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    CHAR dock_uuid
+    VARCHAR bin_code
+    DECIMAL max_weight
+    INT topup_min
+    INT topup_max
+    BIT allow_mixed
+    TIMESTAMP blocked_at
+    TIMESTAMP blocked_until
+    CHAR blocked_by_uuid
+    VARCHAR blocked_reason
+    TEXT blocked_note
+    BIT stops_putaway
+    BIT stops_picking
+    BIT stops_counting
+    TIMESTAMP retired_at
+    CHAR retired_by_uuid
+    TEXT retired_reason
+    BIT keeps_code
+    TIMESTAMP last_printed_at
+  }
+
+  fleetbase_pallet_carrier_documents {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR shipment_uuid
+    VARCHAR sales_return_uuid
+    VARCHAR package_uuid
+    VARCHAR carrier
+    VARCHAR kind
+    VARCHAR format
+    VARCHAR parcel
+    VARCHAR tracking_number
+    TEXT url
+    LONGTEXT content
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_carrier_events {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR shipment_uuid
+    VARCHAR sales_return_uuid
+    VARCHAR carrier
+    VARCHAR status
+    VARCHAR code
+    TEXT description
+    VARCHAR location
+    VARCHAR tracking_number
+    TIMESTAMP occurred_at
+    VARCHAR source
+    VARCHAR fingerprint
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_change_sets {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id
+    VARCHAR company_uuid
+    VARCHAR created_by_uuid
+    VARCHAR type
+    VARCHAR label
+    VARCHAR status
+    JSON summary
+    LONGTEXT rows
+    JSON meta
+    TIMESTAMP undo_until
+    TIMESTAMP undone_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_cost_history {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR product_uuid
+    VARCHAR variant_uuid
+    VARCHAR purchase_order_uuid
+    VARCHAR source_type
+    VARCHAR source_uuid
+    VARCHAR label
+    INT quantity
+    DECIMAL unit_cost
+    INT on_hand
+    DECIMAL average_before
+    DECIMAL average_after
+    VARCHAR currency
+    VARCHAR created_by_uuid
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_customer_terms {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR customer_uuid
+    VARCHAR price_list
+    DECIMAL credit_limit
+    VARCHAR currency
+    INT min_shelf_days
+    BIT allow_partial
+    VARCHAR delivery_method
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_cycle_count_items {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR cycle_count_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR inventory_uuid FK
+    CHAR bin_location_uuid FK
+    INT expected_quantity
+    INT counted_quantity
+    INT variance
+    VARCHAR status
+    TIMESTAMP counted_at
+    CHAR counted_by_uuid FK
+    VARCHAR lot_number
+    VARCHAR serial_number
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR batch_uuid
+    VARCHAR assigned_to_uuid
+    VARCHAR task
+    INT sequence
+    BIT is_found
+    BIT is_over
+    INT recount_quantity
+    VARCHAR recount_by_uuid
+    TIMESTAMP recounted_at
+    VARCHAR decision
+    INT final_quantity
+    VARCHAR stock_adjustment_uuid
+  }
+
+  fleetbase_pallet_cycle_counts {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR zone_uuid FK
+    CHAR assigned_to_uuid FK
+    VARCHAR count_number UK
+    VARCHAR type
+    VARCHAR status
+    TIMESTAMP scheduled_at
+    TIMESTAMP started_at
+    TIMESTAMP completed_at
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR created_by_uuid
+    VARCHAR approved_by_uuid
+    VARCHAR stage
+    JSON scope
+    JSON rules
+    TIMESTAMP due_at
+    TIMESTAMP posted_at
+  }
+
+  fleetbase_pallet_discrepancies {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR purchase_order_uuid
+    VARCHAR purchase_order_item_uuid
+    VARCHAR supplier_uuid
+    VARCHAR receipt_uuid
+    VARCHAR receipt_line_uuid
+    VARCHAR inventory_uuid
+    VARCHAR supplier_return_uuid
+    VARCHAR product_uuid
+    INT number
+    VARCHAR type
+    INT quantity
+    DECIMAL value
+    VARCHAR currency
+    VARCHAR resolution
+    VARCHAR status
+    TEXT reason
+    TEXT note
+    VARCHAR created_by_uuid
+    VARCHAR resolved_by_uuid
+    TIMESTAMP resolved_at
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_dock_appointments {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    VARCHAR public_id UK
+    CHAR created_by_uuid
+    CHAR warehouse_uuid
+    CHAR dock_uuid
+    VARCHAR direction
+    VARCHAR subject_type
+    CHAR subject_uuid
+    VARCHAR subject_number
+    VARCHAR party
+    INTUNSIGNED pallets
+    DATETIME starts_at
+    DATETIME ends_at
+    DATETIME arrived_at
+    DATETIME departed_at
+    VARCHAR status
+    TEXT notes
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_inventories {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR status
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR bin_location_uuid
+    CHAR zone_uuid
+    CHAR supplier_uuid FK
+    CHAR batch_uuid FK
+    VARCHAR lot_number
+    VARCHAR serial_number
+    VARCHAR uom
+    MEDIUMTEXT comments
+    INT quantity
+    INT reserved_quantity
+    INT available_quantity
+    INTUNSIGNED quarantined
+    INTUNSIGNED on_order
+    INTUNSIGNED in_transit
+    INT min_quantity
+    INT max_quantity
+    INT reorder_point
+    DECIMAL unit_cost
+    JSON meta
+    TIMESTAMP expiry_date_at
+    TIMESTAMP received_at
+    TIMESTAMP last_counted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    TIMESTAMP manufactured_date_at
+    INTUNSIGNED damaged
+    TIMESTAMP label_printed_at
+  }
+
+  fleetbase_pallet_inventory_reservations {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR inventory_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR order_uuid
+    CHAR sales_order_uuid FK
+    CHAR pick_list_uuid
+    INT quantity
+    TIMESTAMP reserved_at
+    TIMESTAMP expires_at
+    TIMESTAMP released_at
+    VARCHAR status
+    VARCHAR type
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR number
+    VARCHAR created_by_uuid
+    VARCHAR batch_uuid
+    VARCHAR stock_transfer_uuid
+    VARCHAR customer_uuid
+    VARCHAR customer_type
+    VARCHAR held_for
+    TEXT note
+    VARCHAR release_reason
+    VARCHAR released_by_uuid
+    TIMESTAMP allocated_at
+    VARCHAR sales_order_item_uuid
+  }
+
+  fleetbase_pallet_kit_builds {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id
+    VARCHAR company_uuid
+    VARCHAR created_by_uuid
+    VARCHAR number
+    VARCHAR kind
+    VARCHAR status
+    VARCHAR kit_product_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR bin_location_uuid
+    VARCHAR inventory_uuid
+    INT quantity
+    DECIMAL labour_cost
+    DECIMAL unit_cost
+    VARCHAR currency
+    VARCHAR reason
+    TEXT note
+    JSON lines
+    JSON meta
+    VARCHAR built_by_uuid
+    TIMESTAMP picked_at
+    TIMESTAMP built_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_landed_allocations {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR landed_cost_uuid
+    VARCHAR purchase_order_item_uuid
+    VARCHAR product_uuid
+    VARCHAR variant_uuid
+    INT units
+    INT in_stock
+    DECIMAL amount
+    DECIMAL to_stock
+    DECIMAL to_used
+    JSON stock_rows
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_landed_costs {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR purchase_order_uuid
+    VARCHAR type
+    VARCHAR billed_by
+    VARCHAR billed_by_uuid
+    VARCHAR invoice
+    DECIMAL amount
+    VARCHAR tax_name
+    DECIMAL tax_rate
+    VARCHAR currency
+    VARCHAR allocate_by
+    VARCHAR status
+    DECIMAL to_stock
+    DECIMAL to_used
+    VARCHAR posted_by_uuid
+    TIMESTAMP posted_at
+    VARCHAR reversed_by_uuid
+    TIMESTAMP reversed_at
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_lot_inspections {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id
+    VARCHAR company_uuid
+    VARCHAR created_by_uuid
+    VARCHAR inventory_uuid
+    VARCHAR batch_uuid
+    VARCHAR product_uuid
+    VARCHAR status
+    JSON checks
+    INT quantity
+    INT sample
+    INT failed
+    VARCHAR decision
+    INT released
+    INT rejected
+    VARCHAR release_to_uuid
+    VARCHAR reject_to
+    TEXT note
+    VARCHAR posted_by_uuid
+    TIMESTAMP posted_at
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_package_items {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR package_uuid
+    VARCHAR sales_order_uuid
+    VARCHAR sales_order_item_uuid
+    VARCHAR pick_list_item_uuid
+    VARCHAR reservation_uuid
+    VARCHAR inventory_uuid
+    VARCHAR product_uuid
+    VARCHAR variant_uuid
+    VARCHAR lot_number
+    INT quantity
+    VARCHAR movement
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_packages {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR sales_order_uuid
+    VARCHAR packing_uuid
+    VARCHAR shipment_uuid
+    VARCHAR warehouse_uuid
+    INT number
+    VARCHAR status
+    VARCHAR box
+    DECIMAL length
+    DECIMAL width
+    DECIMAL height
+    DECIMAL weight
+    DECIMAL expected_weight
+    VARCHAR accepted_by_uuid
+    TIMESTAMP closed_at
+    VARCHAR closed_by_uuid
+    TIMESTAMP label_printed_at
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_packings {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR sales_order_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR status
+    VARCHAR station
+    VARCHAR started_by_uuid
+    VARCHAR finished_by_uuid
+    TIMESTAMP finished_at
+    JSON extras
+    BIT hide_prices
+    TIMESTAMP slip_printed_at
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_pick_list_items {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR pick_list_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR inventory_uuid FK
+    CHAR bin_location_uuid FK
+    CHAR sales_order_item_uuid
+    INT quantity_requested
+    INT quantity_picked
+    INT sequence_number
+    VARCHAR status
+    TIMESTAMP picked_at
+    CHAR picked_by_uuid FK
+    VARCHAR lot_number
+    VARCHAR serial_number
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR reservation_uuid
+    VARCHAR sales_order_uuid
+    INT quantity_short
+    VARCHAR short_reason
+    TIMESTAMP located_at
+    TIMESTAMP scanned_at
+    TIMESTAMP skipped_at
+    VARCHAR replaces_uuid
+  }
+
+  fleetbase_pallet_pick_lists {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR sales_order_uuid FK
+    CHAR wave_uuid FK
+    CHAR assigned_to_uuid FK
+    VARCHAR pick_list_number UK
+    VARCHAR type
+    INT priority
+    VARCHAR status
+    TIMESTAMP started_at
+    TIMESTAMP completed_at
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR zone
+    VARCHAR tote
+    VARCHAR station
+    TIMESTAMP paused_at
+  }
+
+  fleetbase_pallet_print_jobs {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR created_by_uuid
+    CHAR warehouse_uuid
+    VARCHAR kind
+    VARCHAR title
+    INTUNSIGNED labels
+    VARCHAR status
+    JSON request
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_product_kit_components {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR kit_product_uuid FK
+    CHAR component_product_uuid FK
+    INT quantity
+    INT sort_order
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_product_suppliers {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id
+    VARCHAR company_uuid
+    VARCHAR created_by_uuid
+    VARCHAR product_uuid
+    VARCHAR supplier_uuid
+    VARCHAR supplier_sku
+    INTUNSIGNED lead_time_days
+    INTUNSIGNED min_order_quantity
+    INTUNSIGNED pack_size
+    DECIMAL unit_cost
+    VARCHAR currency
+    BIT is_preferred
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    JSON price_breaks
+    DATE valid_from
+    DATE valid_to
+    VARCHAR price_list
+    DECIMAL previous_cost
+  }
+
+  fleetbase_pallet_product_variants {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK, UK
+    CHAR created_by_uuid FK
+    CHAR product_uuid FK
+    CHAR storefront_variant_uuid UK
+    VARCHAR name
+    VARCHAR sku UK
+    MEDIUMTEXT barcode
+    CHAR photo_uuid
+    JSON option_values
+    VARCHAR currency
+    DECIMAL unit_cost
+    DECIMAL unit_price
+    DECIMAL sale_price
+    DECIMAL declared_value
+    DECIMAL weight
+    VARCHAR weight_unit
+    VARCHAR status
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    DECIMAL average_cost
+  }
+
+  fleetbase_pallet_product_warehouse_settings {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR product_uuid
+    VARCHAR warehouse_uuid
+    INT reorder_point
+    INT reorder_quantity
+    INTUNSIGNED min_quantity
+    INT max_quantity
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_products {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK, UK
+    CHAR created_by_uuid FK
+    CHAR category_uuid FK
+    CHAR supplier_uuid FK
+    CHAR storefront_product_uuid UK
+    CHAR photo_uuid
+    VARCHAR internal_id
+    VARCHAR name
+    MEDIUMTEXT description
+    VARCHAR sku UK
+    MEDIUMTEXT barcode
+    VARCHAR currency
+    DECIMAL unit_cost
+    DECIMAL unit_price
+    DECIMAL sale_price
+    DECIMAL declared_value
+    DECIMAL weight
+    VARCHAR weight_unit
+    DECIMAL length
+    DECIMAL width
+    DECIMAL height
+    VARCHAR dimensions_unit
+    JSON dimensions
+    BIT has_variants
+    BIT is_serialized
+    BIT is_lot_tracked
+    BIT is_kit
+    BIT is_perishable
+    BIT requires_quality_check
+    INT reorder_point
+    INT reorder_quantity
+    INT shelf_life_days
+    VARCHAR status
+    VARCHAR slug
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    JSON tags
+    VARCHAR uom
+    VARCHAR pick_order
+    INT min_ship_days
+    INT expiry_warn_days
+    VARCHAR on_expiry
+    INTUNSIGNED min_quantity
+    INTUNSIGNED max_quantity
+    JSON stocked_in
+    VARCHAR label_template
+    INT min_receive_days
+    DECIMAL average_cost
+  }
+
+  fleetbase_pallet_purchase_approvals {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR purchase_order_uuid
+    INT revision
+    INT step
+    VARCHAR rule
+    VARCHAR who
+    JSON candidates
+    VARCHAR approver_uuid
+    VARCHAR requested_by_uuid
+    TEXT message
+    VARCHAR status
+    VARCHAR decided_by_uuid
+    TIMESTAMP decided_at
+    VARCHAR reason
+    TEXT comment
+    BIT keeps_earlier
+    VARCHAR token
+    TIMESTAMP asked_at
+    TIMESTAMP expires_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_purchase_order_items {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR purchase_order_uuid FK
+    CHAR created_by_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR warehouse_uuid FK
+    INTUNSIGNED quantity "Ordered quantity"
+    INTUNSIGNED quantity_received "Quantity actually received (set on PO receipt)"
+    VARCHAR currency
+    DECIMAL unit_price "Price per unit at time of order"
+    DECIMAL unit_cost "Cost per unit at time of order"
+    DECIMAL total_price "unit_price * quantity"
+    VARCHAR unit_of_measure
+    VARCHAR sku
+    VARCHAR lot_number
+    VARCHAR serial_number
+    DATE expiry_date
+    VARCHAR status
+    MEDIUMTEXT notes
+    JSON meta
+    TIMESTAMP received_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR supplier_sku
+    DECIMAL discount
+    VARCHAR tax_name
+    DECIMAL tax_rate
+    INT position
+    INT confirmed_quantity
+    TIMESTAMP confirmed_for_at
+    TEXT approver_note
+    INT closed_short
+  }
+
+  fleetbase_pallet_purchase_orders {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR order_number UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR supplier_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR transaction_uuid FK
+    CHAR assigned_to_uuid FK
+    CHAR point_of_contact_uuid FK
+    VARCHAR reference_code
+    VARCHAR reference_url
+    MEDIUMTEXT description
+    MEDIUMTEXT comments
+    VARCHAR currency
+    VARCHAR status
+    JSON meta
+    TIMESTAMP order_created_at
+    TIMESTAMP expected_delivery_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR payment_terms
+    VARCHAR incoterms
+    VARCHAR ship_via
+    VARCHAR supplier_quote
+    VARCHAR supplier_reference
+    JSON contact
+    JSON charges
+    TEXT supplier_note
+    TEXT internal_note
+    VARCHAR receive_into_uuid
+    VARCHAR source
+    DECIMAL total
+    INT revision
+    VARCHAR revision_state
+    BIT is_incoming
+    TIMESTAMP submitted_at
+    VARCHAR submitted_by_uuid
+    TIMESTAMP approved_at
+    TIMESTAMP rejected_at
+    TIMESTAMP sent_at
+    VARCHAR sent_to
+    TEXT send_error
+    TIMESTAMP confirmed_at
+    VARCHAR confirm_token
+  }
+
+  fleetbase_pallet_purchase_revisions {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR purchase_order_uuid
+    INT revision
+    VARCHAR status
+    JSON snapshot
+    JSON diff
+    TEXT note
+    DECIMAL total
+    DECIMAL previous_total
+    JSON send
+    VARCHAR created_by_uuid
+    VARCHAR approved_by_uuid
+    TIMESTAMP approved_at
+    TIMESTAMP sent_at
+    TIMESTAMP confirmed_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_receipt_lines {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR receipt_uuid
+    VARCHAR purchase_order_uuid
+    VARCHAR purchase_order_item_uuid
+    VARCHAR product_uuid
+    VARCHAR variant_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR inventory_uuid
+    VARCHAR batch_uuid
+    VARCHAR bin_location_uuid
+    VARCHAR lot_number
+    VARCHAR serial_number
+    DATE expiry_date_at
+    INT quantity
+    INT returned
+    VARCHAR state
+    DECIMAL unit_cost
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_receipts {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR purchase_order_uuid
+    VARCHAR supplier_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR number
+    VARCHAR status
+    VARCHAR delivery_note
+    VARCHAR dock_uuid
+    TIMESTAMP arrived_at
+    BIT put_away_later
+    JSON draft
+    INT line_count
+    INT units
+    INT accepted
+    INT quarantined
+    INT damaged
+    DECIMAL value
+    VARCHAR currency
+    VARCHAR started_by_uuid
+    TIMESTAMP started_at
+    VARCHAR posted_by_uuid
+    TIMESTAMP posted_at
+    VARCHAR reversed_by_uuid
+    TIMESTAMP reversed_at
+    TEXT reverse_reason
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_sales_approvals {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR sales_order_uuid
+    VARCHAR kind
+    INT units
+    DECIMAL amount
+    JSON payload
+    VARCHAR status
+    TEXT why
+    TEXT reason
+    VARCHAR requested_by_uuid
+    VARCHAR decided_by_uuid
+    TIMESTAMP decided_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_sales_order_items {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR sales_order_uuid FK
+    CHAR created_by_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR inventory_uuid FK
+    INTUNSIGNED quantity "Ordered quantity"
+    INTUNSIGNED quantity_fulfilled "Quantity actually dispatched (set on SO fulfilment)"
+    VARCHAR currency
+    DECIMAL unit_price "Sale price per unit"
+    DECIMAL total_price "unit_price * quantity"
+    VARCHAR unit_of_measure
+    VARCHAR sku
+    VARCHAR lot_number
+    VARCHAR serial_number
+    VARCHAR status
+    MEDIUMTEXT notes
+    JSON meta
+    TIMESTAMP fulfilled_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    DECIMAL discount
+    VARCHAR tax_name
+    DECIMAL tax_rate
+    INT position
+    JSON decision
+  }
+
+  fleetbase_pallet_sales_orders {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR order_number UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR transaction_uuid FK
+    CHAR assigned_to_uuid FK
+    CHAR point_of_contact_uuid FK
+    CHAR customer_uuid FK
+    VARCHAR customer_type
+    CHAR supplier_uuid FK
+    CHAR warehouse_uuid FK
+    JSON meta
+    VARCHAR status
+    VARCHAR customer_reference_code
+    VARCHAR reference_code
+    VARCHAR reference_url
+    MEDIUMTEXT description
+    MEDIUMTEXT comments
+    TIMESTAMP order_date_at
+    TIMESTAMP expected_delivery_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR currency
+    VARCHAR channel
+    VARCHAR channel_reference
+    JSON contact
+    JSON ship_to
+    JSON bill_to
+    VARCHAR price_list
+    VARCHAR delivery_method
+    VARCHAR priority
+    VARCHAR allocation_rule
+    INT min_shelf_days
+    BIT allow_partial
+    VARCHAR short_rule
+    DECIMAL shipping
+    DECIMAL total
+    TEXT customer_note
+    TEXT internal_note
+    TIMESTAMP placed_at
+    TIMESTAMP on_hold_at
+    VARCHAR hold_reason
+    VARCHAR held_by_uuid
+    VARCHAR credit_state
+    JSON put_backs
+    TIMESTAMP confirmed_at
+    VARCHAR confirmed_to
+  }
+
+  fleetbase_pallet_sales_return_lines {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR sales_return_uuid
+    VARCHAR sales_order_item_uuid
+    VARCHAR product_uuid
+    VARCHAR variant_uuid
+    VARCHAR lot_number
+    VARCHAR batch_uuid
+    INT shipped
+    INT expected
+    INT received
+    INT closed_short
+    VARCHAR reason
+    VARCHAR condition
+    BIT is_extra
+    JSON results
+    VARCHAR inventory_uuid
+    DECIMAL unit_price
+    DECIMAL unit_cost
+    DECIMAL fee
+    DECIMAL credit
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_sales_returns {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR number
+    VARCHAR sales_order_uuid
+    VARCHAR customer_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR status
+    VARCHAR method
+    TIMESTAMP window_start
+    TIMESTAMP window_end
+    VARCHAR fleetops_order_uuid
+    VARCHAR settle_as
+    DECIMAL fee_percent
+    INT units
+    INT received_units
+    VARCHAR currency
+    VARCHAR created_by_uuid
+    TIMESTAMP received_at
+    VARCHAR received_by_uuid
+    VARCHAR received_dock
+    TIMESTAMP inspected_at
+    VARCHAR inspected_by_uuid
+    TEXT note
+    VARCHAR credit_number
+    DECIMAL credit_net
+    DECIMAL credit_tax
+    DECIMAL credit_total
+    TIMESTAMP credited_at
+    VARCHAR credited_by_uuid
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_sales_templates {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR name
+    JSON data
+    VARCHAR created_by_uuid
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_shipments {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR number
+    VARCHAR sales_order_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR customer_uuid
+    VARCHAR status
+    VARCHAR method
+    VARCHAR post_at
+    VARCHAR carrier
+    VARCHAR service
+    VARCHAR tracking_number
+    VARCHAR tracking_url
+    DECIMAL price
+    DECIMAL insured
+    VARCHAR currency
+    DATE ship_on
+    TIMESTAMP expected_at
+    TIMESTAMP window_start
+    TIMESTAMP window_end
+    VARCHAR dock
+    VARCHAR fleetops_order_uuid
+    VARCHAR driver
+    INT units
+    VARCHAR created_by_uuid
+    TIMESTAMP posted_at
+    VARCHAR posted_by_uuid
+    TIMESTAMP delivered_at
+    JSON problem
+    JSON approval
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    VARCHAR carrier_key
+    VARCHAR carrier_account_uuid
+    VARCHAR carrier_kind
+    VARCHAR carrier_reference
+    VARCHAR carrier_state
+    VARCHAR carrier_status
+    TIMESTAMP carrier_status_at
+    TIMESTAMP tracked_at
+    JSON carrier_data
+  }
+
+  fleetbase_pallet_stock_adjustment {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR inventory_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR assignee_uuid FK
+    JSON meta
+    VARCHAR type
+    VARCHAR reason
+    VARCHAR approval_required
+    INT before_quantity
+    INT after_quantity
+    INT quantity
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR status
+    VARCHAR reason_code
+    VARCHAR approved_by_uuid
+    VARCHAR reversal_of_uuid
+    TIMESTAMP effective_at
+    TIMESTAMP approved_at
+    TEXT note
+    VARCHAR number
+    VARCHAR group_uuid
+    VARCHAR reference
+    VARCHAR disposal
+  }
+
+  fleetbase_pallet_stock_transactions {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    CHAR destination_uuid FK
+    CHAR batch_uuid FK
+    CHAR inventory_uuid FK
+    CHAR source_uuid
+    VARCHAR source_type
+    JSON meta
+    VARCHAR transaction_type
+    INT quantity
+    INT balance_after
+    TIMESTAMP transaction_date_at
+    TIMESTAMP transaction_created_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR bin_location_uuid
+    VARCHAR pair_uuid
+    VARCHAR lot_number
+    TIMESTAMP archived_at
+  }
+
+  fleetbase_pallet_stock_transfer_items {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR stock_transfer_uuid FK
+    CHAR product_uuid FK
+    CHAR variant_uuid FK
+    INT quantity
+    INT quantity_received
+    VARCHAR lot_number
+    VARCHAR serial_number
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR inventory_uuid
+    VARCHAR bin_location_uuid
+    VARCHAR to_bin_location_uuid
+    VARCHAR batch_uuid
+    INT quantity_picked
+    INT quantity_shipped
+    INT quantity_damaged
+  }
+
+  fleetbase_pallet_stock_transfers {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR from_warehouse_uuid FK
+    CHAR to_warehouse_uuid FK
+    VARCHAR transfer_number UK
+    VARCHAR status
+    VARCHAR type
+    CHAR requested_by_uuid FK
+    CHAR approved_by_uuid FK
+    TIMESTAMP shipped_at
+    TIMESTAMP received_at
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    TIMESTAMP needed_by_at
+    VARCHAR reference
+    VARCHAR carrier
+    VARCHAR tracking_number
+    TIMESTAMP eta_at
+    TIMESTAMP submitted_at
+    TIMESTAMP approved_at
+    TIMESTAMP closed_at
+    VARCHAR shipped_by_uuid
+    VARCHAR received_by_uuid
+    VARCHAR return_of_uuid
+  }
+
+  fleetbase_pallet_supplier_return_lines {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR company_uuid
+    VARCHAR supplier_return_uuid
+    VARCHAR receipt_line_uuid
+    VARCHAR purchase_order_item_uuid
+    VARCHAR discrepancy_uuid
+    VARCHAR product_uuid
+    VARCHAR variant_uuid
+    VARCHAR inventory_uuid
+    VARCHAR from_inventory_uuid
+    VARCHAR from_location
+    VARCHAR lot_number
+    VARCHAR reason
+    INT quantity
+    DECIMAL unit_cost
+    VARCHAR movement
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_supplier_returns {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR supplier_uuid
+    VARCHAR purchase_order_uuid
+    VARCHAR warehouse_uuid
+    VARCHAR number
+    VARCHAR status
+    VARCHAR rma_number
+    VARCHAR ship_by
+    DATE pickup_at
+    VARCHAR driver
+    VARCHAR settle_as
+    INT units
+    DECIMAL value
+    DECIMAL tax
+    VARCHAR tax_name
+    VARCHAR currency
+    DECIMAL credit_amount
+    VARCHAR credit_reference
+    TIMESTAMP credited_at
+    VARCHAR created_by_uuid
+    TIMESTAMP shipped_at
+    VARCHAR shipped_by_uuid
+    JSON meta
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_warehouse_aisles {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR zone_uuid FK
+    CHAR section_uuid FK
+    VARCHAR aisle_number
+    GEOMETRY area
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_bins {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR rack_uuid FK
+    VARCHAR bin_number
+    VARCHAR size
+    VARCHAR max_weight
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_docks {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR warehouse_uuid FK
+    VARCHAR dock_number
+    VARCHAR direction
+    VARCHAR capacity
+    VARCHAR status
+    VARCHAR type
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_members {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR warehouse_uuid
+    CHAR user_uuid
+    VARCHAR role
+    JSON zones
+    VARCHAR shift
+    VARCHAR device
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_racks {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR warehouse_uuid FK
+    CHAR aisle_uuid FK
+    VARCHAR rack_number
+    VARCHAR capacity
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_rules {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR warehouse_uuid
+    INTUNSIGNED position
+    VARCHAR when_type
+    VARCHAR when_value
+    VARCHAR target_type
+    VARCHAR target_value
+    VARCHAR choose_by
+    BIT is_on
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_sections {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR warehouse_uuid FK
+    VARCHAR name
+    MEDIUMTEXT description
+    GEOMETRY area
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouse_zones {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR warehouse_uuid FK
+    VARCHAR name
+    VARCHAR code
+    VARCHAR type
+    VARCHAR status
+    BIT temperature_controlled
+    JSON temperature_range
+    DECIMAL capacity
+    DECIMAL current_utilization
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_warehouses {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR created_by_uuid FK
+    CHAR place_uuid FK
+    VARCHAR name "Human-readable warehouse name"
+    VARCHAR code UK "Short warehouse code, e.g. WH-001"
+    TEXT description
+    VARCHAR type "standard | cold-storage | hazmat | bonded | cross-dock | fulfillment-center"
+    VARCHAR status "active | inactive | under-maintenance | closed"
+    INTUNSIGNED capacity "Total storage capacity in arbitrary units (pallets, bins, m³, etc.)"
+    INTUNSIGNED current_utilization "Current used capacity in the same units as capacity"
+    DECIMAL floor_area_sqm "Total floor area in square metres"
+    JSON operating_hours "JSON map of weekday → { open, close } operating hours"
+    VARCHAR timezone "IANA timezone identifier, e.g. America/New_York"
+    VARCHAR phone
+    VARCHAR email
+    CHAR manager_uuid
+    TINYINTUNSIGNED total_docks
+    BIT is_active
+    BIT is_default "Whether this is the company default warehouse"
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_pallet_wave_templates {
+    INTUNSIGNED id PK, UK
+    VARCHAR uuid UK
+    VARCHAR public_id UK
+    VARCHAR company_uuid
+    VARCHAR name
+    JSON rules
+    JSON options
+    VARCHAR created_by_uuid
+    TIMESTAMP deleted_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_pallet_waves {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid FK
+    CHAR warehouse_uuid FK
+    VARCHAR wave_number UK
+    VARCHAR type
+    VARCHAR status
+    INT priority
+    TIMESTAMP scheduled_at
+    TIMESTAMP started_at
+    TIMESTAMP completed_at
+    TEXT notes
+    JSON meta
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+    VARCHAR name
+    VARCHAR grouping
+    TIMESTAMP cut_off_at
+    JSON rules
+    JSON options
+    TIMESTAMP released_at
+    VARCHAR released_by_uuid
+    VARCHAR created_by_uuid
   }
 
   fleetbase_parts {
@@ -2307,6 +4145,9 @@ erDiagram
     CHAR owner_uuid
     VARCHAR owner_type
     VARCHAR name
+    DECIMAL capacity
+    DECIMAL current_utilization
+    BIT is_3pl
     VARCHAR street1
     VARCHAR street2
     VARCHAR city
@@ -2964,7 +4805,6 @@ erDiagram
     TIMESTAMP deleted_at
     TIMESTAMP created_at
     TIMESTAMP updated_at
-    CHAR integrated_vendor_uuid FK
     INTUNSIGNED distance
     INTUNSIGNED time
   }
@@ -3397,6 +5237,49 @@ erDiagram
     TIMESTAMP signed_out_at
   }
 
+  fleetbase_user_workspace_tabs {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR workspace_uuid UK
+    VARCHAR client_id UK
+    TEXT url
+    VARCHAR route
+    JSON models
+    JSON query
+    VARCHAR title
+    VARCHAR module
+    VARCHAR color
+    JSON badge
+    JSON status
+    BIT pinned
+    JSON parked
+    JSON scroll
+    JSON split
+    JSON window
+    INTUNSIGNED sort
+    TIMESTAMP last_active_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+  }
+
+  fleetbase_user_workspaces {
+    BIGINTUNSIGNED id PK, UK
+    CHAR uuid UK
+    VARCHAR public_id UK
+    CHAR company_uuid
+    CHAR user_uuid
+    VARCHAR name
+    BIT is_default
+    BIT is_active
+    VARCHAR active_tab_id
+    INTUNSIGNED sort
+    JSON meta
+    TIMESTAMP last_active_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
   fleetbase_users {
     INTUNSIGNED id PK, UK
     VARCHAR _key
@@ -3454,6 +5337,7 @@ erDiagram
     CHAR category_uuid FK
     CHAR warranty_uuid FK
     CHAR vendor_uuid FK
+    CHAR home_place_uuid
     CHAR photo_uuid FK
     VARCHAR name
     MEDIUMTEXT description
@@ -4077,6 +5961,77 @@ erDiagram
     TIMESTAMP updated_at
   }
 
+  fleetbase_storefront_pallet_order_syncs {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR map_uuid
+    CHAR order_uuid UK
+    VARCHAR order_id
+    CHAR checkout_uuid
+    CHAR sales_order_uuid UK
+    VARCHAR state
+    TEXT fields
+    TEXT data
+    INT tries
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_storefront_pallet_store_maps {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR store_uuid
+    CHAR network_uuid
+    CHAR warehouse_uuid
+    TEXT rules
+    BIT is_active
+    TIMESTAMP started_at
+    CHAR created_by_uuid
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_storefront_pallet_sync_conflicts {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR map_uuid
+    CHAR order_uuid
+    VARCHAR order_id
+    CHAR sales_order_uuid
+    VARCHAR kind
+    TEXT data
+    VARCHAR status
+    VARCHAR resolution
+    CHAR resolved_by_uuid
+    TIMESTAMP resolved_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
+  fleetbase_storefront_pallet_sync_logs {
+    INTUNSIGNED id PK, UK
+    CHAR uuid UK
+    CHAR company_uuid
+    CHAR map_uuid
+    CHAR order_uuid
+    VARCHAR order_id
+    CHAR checkout_uuid
+    CHAR sales_order_uuid
+    VARCHAR event
+    VARCHAR result
+    TEXT data
+    TIMESTAMP expires_at
+    TIMESTAMP created_at
+    TIMESTAMP updated_at
+    TIMESTAMP deleted_at
+  }
+
   fleetbase_storefront_payment_methods {
     BIGINTUNSIGNED id PK, UK
     CHAR uuid UK
@@ -4414,6 +6369,7 @@ erDiagram
   fleetbase_categories ||--o{ fleetbase_extensions : "foreign key"
   fleetbase_categories ||--o{ fleetbase_maintenances : "foreign key"
   fleetbase_categories ||--o{ fleetbase_order_configs : "foreign key"
+  fleetbase_categories ||--o{ fleetbase_pallet_products : "foreign key"
   fleetbase_categories ||--o{ fleetbase_parts : "foreign key"
   fleetbase_categories ||--o{ fleetbase_registry_extensions : "foreign key"
   fleetbase_categories ||--o{ fleetbase_reports : "foreign key"
@@ -4472,13 +6428,40 @@ erDiagram
   fleetbase_companies ||--o{ fleetbase_inspection_item_results : "foreign key"
   fleetbase_companies ||--o{ fleetbase_inspection_links : "foreign key"
   fleetbase_companies ||--o{ fleetbase_inspection_submissions : "foreign key"
-  fleetbase_companies ||--o{ fleetbase_integrated_vendors : "foreign key"
   fleetbase_companies ||--o{ fleetbase_invites : "foreign key"
   fleetbase_companies ||--o{ fleetbase_issues : "foreign key"
   fleetbase_companies ||--o{ fleetbase_maintenance_schedules : "foreign key"
   fleetbase_companies ||--o{ fleetbase_maintenances : "foreign key"
   fleetbase_companies ||--o{ fleetbase_order_configs : "foreign key"
   fleetbase_companies ||--o{ fleetbase_orders : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_audits : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_batches : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_bin_locations : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_cycle_counts : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_inventory_reservations : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_pick_lists : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_product_kit_components : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_product_variants : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_products : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_purchase_order_items : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_purchase_orders : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_sales_orders : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_stock_adjustment : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_stock_transfer_items : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_stock_transfers : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouse_aisles : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouse_bins : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouse_docks : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouse_racks : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouse_sections : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouse_zones : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_warehouses : "foreign key"
+  fleetbase_companies ||--o{ fleetbase_pallet_waves : "foreign key"
   fleetbase_companies ||--o{ fleetbase_parts : "foreign key"
   fleetbase_companies ||--o{ fleetbase_payloads : "foreign key"
   fleetbase_companies ||--o{ fleetbase_places : "foreign key"
@@ -4534,6 +6517,8 @@ erDiagram
   fleetbase_companies ||--o{ fleetbase_webhook_request_logs : "foreign key"
   fleetbase_companies ||--o{ fleetbase_work_orders : "foreign key"
   fleetbase_companies ||--o{ fleetbase_zones : "foreign key"
+  fleetbase_contacts ||--o{ fleetbase_pallet_purchase_orders : "foreign key"
+  fleetbase_contacts ||--o{ fleetbase_pallet_sales_orders : "foreign key"
   fleetbase_contacts ||--o{ fleetbase_storefront_reviews : "foreign key"
   fleetbase_contacts ||--o{ fleetbase_storefront_votes : "foreign key"
   fleetbase_contacts ||--o{ fleetbase_vendor_personnels : "foreign key"
@@ -4580,7 +6565,6 @@ erDiagram
   fleetbase_inspection_forms ||--o{ fleetbase_inspection_links : "foreign key"
   fleetbase_inspection_forms ||--o{ fleetbase_inspection_submissions : "foreign key"
   fleetbase_inspection_submissions ||--o{ fleetbase_inspection_item_results : "foreign key"
-  fleetbase_integrated_vendors ||--o{ fleetbase_service_quotes : "foreign key"
   fleetbase_issues ||--o{ fleetbase_inspection_item_results : "foreign key"
   fleetbase_issues ||--o{ fleetbase_inspection_submissions : "foreign key"
   fleetbase_manifests ||--o{ fleetbase_manifest_events : "foreign key"
@@ -4595,6 +6579,74 @@ erDiagram
   fleetbase_orders ||--o{ fleetbase_positions : "foreign key"
   fleetbase_orders ||--o{ fleetbase_routes : "foreign key"
   fleetbase_orders ||--o{ fleetbase_storefront_checkouts : "foreign key"
+  fleetbase_pallet_batches ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_pallet_batches ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_pallet_bin_locations ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_pallet_bin_locations ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_pallet_cycle_counts ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_pallet_inventories ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_pallet_inventories ||--o{ fleetbase_pallet_inventory_reservations : "foreign key"
+  fleetbase_pallet_inventories ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_pallet_inventories ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_pallet_inventories ||--o{ fleetbase_pallet_stock_adjustment : "foreign key"
+  fleetbase_pallet_inventories ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_pallet_pick_lists ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_batches : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_inventory_reservations : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_purchase_order_items : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_stock_adjustment : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_pallet_product_variants ||--o{ fleetbase_pallet_stock_transfer_items : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_batches : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_inventory_reservations : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_product_kit_components : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_product_variants : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_purchase_order_items : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_stock_adjustment : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_pallet_products ||--o{ fleetbase_pallet_stock_transfer_items : "foreign key"
+  fleetbase_pallet_purchase_orders ||--o{ fleetbase_pallet_purchase_order_items : "foreign key"
+  fleetbase_pallet_sales_orders ||--o{ fleetbase_pallet_inventory_reservations : "foreign key"
+  fleetbase_pallet_sales_orders ||--o{ fleetbase_pallet_pick_lists : "foreign key"
+  fleetbase_pallet_sales_orders ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_pallet_stock_transfers ||--o{ fleetbase_pallet_stock_transfer_items : "foreign key"
+  fleetbase_pallet_warehouse_aisles ||--o{ fleetbase_pallet_bin_locations : "foreign key"
+  fleetbase_pallet_warehouse_aisles ||--o{ fleetbase_pallet_warehouse_racks : "foreign key"
+  fleetbase_pallet_warehouse_racks ||--o{ fleetbase_pallet_bin_locations : "foreign key"
+  fleetbase_pallet_warehouse_racks ||--o{ fleetbase_pallet_warehouse_bins : "foreign key"
+  fleetbase_pallet_warehouse_sections ||--o{ fleetbase_pallet_bin_locations : "foreign key"
+  fleetbase_pallet_warehouse_sections ||--o{ fleetbase_pallet_warehouse_aisles : "foreign key"
+  fleetbase_pallet_warehouse_zones ||--o{ fleetbase_pallet_bin_locations : "foreign key"
+  fleetbase_pallet_warehouse_zones ||--o{ fleetbase_pallet_cycle_counts : "foreign key"
+  fleetbase_pallet_warehouse_zones ||--o{ fleetbase_pallet_warehouse_aisles : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_bin_locations : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_cycle_counts : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_inventory_reservations : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_pick_lists : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_purchase_order_items : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_purchase_orders : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_sales_orders : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_stock_adjustment : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_stock_transfers : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_warehouse_aisles : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_warehouse_bins : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_warehouse_docks : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_warehouse_racks : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_warehouse_sections : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_warehouse_zones : "foreign key"
+  fleetbase_pallet_warehouses ||--o{ fleetbase_pallet_waves : "foreign key"
+  fleetbase_pallet_waves ||--o{ fleetbase_pallet_pick_lists : "foreign key"
   fleetbase_payloads ||--o{ fleetbase_entities : "foreign key"
   fleetbase_payloads ||--o{ fleetbase_orders : "foreign key"
   fleetbase_payloads ||--o{ fleetbase_purchase_rates : "foreign key"
@@ -4610,6 +6662,7 @@ erDiagram
   fleetbase_places ||--o{ fleetbase_companies : "foreign key"
   fleetbase_places ||--o{ fleetbase_contacts : "foreign key"
   fleetbase_places ||--o{ fleetbase_entities : "foreign key"
+  fleetbase_places ||--o{ fleetbase_pallet_warehouses : "foreign key"
   fleetbase_places ||--o{ fleetbase_payloads : "foreign key"
   fleetbase_places ||--o{ fleetbase_positions : "foreign key"
   fleetbase_places ||--o{ fleetbase_storefront_store_locations : "foreign key"
@@ -4678,6 +6731,8 @@ erDiagram
   fleetbase_tracking_numbers ||--o{ fleetbase_waypoints : "foreign key"
   fleetbase_tracking_statuses ||--o{ fleetbase_tracking_numbers : "foreign key"
   fleetbase_transactions ||--o{ fleetbase_orders : "foreign key"
+  fleetbase_transactions ||--o{ fleetbase_pallet_purchase_orders : "foreign key"
+  fleetbase_transactions ||--o{ fleetbase_pallet_sales_orders : "foreign key"
   fleetbase_transactions ||--o{ fleetbase_purchase_rates : "foreign key"
   fleetbase_transactions ||--o{ fleetbase_transaction_items : "foreign key"
   fleetbase_types ||--o{ fleetbase_extensions : "foreign key"
@@ -4704,7 +6759,6 @@ erDiagram
   fleetbase_users ||--o{ fleetbase_inspection_item_results : "foreign key"
   fleetbase_users ||--o{ fleetbase_inspection_links : "foreign key"
   fleetbase_users ||--o{ fleetbase_inspection_submissions : "foreign key"
-  fleetbase_users ||--o{ fleetbase_integrated_vendors : "foreign key"
   fleetbase_users ||--o{ fleetbase_invites : "foreign key"
   fleetbase_users ||--o{ fleetbase_issues : "foreign key"
   fleetbase_users ||--o{ fleetbase_maintenance_schedules : "foreign key"
@@ -4714,6 +6768,28 @@ erDiagram
   fleetbase_users ||--o{ fleetbase_oauth_states : "foreign key"
   fleetbase_users ||--o{ fleetbase_order_configs : "foreign key"
   fleetbase_users ||--o{ fleetbase_orders : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_audits : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_batches : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_cycle_count_items : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_cycle_counts : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_pick_list_items : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_pick_lists : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_product_variants : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_products : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_purchase_order_items : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_purchase_orders : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_sales_order_items : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_sales_orders : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_stock_adjustment : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_stock_transactions : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_stock_transfers : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_warehouse_aisles : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_warehouse_bins : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_warehouse_docks : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_warehouse_racks : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_warehouse_sections : "foreign key"
+  fleetbase_users ||--o{ fleetbase_pallet_warehouses : "foreign key"
   fleetbase_users ||--o{ fleetbase_parts : "foreign key"
   fleetbase_users ||--o{ fleetbase_registry_extension_bundles : "foreign key"
   fleetbase_users ||--o{ fleetbase_registry_extensions : "foreign key"
@@ -4761,6 +6837,10 @@ erDiagram
   fleetbase_vendors ||--o{ fleetbase_drivers : "foreign key"
   fleetbase_vendors ||--o{ fleetbase_entities : "foreign key"
   fleetbase_vendors ||--o{ fleetbase_fleets : "foreign key"
+  fleetbase_vendors ||--o{ fleetbase_pallet_inventories : "foreign key"
+  fleetbase_vendors ||--o{ fleetbase_pallet_products : "foreign key"
+  fleetbase_vendors ||--o{ fleetbase_pallet_purchase_orders : "foreign key"
+  fleetbase_vendors ||--o{ fleetbase_pallet_sales_orders : "foreign key"
   fleetbase_vendors ||--o{ fleetbase_parts : "foreign key"
   fleetbase_vendors ||--o{ fleetbase_vehicles : "foreign key"
   fleetbase_vendors ||--o{ fleetbase_vendor_personnels : "foreign key"
