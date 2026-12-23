@@ -83,10 +83,10 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 
 | Module | What it does |
 |--------|--------------|
-| [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops) | Fleet management and dispatch: orders, drivers, vehicles, live tracking, route optimization, configurable workflows, and maintenance. |
+| [Fleet&#8209;Ops](https://www.fleetbase.io/docs/fleet-ops) | Fleet management and dispatch: orders, drivers, vehicles, live tracking, route optimization, configurable workflows, maintenance, and handing orders to outside carriers. |
 | [Storefront](https://www.fleetbase.io/docs/storefront) | Headless commerce for on-demand businesses, with multi-vendor marketplaces and native Fleet-Ops delivery. |
-| [Pallet](https://www.fleetbase.io/docs/pallet) | Warehouse management for inventory, pick lists, cycle counts, and fulfilment. |
-| [Ledger](https://www.fleetbase.io/docs/ledger) | Invoicing, payments, wallets, and accounting for logistics operators. |
+| [Pallet](https://www.fleetbase.io/docs/pallet) | Warehouse management: products, stock and lots, purchase and sales orders, receiving, picking, packing and shipping, cycle counts, and returns. |
+| [Ledger](https://www.fleetbase.io/docs/ledger) | Invoicing, credit notes, payments, wallets, and accounting for logistics operators. |
 | [Customer&nbsp;Portal](https://github.com/fleetbase/customer-portal) | A self-service workspace for your customers to place and track orders, get quotes and pay, view invoices, manage documents, and open support tickets. |
 | [AI](https://fleetbase.io/platform/ai) | Natural-language order creation, operational queries, and order insights powered by OpenAI or Claude. |
 | [IAM](https://www.fleetbase.io/docs/platform/identity-and-access/users) | Identity and access management: users, groups, roles, policies, and two-factor authentication across your organization. |
@@ -99,12 +99,15 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 
 | Feature | Description |
 |---------|-------------|
+| **Window UI** | Work in windows over one live map: snap or split them, keep tabs, and group tabs into workspaces. It adapts to phones and tablets. |
 | **Extensible** | Install extensions from the [Extensions Registry](https://registry.fleetbase.io) or build your own to add features directly into the OS. |
 | **Developer friendly** | REST API, WebSockets, and webhooks for integrating external systems or building custom apps. |
 | **Configurable workflows** | Define order types with their own activity flows, custom fields, and automation. |
 | **Real-time operations** | Track drivers, vehicles, and orders live, with geofences and service zones. |
+| **Carriers** | Get rates, book, print labels and track shipments with outside carriers, added as extensions such as DHL Express and Lalamove. |
 | **Telematics** | Connect GPS devices and sensors for live feedback from the field. |
 | **Identity & access** | Organizations, users, roles, policies, and two-factor authentication. |
+| **System admin** | Manage organizations and users, health checks, queues, scheduled tasks and database backups, with an audit log of admin actions. |
 | **Dashboards** | Build custom dashboards and widgets for visibility into operations. |
 | **Collaboration** | Built-in chat, comments, and notifications across your organization. |
 | **Internationalized** | Translate the console into any language. |
@@ -292,8 +295,22 @@ Extensions add features, integrate external systems, or change how Fleetbase beh
 You can browse the registry in three places:
 
 - **On the web** at [registry.fleetbase.io](https://registry.fleetbase.io): every public extension with its description, versions and the Fleetbase versions each release works with.
-- **In the console** under **Extensions**: Discover, Installed, Purchased and Updates.
+- **In the console** under **Extensions**: **Discover** to find new ones, and **Library** for what you have installed or purchased and any updates.
 - **From a terminal** with the [Fleetbase CLI](https://www.fleetbase.io/docs/cli): `flb search` and `flb info <extension>`.
+
+These extensions come from the Fleetbase team and work with v0.10.0:
+
+| Extension | What it adds |
+|-----------|--------------|
+| [DHL&nbsp;Express](https://registry.fleetbase.io/extensions/dhl-express) | DHL Express as a carrier: rates, labels, customs papers, tracking, pickups, and return labels. |
+| [Lalamove](https://registry.fleetbase.io/extensions/lalamove) | Lalamove's on-demand couriers as a carrier. |
+| [Samsara](https://registry.fleetbase.io/extensions/samsara) | Samsara vehicles and alerts in Fleet&#8209;Ops. |
+| [Flespi](https://registry.fleetbase.io/extensions/flespi) | GPS trackers and telematics devices through the Flespi gateway. |
+| [LocoNav](https://registry.fleetbase.io/extensions/loconav) | LocoNav fleet management and telematics. |
+| [QuickBooks&nbsp;Online](https://registry.fleetbase.io/extensions/quickbooks-online) | Syncs Ledger's invoices, customers, and payments with QuickBooks Online. |
+| [Xero](https://registry.fleetbase.io/extensions/xero) | Syncs Ledger's invoices, contacts, and payments with Xero. |
+| [Vehicle&nbsp;Rentals](https://registry.fleetbase.io/extensions/vehicle-rentals) | Rent out vehicles, with a booking calendar and reports. |
+| [Solid](https://registry.fleetbase.io/extensions/solid) | Store and share data through the Solid protocol. |
 
 ### Install extensions on a self-hosted Fleetbase
 
@@ -311,7 +328,7 @@ Connect your instance to the registry once, then install from the console or the
    flb instance register --docker
    ```
 
-   Or create the code with `flb instance code` and enter it in the console under **Admin → Extensions Registry → Registry Config**.
+   Or create the code with `flb instance code` and enter it in the console under **System admin → Extensions → Registry**.
 
 3. Install an extension. In the console, open **Extensions → Discover**, pick one and press **Install**. Or from the terminal:
 
@@ -319,7 +336,7 @@ Connect your instance to the registry once, then install from the console or the
    flb install <extension> --docker
    ```
 
-The installer adds the extension's server package to [`api/extensions`](api/extensions/README.md), which is kept apart from Fleetbase's own packages, so upgrading Fleetbase does not touch what you installed. An extension that ships ready-built console files loads without rebuilding the console. Updates show under **Extensions → Updates**, and `flb update <extension>` does the same from the terminal.
+The installer adds the extension's server package to [`api/extensions`](api/extensions/README.md), which is kept apart from Fleetbase's own packages, so upgrading Fleetbase does not touch what you installed. An extension that ships ready-built console files loads without rebuilding the console. Updates show under **Extensions → Library → Updates**, and `flb update <extension>` does the same from the terminal.
 
 Paid extensions are bought from the console with a hosted checkout; the licence belongs to your registry organization. The [Registry Bridge](https://github.com/fleetbase/registry-bridge#readme), the extension that connects a Fleetbase to the registry, documents the settings and commands behind all of this.
 
