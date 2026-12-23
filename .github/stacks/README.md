@@ -46,7 +46,7 @@ In a scratch copy of the stack's project, with core installed in `api/`:
 work="$(mktemp -d)"
 cp .github/stacks/qa/extensions/composer.* "$work/"
 php api/scripts/extensions-core-platform.php api "$work"
-composer require fleetbase/pallet-api:^0.1 --no-install --no-scripts --working-dir="$work"
+composer require fleetbase/samsara-api:^0.1 --no-install --no-scripts --working-dir="$work"
 cp "$work"/composer.json "$work"/composer.lock .github/stacks/qa/extensions/
 ```
 

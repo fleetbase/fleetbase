@@ -54,6 +54,7 @@
 - **`MoneyInput`** reports amounts only through `@onChange`, as an integer in minor units.
 - **Dashboard widgets** no longer draw their own outer card: the grid draws it.
 - **Integrated vendors are removed** in favour of carriers. Nothing migrates: nobody used them, and the built-in Lalamove integration is now the Lalamove carrier extension.
+- **Pallet ships with Fleetbase now.** If you installed it as an extension, remove it before you upgrade: `composer remove fleetbase/pallet-api` in `api/extensions`. Its data stays.
 - **Stacks with their own extensions** (`.github/stacks/<stack>/extensions`): refresh the lock against this core (`.github/scripts/stack-extensions.sh refresh`).
 
 ---

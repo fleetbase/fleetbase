@@ -31,7 +31,7 @@ Install or remove an extension by hand (the installer does the same):
 
 ```bash
 cd api/extensions
-composer require fleetbase/pallet-api:^0.1   # or: composer remove fleetbase/pallet-api
+composer require fleetbase/samsara-api:^0.1   # or: composer remove fleetbase/samsara-api
 ```
 
 After a core upgrade or a core `composer update`, re-resolve the extensions against the new core. Core's `post-update-cmd` and `post-install-cmd` run this for you, so a `composer update` and a `composer install` (after a `git pull` with a new `composer.lock`) both do it. It does nothing when the extensions lock already matches core:

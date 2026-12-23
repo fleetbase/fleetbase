@@ -335,7 +335,6 @@ Publish to the registry as a free or paid extension, public or private to the or
 
 | Feature | Status | Expected Release | Description |
 |---------|--------|------------------|-------------|
-| **[Pallet (WMS)](https://github.com/fleetbase/pallet/pull/9)** | In development | January 2027 | Inventory and warehouse management extension |
 | **Dynamic Rules** | Planned | 2027 | Rule builder to trigger events, tasks, and jobs |
 
 Want to influence the roadmap? [Join the discussion](https://github.com/orgs/fleetbase/discussions).
