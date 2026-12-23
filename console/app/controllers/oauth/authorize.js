@@ -28,6 +28,11 @@ export default class OauthAuthorizeController extends Controller {
     @tracked error = null;
     @tracked selectedOrganization = null;
 
+    /** The app's initial, for its avatar when it has no logo (K5). */
+    get appInitial() {
+        return (this.details?.client?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
+    }
+
     /** On the way to the app. The page stays up until the app answers, so it must not act again. */
     @tracked leaving = false;
 

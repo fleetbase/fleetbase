@@ -35,6 +35,8 @@ export default class Company extends Model {
     @attr('string') plan;
     @attr('string') billing_status;
     @attr('string') slug;
+    /** The signed-in person's role here (`auth/organizations`). */
+    @attr('string') role;
     @attr('boolean', { defaultValue: false }) onboarding_completed;
 
     /** @dates */
@@ -45,6 +47,11 @@ export default class Company extends Model {
     @attr('date') updated_at;
 
     /** @computed */
+    /** Who owns it, whichever way the server said so. */
+    get ownerId() {
+        return this.owner_uuid ?? this.belongsTo('owner').id();
+    }
+
     @computed('phone_country_code', 'country') get phoneCountryCode() {
         return this.phone_country_code || this.country;
     }

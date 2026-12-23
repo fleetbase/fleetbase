@@ -1,0 +1,28 @@
+{{! "Confirm your email": the same card after signing up and after signing in unconfirmed. }}
+<div class="fb-auth-head">
+    <h1 class="fb-auth-title">{{t "auth.verification.heading"}}</h1>
+    <p class="fb-auth-lede">
+        {{#if @email}}
+            {{t "auth.verification.sent-to"}}
+            <strong>{{@email}}</strong>
+        {{else}}
+            {{t "auth.verification.sent"}}
+        {{/if}}
+    </p>
+</div>
+
+<Auth::CodeForm
+    @code={{@code}}
+    @onCode={{@onCode}}
+    @onSubmit={{@onSubmit}}
+    @isRunning={{@isRunning}}
+    @error={{@error}}
+    @text={{t "auth.verify-contact.form.submit-button"}}
+/>
+
+<div class="fb-auth-row" data-test-verification-resend>
+    <span>{{t "auth.code.nothing-yet"}}</span>
+    <button type="button" class="fb-auth-link" {{on "click" @onResendEmail}}>{{t "auth.code.send-again"}}</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="fb-auth-link" {{on "click" @onResendBySms}}>{{t "auth.code.text-instead"}}</button>
+</div>

@@ -1,0 +1,244 @@
+{{! SA1: providers as rows, the two-factor policy, sessions and impersonation; edits wait in one save bar. }}
+<Admin::Page @title="Sign-in and 2FA" @description="How people sign in to this instance" @slot="console:admin:security:sign-in" @class="console-sp">
+    <:default>
+        <Settings::Page @isLoading={{this.load.isRunning}} @loadingLabel="Loading sign-in settings" class="console-admin-settings" data-test-admin-sign-in>
+            <Settings::Section
+                @title="Social sign-in"
+                @tip="People sign in with an account they already have. Credentials are stored encrypted and never sent back to the browser."
+                data-test-sign-in-providers
+            >
+                <:actions>
+                    <Button @size="xs" @icon="play" @text="Test sign-in" @isLoading={{this.testAll.isRunning}} @onClick={{perform this.testAll}} data-test-sign-in-test-all />
+                </:actions>
+                <:default>
+                    {{#each this.providerRows key="provider.id" as |row|}}
+                        <Settings::Row @label={{row.provider.label}} @sub={{row.summary}} class="console-sp-row" data-test-sign-in-provider={{row.provider.id}}>
+                            <Admin::Pill @tone={{row.status.tone}} @dot={{true}} title={{row.result.message}}>{{row.status.label}}</Admin::Pill>
+                            <span title={{row.toggleNote}}>
+                                <Toggle
+                                    @isToggled={{row.enabled}}
+                                    @onToggle={{fn this.toggleProvider row.provider.id}}
+                                    @disabled={{not row.canToggle}}
+                                    aria-label={{concat "Offer " row.provider.label " on the sign-in page"}}
+                                />
+                            </span>
+                            <Button @size="xs" @text="Edit" @onClick={{fn this.edit row.provider.id}} data-test-sign-in-edit={{row.provider.id}} />
+                        </Settings::Row>
+                    {{else}}
+                        <p class="console-sp-empty">No sign-in providers are available on this server.</p>
+                    {{/each}}
+                </:default>
+            </Settings::Section>
+
+            <Settings::Section @title="Two-factor" data-test-sign-in-two-fa>
+                <Settings::Row @label="Two-factor sign-in" @sub="Let people turn on 2FA">
+                    <Toggle @isToggled={{this.twoFa.enabled}} @onToggle={{fn this.setTwoFa "enabled"}} aria-label="Two-factor sign-in" />
+                </Settings::Row>
+                <Settings::Row @sub={{this.adminTwoFaSub}} class={{unless this.hasPolicy "is-pending"}} data-test-sign-in-admin-two-fa>
+                    <:label>
+                        Require for system admins
+                        {{#unless this.hasPolicy}}
+                            <span class="console-sp-gap" title={{this.policyNote}}>core-api #357</span>
+                        {{/unless}}
+                    </:label>
+                    <:default>
+                        {{#if this.policy}}
+                            <Toggle
+                                @isToggled={{this.policy.admin_two_fa_required}}
+                                @onToggle={{fn this.setPolicy "admin_two_fa_required"}}
+                                aria-label="Require two-factor for system admins"
+                            />
+                            <Settings::Unit @unit="days" title="Grace period">
+                                <input
+                                    type="number"
+                                    class="fb-settings-unit-input"
+                                    min="0"
+                                    max="90"
+                                    value={{this.policy.admin_two_fa_grace_days}}
+                                    placeholder="7"
+                                    disabled={{not this.policy.admin_two_fa_required}}
+                                    aria-label="Grace period in days"
+                                    {{on "change" (fn this.setPolicyNumber "admin_two_fa_grace_days")}}
+                                />
+                            </Settings::Unit>
+                        {{else}}
+                            <span title={{this.policyNote}}><Toggle @isToggled={{true}} @disabled={{true}} aria-label="Require two-factor for system admins" /></span>
+                            <Settings::Unit @unit="days" title={{this.policyNote}}>
+                                <input type="number" class="fb-settings-unit-input" value="7" placeholder="7" disabled aria-label="Grace period in days" />
+                            </Settings::Unit>
+                        {{/if}}
+                    </:default>
+                </Settings::Row>
+                <Settings::Row @label="Require for everyone" @sub="Every user, every organization">
+                    <Toggle @isToggled={{this.twoFa.enforced}} @onToggle={{fn this.setTwoFa "enforced"}} @disabled={{not this.twoFa.enabled}} aria-label="Require two-factor for everyone" />
+                </Settings::Row>
+                <Settings::Row @label="Methods" @sub="Authenticator app per person; codes by SMS or email otherwise">
+                    <Settings::Choice
+                        @label="Default code method"
+                        @options={{this.methodOptions}}
+                        @value={{or this.twoFa.method "email"}}
+                        @onChange={{fn this.setTwoFa "method"}}
+                        @disabled={{not this.twoFa.enabled}}
+                    />
+                </Settings::Row>
+            </Settings::Section>
+
+            <Settings::Section @title="Sessions" data-test-sign-in-sessions>
+                {{#if this.policy}}
+                    <Settings::Row @label="Session lifetime" @sub="Sign people out after inactivity · blank keeps them signed in">
+                        <Settings::Unit @unit="days">
+                            <input
+                                type="number"
+                                class="fb-settings-unit-input"
+                                min="1"
+                                placeholder="—"
+                                value={{this.sessionDays}}
+                                aria-label="Session lifetime in days"
+                                {{on "change" this.setSessionDays}}
+                            />
+                        </Settings::Unit>
+                    </Settings::Row>
+                    <Settings::Row @label="Impersonation" @sub={{this.impersonationSummary}}>
+                        <Toggle @isToggled={{this.policy.impersonation.enabled}} @onToggle={{fn this.setImpersonation "enabled"}} aria-label="Allow impersonation" />
+                        <Settings::Unit @unit="min" title="Default length">
+                            <input
+                                type="number"
+                                class="fb-settings-unit-input"
+                                min="15"
+                                max={{this.policy.impersonation.max_minutes}}
+                                value={{this.policy.impersonation.default_minutes}}
+                                placeholder="30"
+                                disabled={{not this.policy.impersonation.enabled}}
+                                aria-label="Default impersonation length in minutes"
+                                {{on "change" (fn this.setImpersonationNumber "default_minutes")}}
+                            />
+                        </Settings::Unit>
+                    </Settings::Row>
+                    {{#if this.policy.impersonation.enabled}}
+                        <Settings::Row @label="Longest impersonation" @indent={{true}}>
+                            <Settings::Unit @unit="min">
+                                <input
+                                    type="number"
+                                    class="fb-settings-unit-input"
+                                    min="15"
+                                    value={{this.policy.impersonation.max_minutes}}
+                                    placeholder="120"
+                                    aria-label="Longest impersonation in minutes"
+                                    {{on "change" (fn this.setImpersonationNumber "max_minutes")}}
+                                />
+                            </Settings::Unit>
+                        </Settings::Row>
+                        <Settings::Row @label="Ask for a reason" @indent={{true}}>
+                            <Toggle @isToggled={{this.policy.impersonation.reason_required}} @onToggle={{fn this.setImpersonation "reason_required"}} aria-label="Ask for a reason" />
+                        </Settings::Row>
+                        <Settings::Row @label="Tell the user" @sub="They get an email when it starts" @indent={{true}}>
+                            <Toggle @isToggled={{this.policy.impersonation.notify_user}} @onToggle={{fn this.setImpersonation "notify_user"}} aria-label="Tell the user" />
+                        </Settings::Row>
+                    {{/if}}
+                {{else}}
+                    <Admin::Pending
+                        @feature="security_policy"
+                        @icon="user-clock"
+                        @title="Session lifetime and impersonation"
+                        @description="Sign people out after inactivity, and limit impersonation: a reason, 15 to 60 minutes, a banner, the user told, every one logged."
+                    />
+                {{/if}}
+            </Settings::Section>
+
+            <Settings::Section @title="Sign-in options" data-test-sign-in-options>
+                <Settings::Row @label="Show provider buttons" @sub="Off hides every provider on the sign-in page">
+                    <Toggle @isToggled={{this.enabled}} @onToggle={{fn (mut this.enabled)}} aria-label="Show provider buttons" />
+                </Settings::Row>
+                <Settings::Row @label="New sign-ups through a provider" @sub="Off lets only people with a linked account use one">
+                    <Toggle @isToggled={{this.allowRegistration}} @onToggle={{fn (mut this.allowRegistration)}} aria-label="New sign-ups through a provider" />
+                </Settings::Row>
+                <Settings::Row
+                    @label="Link accounts by verified email"
+                    @sub="First sign-in links to the console account with that email"
+                    @tip="Only admin and user accounts, never customers, contacts or drivers. Two-factor still applies, and the account holder is emailed."
+                >
+                    <Toggle @isToggled={{this.autoLink}} @onToggle={{fn (mut this.autoLink)}} aria-label="Link accounts by verified email" />
+                </Settings::Row>
+            </Settings::Section>
+        </Settings::Page>
+
+        {{#if this.editingRow}}
+            {{#let this.editingRow as |row|}}
+                <Sheet @title={{row.provider.label}} @width="md" @onClose={{this.closeEditor}} class="console-admin-sheet" data-test-sign-in-sheet={{row.provider.id}}>
+                    <:header>
+                        <div class="console-admin-sheet-head">
+                            <span class="console-admin-tile" aria-hidden="true"><Auth::OauthProviderLogo @provider={{row.provider.id}} @icon={{row.provider.icon}} /></span>
+                            <div class="console-admin-sheet-titles">
+                                <h2 class="console-admin-sheet-title">{{row.provider.label}}</h2>
+                                <div class="console-admin-sheet-badges">
+                                    <Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill>
+                                </div>
+                                <span class="console-admin-sheet-meta">Changes are saved with the page</span>
+                            </div>
+                        </div>
+                    </:header>
+                    <:body>
+                        <div class="console-admin-sheet-body console-sp-form">
+                            {{#each (this.fieldsFor row.provider) as |field|}}
+                                <div class="console-sp-field">
+                                    <label for="sign-in-{{row.provider.id}}-{{field.key}}">{{field.label}}</label>
+                                    {{#if field.multiline}}
+                                        <textarea
+                                            id="sign-in-{{row.provider.id}}-{{field.key}}"
+                                            class="form-input console-admin-mono"
+                                            rows="6"
+                                            placeholder={{this.placeholderFor row.provider.id field}}
+                                            autocomplete="off"
+                                            spellcheck="false"
+                                            {{on "input" (fn this.updateField row.provider.id field.key)}}
+                                        >{{this.valueFor row.provider.id field.key}}</textarea>
+                                    {{else}}
+                                        <input
+                                            id="sign-in-{{row.provider.id}}-{{field.key}}"
+                                            class="form-input"
+                                            type={{if field.secret "password" "text"}}
+                                            value={{this.valueFor row.provider.id field.key}}
+                                            placeholder={{this.placeholderFor row.provider.id field}}
+                                            autocomplete={{if field.secret "new-password" "off"}}
+                                            {{on "input" (fn this.updateField row.provider.id field.key)}}
+                                        />
+                                    {{/if}}
+                                    {{#if field.help}}<small>{{field.help}}</small>{{/if}}
+                                </div>
+                            {{/each}}
+                            <div class="console-sp-field">
+                                <span>Callback URL</span>
+                                <div class="console-sp-copy">
+                                    <input class="form-input console-admin-mono" value={{get this.redirectUris row.provider.id}} placeholder="https://" readonly aria-label="Callback URL" />
+                                    <Button @size="xs" @icon="copy" @text="Copy" @onClick={{fn this.copy (get this.redirectUris row.provider.id)}} />
+                                </div>
+                                <small>Register this exact URL as a redirect URI in {{row.provider.label}}'s developer console.</small>
+                            </div>
+                            {{#if row.result}}
+                                <div class="console-sp-callout {{if row.result.verified 'is-ok' 'is-critical'}}" role="status" data-test-sign-in-result>
+                                    <FaIcon @icon={{if row.result.verified "circle-check" "triangle-exclamation"}} @size="sm" />
+                                    <span>{{row.result.message}}</span>
+                                </div>
+                            {{else if row.toggleNote}}
+                                <div class="console-sp-callout is-info">
+                                    <FaIcon @icon="circle-info" @size="sm" />
+                                    <span>{{row.toggleNote}}</span>
+                                </div>
+                            {{/if}}
+                        </div>
+                    </:body>
+                    <:footer>
+                        <div class="console-sp-sheet-foot">
+                            <Button @size="sm" @icon="plug" @text="Check configuration" @isLoading={{this.test.isRunning}} @onClick={{perform this.test row.provider.id}} />
+                            <span class="console-sp-spacer"></span>
+                            <Button @size="sm" @type="primary" @text="Done" @onClick={{this.closeEditor}} />
+                        </div>
+                    </:footer>
+                </Sheet>
+            {{/let}}
+        {{/if}}
+    </:default>
+    <:footer>
+        <Settings::Draft @changes={{this.changedLabels}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-sign-in-draft />
+    </:footer>
+</Admin::Page>

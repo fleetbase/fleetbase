@@ -7,20 +7,33 @@ module('Unit | Controller | console/settings/index', function (hooks) {
     setupTest(hooks);
 
     hooks.beforeEach(function () {
-        // The constructor auto-performs loadTimezones; stub fetch so lookup resolves deterministically.
+        this.requests = [];
+        const requests = this.requests;
         class FetchStub extends Service {
-            get() {
+            get(path) {
+                requests.push(path);
                 return Promise.resolve(['UTC', 'America/New_York']);
             }
         }
         this.owner.register('service:fetch', FetchStub);
     });
 
-    test('loadTimezones populates the timezones list on construction', async function (assert) {
+    test('building the controller loads nothing; the page loads the timezone list once', async function (assert) {
         const controller = this.owner.lookup('controller:console/settings/index');
+        await settled();
+        assert.deepEqual(this.requests, [], 'the controller may be built before the user is authenticated');
+
+        const route = this.owner.lookup('route:console/settings/index');
+        route.setupController(controller, {});
+        route.setupController(controller, {});
         await settled();
 
         assert.deepEqual(controller.timezones, ['UTC', 'America/New_York']);
+        assert.strictEqual(this.requests.length, 1, 'a second visit while it loads does not ask again');
+
+        route.setupController(controller, {});
+        await settled();
+        assert.strictEqual(this.requests.length, 1, 'nor once it has loaded');
     });
 
     test('saveSettings persists the model and notifies success', async function (assert) {
@@ -90,7 +103,7 @@ module('Unit | Controller | console/settings/index | saving and uploads', functi
                     return context.saveRejectsWith ? Promise.reject(context.saveRejectsWith) : Promise.resolve();
                 },
             };
-            await controller.loadTimezones.last;
+            await controller.loadTimezones.perform();
             return controller;
         };
         this.notifications = () => this.owner.lookup('service:notifications');

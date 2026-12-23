@@ -211,6 +211,26 @@ export default class ConsoleAccountAuthController extends Controller {
     }
 
     /**
+     * The settings bar's Save (B1): the 2FA settings, the only settings on this page;
+     * the email and password forms submit themselves.
+     *
+     * @method saveSettings
+     */
+    @task *saveSettings() {
+        yield this.saveUserTwoFaSettings.perform(this.twoFaSettings);
+    }
+
+    /**
+     * The settings bar's Discard: the saved 2FA settings, redrawn.
+     *
+     * @method discardSettings
+     */
+    @task *discardSettings() {
+        yield this.loadUserTwoFaSettings.perform();
+        this.twoFaSettingsRevision++;
+    }
+
+    /**
      * Initiates the task to request an email change for the current user.
      *
      * @method changeEmail

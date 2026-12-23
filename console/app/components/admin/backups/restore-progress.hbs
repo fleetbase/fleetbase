@@ -1,0 +1,80 @@
+{{! MR1: the restore's steps as they run; a failure keeps maintenance on and offers the fresh backup. }}
+<div class="console-admin-ops-stack" data-test-restore-progress={{this.status}}>
+    <div class="console-admin-table-wrap is-inline">
+        <table class="console-admin-table console-admin-ops-table">
+            <thead>
+                <tr>
+                    <th>Step</th>
+                    <th class="console-admin-ops-col-28 is-end"><span class="console-admin-ops-sr">Status</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.steps as |step|}}
+                    <tr data-test-restore-step={{step.key}}>
+                        <td title={{step.message}}>{{step.title}}</td>
+                        <td class="is-end"><Admin::Pill @tone={{step.pill.tone}} @dot={{step.pill.dot}}>{{step.pill.label}}</Admin::Pill></td>
+                    </tr>
+                {{else}}
+                    <tr>
+                        <td colspan="2" class="console-admin-muted">Queued: the steps start in a moment.</td>
+                    </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{#if this.isDone}}
+        <div class="console-admin-ops-callout is-ok" role="status" data-test-restore-done>
+            <FaIcon @icon="circle-check" @size="sm" />
+            <span>
+                Restore finished{{if this.took (concat " in " this.took)}}
+                · maintenance mode off.
+                <button type="button" {{on "click" this.openAuditLog}}>View audit entry</button>
+            </span>
+        </div>
+    {{else if this.isFailed}}
+        <div class="console-admin-ops-callout is-crit" role="alert" data-test-restore-failed>
+            <FaIcon @icon="triangle-exclamation" @size="sm" />
+            <span>
+                The restore failed{{if this.failedStep (concat " at “" this.failedStep.title "”")}}{{if this.restore.error (concat ": " this.restore.error)}}.
+                {{#if this.maintenanceEnded}}Maintenance mode is off.{{else}}The instance stays in maintenance mode until you restore the fresh backup or end it.{{/if}}
+            </span>
+        </div>
+        <div class="console-admin-ops-buttons">
+            {{#if this.safetyRun}}
+                <Button @type="primary" @size="sm" @icon="clock-rotate-left" @text={{this.safetyLabel}} @onClick={{this.restoreSafety}} data-test-restore-safety />
+            {{/if}}
+            {{#unless this.maintenanceEnded}}
+                <Button @size="sm" @text="End maintenance mode" @onClick={{this.endMaintenance}} data-test-restore-maintenance-off />
+            {{/unless}}
+        </div>
+    {{else}}
+        <div class="console-admin-ops-callout is-info" role="status">
+            <FaIcon @icon="circle-info" @size="sm" />
+            <span>If any step fails, the instance stays in maintenance mode and offers the fresh backup taken first.{{#if this.pollError}} {{this.pollError}}{{/if}}</span>
+        </div>
+    {{/if}}
+</div>
+{{#if this.endingMaintenance}}
+    <Admin::Flow
+        @id="backup-maintenance-off"
+        @title="End maintenance mode"
+        @icon="power-off"
+        @tone="critical"
+        @hasDetails={{false}}
+        @hasPreview={{false}}
+        @phrase="end maintenance"
+        @phraseLabel="Type “end maintenance”"
+        @confirmNote="The restore failed, so the database may be part-restored. People can sign in again and jobs resume as soon as maintenance ends."
+        @confirmTone="critical"
+        @submitText="End maintenance mode"
+        @onSubmit={{this.submitEndMaintenance}}
+        @onClose={{this.closeEndMaintenance}}
+    >
+        <:result>
+            <div class="console-admin-ops-callout is-ok" role="status">
+                <FaIcon @icon="circle-check" @size="sm" />
+                <span>Maintenance mode is off; the scheduler and queues resumed.</span>
+            </div>
+        </:result>
+    </Admin::Flow>
+{{/if}}

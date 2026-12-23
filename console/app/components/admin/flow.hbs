@@ -1,0 +1,110 @@
+{{! A moderation action as one dialog: Details → Preview → Confirm (typed phrase and the admin's 2FA), then the result. }}
+<div class="console-admin-flow-backdrop" data-test-admin-flow={{@id}} {{on "keydown" this.keydown}}>
+    <div class="console-admin-flow is-{{or @tone 'critical'}}" role="dialog" aria-modal="true" aria-label={{@title}}>
+        <header class="console-admin-flow-head">
+            <span class="console-admin-flow-tile" aria-hidden="true"><FaIcon @icon={{or @icon "triangle-exclamation"}} @size="sm" /></span>
+            <h2 class="console-admin-flow-title">{{@title}}</h2>
+            <button type="button" class="console-admin-flow-close" aria-label="Close" disabled={{this.submit.isRunning}} {{on "click" this.close}}><FaIcon
+                    @icon="xmark"
+                    @size="sm"
+                /></button>
+        </header>
+        {{#unless this.result}}
+            <ol class="console-admin-flow-steps" aria-label="Steps">
+                {{#each this.steps as |step|}}
+                    <li class="console-admin-flow-step {{if step.isDone 'is-done'}} {{if step.isCurrent 'is-current'}}" aria-current={{if step.isCurrent "step"}}>
+                        <button type="button" disabled={{not step.isDone}} {{on "click" (fn this.goTo step)}}>
+                            <span class="console-admin-flow-step-mark">{{#if step.isDone}}<FaIcon @icon="check" @size="xs" />{{else}}{{step.number}}{{/if}}</span>
+                            {{step.label}}
+                        </button>
+                    </li>
+                {{/each}}
+            </ol>
+        {{/unless}}
+        <div class="console-admin-flow-body">
+            {{#if (eq this.step "details")}}
+                {{yield to="details"}}
+            {{else if (eq this.step "preview")}}
+                {{yield to="preview"}}
+            {{else if (eq this.step "confirm")}}
+                {{#if @confirmNote}}
+                    <div class="console-admin-flow-note is-{{or @confirmTone 'info'}}">
+                        <FaIcon @icon={{if (eq @confirmTone "critical") "triangle-exclamation" "circle-info"}} @size="sm" />
+                        <span>{{@confirmNote}}</span>
+                    </div>
+                {{/if}}
+                {{yield to="confirm"}}
+                {{#if @phrase}}
+                    <label class="console-admin-flow-field">
+                        <span>{{or @phraseLabel "Type the name to confirm"}}</span>
+                        <input
+                            type="text"
+                            class="form-input"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder={{@phrase}}
+                            value={{this.typed}}
+                            {{on "input" this.setTyped}}
+                            data-test-flow-phrase
+                        />
+                    </label>
+                {{/if}}
+                {{#if this.twoFa}}
+                    {{#if this.adminConfirm.challenge.error}}
+                        <div class="console-admin-flow-note is-warn"><FaIcon @icon="lock" @size="sm" /><span>{{this.adminConfirm.challenge.error}}</span></div>
+                    {{else}}
+                        <label class="console-admin-flow-field">
+                            <span>Your 2FA code (admins re-confirm destructive actions)</span>
+                            <input
+                                type="text"
+                                class="form-input console-admin-mono"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                maxlength="9"
+                                placeholder="123 456"
+                                value={{this.code}}
+                                {{on "input" this.setCode}}
+                                data-test-flow-code
+                            />
+                            {{#if this.adminConfirm.hint}}<small>{{this.adminConfirm.hint}}</small>{{/if}}
+                        </label>
+                    {{/if}}
+                {{/if}}
+                {{#if this.error}}
+                    <div class="console-admin-flow-note is-critical" role="alert"><FaIcon @icon="circle-exclamation" @size="sm" /><span>{{this.error}}</span></div>
+                {{/if}}
+            {{else}}
+                {{yield this.result to="result"}}
+            {{/if}}
+        </div>
+        <footer class="console-admin-flow-foot">
+            {{#if this.result}}
+                <Button @type="primary" @text="Done" @onClick={{this.close}} data-test-flow-done />
+            {{else}}
+                {{#if (and this.index (not this.submit.isRunning))}}
+                    <Button @text="Back" @onClick={{this.back}} class="console-admin-flow-back" />
+                {{/if}}
+                <span class="console-admin-flow-spacer"></span>
+                <Button @text="Cancel" @onClick={{this.close}} @disabled={{this.submit.isRunning}} />
+                {{#if this.isLast}}
+                    <Button
+                        @type={{if (eq (or @tone "critical") "critical") "danger" "primary"}}
+                        @text={{or @submitText "Confirm"}}
+                        @isLoading={{this.submit.isRunning}}
+                        @disabled={{not this.canSubmit}}
+                        @onClick={{perform this.submit}}
+                        data-test-flow-submit
+                    />
+                {{else}}
+                    <Button
+                        @type="primary"
+                        @text={{if (eq this.step "details") (if (eq @hasPreview false) "Continue" "Preview") "Continue"}}
+                        @disabled={{not this.canContinue}}
+                        @onClick={{this.next}}
+                        data-test-flow-next
+                    />
+                {{/if}}
+            {{/if}}
+        </footer>
+    </div>
+</div>

@@ -1,5 +1,5 @@
 <ContentPanel @title="Continue with Fleetbase" @open={{true}} @wrapperClass="bordered-classic">
-    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+    <p class="text-sm text-muted mb-4">
         Apps registered here can sign people in with their Fleetbase account and, when the person agrees on the consent screen, act on one organization they administer. Fleetbase is the
         OAuth 2.0 and OpenID Connect provider; discovery is at
         <code class="text-xs">/.well-known/openid-configuration</code>
@@ -19,7 +19,7 @@
                 <ClickToCopy @value={{this.revealedSecret.secret}} class="form-input disabled cursor-pointer font-mono text-xs break-all">{{this.revealedSecret.secret}}</ClickToCopy>
             </InputGroup>
         {{else}}
-            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">This is a public app: it has no secret and must use PKCE, which every app does anyway.</p>
+            <p class="mb-4 text-sm text-muted">This is a public app: it has no secret and must use PKCE, which every app does anyway.</p>
         {{/if}}
         <Button @type="primary" @text="I've copied it" @onClick={{this.dismissSecret}} />
     </ContentPanel>
@@ -29,14 +29,14 @@
     <ContentPanel @title={{if this.editing (concat "Edit " this.editing.name) "Register an app"}} @open={{true}} @wrapperClass="bordered-classic" data-test-oauth-app-form>
         <div class="space-y-6">
             <section>
-                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">App</h4>
+                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">App</h4>
                 <InputGroup @name="Logo" @helpText="Shown on the consent screen and under Account → Auth. A square image works best.">
                     <div class="flex flex-row items-center space-x-3">
-                        <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-subtle">
                             {{#if this.form.logo_url}}
                                 <img src={{this.form.logo_url}} alt="" class="h-full w-full object-contain" data-test-oauth-app-logo-preview />
                             {{else}}
-                                <FaIcon @icon="plug" class="text-gray-400" />
+                                <FaIcon @icon="plug" class="text-muted" />
                             {{/if}}
                         </div>
                         <FileUpload @name="oauth-app-logo" @accept="image/*" @onFileAdded={{this.uploadLogo}} @labelClass="flex flex-row items-center justify-center mb-0i" as |queue|>
@@ -64,7 +64,7 @@
             </section>
 
             <section>
-                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Sign-in</h4>
+                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Sign-in</h4>
                 <InputGroup
                     @name="Redirect URIs"
                     @helpText="One per line. Matched exactly, including path and query. https only; http://127.0.0.1 or http://[::1] only on a development app."
@@ -78,11 +78,11 @@
                     />
                 </InputGroup>
                 <InputGroup @name="Allowed scopes" @helpText="The app can ask for these and nothing else. Organization scopes make the person pick an organization they administer.">
-                    <div class="space-y-1.5 rounded-md border border-gray-200 p-3 dark:border-gray-700">
+                    <div class="space-y-1.5 rounded-md border border-border p-3">
                         {{#each this.scopes as |scope|}}
-                            <label class="flex items-start text-sm text-gray-700 dark:text-gray-300">
+                            <label class="flex items-start text-sm text-text">
                                 <input type="checkbox" class="form-checkbox mr-2 mt-0.5" checked={{this.hasScope scope.scope}} {{on "change" (fn this.toggleScope scope.scope)}} />
-                                <span><code class="text-xs">{{scope.scope}}</code> <span class="text-gray-500 dark:text-gray-400">— {{scope.description}}</span></span>
+                                <span><code class="text-xs">{{scope.scope}}</code> <span class="text-muted">— {{scope.description}}</span></span>
                             </label>
                         {{/each}}
                     </div>
@@ -90,7 +90,7 @@
             </section>
 
             <section>
-                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Links</h4>
+                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Links</h4>
                 <div class="grid grid-cols-1 gap-x-4 lg:grid-cols-2">
                     <InputGroup @name="Website">
                         <Input class="form-input w-full" @value={{this.form.website_url}} placeholder="https://app.example.com" {{on "input" (fn this.setField "website_url")}} />
@@ -105,7 +105,7 @@
             </section>
 
             <section>
-                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Options</h4>
+                <h4 class="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Options</h4>
                 <InputGroup>
                     <Toggle
                         @isToggled={{this.form.official}}
@@ -135,7 +135,7 @@
             </section>
         </div>
 
-        <div class="mt-6 flex flex-row space-x-2 border-t border-gray-200 pt-4 dark:border-gray-700">
+        <div class="mt-6 flex flex-row space-x-2 border-t border-border pt-4">
             <Button
                 @type="primary"
                 @icon="save"
@@ -150,9 +150,9 @@
 {{/if}}
 
 <div class="mb-3 flex items-center justify-between" data-test-oauth-apps>
-    <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+    <h3 class="text-sm font-semibold text-text">
         Registered apps
-        <span class="ml-1 font-normal text-gray-500 dark:text-gray-400">{{this.apps.length}}</span>
+        <span class="ml-1 font-normal text-muted">{{this.apps.length}}</span>
     </h3>
 </div>
 
@@ -162,21 +162,21 @@
             <Layout::Resource::Card class="flex flex-col {{if app.disabled_at 'opacity-75'}}" data-test-oauth-app as |Card|>
                 <Card.header class="px-3 py-2.5">
                     <div class="flex items-center">
-                        <div class="mr-2.5 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+                        <div class="mr-2.5 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-surface">
                             {{#if app.logo_url}}
                                 <img src={{app.logo_url}} alt="" class="h-full w-full object-contain" />
                             {{else}}
-                                <FaIcon @icon="plug" @size="sm" class="text-gray-400" />
+                                <FaIcon @icon="plug" @size="sm" class="text-muted" />
                             {{/if}}
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{app.name}}</div>
-                            <ClickToCopy @value={{app.id}} class="block truncate font-mono text-xs text-gray-500 dark:text-gray-400">{{app.id}}</ClickToCopy>
+                            <div class="truncate text-sm font-semibold text-text">{{app.name}}</div>
+                            <ClickToCopy @value={{app.id}} class="block truncate font-mono text-xs text-muted">{{app.id}}</ClickToCopy>
                         </div>
                         <Badge @status={{if app.disabled_at "danger" "success"}} @size="xs" class="ml-2 shrink-0">{{if app.disabled_at "Off" "Active"}}</Badge>
                     </div>
                 </Card.header>
-                <Card.body class="flex-1 space-y-2 px-3 py-2.5 text-xs text-gray-600 dark:text-gray-300">
+                <Card.body class="flex-1 space-y-2 px-3 py-2.5 text-xs text-muted">
                     {{#if app.description}}
                         <p class="line-clamp-2">{{app.description}}</p>
                     {{/if}}
@@ -189,27 +189,27 @@
                             <Badge @status="warning" @hideStatusDot={{true}} @size="xs">Development</Badge>
                         {{/if}}
                     </div>
-                    <div class="flex items-center space-x-3 text-gray-500 dark:text-gray-400">
+                    <div class="flex items-center space-x-3 text-muted">
                         <span><FaIcon @icon="users" @size="xs" class="mr-1" />{{app.active_grants_count}} authorized</span>
                         <span title={{this.joined app.redirect_uris}}><FaIcon @icon="link" @size="xs" class="mr-1" />{{app.redirect_uris.length}}
                             {{if (eq app.redirect_uris.length 1) "redirect URI" "redirect URIs"}}</span>
                     </div>
                     <div class="flex flex-wrap gap-1">
                         {{#each app.allowed_scopes as |scope|}}
-                            <code class="rounded bg-gray-100 px-1 py-px text-[11px] text-gray-600 dark:bg-gray-900 dark:text-gray-400">{{scope}}</code>
+                            <code class="rounded bg-subtle px-1 py-px text-[11px] text-muted">{{scope}}</code>
                         {{/each}}
                     </div>
 
                     {{#if (eq this.grantsFor.id app.id)}}
-                        <div class="rounded border border-gray-200 dark:border-gray-700" data-test-oauth-app-grants>
+                        <div class="rounded border border-border" data-test-oauth-app-grants>
                             {{#if this.grants.length}}
-                                <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+                                <ul class="divide-y divide-border">
                                     {{#each this.grants key="id" as |grant|}}
                                         <li class="flex items-center justify-between px-2 py-1.5">
                                             <div class="min-w-0">
-                                                <div class="truncate text-gray-900 dark:text-white">{{grant.user.name}}
-                                                    <span class="text-gray-500 dark:text-gray-400">{{grant.user.email}}</span></div>
-                                                <div class="truncate text-gray-500 dark:text-gray-400">{{if grant.organization grant.organization.name "Sign-in only"}}</div>
+                                                <div class="truncate text-text">{{grant.user.name}}
+                                                    <span class="text-muted">{{grant.user.email}}</span></div>
+                                                <div class="truncate text-muted">{{if grant.organization grant.organization.name "Sign-in only"}}</div>
                                             </div>
                                             <Button
                                                 @size="xs"
@@ -223,14 +223,14 @@
                                     {{/each}}
                                 </ul>
                             {{else if (not this.showGrants.isRunning)}}
-                                <p class="px-2 py-1.5 text-gray-500 dark:text-gray-400">Nobody has authorized this app yet.</p>
+                                <p class="px-2 py-1.5 text-muted">Nobody has authorized this app yet.</p>
                             {{/if}}
                         </div>
                     {{/if}}
                 </Card.body>
                 <Card.footer class="px-3 py-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="truncate text-xs text-gray-400 dark:text-gray-500">{{if app.website_url app.website_url ""}}</span>
+                        <span class="truncate text-xs text-muted">{{if app.website_url app.website_url ""}}</span>
                         <div class="flex shrink-0 items-center space-x-1">
                             <Button @size="xs" @icon="pencil" @helpText="Edit" @onClick={{fn this.startEdit app}} />
                             {{#if app.confidential}}
@@ -258,8 +258,8 @@
         {{/each}}
     </div>
 {{else if (not this.load.isRunning)}}
-    <div class="rounded-md border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-        <FaIcon @icon="plug" class="mb-2 text-gray-400" />
+    <div class="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
+        <FaIcon @icon="plug" class="mb-2 text-muted" />
         <p>No apps yet. Register one to offer “Continue with Fleetbase”.</p>
     </div>
 {{/if}}

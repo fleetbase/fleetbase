@@ -1,5 +1,6 @@
 import config from '@fleetbase/console/config/environment';
 import toBoolean from '@fleetbase/ember-core/utils/to-boolean';
+import fetchWithEarlyResponse from '@fleetbase/ember-core/utils/early-response';
 import { set } from '@ember/object';
 import { debug } from '@ember/debug';
 
@@ -166,7 +167,7 @@ export default async function loadRuntimeConfig() {
     // Cache miss - fetch from server
     try {
         const startTime = performance.now();
-        const response = await fetch('/fleetbase.config.json', {
+        const response = await fetchWithEarlyResponse('/fleetbase.config.json', {
             cache: 'default', // Use browser cache if available
         });
 

@@ -20,6 +20,7 @@ module('Unit | Instance Initializer | register-default-onboarding-flow', functio
         );
         assert.strictEqual(registered.steps[0].next, 'verify-email', 'signup advances to verification');
         assert.strictEqual(registered.steps[1].next, undefined, 'verification ends the flow');
+        assert.strictEqual(registered.wrapper, 'onboarding/shell', 'steps render in the signed-out shell');
     });
 
     test('it is a no-op without an onboarding registry', function (assert) {

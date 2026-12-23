@@ -1,0 +1,60 @@
+{{! MA2, Scheduled tasks: the heartbeat, each task's state, Run now; a row opens its logs. }}
+<div class="console-admin-ops-tabbed" data-test-jobs-schedule>
+    {{#if this.heartbeat}}
+        <div class="console-admin-ops-bar">
+            <div class="console-admin-ops-callout is-{{this.heartbeat.tone}}" role="status" data-test-jobs-heartbeat>
+                <FaIcon @icon="triangle-exclamation" @size="sm" />
+                <span>The scheduler has not run since
+                    {{this.heartbeat.since}}. Check that
+                    <span class="console-admin-mono">schedule:run</span>
+                    is in cron or the scheduler container is up.</span>
+            </div>
+        </div>
+    {{/if}}
+    {{#if this.rows.length}}
+        <div class="console-admin-table-wrap is-bleed">
+            <table class="console-admin-table console-admin-ops-table" data-test-jobs-schedule-table>
+                <thead>
+                    <tr>
+                        <th class="console-admin-ops-col-38">Task</th>
+                        <th class="console-admin-ops-col-18">Runs</th>
+                        <th class="console-admin-ops-col-18">Last run</th>
+                        <th class="console-admin-ops-col-12">Status</th>
+                        <th class="is-end"><span class="console-admin-ops-sr">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.rows as |row|}}
+                        <tr class="is-clickable" data-test-jobs-task={{row.id}} {{on "click" (fn this.open row)}}>
+                            <td title={{row.name}}><button type="button" class="console-admin-cell-button console-admin-mono" {{on "click" (fn this.open row)}}>{{row.name}}</button></td>
+                            <td data-label="Runs" title={{row.expression}}>{{row.runs}}</td>
+                            <td data-label="Last run">{{row.lastRun}}</td>
+                            <td data-label="Status"><span title={{row.stateTitle}}><Admin::Pill @tone={{row.state.tone}} @dot={{true}}>{{row.state.label}}</Admin::Pill></span></td>
+                            <td class="is-end">
+                                {{! template-lint-disable no-invalid-interactive }}
+                                <span title={{this.runNote}} {{on "click" this.stop}}>
+                                    <button
+                                        type="button"
+                                        class="console-admin-ops-action"
+                                        disabled={{or (not this.canRun) this.run.isRunning}}
+                                        {{on "click" (perform this.run row)}}
+                                        data-test-jobs-run-now={{row.id}}
+                                    >Run now</button>
+                                </span>
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <div class="console-admin-pending">
+            <EmptyState
+                @icon="clock"
+                @tone="neutral"
+                @title="No scheduled tasks are monitored"
+                @description="Tasks appear here once the scheduler has run them; run schedule-monitor:sync after a deploy."
+            />
+        </div>
+    {{/if}}
+</div>

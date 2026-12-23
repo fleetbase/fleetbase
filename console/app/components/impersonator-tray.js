@@ -9,9 +9,11 @@ export default class ImpersonatorTrayComponent extends Component {
     @service notifications;
     @service router;
     @service fetch;
+    @service currentUser;
+    @service adminImpersonation;
 
     get isImpersonator() {
-        return typeof this.session.data?.authenticated?.impersonator === 'string';
+        return typeof this.session.data?.authenticated?.impersonator === 'string' || this.adminImpersonation.isActive;
     }
 
     /**
@@ -21,6 +23,12 @@ export default class ImpersonatorTrayComponent extends Component {
      */
     @action async restoreSession() {
         try {
+            // A logged impersonation (System admin, core-api #359) restores the admin's kept session.
+            if (this.adminImpersonation.isActive) {
+                await this.adminImpersonation.end();
+                this.notifications.info(`Ending impersonation session.`);
+                return later(() => window.location.reload(), 600);
+            }
             const { token } = await this.fetch.delete('auth/impersonate');
             await this.router.transitionTo('console');
             this.session.manuallyAuthenticate(token);

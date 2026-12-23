@@ -1,5 +1,7 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
+import { action } from '@ember/object';
+import removeBootLoader from '../../utils/remove-boot-loader';
 
 export default class OnboardIndexRoute extends Route {
     @service store;
@@ -11,6 +13,10 @@ export default class OnboardIndexRoute extends Route {
         session: { refreshModel: false },
         code: { refreshModel: false },
     };
+
+    @action activate() {
+        removeBootLoader();
+    }
 
     beforeModel() {
         // Resume from previous session if data exists in localStorage

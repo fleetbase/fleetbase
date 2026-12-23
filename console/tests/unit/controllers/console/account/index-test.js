@@ -6,20 +6,32 @@ import Service from '@ember/service';
 module('Unit | Controller | console/account/index', function (hooks) {
     setupTest(hooks);
 
-    test('loadTimezones populates the timezones list on construction', async function (assert) {
+    test('the page, not the controller, loads the timezone list, once', async function (assert) {
         class FetchStub extends Service {
+            paths = [];
             get(path) {
-                this.path = path;
+                this.paths.push(path);
                 return Promise.resolve(['UTC', 'Europe/Berlin']);
             }
         }
         this.owner.register('service:fetch', FetchStub);
+        const fetch = this.owner.lookup('service:fetch');
 
         const controller = this.owner.lookup('controller:console/account/index');
         await settled();
+        assert.deepEqual(fetch.paths, [], 'the controller may be built before the user is authenticated');
 
-        assert.strictEqual(this.owner.lookup('service:fetch').path, 'lookup/timezones');
+        const route = this.owner.lookup('route:console/account/index');
+        route.setupController(controller, {});
+        route.setupController(controller, {});
+        await settled();
+
+        assert.deepEqual(fetch.paths, ['lookup/timezones'], 'one request, however often the page opens while it loads');
         assert.deepEqual(controller.timezones, ['UTC', 'Europe/Berlin']);
+
+        route.setupController(controller, {});
+        await settled();
+        assert.strictEqual(fetch.paths.length, 1, 'a later visit keeps the loaded list');
     });
 });
 
@@ -81,9 +93,9 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
         this.notifications = () => this.owner.lookup('service:notifications');
     });
 
-    test('it loads the timezone list on construction', async function (assert) {
+    test('loadTimezones loads the timezone list', async function (assert) {
         const controller = this.build();
-        await controller.loadTimezones.last;
+        await controller.loadTimezones.perform();
 
         assert.strictEqual(this.requestedPath, 'lookup/timezones');
         assert.deepEqual(controller.timezones, this.getResponse);
@@ -92,7 +104,7 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
     test('a failed timezone load leaves the list empty without a user-facing error', async function (assert) {
         this.getRejectsWith = new Error('lookup unavailable');
         const controller = this.build();
-        await controller.loadTimezones.last;
+        await controller.loadTimezones.perform();
 
         assert.deepEqual(controller.timezones, [], 'nothing to choose from');
         assert.deepEqual(this.notifications().serverErrors, [], 'a missing lookup is not worth interrupting the user');
@@ -100,7 +112,7 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
 
     test('uploadNewPhoto files the avatar under the company and saves the user', async function (assert) {
         const controller = this.build();
-        await controller.loadTimezones.last;
+        await controller.loadTimezones.perform();
 
         await controller.uploadNewPhoto({ name: 'avatar.png' });
 
@@ -118,7 +130,7 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
 
     test('saveProfile saves the user and refreshes the signed-in record', async function (assert) {
         const controller = this.build();
-        await controller.loadTimezones.last;
+        await controller.loadTimezones.perform();
 
         await controller.saveProfile.perform();
 
@@ -129,7 +141,7 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
 
     test('saveProfile prevents a form submission from navigating', async function (assert) {
         const controller = this.build();
-        await controller.loadTimezones.last;
+        await controller.loadTimezones.perform();
         const event = new Event('submit', { cancelable: true });
 
         await controller.saveProfile.perform(event);
@@ -141,11 +153,23 @@ module('Unit | Controller | console/account/index | profile', function (hooks) {
         const failure = new Error('save rejected');
         this.saveRejectsWith = failure;
         const controller = this.build();
-        await controller.loadTimezones.last;
+        await controller.loadTimezones.perform();
 
         await controller.saveProfile.perform();
 
         assert.deepEqual(this.notifications().serverErrors, [failure]);
         assert.deepEqual(this.notifications().successes, []);
+    });
+    test('the settings bar saves the profile, and Discard puts the saved one back', async function (assert) {
+        let rolledBack = 0;
+        this.user.rollbackAttributes = () => rolledBack++;
+        const controller = this.build();
+
+        await controller.saveSettings.perform();
+        assert.strictEqual(this.saved, 1);
+        assert.deepEqual(this.notifications().successes, ['Profile changes saved.']);
+
+        controller.discardSettings();
+        assert.strictEqual(rolledBack, 1);
     });
 });

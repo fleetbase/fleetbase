@@ -68,10 +68,10 @@ module('Integration | Component | github-card', function (hooks) {
         await render(hbs`<GithubCard />`);
 
         const counters = [
-            { path: 'stargazers', value: '3.9K', count: 3900, label: 'stars' },
-            { path: 'watchers', value: '42', count: 42, label: 'watchers' },
-            { path: 'forks', value: '1.3K', count: 1250, label: 'forks' },
-            { path: 'issues', value: '0', count: 0, label: 'issues' },
+            { path: 'stargazers', value: '3.9K', count: 3900, label: 'Stars' },
+            { path: 'watchers', value: '42', count: 42, label: 'Watchers' },
+            { path: 'forks', value: '1.3K', count: 1250, label: 'Forks' },
+            { path: 'issues', value: '0', count: 0, label: 'Issues' },
         ];
 
         for (const counter of counters) {

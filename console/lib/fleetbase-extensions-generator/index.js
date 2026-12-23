@@ -8,6 +8,7 @@ const recast = require('recast');
 const babelParser = require('recast/parsers/babel');
 const builders = recast.types.builders;
 const chokidar = require('chokidar');
+const bootScreen = require('../boot-screen');
 
 module.exports = {
     name: require('./package').name,
@@ -33,6 +34,11 @@ module.exports = {
  */
 
 `;
+    },
+
+    /** The start screen, written into index.html (see ../boot-screen). */
+    contentFor(type, config) {
+        return bootScreen.contentFor(type, config);
     },
 
     included() {

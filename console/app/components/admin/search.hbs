@@ -1,0 +1,60 @@
+{{! template-lint-disable no-pointer-down-event-binding require-presentational-children }}
+{{! mousedown keeps focus in the field while a result is clicked (a listbox pattern); a result's icon and text are presentational. }}
+{{! SH1: search admin pages, sections and single settings; "/" focuses it. Results show their path; Enter opens the page at that setting. }}
+<div class="console-admin-search {{if this.isOpen 'is-open'}}" data-test-admin-search {{on "focusout" this.onFocusOut}}>
+    <label class="console-admin-search-field">
+        <FaIcon @icon="magnifying-glass" @size="xs" aria-hidden="true" />
+        <input
+            type="search"
+            value={{this.query}}
+            placeholder="Search admin and settings"
+            aria-label="Search admin and settings"
+            aria-expanded={{if this.isOpen "true" "false"}}
+            aria-controls="console-admin-search-results"
+            autocomplete="off"
+            data-test-admin-search-input
+            {{did-insert this.registerInput}}
+            {{on "input" this.onInput}}
+            {{on "keydown" this.onKeydown}}
+            {{on "focus" this.onFocus}}
+        />
+        <kbd aria-hidden="true">/</kbd>
+    </label>
+    {{#if this.isOpen}}
+        <div class="console-admin-search-results" id="console-admin-search-results" role="listbox" aria-label="Admin search results" data-test-admin-search-results>
+            {{#if this.results.length}}
+                <div class="console-admin-search-heading">Pages and settings matching “{{this.query}}” · {{this.results.length}}</div>
+                {{#each this.results as |result index|}}
+                    <button
+                        type="button"
+                        role="option"
+                        aria-selected={{if (eq index this.activeIndex) "true" "false"}}
+                        class="console-admin-search-result {{if (eq index this.activeIndex) 'is-active'}}"
+                        data-test-admin-search-result={{index}}
+                        {{on "mousedown" this.keepFocus}}
+                        {{on "click" (fn this.choose result)}}
+                    >
+                        <FaIcon @icon={{result.icon}} @fixedWidth={{true}} @size="sm" class="console-admin-search-icon" />
+                        <span class="console-admin-search-text">
+                            <strong>{{result.label}}</strong>
+                            <span>{{result.path}}</span>
+                        </span>
+                    </button>
+                {{/each}}
+            {{else}}
+                <div class="console-admin-search-empty">No admin page or setting matches “{{this.query}}”.</div>
+            {{/if}}
+            <div class="console-admin-search-foot">
+                <LinkTo @route="console.admin.organizations" @query={{hash query=this.query}} {{on "mousedown" this.keepFocus}} {{on "click" this.close}}>Organizations named “{{this.query}}”</LinkTo>
+                <span aria-hidden="true">·</span>
+                <LinkTo
+                    @route="console.admin.virtual"
+                    @model="people"
+                    @query={{hash view="users" query=this.query}}
+                    {{on "mousedown" this.keepFocus}}
+                    {{on "click" this.close}}
+                >Users</LinkTo>
+            </div>
+        </div>
+    {{/if}}
+</div>

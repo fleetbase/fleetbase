@@ -1,0 +1,90 @@
+{{! OS2: the members, a line each; a row opens the user sheet. }}
+<div class="console-admin-toolbar is-sheet">
+    <div class="console-admin-segments" role="tablist" aria-label="Member views">
+        {{#each this.viewTabs as |item|}}
+            <button
+                type="button"
+                role="tab"
+                class="console-admin-segment {{if item.isActive 'is-active'}}"
+                aria-selected={{if item.isActive "true" "false"}}
+                {{on "click" (fn this.setView item)}}
+            >
+                {{item.label}}
+                <span class="console-admin-segment-count">{{item.count}}</span>
+            </button>
+        {{/each}}
+    </div>
+    <div class="console-admin-toolbar-end">
+        <label class="console-admin-filter is-narrow">
+            <FaIcon @icon="magnifying-glass" @size="xs" />
+            <input type="search" placeholder="Name, email" aria-label="Search members" {{on "input" (perform this.search)}} />
+        </label>
+    </div>
+</div>
+{{#if this.failed}}
+    <EmptyState @icon="triangle-exclamation" @tone="warning" @title="Members could not be loaded" />
+{{else}}
+    <div class="console-admin-table-wrap is-inline">
+        <table class="console-admin-table" data-test-org-members>
+            <thead>
+                <tr>
+                    <th class="is-check"><span class="sr-only">Select</span></th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>2FA</th>
+                    <th class="is-menu"><span class="sr-only">Open</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.visibleRows as |row|}}
+                    <tr class="is-clickable {{if (eq row.id @selected) 'is-selected'}}" data-test-org-member={{row.id}} {{on "click" (fn @onOpen row.user)}}>
+                        {{! template-lint-disable no-invalid-interactive }}
+                        <td class="is-check" {{on "click" this.stop}}>
+                            <input type="checkbox" aria-label="Select {{row.name}}" checked={{row.isSelected}} {{on "click" (fn this.toggle row)}} />
+                        </td>
+                        <td><strong>{{row.name}}</strong></td>
+                        <td class="console-admin-muted">{{row.role}}</td>
+                        <td><Admin::Pill @tone={{row.status.tone}} @dot={{true}}>{{row.status.label}}</Admin::Pill></td>
+                        <td><Admin::Pill @tone={{if row.emailVerified "ok" "neutral"}}>{{row.email}}</Admin::Pill></td>
+                        <td>{{#if (eq row.phone "—")}}<span class="console-admin-muted">—</span>{{else}}<Admin::Pill
+                                    @tone={{if row.phoneVerified "ok" "neutral"}}
+                                >{{row.phone}}</Admin::Pill>{{/if}}</td>
+                        <td class="console-admin-muted">{{row.twoFa}}</td>
+                        <td class="is-menu"><button type="button" class="console-admin-link" {{on "click" (fn @onOpen row.user)}}>Open</button></td>
+                    </tr>
+                {{else}}
+                    <tr><td colspan="8" class="console-admin-muted">No members in this view.</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{#if this.selected.length}}
+        <div class="console-admin-bulk" data-test-org-bulk>
+            <span>{{this.selected.length}} selected</span>
+            <Button
+                @size="xs"
+                @text="Send verification"
+                @isLoading={{this.sendVerification.isRunning}}
+                @disabled={{not (this.adminCapabilities.has "user_verify")}}
+                title={{this.adminCapabilities.note "user_verify"}}
+                @onClick={{perform this.sendVerification}}
+            />
+            <Button
+                @size="xs"
+                @text="Revoke sessions…"
+                @disabled={{not (this.adminCapabilities.has "user_sessions")}}
+                title={{this.adminCapabilities.note "user_sessions"}}
+                @onClick={{fn this.bulk "sessions"}}
+            />
+            <Button @size="xs" @type="danger" @text="Suspend…" @disabled={{not (this.adminCapabilities.has "user_moderation")}} title={{this.bulkNote}} @onClick={{fn this.bulk "suspend"}} />
+        </div>
+    {{else}}
+        <p class="console-admin-note">Open a member for their sheet: profile, security, organizations, activity and every user moderation action.</p>
+    {{/if}}
+{{/if}}
+{{#if this.flow}}
+    <Admin::Users::Flows @flow={{this.flow}} @onClose={{this.closeFlow}} />
+{{/if}}

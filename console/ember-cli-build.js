@@ -6,6 +6,10 @@ const Funnel = require('broccoli-funnel');
 const writeFile = require('broccoli-file-creator');
 const toBoolean = require('./config/utils/to-boolean');
 const intlPolyfillContext = require('./config/intl-polyfill-context');
+const assetNames = require('./config/asset-names');
+const localeFiles = require('./lib/locale-files');
+const adminFile = require('./lib/admin-file');
+const iconPacks = require('./lib/icon-packs');
 
 /**
  * Keep ember-intl out of every lazy engine's engine-vendor.js. Without this each engine
@@ -31,11 +35,26 @@ function dedupeEngineIntl(app) {
 }
 
 module.exports = function (defaults) {
+    const toolVersions = assetNames.toolVersions();
+
     const app = new EmberApp(defaults, {
         storeConfigInMeta: false,
 
         fingerprint: {
-            exclude: ['leaflet/', 'leaflet-images/', 'socketcluster-client.min.js', 'fleetbase.config.json', 'extensions.json'],
+            customHash: assetNames.fingerprint(toolVersions),
+            exclude: [
+                'leaflet/',
+                'leaflet-images/',
+                'socketcluster-client.min.js',
+                'fleetbase.config.json',
+                'extensions.json',
+                // Scripts that other scripts load by name. A script is named after its content
+                // before the scripts it names are, so a changed one of these would leave the
+                // script that loads it under its old name, which browsers keep for a year.
+                'libphonenumber/utils.js',
+                'joint.min.js',
+                'DirectedGraph.min.js',
+            ],
         },
 
         liveReload: {
@@ -50,6 +69,7 @@ module.exports = function (defaults) {
 
         autoImport: {
             webpack: {
+                output: { hashSalt: toolVersions },
                 plugins: [intlPolyfillContext()],
             },
         },
@@ -67,6 +87,9 @@ module.exports = function (defaults) {
     });
 
     dedupeEngineIntl(app);
+    const withLocaleFiles = localeFiles(app);
+    const withAdminFile = adminFile(app);
+    const withIconPacks = iconPacks(app);
 
     let runtimeConfigTree;
     if (toBoolean(process.env.DISABLE_RUNTIME_CONFIG)) {
@@ -78,5 +101,5 @@ module.exports = function (defaults) {
         });
     }
 
-    return app.toTree([runtimeConfigTree].filter(Boolean));
+    return withIconPacks(withAdminFile(withLocaleFiles(app.toTree([runtimeConfigTree].filter(Boolean)))));
 };

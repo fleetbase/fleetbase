@@ -1,0 +1,43 @@
+{{! A System admin page (SH1): title and line, actions, optional tabs, the page, then the sections extensions add through its slot. }}
+<section class="console-admin-view {{if @fill 'is-fill'}} {{@class}}" aria-labelledby={{this.headingId}} data-test-admin-page={{@slot}} ...attributes>
+    <header class="console-admin-view-head">
+        <div class="console-admin-view-titles">
+            <h1 id={{this.headingId}} class="console-admin-view-title" data-test-admin-page-title>{{@title}}</h1>
+            {{#if @description}}
+                <p class="console-admin-view-description">{{@description}}</p>
+            {{/if}}
+        </div>
+        <div class="console-admin-view-actions">
+            {{yield to="actions"}}
+            {{! Where the existing settings panels put their Save button (EmberWormhole). }}
+            <div id="next-view-section-subheader-actions" class="console-admin-view-actions-legacy"></div>
+        </div>
+    </header>
+    {{#if @tabs}}
+        <nav class="console-admin-tabs" aria-label="{{@title}} sections" data-test-admin-tabs>
+            {{#each @tabs as |tab|}}
+                <button
+                    type="button"
+                    class="console-admin-tab {{if (eq tab.id this.currentTab) 'is-active'}}"
+                    aria-current={{if (eq tab.id this.currentTab) "page"}}
+                    data-test-admin-tab={{tab.id}}
+                    {{on "click" (fn this.selectTab tab.id)}}
+                >
+                    {{tab.label}}
+                    {{#if tab.count}}
+                        <span class="console-admin-tab-count">{{tab.count}}</span>
+                    {{/if}}
+                </button>
+            {{/each}}
+        </nav>
+    {{/if}}
+    <div class="console-admin-view-body {{if @flush 'is-flush'}}" data-test-admin-page-body>
+        {{yield this.currentTab}}
+        {{#if @slot}}
+            <Admin::Sections @registry={{@slot}} @context={{@context}} />
+        {{/if}}
+    </div>
+    {{#if (has-block "footer")}}
+        {{yield to="footer"}}
+    {{/if}}
+</section>

@@ -23,23 +23,30 @@ module('Integration | Component | impersonator-tray', function (hooks) {
         registerSession(this.owner, {});
 
         await render(hbs`
-            <div id="view-header-actions"></div>
             <ImpersonatorTray />
         `);
 
-        assert.dom('.locale-selector-tray').doesNotExist('the tray stays hidden for a normal session');
+        assert.notOk(document.body.querySelector('[data-test-impersonation-banner]'), 'no banner for a normal session');
     });
 
-    test('it wormholes the tray into the header while impersonating', async function (assert) {
+    test('it shows the impersonation banner while impersonating (J2)', async function (assert) {
         registerSession(this.owner, { impersonator: 'admin@fleetbase.io' });
+        this.owner.unregister('service:current-user');
+        this.owner.register(
+            'service:current-user',
+            class extends Service {
+                name = 'Mira Rahman';
+                roleName = 'Dispatcher';
+            }
+        );
 
-        // The component wormholes into an element that only exists in the app shell.
         await render(hbs`
-            <div id="view-header-actions"></div>
             <ImpersonatorTray />
         `);
 
-        assert.dom('#view-header-actions .locale-selector-tray').exists('the tray renders into the header');
+        const banner = document.body.querySelector('[data-test-impersonation-banner]');
+        assert.dom(banner).includesText('Viewing as Mira Rahman');
+        assert.dom(banner).includesText('Dispatcher');
     });
 });
 
@@ -90,9 +97,7 @@ module('Integration | Component | impersonator-tray | restoreSession', function 
 
         const captured = captureComponent(this.owner, 'impersonator-tray', ImpersonatorTrayComponent);
         this.build = async () => {
-            // The tray wormholes its button into the app shell's header actions.
             await render(hbs`
-                <div id="view-header-actions"></div>
                 <ImpersonatorTray />
             `);
             const component = captured.instance;
@@ -115,7 +120,7 @@ module('Integration | Component | impersonator-tray | restoreSession', function 
         assert.true(component.isImpersonator);
 
         component.session.data = { authenticated: {} };
-        assert.false(component.isImpersonator, 'no impersonator means the tray stays hidden');
+        assert.false(component.isImpersonator, 'no impersonator means no banner');
 
         component.session.data = {};
         assert.false(component.isImpersonator, 'an unauthenticated session is handled too');
@@ -174,7 +179,6 @@ module('Integration | Component | impersonator-tray | reload', function (hooks) 
         const captured = captureComponent(this.owner, 'impersonator-tray', ImpersonatorTrayComponent);
         this.build = async () => {
             await render(hbs`
-                <div id="view-header-actions"></div>
                 <ImpersonatorTray />
             `);
             const component = captured.instance;
@@ -204,5 +208,24 @@ module('Integration | Component | impersonator-tray | reload', function (hooks) 
 
         await settled();
         assert.strictEqual(this.reloads, 1, 'and lands when the timer fires');
+    });
+    test('a logged System admin impersonation ends through the admin’s kept session, then reloads', async function (assert) {
+        const component = await this.build();
+        let ended = 0;
+        Object.defineProperty(component, 'adminImpersonation', {
+            configurable: true,
+            value: { isActive: true, end: async () => ended++ },
+        });
+
+        assert.true(component.isImpersonator, 'a kept admin session is an impersonation');
+        await component.restoreSession();
+
+        assert.strictEqual(ended, 1);
+        assert.deepEqual(this.authenticated, [], 'the classic restore is not used');
+        assert.deepEqual(this.owner.lookup('service:notifications').infos, ['Ending impersonation session.']);
+        assert.strictEqual(this.reloads, 0);
+
+        await settled();
+        assert.strictEqual(this.reloads, 1);
     });
 });

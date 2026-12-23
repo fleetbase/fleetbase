@@ -1,0 +1,25 @@
+{{! PS2: the core map keys; extension sections follow from the page's slot. }}
+<Settings::Page @isLoading={{this.loadConfigValues.isRunning}} @loadingLabel="Loading map settings" class="console-admin-settings" data-test-admin-maps ...attributes>
+    <Settings::Section @title="Map" @tip="Keys every organization uses unless it sets its own in Fleet-Ops settings.">
+        <Settings::Row @label="Google Maps API key" @sub="Moved from Services · locale {{or this.googleMapsLocale 'us'}}" @for="maps-google-key">
+            {{#if this.editingKey}}
+                <input
+                    id="maps-google-key"
+                    class="form-input console-admin-mono"
+                    type="text"
+                    autocomplete="off"
+                    value={{this.googleMapsApiKey}}
+                    placeholder="AIza…"
+                    {{on "input" (fn this.set "googleMapsApiKey")}}
+                />
+            {{else}}
+                <span class="console-sp-value console-admin-mono">{{this.maskedKey}}</span>
+                <Button @size="xs" @text="Edit" @onClick={{this.editKey}} />
+            {{/if}}
+        </Settings::Row>
+        <Settings::Row @label="Map locale" @sub="Language of map labels and places" @for="maps-google-locale">
+            <input id="maps-google-locale" class="form-input console-sp-short" value={{this.googleMapsLocale}} placeholder="us" {{on "input" (fn this.set "googleMapsLocale")}} />
+        </Settings::Row>
+    </Settings::Section>
+</Settings::Page>
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-maps-draft />

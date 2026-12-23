@@ -1,0 +1,112 @@
+/* System admin: Messaging › Push and Traffic and abuse › SMS Guard. Built on security-platform.css's `.console-sp*`. */
+
+/* A hint under a sheet's card (where to find the key). */
+.console-ma-sheet-hint {
+    margin: 0;
+    padding: 0 2px;
+    white-space: normal;
+}
+
+/* Inputs that hold a list: wider than a row's default control. */
+.console-sp .fb-settings-row-control > .form-input.console-ma-wide {
+    width: 300px;
+}
+
+/* Single-line tables inside a settings card. */
+.console-ma-table {
+    border-top: 0;
+}
+
+.console-ma-table td > .console-admin-pill {
+    margin-left: 6px;
+}
+
+.console-ma-table td.is-end {
+    overflow: visible;
+    text-align: right;
+}
+
+.console-ma-col-value {
+    width: 30%;
+}
+
+.console-ma-col-num {
+    width: 72px;
+}
+
+.console-ma-col-budget {
+    width: 118px;
+}
+
+.console-ma-col-countries {
+    width: 110px;
+}
+
+.console-ma-col-until {
+    width: 150px;
+}
+
+.console-ma-col-action {
+    width: 92px;
+}
+
+/* An exception being edited: its fields in one line under it. */
+.console-ma-table tr.console-ma-edit-row td {
+    height: auto;
+    max-width: none;
+    padding: 8px 12px;
+    background-color: var(--fb-subtle);
+}
+
+.console-ma-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.console-ma-edit .console-ma-countries {
+    width: 120px;
+}
+
+.console-ma-edit .console-ma-note {
+    flex: 1;
+    min-width: 0;
+}
+
+.console-ma-edit .fb-settings-unit {
+    width: 110px;
+    height: 34px;
+}
+
+/* The add row's kind select and the pause form. */
+.console-sp-add-row .console-ma-kind {
+    flex: none;
+    width: 140px;
+}
+
+.console-ma-pause-form .console-sp-picker {
+    flex: none;
+    width: 240px;
+}
+
+.console-ma-pause-form .fb-settings-unit {
+    flex: none;
+    width: 96px;
+    height: 34px;
+}
+
+/* Budgets and breaker: every unit input one width, so the last column lines up. */
+.console-sp .console-ma-units .fb-settings-unit {
+    flex: none;
+    width: 126px;
+}
+
+/* A table followed by the add row: the row's rule is the table's last border. */
+.console-ma-table + .console-sp-add-row {
+    border-top: 1px solid var(--fb-border);
+}
+
+/* Push's sheet: rows with room for a bundle ID. */
+.console-sp .console-ma-sheet .fb-settings-row-control > .form-input {
+    width: 200px;
+}

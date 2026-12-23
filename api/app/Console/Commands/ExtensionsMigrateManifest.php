@@ -38,6 +38,7 @@ class ExtensionsMigrateManifest extends Command
         'fleetbase/customer-portal-api',
         'fleetbase/fleetops-api',
         'fleetbase/ledger-api',
+        'fleetbase/pallet-api',
         'fleetbase/storefront-api',
         'fleetbase/valhalla-api',
         'fleetbase/vroom-api',

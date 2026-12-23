@@ -1,0 +1,4 @@
+{{! A page or panel whose server API has not shipped: what it will do, and what it waits on. }}
+<div class="console-admin-pending" data-test-admin-pending={{@feature}} ...attributes>
+    <EmptyState @icon={{or @icon "hourglass-half"}} @tone="neutral" @title={{@title}} @description={{this.description}} />
+</div>

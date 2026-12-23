@@ -1,0 +1,341 @@
+/* Admin::Flow (FO1–FO4, FU1–FU8, MR1): a moderation action as one dialog over the window. */
+.console-admin-flow-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: rgb(15 23 42 / 28%);
+}
+
+.console-admin-flow {
+    display: flex;
+    flex-direction: column;
+    width: 460px;
+    max-width: 100%;
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: 14px;
+    background-color: var(--fb-surface);
+    box-shadow: 0 24px 60px rgb(15 23 42 / 22%);
+    color: var(--fb-text);
+}
+
+.console-admin-flow-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px 8px;
+}
+
+.console-admin-flow-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background-color: var(--fb-critical-subtle);
+    color: var(--fb-critical);
+}
+
+.console-admin-flow.is-info .console-admin-flow-tile {
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
+}
+
+.console-admin-flow.is-warn .console-admin-flow-tile {
+    background-color: var(--fb-warn-subtle);
+    color: var(--fb-warn);
+}
+
+.console-admin-flow-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.console-admin-flow-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    color: var(--fb-muted);
+}
+
+.console-admin-flow-close:hover {
+    background-color: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.console-admin-flow-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--fb-border);
+    list-style: none;
+}
+
+.console-admin-flow-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-admin-flow-step + .console-admin-flow-step::before {
+    content: '›';
+    color: var(--fb-subtle-text, var(--fb-muted));
+}
+
+.console-admin-flow-step button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    font: inherit;
+}
+
+.console-admin-flow-step.is-current {
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.console-admin-flow-step-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background-color: var(--fb-subtle);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.console-admin-flow-step.is-current .console-admin-flow-step-mark {
+    background-color: var(--fb-accent);
+    color: #fff;
+}
+
+.console-admin-flow-step.is-done .console-admin-flow-step-mark {
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.console-admin-flow-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-size: 12.5px;
+}
+
+.console-admin-flow-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-admin-flow-spacer {
+    flex: 1;
+}
+
+/* Fields: a label over its control, an optional hint under it. */
+.console-admin-flow-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.console-admin-flow-field > span {
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.console-admin-flow-field > small {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-flow-field .form-input,
+.console-admin-flow-field select,
+.console-admin-flow-field textarea {
+    width: 100%;
+    font-size: 12.5px;
+}
+
+/* An option: a switch or check with its title and a line under it. */
+.console-admin-flow-options {
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-admin-flow-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+}
+
+.console-admin-flow-option + .console-admin-flow-option {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-admin-flow-option-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.console-admin-flow-option-text strong,
+.console-admin-flow-option-text .console-admin-flow-option-title {
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.console-admin-flow-option-text > span:not(.console-admin-flow-option-title) {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+/* Preview: who and what is affected, a count on each line. */
+.console-admin-flow-impact {
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-admin-flow-impact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 12px;
+}
+
+.console-admin-flow-impact-row + .console-admin-flow-impact-row {
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-admin-flow-impact-row strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.console-admin-flow-email {
+    padding: 10px 12px;
+    border: 1px dashed var(--fb-border);
+    border-radius: 10px;
+    background-color: var(--fb-subtle);
+}
+
+.console-admin-flow-email > small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--fb-muted);
+    font-size: 11px;
+}
+
+.console-admin-flow-email > strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.console-admin-flow-email > p {
+    margin: 0;
+    color: var(--fb-muted);
+}
+
+.console-admin-flow-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
+}
+
+.console-admin-flow-note.is-warn {
+    background-color: var(--fb-warn-subtle);
+    color: var(--fb-warn);
+}
+
+.console-admin-flow-note.is-critical {
+    background-color: var(--fb-critical-subtle);
+    color: var(--fb-critical);
+}
+
+.console-admin-flow-note.is-ok {
+    background-color: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+/* A choice among options (scope, channel, reset mode). */
+.console-admin-flow-option.is-choice {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-top-width: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.console-admin-flow-option.is-choice:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.console-admin-flow-option.is-choice.is-selected {
+    background-color: color-mix(in srgb, var(--fb-accent) 8%, var(--fb-surface));
+    box-shadow: inset 3px 0 0 var(--fb-accent);
+}
+
+.console-admin-flow-option.is-choice + .console-admin-flow-option.is-choice {
+    border-top-width: 1px;
+}
+
+/* A secret shown once (one-time password). */
+.console-admin-flow-secret {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px dashed var(--fb-border);
+    border-radius: 10px;
+}
+
+.console-admin-flow-secret small {
+    color: var(--fb-muted);
+    font-size: 11.5px;
+}
+
+.console-admin-flow-secret code {
+    font-family: var(--fb-mono, ui-monospace, monospace);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    user-select: all;
+}

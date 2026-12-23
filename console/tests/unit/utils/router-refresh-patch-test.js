@@ -1,7 +1,7 @@
 // This util patches Ember's private router microlib, so the tests necessarily reach for
 // the same private API the patch itself targets.
 /* eslint-disable ember/no-private-routing-service */
-import applyRouterFix, { patchRouterRefresh, suppressRouterRefreshErrors } from '@fleetbase/console/utils/router-refresh-patch';
+import applyRouterFix, { patchRouterRefresh, patchRouterServiceDefaultQueryParams, suppressRouterRefreshErrors } from '@fleetbase/console/utils/router-refresh-patch';
 import { module, test } from 'qunit';
 
 const STATE_SYMBOL = 'state-symbol';
@@ -46,6 +46,44 @@ module('Unit | Utility | router-refresh-patch', function () {
         assert.strictEqual(patchRouterRefresh({}), undefined, 'an application with no lookup()');
         assert.strictEqual(patchRouterRefresh({ lookup: () => null }), undefined, 'no router');
         assert.strictEqual(patchRouterRefresh({ lookup: () => ({}) }), undefined, 'a router with no microlib');
+    });
+
+    test('patchRouterServiceDefaultQueryParams ignores an application it cannot use', function (assert) {
+        assert.strictEqual(patchRouterServiceDefaultQueryParams(null), undefined, 'no application');
+        assert.strictEqual(patchRouterServiceDefaultQueryParams({}), undefined, 'an application with no lookup()');
+        const router = {};
+        patchRouterServiceDefaultQueryParams({ lookup: () => router });
+        assert.notOk(router._fleetbaseDefaultQueryParamsPatched, 'a router without _doTransition is left alone');
+        assert.strictEqual(
+            patchRouterServiceDefaultQueryParams({
+                lookup() {
+                    throw new Error('router unavailable');
+                },
+            }),
+            undefined,
+            'a throwing lookup is swallowed so boot continues'
+        );
+    });
+
+    test('patchRouterServiceDefaultQueryParams makes router service transitions prune default query params, once', function (assert) {
+        const calls = [];
+        const router = {
+            _doTransition(...args) {
+                calls.push({ self: this, args });
+                return 'transition';
+            },
+        };
+        const application = { lookup: (name) => (name === 'router:main' ? router : null) };
+
+        patchRouterServiceDefaultQueryParams(application);
+        const patched = router._doTransition;
+        patchRouterServiceDefaultQueryParams(application);
+
+        assert.true(router._fleetbaseDefaultQueryParamsPatched);
+        assert.strictEqual(router._doTransition, patched, 'not wrapped twice');
+        assert.strictEqual(router._doTransition('console.admin', [], { tab: null }, true), 'transition');
+        assert.deepEqual(calls[0].args, ['console.admin', [], { tab: null }, false], 'as a transition of its own, not the router service’s');
+        assert.strictEqual(calls[0].self, router);
     });
 
     test('patchRouterRefresh wraps refresh once and marks it patched', function (assert) {

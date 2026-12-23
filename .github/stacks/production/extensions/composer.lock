@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c4d24974f7c30ee4cd5566ec76c67364",
+    "content-hash": "fbb19d9a868bad749b864b1856362734",
     "packages": [
         {
             "name": "easyrdf/easyrdf",
@@ -83,15 +83,15 @@
         },
         {
             "name": "fleetbase/billing-api",
-            "version": "0.2.3",
+            "version": "0.3.1",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/billing-api/0.2.3.tar",
-                "reference": "df56abcb95cb397b16a9f08108e4cdcae13a13b27c121edfb4319c6989c2b8c5",
-                "shasum": "6b2f9f7a904b4d9e6e89c44345ec2fb753efe099"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/billing-api/0.3.1.tar",
+                "reference": "48b08ff6d853ab53297ed4d22c8c73b674615f7364122fb789ec167e43302792",
+                "shasum": "8b1e3e01c9925da05fd5dfad966be4f62354552b"
             },
             "require": {
-                "fleetbase/core-api": "^2.0",
+                "fleetbase/core-api": "^2.1.0",
                 "laravel/cashier": "^16.9",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
@@ -164,7 +164,7 @@
                 "stripe",
                 "stripe api"
             ],
-            "time": "2026-12-06T11:39:40+00:00"
+            "time": "2026-12-23T05:16:18+00:00"
         },
         {
             "name": "fleetbase/core-platform",
@@ -172,7 +172,7 @@
             "dist": {
                 "type": "path",
                 "url": "core-platform",
-                "reference": "52c434bb7c30425b4226204a22c4384733ac91eb"
+                "reference": "d50cb8022b64e97eacb1022d9b9e58f330ef6a3b"
             },
             "require": {
                 "php": ">=8.2 <8.5"
@@ -220,6 +220,7 @@
                 "fleetbase/fleetops-api": "*",
                 "fleetbase/laravel-mysql-spatial": "*",
                 "fleetbase/ledger-api": "*",
+                "fleetbase/pallet-api": "*",
                 "fleetbase/registry-bridge": "*",
                 "fleetbase/storefront-api": "*",
                 "fleetbase/twilio": "*",
@@ -482,7 +483,7 @@
                 "cknow/laravel-money": "8.5.0.0",
                 "composer/pcre": "3.4.0.0",
                 "composer/semver": "3.6.0.0",
-                "cuyz/valinor": "2.7.0.0",
+                "cuyz/valinor": "2.8.1.0",
                 "defuse/php-encryption": "2.4.0.0",
                 "dflydev/dot-access-data": "3.0.3.0",
                 "doctrine/inflector": "2.1.1.0",
@@ -499,18 +500,19 @@
                 "ezyang/htmlpurifier": "4.19.1.0",
                 "fig/http-message-util": "1.1.5.0",
                 "firebase/php-jwt": "7.2.1.0",
-                "fleetbase/ai": "0.1.0.0",
-                "fleetbase/core-api": "2.0.14.0",
+                "fleetbase/ai": "0.2.0.0",
+                "fleetbase/core-api": "2.1.0.0",
                 "fleetbase/countries": "0.9.1.0",
-                "fleetbase/customer-portal-api": "0.1.0.0",
-                "fleetbase/fleetops-api": "0.7.10.0",
+                "fleetbase/customer-portal-api": "0.2.0.0",
+                "fleetbase/fleetops-api": "0.8.0.0",
                 "fleetbase/laravel-mysql-spatial": "2.0.0.0",
-                "fleetbase/ledger-api": "0.1.3.0",
-                "fleetbase/registry-bridge": "0.5.2.0",
-                "fleetbase/storefront-api": "0.5.2.0",
+                "fleetbase/ledger-api": "0.2.0.0",
+                "fleetbase/pallet-api": "0.2.0.0",
+                "fleetbase/registry-bridge": "0.6.0.0",
+                "fleetbase/storefront-api": "0.6.0.0",
                 "fleetbase/twilio": "6.0.0.0",
-                "fleetbase/valhalla-api": "0.1.0.0",
-                "fleetbase/vroom-api": "0.1.1.0",
+                "fleetbase/valhalla-api": "0.2.0.0",
+                "fleetbase/vroom-api": "0.2.0.0",
                 "fruitcake/php-cors": "1.4.0.0",
                 "geo-io/interface": "1.0.1.0",
                 "geo-io/wkb-parser": "1.0.2.0",
@@ -592,7 +594,7 @@
                 "laravel-notification-channels/fcm": "5.1.0.0",
                 "laravel-notification-channels/twilio": "4.1.3.0",
                 "laravel/framework": "12.72.0.0",
-                "laravel/octane": "2.22.0.0",
+                "laravel/octane": "2.28.0.0",
                 "laravel/prompts": "0.3.27.0",
                 "laravel/sanctum": "4.4.0.0",
                 "laravel/serializable-closure": "2.2.0.0",
@@ -701,7 +703,7 @@
                 "spomky-labs/pki-framework": "1.6.4.0",
                 "sqids/sqids": "0.4.1.0",
                 "stripe/stripe-php": "17.6.1.0",
-                "symfony/cache": "7.4.23.0",
+                "symfony/cache": "7.4.27.0",
                 "symfony/cache-contracts": "3.8.1.0",
                 "symfony/cache-implementation": "1.1|2.0|3.0",
                 "symfony/clock": "7.4.21.0",
@@ -738,7 +740,7 @@
                 "symfony/property-info": "7.4.23.0",
                 "symfony/psr-http-message-bridge": "7.4.21.0",
                 "symfony/routing": "7.4.23.0",
-                "symfony/serializer": "7.4.26.0",
+                "symfony/serializer": "7.4.27.0",
                 "symfony/service-contracts": "3.8.1.0",
                 "symfony/string": "7.4.22.0",
                 "symfony/translation": "7.4.23.0",
@@ -770,17 +772,66 @@
             }
         },
         {
-            "name": "fleetbase/flespi-integration",
-            "version": "0.2.2",
+            "name": "fleetbase/dhl-api",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/flespi-integration/0.2.2.tar",
-                "reference": "3f47ad19604850a01725743bcabe8926375eeb5537d2d3d2f36e019aff62e0c2",
-                "shasum": "669aee765dff494967f6fe5503fcb7209c045c83"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/dhl-api/0.2.0.tar",
+                "reference": "93033c10db048b51854ccea8682199f832d3bc09696897f887d9ca224ad4deaf",
+                "shasum": "0a4b44eb484fb2630e4fb1d05edb3b96b7de20d9"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.1.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "laravel/framework": "^12.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "suggest": {
+                "fleetbase/pallet-api": "Ships sales orders with this carrier"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Dhl\\Providers\\DhlServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Dhl\\": "server/src/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "description": "DHL Express for Fleetbase: rates, labels, tracking, pickups and return labels through the MyDHL API, as a carrier of Fleetbase.",
+            "keywords": [
+                "carrier",
+                "dhl",
+                "dhl-express",
+                "fleetbase-extension",
+                "mydhl",
+                "pallet",
+                "shipping"
+            ],
+            "time": "2026-12-23T05:20:12+00:00"
+        },
+        {
+            "name": "fleetbase/flespi-integration",
+            "version": "0.3.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/flespi-integration/0.3.0.tar",
+                "reference": "da6842875b0b25ea8bcb674894aedd0dbf5cf5cc9d67adcab8a90d40e6f1282f",
+                "shasum": "17af8eea90a88d79ca5547599c70b91f220c4770"
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
                 "psr/http-factory-implementation": "*",
@@ -839,20 +890,20 @@
                 "fleetbase-extension",
                 "flespi"
             ],
-            "time": "2026-12-06T11:35:03+00:00"
+            "time": "2026-12-23T05:16:46+00:00"
         },
         {
             "name": "fleetbase/internals-api",
-            "version": "0.1.5",
+            "version": "0.2.1",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/internals-api/0.1.5.tar",
-                "reference": "272a0616093b84d1c43b93c38dc6ee1520b60837c2843e881aa42fc4ef9d790d",
-                "shasum": "922993eeac54eb38a920c2f44a5585fc72eedb30"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/internals-api/0.2.1.tar",
+                "reference": "7504bd3c508d5a542dc5a6807413ebfdc8ea57f6c3d5fa95362993005aa3845d",
+                "shasum": "edc2f7ecc94f7c17cb5e3d45f8908faa90225aad"
             },
             "require": {
-                "fleetbase/billing-api": "^0.2.0",
-                "fleetbase/core-api": "^2.0",
+                "fleetbase/billing-api": "^0.2.0 || ^0.3.0",
+                "fleetbase/core-api": "^2.1.0",
                 "fleetbase/registry-bridge": ">=0.3.1",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
@@ -917,20 +968,81 @@
                 "fleetbase-extension",
                 "fleetbase-internals"
             ],
-            "time": "2026-12-10T05:24:06+00:00"
+            "time": "2026-12-23T05:25:08+00:00"
+        },
+        {
+            "name": "fleetbase/lalamove-api",
+            "version": "0.2.0",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/lalamove-api/0.2.0.tar",
+                "reference": "47a16b5deba2093bd116e4b1d81d19ad79dce1f06d94dfcd1cc52e00eb263d40",
+                "shasum": "3b8661c362ffbf9e76a8127bee6274c9bbea6c04"
+            },
+            "require": {
+                "fleetbase/core-api": "^2.1.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "orchestra/testbench": "^10.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0"
+            },
+            "suggest": {
+                "fleetbase/fleetops-api": "An existing Lalamove connection's keys can be used instead of typing them again",
+                "fleetbase/pallet-api": "Lalamove as a shipping carrier for sales orders"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Lalamove\\Providers\\LalamoveServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Lalamove\\": "server/src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Fleetbase\\Lalamove\\Tests\\": "server/tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                }
+            ],
+            "description": "Lalamove for Fleetbase: an on-demand courier, as a carrier of Fleetbase",
+            "keywords": [
+                "carrier",
+                "courier",
+                "fleetbase",
+                "fleetbase-extension",
+                "lalamove",
+                "pallet"
+            ],
+            "time": "2026-12-23T05:20:22+00:00"
         },
         {
             "name": "fleetbase/loconav-integration",
-            "version": "0.1.2",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/loconav-integration/0.1.2.tar",
-                "reference": "76f6b1ca416bdcb69f7bc8b6364d8b5fff8bf67f53db862af7b12f1a62e1356d",
-                "shasum": "eedf1235bc627aed9d7d1d207175654e3acaf121"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/loconav-integration/0.2.0.tar",
+                "reference": "a5121d47a57f9a20077f296326ab34e80b275f8ba491b0e107244a0394c44012",
+                "shasum": "ddd6594b8f0d5634dff964404e5a6f3d3a7be58f"
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
                 "php": "^8.2"
             },
             "require-dev": {
@@ -989,16 +1101,16 @@
                 "loconav",
                 "telematics"
             ],
-            "time": "2026-12-06T11:36:07+00:00"
+            "time": "2026-12-23T05:17:08+00:00"
         },
         {
             "name": "fleetbase/quickbooks-api",
-            "version": "0.1.1",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/quickbooks-api/0.1.1.tar",
-                "reference": "2886b03c57a3db50b09f43bd3b5772feec20c6fe2110e456748c1fcf655dcceb",
-                "shasum": "7d683ece1b844133996957265b1dd74afe193db9"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/quickbooks-api/0.2.0.tar",
+                "reference": "0135f4db44500ac30f10dc4dbe48cfd80aa629a467fa6760eb3d6c0802f34e19",
+                "shasum": "d269bcd287c8ae1b27390920385b898b01af1ec8"
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
@@ -1062,20 +1174,20 @@
                 "ledger",
                 "quickbooks"
             ],
-            "time": "2026-12-14T10:14:30+00:00"
+            "time": "2026-12-23T05:18:20+00:00"
         },
         {
             "name": "fleetbase/rentals-api",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/rentals-api/0.1.0.tar",
-                "reference": "3832cf0b71896c1f9478a7cbe288bb3493abfb16334ff6eccb0eda30a6e93b7a",
-                "shasum": "0f81132b0b0a33c09a665651ddd67317af005487"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/rentals-api/0.2.0.tar",
+                "reference": "9f16aafd6f2d27a1173523891d0253d9c5d7348cef59f95a85787fb39da8cb72",
+                "shasum": "aa13e50ade5d129f410c9bb48c0ed5e8cd2ecffc"
             },
             "require": {
-                "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.4",
+                "fleetbase/core-api": "^2.1.0",
+                "fleetbase/fleetops-api": "^0.7.4 || ^0.8.0",
                 "php": "^8.2"
             },
             "require-dev": {
@@ -1132,19 +1244,20 @@
                 "rental",
                 "vehicles"
             ],
-            "time": "2026-12-14T12:08:38+00:00"
+            "time": "2026-12-23T05:17:32+00:00"
         },
         {
             "name": "fleetbase/samsara-api",
-            "version": "0.1.2",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/samsara-api/0.1.2.tar",
-                "reference": "66b241bf62468c8497134a70426cf4faabc4c81a98fcf6c5ba7b3d3a26cf7fe6",
-                "shasum": "2197f5447c3a35044f35465a4197eeeee497591e"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/samsara-api/0.2.0.tar",
+                "reference": "9388fca0811e1879bd96c20632418db6633c760444587cbe08c546ca72936631",
+                "shasum": "adb55ff0b33b171b432d923eece555fd18170140"
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
                 "psr/http-factory-implementation": "*"
@@ -1194,24 +1307,24 @@
                 "tracking",
                 "vehicle"
             ],
-            "time": "2026-12-06T11:34:29+00:00"
+            "time": "2026-12-23T05:17:52+00:00"
         },
         {
             "name": "fleetbase/solid-api",
-            "version": "0.1.3",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/solid-api/0.1.3.tar",
-                "reference": "bb9d2c9bf696e0e0a1320e2a5b9cde02da376ad0d4d6288508c2f952eea367c6",
-                "shasum": "2f4e2634ee684ccbcb8ffc466301e812fc7909d2"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/solid-api/0.2.0.tar",
+                "reference": "92e09b4f7427669fc5b289c56a775a7bcede0945d8d59fa9a9ce3891c5b1bc09",
+                "shasum": "a6748630b7a3a61cde1a932fb94d83208ec39ef8"
             },
             "require": {
                 "easyrdf/easyrdf": "^1.1",
                 "ext-json": "*",
                 "ext-openssl": "*",
                 "firebase/php-jwt": "^6.10|^7.0",
-                "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.0",
+                "fleetbase/core-api": "^2.1.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
                 "ml/json-ld": "^1.2",
                 "php": "^8.2"
             },
@@ -1271,20 +1384,20 @@
                 "solid",
                 "solid-protocol"
             ],
-            "time": "2026-12-14T13:20:07+00:00"
+            "time": "2026-12-23T05:19:57+00:00"
         },
         {
             "name": "fleetbase/xero-api",
-            "version": "0.1.1",
+            "version": "0.2.0",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/xero-api/0.1.1.tar",
-                "reference": "e0afa680577491b8bd6d56e49cfad54d40244dc5718f16129aab32b5552eb4b2",
-                "shasum": "9337bf9268becbed27f1de02da727a97ec874c5e"
+                "url": "https://registry.fleetbase.io/composer/dist/fleetbase/xero-api/0.2.0.tar",
+                "reference": "171c0db79e26d3a35860ba297b889b2727aa9b04e62408a423d7428a722c15f0",
+                "shasum": "dd6c8bd062435ca2ec009e4d5a048c28a11ed453"
             },
             "require": {
                 "fleetbase/core-api": "^2.0",
-                "fleetbase/ledger-api": "^0.1.2",
+                "fleetbase/ledger-api": "^0.1.2 || ^0.2.0",
                 "php": "^8.2"
             },
             "require-dev": {
@@ -1344,20 +1457,20 @@
                 "ledger",
                 "xero"
             ],
-            "time": "2026-12-14T10:13:44+00:00"
+            "time": "2026-12-23T05:19:02+00:00"
         },
         {
             "name": "laravel/cashier",
-            "version": "v16.11.0",
+            "version": "v16.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/cashier-stripe.git",
-                "reference": "581308462dff6ced7ecf4a6bdea961d7c10d0467"
+                "reference": "878e38cd0882176df637bba275e91a9830471280"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/cashier-stripe/zipball/581308462dff6ced7ecf4a6bdea961d7c10d0467",
-                "reference": "581308462dff6ced7ecf4a6bdea961d7c10d0467",
+                "url": "https://api.github.com/repos/laravel/cashier-stripe/zipball/878e38cd0882176df637bba275e91a9830471280",
+                "reference": "878e38cd0882176df637bba275e91a9830471280",
                 "shasum": ""
             },
             "require": {
@@ -1433,7 +1546,7 @@
                 "issues": "https://github.com/laravel/cashier/issues",
                 "source": "https://github.com/laravel/cashier"
             },
-            "time": "2026-11-17T15:14:44+00:00"
+            "time": "2026-12-08T16:27:09+00:00"
         },
         {
             "name": "ml/iri",

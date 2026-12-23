@@ -1,9 +1,7 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
+import Controller from '@ember/controller';
 import Service from '@ember/service';
-import { cancel } from '@ember/runloop';
-import { settled } from '@ember/test-helpers';
-import window from 'ember-window-mock';
 
 // Captures whatever the controller hands to the modals manager so the modal's
 // `confirm` callback can be driven directly.
@@ -13,12 +11,6 @@ class ModalsManagerStub extends Service {
 
     show(name, options) {
         this.shown.push(name);
-        this.lastOptions = options;
-        return Promise.resolve();
-    }
-
-    confirm(options) {
-        this.shown.push('confirm');
         this.lastOptions = options;
         return Promise.resolve();
     }
@@ -33,12 +25,8 @@ class ModalsManagerStub extends Service {
 }
 
 class NotificationsStub extends Service {
-    warnings = [];
     successes = [];
     errors = [];
-    warning(m) {
-        this.warnings.push(m);
-    }
     success(m) {
         this.successes.push(m);
     }
@@ -47,16 +35,19 @@ class NotificationsStub extends Service {
     }
 }
 
-class IntlStub extends Service {
-    t(key) {
-        return key;
+class ConsoleStub extends Controller {
+    calls = [];
+    switchOrganization(organization) {
+        this.calls.push(['switchOrganization', organization]);
+        return Promise.resolve();
+    }
+    createOrJoinOrg(...args) {
+        this.calls.push(['createOrJoinOrg', ...args]);
     }
 }
 
-// A stand-in for the modal instance passed to `confirm`. Backed by the same options
-// object the controller passed to the modals manager, since some confirm handlers read
-// their values back out via modal.getOption().
-function fakeModal(options = {}) {
+// A stand-in for the modal instance passed to `confirm`.
+function fakeModal() {
     return {
         loading: false,
         startLoading() {
@@ -65,31 +56,26 @@ function fakeModal(options = {}) {
         stopLoading() {
             this.loading = false;
         },
-        getOption(key) {
-            return options[key];
-        },
-        setOption(key, value) {
-            options[key] = value;
-        },
     };
 }
 
+/** An organization owned by someone else, with several members. */
 function organization(attrs = {}) {
     return {
+        id: 'org_1',
         name: 'Acme',
-        uuid: 'org_1',
-        owner_uuid: 'user_1',
-        users_count: 1,
+        ownerId: 'user_9',
+        users_count: 3,
+        users: [
+            { id: 'user_2', name: 'Mia Tan' },
+            { id: 'user_3', name: 'Ben Ong' },
+        ],
         calls: [],
         loadUsers(params) {
             this.calls.push(['loadUsers', params]);
         },
         transferOwnership(newOwnerId, params) {
             this.calls.push(['transferOwnership', newOwnerId, params]);
-            return Promise.resolve();
-        },
-        destroyRecord() {
-            this.calls.push(['destroyRecord']);
             return Promise.resolve();
         },
         leave() {
@@ -100,9 +86,16 @@ function organization(attrs = {}) {
             this.calls.push(['save']);
             return Promise.resolve();
         },
+        rollbackAttributes() {
+            this.calls.push(['rollbackAttributes']);
+        },
         ...attrs,
     };
 }
+
+const owned = (attrs) => organization({ ownerId: 'user_1', ...attrs });
+const GLOBEX = { id: 'org_2', name: 'Globex', ownerId: 'user_9', users_count: 2 };
+const INVITATION = { id: 'inv_1', organization: { id: 'org_5', name: 'Initech' } };
 
 module('Unit | Controller | console/account/organizations', function (hooks) {
     setupTest(hooks);
@@ -110,380 +103,322 @@ module('Unit | Controller | console/account/organizations', function (hooks) {
     hooks.beforeEach(function () {
         this.owner.register('service:modals-manager', ModalsManagerStub);
         this.owner.register('service:notifications', NotificationsStub);
-        this.owner.register('service:intl', IntlStub);
+        this.owner.register('controller:console', ConsoleStub);
 
         // Registered before the controller is looked up — the controller resolves its
         // injections on creation, so a stub registered later would never reach it and the
         // real fetch service would issue a request.
-        this.posted = [];
-        const posted = this.posted;
+        const context = this;
+        this.requests = [];
+        this.failure = null;
         class FetchStub extends Service {
             post(path, payload) {
-                posted.push({ path, payload });
-                return this.postResponse ? this.postResponse(path, payload) : Promise.resolve({});
+                return this.answer('post', path, payload);
             }
-            flushRequestCache(path) {
-                posted.push({ flushed: path });
+            delete(path) {
+                return this.answer('delete', path);
+            }
+            answer(...request) {
+                context.requests.push(request);
+                return context.failure ? Promise.reject(context.failure) : Promise.resolve({});
             }
         }
         this.owner.register('service:fetch', FetchStub);
 
         this.controller = this.owner.lookup('controller:console/account/organizations');
+        this.console = this.owner.lookup('controller:console');
         this.modals = this.owner.lookup('service:modals-manager');
         this.notifications = this.owner.lookup('service:notifications');
+        this.controller.currentUser.userSnapshot = { id: 'user_1', company_uuid: 'org_1' };
+
+        // The real one leaves the page.
+        this.opened = [];
+        this.controller.organizations.open = (name) => this.opened.push(name);
 
         // router is the built-in RouterService, which owner.register cannot swap.
         this.refreshed = 0;
         this.controller.router.refresh = () => this.refreshed++;
+
+        /** The menu of one row, each item as `[label, why it cannot be chosen]`. */
+        this.menu = (index = 0) => this.controller.rows[index].items.map(({ label, description, disabled }) => [label, disabled ? description : null]);
     });
 
-    test('leaveOrganization refuses to leave your only organization', async function (assert) {
-        this.controller.model = [organization()];
+    module('rows', function () {
+        test('there are none before the list is loaded', function (assert) {
+            this.controller.model = undefined;
 
-        await this.controller.leaveOrganization(organization());
-
-        assert.deepEqual(this.notifications.warnings, ['Unable to leave your only organization.']);
-        assert.strictEqual(this.modals.lastOptions, null, 'no modal is opened');
-    });
-
-    test('leaveOrganization offers ownership transfer when the owner has other members', async function (assert) {
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
-        const org = organization({ users_count: 3 });
-        this.controller.model = [org, organization()];
-
-        await this.controller.leaveOrganization(org);
-
-        const options = this.modals.lastOptions;
-        assert.strictEqual(options.title, 'Transfer Ownership and Leave');
-        assert.true(options.isOwner);
-        assert.true(options.hasOtherMembers);
-        assert.false(options.willBeDeleted);
-        assert.true(options.acceptButtonDisabled, 'confirming is blocked until a new owner is chosen');
-        assert.deepEqual(org.calls, [['loadUsers', { exclude: ['user_1'] }]], 'other members are loaded for selection');
-
-        options.selectNewOwner('user_2');
-        assert.strictEqual(options.newOwnerId, 'user_2');
-        assert.false(options.acceptButtonDisabled, 'choosing an owner unblocks confirm');
-
-        await options.confirm(fakeModal());
-        assert.deepEqual(org.calls.at(-1), ['transferOwnership', 'user_2', { leave: true }]);
-        assert.strictEqual(this.refreshed, 1, 'the route is refreshed');
-    });
-
-    test('leaveOrganization deletes the organization when the sole owner leaves', async function (assert) {
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
-        const org = organization({ users_count: 1 });
-        this.controller.model = [org, organization()];
-
-        await this.controller.leaveOrganization(org);
-
-        const options = this.modals.lastOptions;
-        assert.strictEqual(options.title, 'Delete Organization');
-        assert.true(options.willBeDeleted);
-
-        await options.confirm(fakeModal());
-        assert.deepEqual(org.calls.at(-1), ['destroyRecord']);
-        assert.strictEqual(this.refreshed, 1);
-    });
-
-    test('leaveOrganization simply leaves when the user is not the owner', async function (assert) {
-        this.controller.currentUser.userSnapshot = { id: 'user_2' };
-        const org = organization({ owner_uuid: 'user_1', users_count: 4 });
-        this.controller.model = [org, organization()];
-
-        await this.controller.leaveOrganization(org);
-
-        const options = this.modals.lastOptions;
-        assert.strictEqual(options.title, 'Leave Organization');
-        assert.false(options.isOwner);
-        assert.false(options.acceptButtonDisabled);
-
-        await options.confirm(fakeModal());
-        assert.deepEqual(org.calls.at(-1), ['leave']);
-    });
-
-    test('deleteOrganization refuses for the only organization and for non-owners', async function (assert) {
-        this.controller.currentUser.userSnapshot = { id: 'user_2' };
-
-        this.controller.model = [organization()];
-        this.controller.deleteOrganization(organization());
-        assert.deepEqual(this.notifications.warnings, ['Unable to delete your only organization.']);
-
-        this.controller.model = [organization(), organization()];
-        this.controller.deleteOrganization(organization({ owner_uuid: 'user_1' }));
-        assert.deepEqual(this.notifications.warnings.at(-1), 'You do not have rights to delete this organization.');
-    });
-
-    test('deleteOrganization destroys the record through crud.delete for the owner', async function (assert) {
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
-        const org = organization();
-        this.controller.model = [org, organization()];
-
-        // crud.delete is an @action, which is exposed as a getter — shadow it with an
-        // own value property instead of assigning.
-        let deleted;
-        Object.defineProperty(this.controller.crud, 'delete', {
-            configurable: true,
-            value: (record, options) => {
-                deleted = { record, options };
-            },
+            assert.deepEqual(this.controller.rows, []);
         });
 
-        this.controller.deleteOrganization(org);
+        test('each says which one is open and what the person is there', function (assert) {
+            this.controller.model = [owned(), { ...GLOBEX, role: 'Dispatcher' }, { id: 'org_3', name: 'Initech' }];
 
-        assert.strictEqual(deleted.record, org);
-        assert.strictEqual(deleted.options.acceptButtonText, 'Delete Organization');
-
-        await deleted.options.confirm(fakeModal());
-        assert.deepEqual(org.calls.at(-1), ['destroyRecord']);
-        assert.strictEqual(this.refreshed, 1);
-    });
-
-    test('editOrganization saves the record and refreshes', async function (assert) {
-        const org = organization();
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
-
-        this.controller.editOrganization(org);
-
-        const options = this.modals.lastOptions;
-        assert.strictEqual(options.title, 'Edit Organization');
-        assert.true(options.isOwner);
-
-        await options.confirm(fakeModal());
-        assert.deepEqual(org.calls.at(-1), ['save']);
-        assert.strictEqual(this.refreshed, 1);
-    });
-
-    test('createOrganization posts the new organization and refreshes', async function (assert) {
-        this.controller.createOrganization();
-
-        const options = this.modals.lastOptions;
-        options.organization.name = 'New Co';
-
-        // this confirm handler reads the edited organization back via modal.getOption()
-        await options.confirm(fakeModal(options));
-
-        assert.strictEqual(this.posted[0].path, 'auth/create-organization');
-        assert.strictEqual(this.posted[0].payload.name, 'New Co');
-        assert.deepEqual(this.posted[1], { flushed: 'auth/organizations' });
-        assert.strictEqual(this.refreshed, 1);
-    });
-
-    test('switchOrganization reports a server error without reloading', async function (assert) {
-        this.controller.fetch.postResponse = () => Promise.reject(new Error('nope'));
-
-        this.controller.switchOrganization(organization());
-
-        const modal = fakeModal();
-        await this.modals.lastOptions.confirm(modal);
-
-        assert.strictEqual(this.notifications.errors.length, 1, 'the failure is surfaced');
-        assert.false(modal.loading, 'the modal stops loading');
-    });
-
-    test('switchOrganization posts the switch and schedules a reload on success', async function (assert) {
-        const posted = this.posted;
-        this.controller.switchOrganization(organization());
-
-        // The success path returns the `later` timer that reloads the page — cancel it
-        // so the pending reload never fires against the test runner.
-        const timer = await this.modals.lastOptions.confirm(fakeModal());
-        cancel(timer);
-
-        assert.deepEqual(posted[0], { path: 'auth/switch-organization', payload: { next: 'org_1' } });
-        assert.deepEqual(posted[1], { flushed: 'auth/organizations' });
-        assert.strictEqual(this.notifications.successes.length, 1);
-    });
-});
-
-/**
- * Each modal flow swallows a failure from the record or the API and reports it rather than
- * letting it escape the confirm callback. These drive those catch arms.
- */
-module('Unit | Controller | console/account/organizations | failures', function (hooks) {
-    setupTest(hooks);
-
-    hooks.beforeEach(function () {
-        this.owner.register('service:modals-manager', ModalsManagerStub);
-        this.owner.register('service:notifications', NotificationsStub);
-        this.owner.register('service:intl', IntlStub);
-
-        this.posted = [];
-        const context = this;
-        class FetchStub extends Service {
-            post(path, payload) {
-                context.posted.push({ path, payload });
-                return context.postRejectsWith ? Promise.reject(context.postRejectsWith) : Promise.resolve({});
-            }
-            flushRequestCache() {}
-        }
-        class CrudStub extends Service {
-            deleted = [];
-            delete(record, options) {
-                this.deleted.push({ record, options });
-            }
-        }
-        this.owner.register('service:fetch', FetchStub);
-        this.owner.register('service:crud', CrudStub);
-
-        this.controller = this.owner.lookup('controller:console/account/organizations');
-        this.modals = this.owner.lookup('service:modals-manager');
-        this.notifications = this.owner.lookup('service:notifications');
-        this.crud = this.owner.lookup('service:crud');
-        this.refreshed = 0;
-        this.controller.router.refresh = () => this.refreshed++;
-
-        // isOwner compares currentUser.id, which aliases userSnapshot.id, against the
-        // organization's owner_uuid.
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
-    });
-
-    test('selectNewOwner records the choice and enables the accept button', async function (assert) {
-        const org = organization({ users_count: 3 });
-        this.controller.model = [org, organization()];
-
-        await this.controller.leaveOrganization(org);
-        assert.true(this.modals.lastOptions.acceptButtonDisabled, 'an owner cannot leave until a successor is picked');
-
-        this.modals.lastOptions.selectNewOwner('user_2');
-
-        assert.strictEqual(this.modals.getOption('newOwnerId'), 'user_2');
-        assert.false(this.modals.getOption('acceptButtonDisabled'), 'picking a successor unlocks the button');
-    });
-
-    test('a failed ownership transfer is reported and the page still refreshes', async function (assert) {
-        const failure = new Error('transfer rejected');
-        const org = organization({
-            users_count: 3,
-            transferOwnership: () => Promise.reject(failure),
+            assert.deepEqual(
+                this.controller.rows.map(({ organization: { name }, isCurrent, role }) => [name, isCurrent, role]),
+                [
+                    ['Acme', true, 'Owner'],
+                    ['Globex', false, 'Dispatcher'],
+                    ['Initech', false, 'Member'],
+                ]
+            );
         });
-        this.controller.model = [org, organization()];
 
-        await this.controller.leaveOrganization(org);
-        this.modals.lastOptions.selectNewOwner('user_2');
-        await this.modals.lastOptions.confirm(fakeModal());
+        test('an owner can edit, give away and leave the open one', function (assert) {
+            this.controller.model = [owned(), GLOBEX];
 
-        assert.deepEqual(this.notifications.errors, [failure]);
-        assert.strictEqual(this.refreshed, 1, 'the list reloads either way');
+            assert.deepEqual(this.menu(), [
+                ['Edit', null],
+                ['Give to someone else', null],
+                ['Leave', null],
+            ]);
+        });
+
+        test('a member can only leave', function (assert) {
+            this.controller.model = [organization(), GLOBEX];
+
+            assert.deepEqual(this.menu(), [['Leave', null]]);
+        });
+
+        test('one that is not open must be opened first', function (assert) {
+            this.controller.model = [organization(), owned({ id: 'org_2' })];
+
+            assert.deepEqual(this.menu(1), [
+                ['Edit', 'Open it first'],
+                ['Give to someone else', 'Open it first'],
+                ['Leave', 'Open it first'],
+            ]);
+        });
+
+        test('its only member can neither give it away nor leave', function (assert) {
+            this.controller.model = [owned({ users_count: 1 }), GLOBEX];
+
+            assert.deepEqual(this.menu(), [
+                ['Edit', null],
+                ['Give to someone else', 'You are its only member'],
+                ['Leave', 'You are its only member'],
+            ]);
+        });
+
+        test('the only organization cannot be left', function (assert) {
+            this.controller.model = [owned()];
+
+            assert.deepEqual(this.menu(), [
+                ['Edit', null],
+                ['Give to someone else', null],
+                ['Leave', 'It is your only organization'],
+            ]);
+        });
+
+        test('the menu items do what they say', function (assert) {
+            const acme = owned();
+            this.controller.model = [acme, GLOBEX];
+            const [edit, give, leave] = this.controller.rows[0].items;
+
+            edit.action();
+            assert.strictEqual(this.controller.edited, acme);
+
+            give.action();
+            assert.strictEqual(this.modals.lastOptions.title, 'Give Acme to someone else');
+
+            leave.action();
+            assert.strictEqual(this.modals.lastOptions.title, 'Choose a new owner first');
+        });
     });
 
-    test('a failed delete while leaving as the sole owner is reported', async function (assert) {
-        const failure = new Error('destroy rejected');
-        const org = organization({ destroyRecord: () => Promise.reject(failure) });
-        this.controller.model = [org, organization()];
+    test('opening one and adding one go through the console', async function (assert) {
+        await this.controller.openOrganization(GLOBEX);
+        this.controller.addOrganization({ type: 'click' });
 
-        await this.controller.leaveOrganization(org);
-        await this.modals.lastOptions.confirm(fakeModal());
-
-        assert.deepEqual(this.notifications.errors, [failure]);
-        assert.strictEqual(this.refreshed, 1);
+        assert.deepEqual(this.console.calls, [['switchOrganization', GLOBEX], ['createOrJoinOrg']]);
     });
 
-    test('a failed leave is reported', async function (assert) {
-        const failure = new Error('leave rejected');
-        const org = organization({ owner_uuid: 'someone-else', leave: () => Promise.reject(failure) });
-        this.controller.model = [org, organization()];
+    module('invitations', function () {
+        test('joining opens the organization', async function (assert) {
+            await this.controller.joinOrganization(INVITATION);
 
-        await this.controller.leaveOrganization(org);
-        await this.modals.lastOptions.confirm(fakeModal());
+            assert.deepEqual(this.requests, [['post', 'auth/join-organization', { next: 'org_5' }]]);
+            assert.deepEqual(this.opened, ['Initech']);
+        });
 
-        assert.deepEqual(this.notifications.errors, [failure]);
-        assert.strictEqual(this.refreshed, 1);
+        test('declining says so', async function (assert) {
+            this.controller.organizations.invitations = [INVITATION];
+            await this.controller.declineInvitation(INVITATION);
+
+            assert.deepEqual(this.requests, [['delete', 'auth/invitations/inv_1']]);
+            assert.deepEqual(this.controller.organizations.invitations, []);
+            assert.deepEqual(this.notifications.successes, ['Invitation from Initech declined']);
+        });
+
+        test('a failure is reported', async function (assert) {
+            this.failure = new Error('expired');
+            await this.controller.joinOrganization(INVITATION);
+            await this.controller.declineInvitation(INVITATION);
+
+            assert.deepEqual(this.notifications.errors, [this.failure, this.failure]);
+            assert.deepEqual(this.notifications.successes, []);
+            assert.deepEqual(this.opened, []);
+        });
     });
 
-    test('a failed delete from the delete flow is reported without refreshing', async function (assert) {
-        const failure = new Error('destroy rejected');
-        const org = organization({ destroyRecord: () => Promise.reject(failure) });
-        this.controller.model = [org, organization()];
+    module('leaving', function () {
+        test('a member leaves, and lands in the one that is left', async function (assert) {
+            const acme = organization();
+            this.controller.model = [acme, GLOBEX];
+            this.controller.leaveOrganization(acme);
 
-        this.controller.deleteOrganization(org);
-        await this.crud.deleted[0].options.confirm(fakeModal());
+            const options = this.modals.lastOptions;
+            assert.deepEqual(this.modals.shown, ['modals/leave-organization']);
+            assert.strictEqual(options.title, 'Leave Acme?');
+            assert.strictEqual(options.organization, acme);
+            assert.notOk(options.needsOwner);
 
-        assert.deepEqual(this.notifications.errors, [failure]);
-        assert.strictEqual(this.refreshed, 0, 'the page is left alone so the error stays visible');
+            const modal = fakeModal();
+            await options.confirm(modal);
+            assert.deepEqual(acme.calls, [['leave']]);
+            assert.deepEqual(this.opened, ['Globex']);
+            assert.true(modal.loading, 'it stays busy until the page has left');
+        });
+
+        test('with several left, the server chooses: no name is given', async function (assert) {
+            const acme = organization();
+            this.controller.model = [acme, GLOBEX, { id: 'org_3', name: 'Initech' }];
+            this.controller.leaveOrganization(acme);
+            await this.modals.lastOptions.confirm(fakeModal());
+
+            assert.deepEqual(this.opened, [null]);
+        });
+
+        test('a failure is reported and the person stays', async function (assert) {
+            const error = new Error('nope');
+            const acme = organization({ leave: () => Promise.reject(error) });
+            this.controller.model = [acme, GLOBEX];
+            this.controller.leaveOrganization(acme);
+
+            const modal = fakeModal();
+            assert.true(this.modals.lastOptions.keepOpen, 'the dialog stays to try again');
+            await this.modals.lastOptions.confirm(modal);
+            assert.false(modal.loading);
+            assert.deepEqual(this.notifications.errors, [error]);
+            assert.deepEqual(this.opened, []);
+        });
+
+        test('an owner names the new one first', async function (assert) {
+            const acme = owned();
+            this.controller.model = [acme, GLOBEX];
+            this.controller.leaveOrganization(acme);
+
+            const options = this.modals.lastOptions;
+            assert.deepEqual(this.modals.shown, ['modals/leave-organization']);
+            assert.strictEqual(options.title, 'Choose a new owner first');
+            assert.true(options.needsOwner);
+            assert.true(options.leave);
+            assert.true(options.acceptButtonDisabled, 'not before someone is chosen');
+            assert.strictEqual(options.acceptButtonText, 'Give it and leave');
+            assert.deepEqual(acme.calls, [['loadUsers', { exclude: ['user_1'] }]], 'the other members are offered');
+
+            options.selectNewOwner('user_2');
+            assert.strictEqual(options.newOwnerId, 'user_2');
+            assert.false(options.acceptButtonDisabled);
+            assert.strictEqual(options.acceptButtonText, 'Give it to Mia Tan and leave');
+
+            await options.confirm(fakeModal());
+            assert.deepEqual(acme.calls.at(-1), ['transferOwnership', 'user_2', { leave: true }]);
+            assert.deepEqual(this.opened, ['Globex']);
+            assert.deepEqual(this.notifications.successes, [], 'the next page says where they are');
+        });
     });
 
-    test('a failed edit save is reported without refreshing', async function (assert) {
-        const failure = new Error('save rejected');
-        const org = organization({ save: () => Promise.reject(failure) });
+    module('giving it to someone else', function () {
+        test('the person stays, and the list is loaded again', async function (assert) {
+            const acme = owned();
+            this.controller.model = [acme];
+            this.controller.giveOrganization(acme);
 
-        this.controller.editOrganization(org);
-        await this.modals.lastOptions.confirm(fakeModal());
+            const options = this.modals.lastOptions;
+            assert.strictEqual(options.title, 'Give Acme to someone else');
+            assert.false(options.leave);
+            assert.strictEqual(options.acceptButtonText, 'Give it');
 
-        assert.deepEqual(this.notifications.errors, [failure]);
-        assert.strictEqual(this.refreshed, 0);
+            options.selectNewOwner('user_3');
+            assert.strictEqual(options.acceptButtonText, 'Give it to Ben Ong');
+
+            await options.confirm(fakeModal());
+            assert.deepEqual(acme.calls.at(-1), ['transferOwnership', 'user_3', {}]);
+            assert.deepEqual(this.notifications.successes, ['Acme has a new owner']);
+            assert.strictEqual(this.refreshed, 1);
+            assert.deepEqual(this.opened, []);
+        });
+
+        test('a member who is not listed keeps the plain button', function (assert) {
+            const acme = owned({ users: undefined });
+            this.controller.model = [acme];
+            this.controller.giveOrganization(acme);
+            const options = this.modals.lastOptions;
+
+            options.selectNewOwner('user_2');
+            assert.strictEqual(options.acceptButtonText, 'Give it');
+            assert.false(options.acceptButtonDisabled);
+
+            options.selectNewOwner(null);
+            assert.true(options.acceptButtonDisabled, 'and nobody blocks it');
+        });
+
+        test('a failure is reported and nothing changes', async function (assert) {
+            const error = new Error('nope');
+            const acme = owned({ transferOwnership: () => Promise.reject(error) });
+            this.controller.model = [acme];
+            this.controller.giveOrganization(acme);
+            this.modals.lastOptions.selectNewOwner('user_2');
+
+            const modal = fakeModal();
+            assert.true(this.modals.lastOptions.keepOpen, 'the dialog stays to try again');
+            await this.modals.lastOptions.confirm(modal);
+            assert.false(modal.loading);
+            assert.deepEqual(this.notifications.errors, [error]);
+            assert.strictEqual(this.refreshed, 0);
+        });
     });
 
-    test('a failed create stops the modal loading and reports the error', async function (assert) {
-        const failure = new Error('create rejected');
-        this.postRejectsWith = failure;
+    module('editing', function () {
+        test('saving closes the sheet and loads the list again', async function (assert) {
+            const acme = owned();
+            this.controller.editOrganization(acme);
+            assert.strictEqual(this.controller.edited, acme);
 
-        this.controller.createOrganization();
-        const modal = fakeModal({ organization: { name: 'New Co' } });
-        await this.modals.lastOptions.confirm(modal);
+            assert.true(await this.controller.saveOrganization(acme));
+            assert.deepEqual(acme.calls, [['save']]);
+            assert.strictEqual(this.controller.edited, null);
+            assert.strictEqual(this.refreshed, 1);
+        });
 
-        assert.deepEqual(this.notifications.errors, [failure]);
-        assert.false(modal.loading, 'the modal is released so the user can retry');
-        assert.strictEqual(this.refreshed, 0);
+        test('one that could not be saved keeps the sheet open', async function (assert) {
+            const error = new Error('nope');
+            const acme = owned({ save: () => Promise.reject(error) });
+            this.controller.editOrganization(acme);
+
+            assert.false(await this.controller.saveOrganization(acme));
+            assert.strictEqual(this.controller.edited, acme);
+            assert.deepEqual(this.notifications.errors, [error]);
+            assert.strictEqual(this.refreshed, 0);
+        });
+
+        test('closing the sheet drops the edits, unless they are being saved', function (assert) {
+            const acme = owned();
+            this.controller.editOrganization(acme);
+            this.controller.closeSheet();
+            assert.deepEqual(acme.calls, [['rollbackAttributes']]);
+            assert.strictEqual(this.controller.edited, null);
+
+            const saving = owned({ isSaving: true });
+            this.controller.editOrganization(saving);
+            this.controller.closeSheet();
+            assert.deepEqual(saving.calls, []);
+
+            this.controller.closeSheet();
+            assert.strictEqual(this.controller.edited, null, 'closing it twice is harmless');
+        });
     });
-});
-
-module('Unit | Controller | console/account/organizations | reload and stale counts', function (hooks) {
-    setupTest(hooks);
-
-    hooks.beforeEach(function () {
-        this.owner.register('service:modals-manager', ModalsManagerStub);
-        this.owner.register('service:notifications', NotificationsStub);
-        this.owner.register('service:intl', IntlStub);
-
-        this.posted = [];
-        const posted = this.posted;
-        class FetchStub extends Service {
-            post(path, payload) {
-                posted.push({ path, payload });
-                return Promise.resolve({});
-            }
-            flushRequestCache(path) {
-                posted.push({ flushed: path });
-            }
-        }
-        this.owner.register('service:fetch', FetchStub);
-
-        this.controller = this.owner.lookup('controller:console/account/organizations');
-        this.modals = this.owner.lookup('service:modals-manager');
-        this.controller.currentUser.userSnapshot = { id: 'user_1' };
-        this.controller.model = [organization(), organization({ uuid: 'org_2' })];
-
-        this.refreshed = 0;
-        this.controller.router.refresh = () => this.refreshed++;
-
-        this.reloads = 0;
-        window.location.reload = () => this.reloads++;
-    });
-
-    test('switching organizations reloads the console once the timer fires', async function (assert) {
-        this.controller.switchOrganization(organization());
-
-        await this.modals.lastOptions.confirm(fakeModal());
-        assert.strictEqual(this.reloads, 0, 'the reload is deferred so the success notice is readable');
-
-        await settled();
-        assert.strictEqual(this.reloads, 1, 'the whole console is reloaded under the new organization');
-    });
-
-    test('an owner whose organization reports no members at all just leaves it', async function (assert) {
-        // users_count is server-supplied and can be missing or zero on a stale record, so
-        // neither the transfer nor the delete flow applies — leaving is the safe fallback.
-        const org = organization({ owner_uuid: 'user_1', users_count: 0 });
-        this.controller.leaveOrganization(org);
-
-        await this.modals.lastOptions.confirm(fakeModal());
-
-        assert.deepEqual(
-            org.calls.map((call) => call[0]),
-            ['leave'],
-            'the organization is neither transferred nor deleted'
-        );
-        assert.strictEqual(this.refreshed, 1);
+    test('no organization is open in the sheet at first', function (assert) {
+        assert.strictEqual(this.owner.lookup('controller:console/account/organizations').edited, null);
     });
 });

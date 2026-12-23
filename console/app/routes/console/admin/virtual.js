@@ -13,6 +13,13 @@ export default class ConsoleAdminVirtualRoute extends Route {
 
     model({ slug }, transition) {
         const view = this.universe.getViewFromTransition(transition);
-        return this.menuService.lookupMenuItem('console:admin', slug, view);
+        const item = this.menuService.lookupMenuItem('console:admin', slug, view);
+        // A slug (or view) no admin panel registers: the console's error state says so, instead of a
+        // blank page titled after the route and a component error.
+        if (!item) {
+            throw { status: 404, message: `No admin page "${view ? `${slug}?view=${view}` : slug}"` };
+        }
+
+        return item;
     }
 }

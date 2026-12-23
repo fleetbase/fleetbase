@@ -15,13 +15,11 @@ export default class ConsoleSettingsNotificationsController extends Controller {
     @tracked company;
 
     /**
-     * Creates an instance of ConsoleSettingsNotificationsController.
-     * @memberof ConsoleSettingsNotificationsController
+     * Whether the route has asked for the saved settings yet (it does on the first visit).
+     *
+     * @type {Boolean}
      */
-    constructor() {
-        super(...arguments);
-        this.getSettings.perform();
-    }
+    settingsRequested = false;
 
     /**
      * Toggles the "Alphanumeric Sender ID" feature for the current company.
@@ -126,6 +124,17 @@ export default class ConsoleSettingsNotificationsController extends Controller {
         } catch (error) {
             this.notifications.serverError(error);
         }
+    }
+
+    /**
+     * Discard unsaved changes (the settings bar's Discard): the company's options
+     * go back to their saved values and the notification settings are reloaded.
+     *
+     * @memberof ConsoleSettingsNotificationsController
+     */
+    @task *discardSettings() {
+        this.company?.rollbackAttributes?.();
+        yield this.getSettings.perform();
     }
 
     /**

@@ -20,8 +20,10 @@ module('Integration | Component | two-fa-settings', function (hooks) {
 
         await render(hbs`<TwoFaSettings @twoFaSettings={{this.settings}} @twoFaMethods={{this.methods}} />`);
 
-        assert.dom(this.element).containsText('Enable Two-Factor Authentication');
-        assert.dom(this.element).doesNotContainText('Choose an authentication method', 'method selection is hidden while disabled');
+        assert.dom('[role="checkbox"][aria-label="Two-factor authentication"]').hasAttribute('aria-checked', 'false', 'the on/off toggle, off');
+        assert.dom(this.element).containsText('Two-factor authentication');
+        assert.dom('[role="radiogroup"]').doesNotExist('method selection is hidden while disabled');
+        assert.dom(this.element).doesNotContainText('Require users to set up 2FA');
     });
 
     test('it marks methods that still need setting up', async function (assert) {
@@ -42,17 +44,19 @@ module('Integration | Component | two-fa-settings', function (hooks) {
 
         await render(hbs`<TwoFaSettings @twoFaSettings={{this.settings}} @twoFaMethods={{this.methods}} />`);
 
-        assert.dom(this.element).containsText('Choose an authentication method');
+        assert.dom('[role="radiogroup"][aria-label="Authentication method"]').exists();
+        assert.dom('input[value="sms"]').isChecked();
+        assert.dom(this.element).containsText('Recommended', 'the recommended method is marked');
     });
 
     test('the enforce option is only offered when requested', async function (assert) {
         this.set('settings', { enabled: true, enforced: true });
 
         await render(hbs`<TwoFaSettings @twoFaSettings={{this.settings}} @twoFaMethods={{this.methods}} />`);
-        assert.dom(this.element).doesNotContainText('Require Users to Set-Up 2FA', 'hidden by default');
+        assert.dom(this.element).doesNotContainText('Require users to set up 2FA', 'hidden by default');
 
         await render(hbs`<TwoFaSettings @twoFaSettings={{this.settings}} @twoFaMethods={{this.methods}} @showEnforceOption={{true}} />`);
-        assert.dom(this.element).containsText('Require Users to Set-Up 2FA');
+        assert.dom(this.element).containsText('Require users to set up 2FA');
     });
 
     test('method selection can be suppressed', async function (assert) {
@@ -60,7 +64,7 @@ module('Integration | Component | two-fa-settings', function (hooks) {
 
         await render(hbs`<TwoFaSettings @twoFaSettings={{this.settings}} @twoFaMethods={{this.methods}} @showMethodSelection={{false}} />`);
 
-        assert.dom(this.element).doesNotContainText('Choose an authentication method');
+        assert.dom('[role="radiogroup"]').doesNotExist();
     });
 });
 

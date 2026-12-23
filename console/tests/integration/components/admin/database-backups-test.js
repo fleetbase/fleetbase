@@ -203,6 +203,24 @@ module('Integration | Component | admin/database-backups', function (hooks) {
         assert.false(component.isBusy);
     });
 
+    test('with @settingsOnly it loads the settings without the runs', async function (assert) {
+        await render(hbs`
+            <div id="next-view-section-subheader-actions"></div>
+            <Admin::DatabaseBackups @settingsOnly={{true}} />
+        `);
+        await flush();
+        await settled();
+
+        assert.deepEqual(
+            this.requests.map((request) => request.path),
+            ['database-backups/settings'],
+            'the run list is not asked for'
+        );
+        assert.dom('[data-test-frequency]').hasValue('daily');
+        assert.dom('[data-test-last-success]').doesNotExist();
+        assert.dom('[data-test-runs-table]').doesNotExist();
+    });
+
     test('it saves the settings in the shape the API expects', async function (assert) {
         const component = await this.build();
 

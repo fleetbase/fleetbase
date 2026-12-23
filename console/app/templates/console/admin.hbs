@@ -1,9 +1,12 @@
 {{page-title "Admin"}}
 
-<EmberWormhole @to="sidebar-menu-items">
-    <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Search Admin..." />
-</EmberWormhole>
-
-<Layout::Section::Container>
-    {{outlet}}
-</Layout::Section::Container>
+{{! SH1: the dock's rail is System admin's navigation (a settings scope); each page opens in this window, search in its bar. }}
+<Admin::ShellContext />
+<Layout::Window::Controls @label="Search admin" @align="end">
+    <Admin::Search />
+</Layout::Window::Controls>
+<div class="console-admin-canvas" data-test-admin-canvas {{window-claim}}>
+    <div class="console-admin-main">
+        {{outlet}}
+    </div>
+</div>

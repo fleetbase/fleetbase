@@ -1,0 +1,69 @@
+{{! U3: memberships across the instance. }}
+<div class="console-admin-subhead-row">
+    <h3 class="console-admin-subhead">{{this.summary}}</h3>
+    <Button
+        @size="xs"
+        @text={{if this.adding "Cancel" "Add to organization…"}}
+        @disabled={{not this.canAdd}}
+        title={{this.adminCapabilities.note "user_directory"}}
+        @onClick={{this.toggleAdd}}
+    />
+</div>
+{{#if this.adding}}
+    <div class="console-admin-inline-fields" data-test-user-add-org>
+        <input type="search" class="form-input" placeholder="Find an organization" aria-label="Find an organization" {{on "input" (perform this.searchOrganizations)}} />
+        <select class="form-select" aria-label="Organization" {{on "change" this.setPick}}>
+            <option value="">{{if this.candidates.length "Choose…" "Type to search"}}</option>
+            {{#each this.candidates as |organization|}}
+                <option value={{organization.uuid}}>{{organization.name}}</option>
+            {{/each}}
+        </select>
+        <Button @size="sm" @type="primary" @text="Add" @disabled={{not this.pick}} @isLoading={{this.add.isRunning}} @onClick={{perform this.add}} />
+    </div>
+    <input type="text" class="form-input" placeholder="Reason (recorded in the audit log)" aria-label="Reason" value={{this.reason}} {{on "input" this.setReason}} />
+{{/if}}
+<div class="console-admin-table-wrap is-inline">
+    <table class="console-admin-table" data-test-user-memberships>
+        <thead>
+            <tr>
+                <th>Organization</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th class="is-menu"><span class="sr-only">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each this.memberships as |membership|}}
+                <tr>
+                    <td><strong>{{membership.company_name}}</strong></td>
+                    <td class="console-admin-muted">{{membership.role}}</td>
+                    <td><Admin::Pill @tone={{membership.tone}} @dot={{true}}>{{membership.statusLabel}}</Admin::Pill></td>
+                    <td class="console-admin-muted">{{membership.joined}}</td>
+                    <td class="is-menu">
+                        <span class="console-admin-row-buttons">
+                            {{#if (eq membership.status "active")}}
+                                <Button @size="xs" @text="Deactivate" @isLoading={{this.setMembership.isRunning}} @onClick={{perform this.setMembership membership "deactivate"}} />
+                            {{else}}
+                                <Button @size="xs" @text="Activate" @isLoading={{this.setMembership.isRunning}} @onClick={{perform this.setMembership membership "activate"}} />
+                            {{/if}}
+                            {{#if (eq this.confirming membership.company_uuid)}}
+                                <Button @size="xs" @type="danger" @text="Remove" @isLoading={{this.remove.isRunning}} @onClick={{perform this.remove membership}} />
+                                <Button @size="xs" @text="Keep" @onClick={{this.cancelRemove}} />
+                            {{else}}
+                                <Button
+                                    @size="xs"
+                                    @text="Remove…"
+                                    @disabled={{membership.is_owner}}
+                                    title={{if membership.is_owner "Not possible while owner: transfer ownership first"}}
+                                    @onClick={{fn this.askRemove membership}}
+                                />
+                            {{/if}}
+                        </span>
+                    </td>
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>
+<p class="console-admin-note">A user suspended from the Moderate menu is suspended everywhere. To block them in one organization only, deactivate the membership.</p>

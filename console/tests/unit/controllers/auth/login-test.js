@@ -97,6 +97,90 @@ module('Unit | Controller | auth/login', function (hooks) {
         this.submit = () => this.controller.login({ preventDefault() {} });
     });
 
+    test('the password can be shown and hidden again', function (assert) {
+        assert.false(this.controller.showPassword);
+        this.controller.toggleShowPassword();
+        assert.true(this.controller.showPassword);
+        this.controller.toggleShowPassword();
+        assert.false(this.controller.showPassword);
+    });
+
+    test('it asks for the email first, then the password', function (assert) {
+        const controller = this.controller;
+        let prevented = 0;
+        const event = { preventDefault: () => prevented++ };
+        assert.strictEqual(controller.stage, 'email');
+
+        controller.continueToPassword(event);
+        controller.identity = '   ';
+        controller.continueToPassword(event);
+        assert.strictEqual(controller.stage, 'email', 'not without an email');
+        assert.strictEqual(this.notifications.warnings.length, 2);
+
+        controller.identity = 'ron@fleetbase.io';
+        controller.continueToPassword(event);
+        assert.strictEqual(controller.stage, 'password');
+        assert.strictEqual(prevented, 3, 'the browser never sends the form itself');
+        assert.deepEqual(this.posted, [], 'the server is not asked about the email');
+    });
+
+    test('changing the email goes back to the first question without the password', function (assert) {
+        const controller = this.controller;
+        Object.assign(controller, { identity: 'ron@fleetbase.io', password: 'hunter2', stage: 'password', error: 'bad credentials' });
+
+        controller.changeIdentity();
+
+        assert.strictEqual(controller.stage, 'email');
+        assert.strictEqual(controller.identity, 'ron@fleetbase.io', 'the email is there to correct');
+        assert.strictEqual(controller.password, null);
+        assert.strictEqual(controller.error, null);
+    });
+
+    test('the other ways to sign in open and close again', function (assert) {
+        const controller = this.controller;
+        Object.assign(controller, { stage: 'password', error: 'bad credentials' });
+
+        controller.showWays();
+        assert.strictEqual(controller.stage, 'ways');
+        assert.strictEqual(controller.error, null);
+
+        controller.usePassword();
+        assert.strictEqual(controller.stage, 'password');
+    });
+
+    test('the next try takes the last error away', async function (assert) {
+        Object.assign(this.controller, { identity: 'ron@fleetbase.io', password: 'hunter2', error: 'bad credentials' });
+
+        await this.submit();
+
+        assert.strictEqual(this.controller.error, null);
+    });
+
+    test('an error without words gets the general ones', async function (assert) {
+        this.loginResult = () => Promise.reject(new Error(''));
+        Object.assign(this.controller, { identity: 'ron@fleetbase.io', password: 'hunter2' });
+
+        await this.submit();
+
+        assert.strictEqual(this.controller.error, this.controller.intl.t('auth.login.oauth.errors.generic'));
+    });
+
+    test('the account shows its first letter', function (assert) {
+        assert.strictEqual(this.controller.identityInitial, '');
+
+        this.controller.identity = 'ron@fleetbase.io';
+        assert.strictEqual(this.controller.identityInitial, 'r');
+    });
+
+    test('more than two providers become tiles', function (assert) {
+        const provider = (id) => ({ id, label: id });
+        this.controller.oauth.providers = ['google', 'github'].map(provider);
+        assert.false(this.controller.showsProviderTiles);
+
+        this.controller.oauth.providers = ['google', 'github', 'apple'].map(provider);
+        assert.true(this.controller.showsProviderTiles);
+    });
+
     test('login refuses to submit without an identity or password', async function (assert) {
         await this.submit();
         assert.strictEqual(this.notifications.warnings.length, 1, 'a missing identity is refused');
@@ -160,7 +244,8 @@ module('Unit | Controller | auth/login', function (hooks) {
         await this.submit();
 
         assert.strictEqual(this.controller.failedAttempts, 1, 'the attempt is counted');
-        assert.strictEqual(this.notifications.errors.length, 1, 'the error is surfaced');
+        assert.strictEqual(this.controller.error, 'These credentials do not match our records.', 'the error shows under the password');
+        assert.deepEqual(this.notifications.errors, [], 'and nowhere else');
         assert.deepEqual(this.transitions, [], 'the user is not sent to the 2FA step');
         assert.deepEqual(this.persisted, []);
         assert.deepEqual(this.authenticateCalls, []);
@@ -203,19 +288,19 @@ module('Unit | Controller | auth/login', function (hooks) {
         assert.strictEqual(this.notifications.warnings.at(-1), this.controller.intl.t('auth.login.password-reset-required'));
     });
 
-    test('any other authentication error is surfaced and clears the password', async function (assert) {
+    test('any other authentication error shows and clears the password', async function (assert) {
         this.loginResult = () => Promise.reject(new Error('bad credentials'));
         this.controller.identity = 'ron@fleetbase.io';
         this.controller.password = 'hunter2';
 
         await this.submit();
 
-        assert.strictEqual(this.notifications.errors.length, 1);
+        assert.strictEqual(this.controller.error, 'bad credentials');
         assert.strictEqual(this.controller.password, null);
         assert.strictEqual(this.controller.identity, 'ron@fleetbase.io', 'the identity is kept so the user can retry');
     });
 
-    test('a failure establishing the session after the password is accepted is surfaced', async function (assert) {
+    test('a failure establishing the session after the password is accepted shows', async function (assert) {
         this.authenticateResult = () => Promise.reject(new Error('session could not be restored'));
         this.controller.identity = 'ron@fleetbase.io';
         this.controller.password = 'hunter2';
@@ -223,7 +308,7 @@ module('Unit | Controller | auth/login', function (hooks) {
         await this.submit();
 
         assert.strictEqual(this.controller.failedAttempts, 1);
-        assert.strictEqual(this.notifications.errors.length, 1);
+        assert.strictEqual(this.controller.error, 'session could not be restored');
         assert.strictEqual(this.controller.password, null);
     });
 
@@ -244,8 +329,8 @@ module('Unit | Controller | auth/login', function (hooks) {
         assert.deepEqual(this.transitions.at(-1), ['auth.forgot-password']);
     });
 
-    test('forgotPassword carries a known email across to that controller', async function (assert) {
-        this.controller.email = 'ron@fleetbase.io';
+    test('forgotPassword carries the typed email across to that controller', async function (assert) {
+        this.controller.identity = 'ron@fleetbase.io';
 
         await this.controller.forgotPassword();
 
@@ -261,13 +346,15 @@ module('Unit | Controller | auth/login', function (hooks) {
     test('reset clears loading always, and the form according to the outcome', function (assert) {
         const controller = this.controller;
 
-        Object.assign(controller, { isLoading: true, isSlowConnection: true, identity: 'a', password: 'b', isValidating: true });
+        Object.assign(controller, { isLoading: true, isSlowConnection: true, identity: 'a', password: 'b', isValidating: true, stage: 'password', failedAttempts: 2 });
         controller.reset('success');
         assert.false(controller.isLoading);
         assert.false(controller.isSlowConnection);
         assert.strictEqual(controller.identity, null);
         assert.strictEqual(controller.password, null);
         assert.false(controller.isValidating);
+        assert.strictEqual(controller.stage, 'email', 'the next sign-in starts at the first question');
+        assert.strictEqual(controller.failedAttempts, 0);
 
         Object.assign(controller, { identity: 'a', password: 'b' });
         controller.reset('error');
@@ -332,5 +419,11 @@ module('Unit | Controller | auth/login', function (hooks) {
         controller.continueWithProvider({});
 
         assert.deepEqual(started, [], 'no handshake is started');
+    });
+    test('focus puts the cursor in the field it is given', function (assert) {
+        const controller = this.owner.lookup('controller:auth/login');
+        let focused = 0;
+        controller.focus({ focus: () => focused++ });
+        assert.strictEqual(focused, 1);
     });
 });

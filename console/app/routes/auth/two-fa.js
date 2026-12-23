@@ -68,11 +68,23 @@ export default class AuthTwoFaRoute extends Route {
                 controller.clientToken = clientToken;
                 controller.identity = identity;
                 controller.method = method;
+                controller.startedWithApp = controller.startedWithApp || controller.isAuthenticatorApp;
+                controller.isChoosing = false;
+                controller.useRecoveryCode = false;
+                controller.verificationCode = '';
+                controller.error = null;
                 controller.twoFactorSessionExpiresAfter = controller.getExpirationDateFromClientToken(clientToken);
                 // Codes from an authenticator app are not sent, so they do not expire
                 controller.countdownReady = !controller.isAuthenticatorApp;
             })
             .catch(() => {});
+    }
+
+    /** The next person to sign in here may not have an authenticator app. */
+    resetController(controller, isExiting) {
+        if (isExiting) {
+            controller.startedWithApp = false;
+        }
     }
 
     async invalidateTwoFaSession(token, identity) {

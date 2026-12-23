@@ -129,20 +129,20 @@ module('Integration | Component | account/connected-accounts', function (hooks) 
         assert.deepEqual(this.unlinked, ['google']);
         assert.strictEqual([...this.element.querySelectorAll('button')].filter((button) => button.textContent.trim() === 'Unlink').length, 0, 'no provider is shown as linked');
         assert.dom(this.element).doesNotContainText('ada@example.com');
-        // Google moves to the "available" group, under its own heading, not beside linked ones.
+        // Google moves to the "available" group, with its note, not beside linked ones.
         assert.dom('[data-test-linked-providers]').doesNotExist();
         assert.dom('[data-test-available-providers]').containsText('Google');
         assert.dom(this.element).containsText('Available to link');
     });
 
-    test('linked and available providers are listed under separate headings', async function (assert) {
+    test('linked and available providers are listed in separate groups', async function (assert) {
         await render(hbs`<Account::ConnectedAccounts />`);
 
         assert.dom('[data-test-linked-providers]').containsText('Google');
         assert.dom('[data-test-linked-providers]').doesNotContainText('GitHub');
+        assert.dom('[data-test-linked-providers]').doesNotContainText('Available to link', 'a linked provider carries no "available" note');
         assert.dom('[data-test-available-providers]').containsText('GitHub');
-        assert.dom(this.element).containsText('Linked');
-        assert.dom(this.element).containsText('Available to link');
+        assert.dom('[data-test-available-providers]').containsText('Available to link', 'each available provider says it can be linked');
     });
 
     test('it explains a refused unlink in plain language', async function (assert) {

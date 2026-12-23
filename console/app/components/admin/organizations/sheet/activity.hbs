@@ -1,0 +1,41 @@
+{{! OS5: admin actions on this organization, and its own activity. }}
+<div class="console-admin-subhead-row">
+    <h3 class="console-admin-subhead">Admin actions on this organization</h3>
+    <Button @size="xs" @icon="arrow-up-right-from-square" @text="Open in Audit log" @onClick={{this.openAuditLog}} />
+</div>
+{{#if this.hasAudit}}
+    <div class="console-admin-table-wrap is-inline">
+        <table class="console-admin-table" data-test-org-audit>
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Admin</th>
+                    <th>Action</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each this.rows as |row|}}
+                    <tr class="is-clickable" {{on "click" (fn this.open row)}}>
+                        <td class="console-admin-muted">{{format-date-fns row.when "d MMM HH:mm"}}</td>
+                        <td>{{row.who}}</td>
+                        <td><button type="button" class="console-admin-cell-button" {{on "click" (fn this.open row)}}><strong>{{row.action}}</strong></button></td>
+                        <td class="console-admin-muted">{{row.reason}}</td>
+                    </tr>
+                {{else}}
+                    <tr><td colspan="4" class="console-admin-muted">No admin actions yet. Suspend, archive, impersonate and edits appear here.</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+{{else}}
+    <p class="console-admin-note">Admin actions are recorded once the audit log is on the server. {{this.adminCapabilities.note "audit_log"}}</p>
+{{/if}}
+<h3 class="console-admin-subhead">Organization activity</h3>
+<RegistryYield @registry="console:admin:organization:activity" @context={{hash organization=@organization}} as |Stream context|>
+    <Stream @organization={{context.organization}} />
+</RegistryYield>
+<p class="console-admin-note">Extensions add the organization's own events here (orders, drivers, sign-ins).</p>
+{{#if this.selected}}
+    <Admin::AuditLog::Sheet @entry={{this.selected}} @changes={{this.selectedChanges}} @onClose={{this.close}} />
+{{/if}}

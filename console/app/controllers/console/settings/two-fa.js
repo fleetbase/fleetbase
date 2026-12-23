@@ -28,7 +28,7 @@ export default class ConsoleSettingsTwoFaController extends Controller {
     @tracked twoFaConfig = {};
 
     /**
-     * User-specific two-factor authentication settings.
+     * The organization's two-factor authentication settings, as the form edits them.
      *
      * @type {Object}
      */
@@ -40,13 +40,6 @@ export default class ConsoleSettingsTwoFaController extends Controller {
      * @type {boolean}
      */
     @tracked isSystemTwoFaEnabled = false;
-
-    /**
-     * Flag indicating whether system-wide two-factor authentication is enabled.
-     *
-     * @type {boolean}
-     */
-    @tracked isUserTwoFaEnabled = false;
 
     /**
      * Flag indicating whether 2FA enforcement is required.
@@ -74,8 +67,9 @@ export default class ConsoleSettingsTwoFaController extends Controller {
      */
     @action load() {
         this.loadSystemTwoFaConfig.perform();
+        // Only the organization's settings: the user's own (account/auth loads those) would
+        // replace them in the form, and Save would then store them as the organization's.
         this.loadCompanyTwoFaSettings.perform();
-        this.loadUserTwoFaSettings.perform();
     }
 
     /**
@@ -127,9 +121,27 @@ export default class ConsoleSettingsTwoFaController extends Controller {
     }
 
     /**
-     * Initiates the task to load user-specific two-factor authentication settings asynchronously.
+     * Saves the organization's 2FA settings: the settings bar's Save (B1).
      *
-     * @method loadUserTwoFaSettings
+     * @method saveSettings
+     */
+    @task *saveSettings() {
+        yield this.saveTwoFactorSettingsForCompany.perform(this.twoFaSettings);
+    }
+
+    /**
+     * Reloads the saved organization 2FA settings: the settings bar's Discard (B1).
+     *
+     * @method discardSettings
+     */
+    @task *discardSettings() {
+        yield this.loadCompanyTwoFaSettings.perform();
+    }
+
+    /**
+     * Loads the organization's two-factor authentication settings into the form.
+     *
+     * @method loadCompanyTwoFaSettings
      */
     @task *loadCompanyTwoFaSettings() {
         const twoFaSettings = yield this.fetch.get('companies/two-fa');
@@ -156,24 +168,10 @@ export default class ConsoleSettingsTwoFaController extends Controller {
     }
 
     /**
-     * Initiates the task to load user-specific two-factor authentication settings asynchronously.
-     *
-     * @method loadUserTwoFaSettings
-     */
-    @task *loadUserTwoFaSettings() {
-        const twoFaSettings = yield this.fetch.get('users/two-fa');
-        if (twoFaSettings) {
-            this.isUserTwoFaEnabled = twoFaSettings.enabled;
-            this.twoFaSettings = twoFaSettings;
-        }
-        return twoFaSettings;
-    }
-
-    /**
      * Initiates the task to save user-specific two-factor authentication settings for the company asynchronously.
      *
      * @method saveTwoFactorSettingsForCompany
-     * @param {Object} twoFaSettings - User-specific two-factor authentication settings.
+     * @param {Object} twoFaSettings - The organization's two-factor authentication settings.
      */
     @task *saveTwoFactorSettingsForCompany(twoFaSettings = {}) {
         yield this.fetch

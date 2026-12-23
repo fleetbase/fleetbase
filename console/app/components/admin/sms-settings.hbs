@@ -1,0 +1,255 @@
+{{! PS3: providers as rows with Edit and Test, routing rules as sentences, SMS Guard linked. }}
+<Settings::Page @isLoading={{this.loadConfigValues.isRunning}} @loadingLabel="Loading SMS settings" class="console-admin-settings" data-test-admin-sms ...attributes>
+    <Settings::Section @title="Providers" class="console-sp-has-popover" data-test-sms-providers>
+        <:actions>
+            {{#if this.hiddenProviders.length}}
+                <label class="console-sp-select-button">
+                    <FaIcon @icon="plus" @size="xs" />
+                    <span>Add provider</span>
+                    <select aria-label="Add provider" {{on "change" this.addProvider}}>
+                        <option value="">Add provider</option>
+                        {{#each this.hiddenProviders as |row|}}
+                            <option value={{row.key}}>{{row.name}}</option>
+                        {{/each}}
+                    </select>
+                </label>
+            {{/if}}
+        </:actions>
+        <:default>
+            {{#each this.shownProviders key="key" as |row|}}
+                <Settings::Row @label={{row.name}} @sub={{row.sub}} class="console-sp-anchor" data-test-sms-provider={{row.key}}>
+                    {{#if row.enabled}}
+                        <Admin::Pill @tone="ok" @dot={{true}}>Enabled</Admin::Pill>
+                        <Button @size="xs" @text="Edit" @onClick={{fn this.edit row.key}} />
+                        <Button @size="xs" @text="Test" @onClick={{fn this.toggleTest row.key}} data-test-sms-test={{row.key}} />
+                    {{else}}
+                        <Admin::Pill @dot={{true}}>Off</Admin::Pill>
+                        <Button @size="xs" @text="Set up" @onClick={{fn this.edit row.key}} />
+                    {{/if}}
+                    {{#if (eq this.testingProvider row.key)}}
+                        <div class="console-sp-popover" role="dialog" aria-label="Send a test SMS through {{row.name}}" data-test-sms-test-popover>
+                            <strong>Send a test SMS through {{row.name}}</strong>
+                            <div class="console-sp-field">
+                                <label for="sms-test-phone">To</label>
+                                <input
+                                    id="sms-test-phone"
+                                    class="form-input"
+                                    type="tel"
+                                    value={{this.smsTestPhone}}
+                                    placeholder="+65 8123 4567"
+                                    {{on "input" (fn this.setTestValue "smsTestPhone")}}
+                                />
+                            </div>
+                            <div class="console-sp-field">
+                                <label for="sms-test-message">Message</label>
+                                <input id="sms-test-message" class="form-input" value={{this.smsTestMessage}} placeholder="This is a test from Fleetbase" {{on "input" (fn this.setTestValue "smsTestMessage")}} />
+                                <small>Sent through the settings as they stand, saved or not.</small>
+                            </div>
+                            <div class="console-sp-popover-actions">
+                                <Button @size="xs" @text="Cancel" @onClick={{fn this.toggleTest row.key}} />
+                                <span class="console-sp-spacer"></span>
+                                <Button
+                                    @size="xs"
+                                    @type="primary"
+                                    @icon="paper-plane"
+                                    @text="Send"
+                                    @disabled={{not this.smsTestPhone}}
+                                    @isLoading={{this.sendTest.isRunning}}
+                                    @onClick={{perform this.sendTest}}
+                                />
+                            </div>
+                            {{#if this.smsTestResponse}}
+                                <div class="console-sp-callout {{if this.testSucceeded 'is-ok' 'is-critical'}}" role="status">
+                                    <FaIcon @icon={{if this.testSucceeded "circle-check" "triangle-exclamation"}} @size="sm" />
+                                    <span>{{#if this.testSucceeded}}Sent in {{this.testTook}} s. {{/if}}{{this.smsTestResponse.message}}</span>
+                                </div>
+                            {{/if}}
+                        </div>
+                    {{/if}}
+                </Settings::Row>
+            {{/each}}
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section @title="Routing rules" @tip="Numbers that start with a prefix go through its provider; everything else through the default." data-test-sms-rules>
+        <:actions>
+            <Button @size="xs" @icon="plus" @text="Add rule" @onClick={{this.toggleAddingRule}} />
+        </:actions>
+        <:default>
+            {{#each this.rules key="prefix" as |rule|}}
+                <Settings::Row @label="{{rule.prefix}} numbers" @sub="Send through {{rule.providerName}}" data-test-sms-rule={{rule.prefix}}>
+                    {{#if rule.isEditing}}
+                        <select class="form-select form-input console-sp-select" aria-label="Provider for {{rule.prefix}}" {{on "change" (fn this.setRuleProvider rule.prefix)}}>
+                            {{#each this.providerRows as |row|}}
+                                <option value={{row.key}} selected={{eq row.key rule.provider}}>{{row.name}}</option>
+                            {{/each}}
+                        </select>
+                        <Button @size="xs" @text="Remove" @onClick={{fn this.removeRule rule.prefix}} />
+                        <Button @size="xs" @text="Done" @onClick={{fn this.editRule rule.prefix}} />
+                    {{else}}
+                        <Button @size="xs" @text="Edit" @onClick={{fn this.editRule rule.prefix}} />
+                    {{/if}}
+                </Settings::Row>
+            {{/each}}
+            {{#if this.addingRule}}
+                <form class="console-sp-add-row" {{on "submit" this.addRule}}>
+                    <input
+                        class="form-input console-sp-prefix"
+                        value={{this.newRulePrefix}}
+                        placeholder="+976"
+                        aria-label="Number prefix"
+                        {{on "input" (fn this.setNewRule "newRulePrefix")}}
+                    />
+                    <span class="console-sp-hint">numbers send through</span>
+                    <select class="form-select form-input console-sp-select" aria-label="Provider" {{on "change" (fn this.setNewRule "newRuleProvider")}}>
+                        {{#each this.providerRows as |row|}}
+                            <option value={{row.key}} selected={{eq row.key this.newRuleProvider}}>{{row.name}}</option>
+                        {{/each}}
+                    </select>
+                    <Button @size="xs" @type="primary" @text="Add" @buttonType="submit" @disabled={{not this.newRulePrefix}} />
+                </form>
+            {{/if}}
+            <Settings::Row @label="Everything else" @sub="Send through {{this.nameOf this.defaultProvider}} (default)" />
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section @title="Abuse protection">
+        <Settings::Row @label="SMS Guard" @sub={{or this.guardSummary.sub "Budgets per destination, IP and organization"}}>
+            {{#if this.guardSummary}}
+                <Admin::Pill @tone={{this.guardSummary.tone}} @dot={{true}}>{{this.guardSummary.label}}</Admin::Pill>
+            {{/if}}
+            <LinkTo @route="console.admin.virtual" @model="security" @query={{hash view="traffic" tab="sms-guard"}} class="btn btn-default btn-xs console-admin-button">Open</LinkTo>
+        </Settings::Row>
+    </Settings::Section>
+</Settings::Page>
+
+{{#if this.editingRow}}
+    {{#let this.editingRow as |row|}}
+        <Sheet @title={{row.name}} @width="md" @onClose={{this.closeEditor}} class="console-admin-sheet" data-test-sms-sheet={{row.key}}>
+            <:header>
+                <div class="console-admin-sheet-head">
+                    <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon="comment-sms" /></span>
+                    <div class="console-admin-sheet-titles">
+                        <h2 class="console-admin-sheet-title">{{row.name}}</h2>
+                        <div class="console-admin-sheet-badges">
+                            {{#if row.enabled}}
+                                <Admin::Pill @tone="ok" @dot={{true}}>Enabled</Admin::Pill>
+                            {{else}}
+                                <Admin::Pill @dot={{true}}>Off</Admin::Pill>
+                            {{/if}}
+                            {{#if row.isDefault}}<Admin::Pill @tone="info">Default</Admin::Pill>{{/if}}
+                        </div>
+                        <span class="console-admin-sheet-meta">Changes are saved with the page</span>
+                    </div>
+                </div>
+            </:header>
+            <:body>
+                <div class="console-admin-sheet-body console-sp-sheet-body">
+                    <Settings::Section>
+                        <Settings::Row @label="Enabled" @sub="Messages can go through it">
+                            <Toggle @isToggled={{row.enabled}} @onToggle={{fn this.setEnabled row.key}} aria-label="Enabled" />
+                        </Settings::Row>
+                        <Settings::Row @label="Default provider" @sub="Everything no rule catches">
+                            {{#if row.isDefault}}
+                                <Admin::Pill @tone="info">Default</Admin::Pill>
+                            {{else}}
+                                <Button @size="xs" @text="Make default" @onClick={{fn this.makeDefault row.key}} />
+                            {{/if}}
+                        </Settings::Row>
+                    </Settings::Section>
+                    <div class="console-sp-form">
+                        {{#if (eq row.key "custom_http")}}
+                            <div class="console-sp-field">
+                                <label for="sms-custom-method">Method</label>
+                                <select id="sms-custom-method" class="form-select form-input" {{on "change" (fn this.setField "custom_http" "method")}}>
+                                    <option value="POST" selected={{eq (or this.selectedSmsProviderConfig.method "POST") "POST"}}>POST</option>
+                                    <option value="GET" selected={{eq this.selectedSmsProviderConfig.method "GET"}}>GET</option>
+                                </select>
+                            </div>
+                        {{/if}}
+                        {{#each this.editingFields as |field|}}
+                            <div class="console-sp-field">
+                                <label for="sms-{{row.key}}-{{field.key}}">{{field.label}}</label>
+                                <input
+                                    id="sms-{{row.key}}-{{field.key}}"
+                                    class="form-input"
+                                    type={{if field.secret "password" (if field.number "number" "text")}}
+                                    autocomplete={{if field.secret "new-password" "off"}}
+                                    value={{field.value}}
+                                    placeholder={{field.label}}
+                                    {{on "input" (if field.number (fn this.setNumberField row.key field.key) (fn this.setField row.key field.key))}}
+                                />
+                            </div>
+                        {{/each}}
+                        {{#if (eq row.key "smpp")}}
+                            <label class="console-sp-check">
+                                <Toggle @isToggled={{this.selectedSmsProviderConfig.tls}} @onToggle={{this.setTls}} aria-label="Use TLS" />
+                                <span>Use TLS</span>
+                            </label>
+                            <Button @size="xs" @icon="sliders" @text={{if this.showAdvanced "Hide advanced" "Advanced"}} @onClick={{this.toggleAdvanced}} />
+                            {{#if this.showAdvanced}}
+                                <div class="console-sp-field-grid">
+                                    {{#each this.advancedFields as |field|}}
+                                        <div class="console-sp-field">
+                                            <label for="sms-smpp-{{field.key}}">{{field.label}}</label>
+                                            <input
+                                                id="sms-smpp-{{field.key}}"
+                                                class="form-input"
+                                                type="number"
+                                                value={{field.value}}
+                                                placeholder={{field.label}}
+                                                {{on "input" (fn this.setNumberField "smpp" field.key)}}
+                                            />
+                                        </div>
+                                    {{/each}}
+                                </div>
+                            {{/if}}
+                        {{/if}}
+                        {{#if (eq row.key "custom_http")}}
+                            <div class="console-sp-field">
+                                <label for="sms-custom-headers">Headers (JSON)</label>
+                                <textarea
+                                    placeholder='{ "Authorization": "Bearer …" }'
+                                    id="sms-custom-headers"
+                                    class="form-input console-admin-mono"
+                                    rows="4"
+                                    {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "headers")}}
+                                >{{this.customHttpHeadersText}}</textarea>
+                            </div>
+                            <div class="console-sp-field">
+                                <label for="sms-custom-query">Query params (JSON)</label>
+                                <textarea
+                                    placeholder='{ "from": "Fleetbase" }'
+                                    id="sms-custom-query"
+                                    class="form-input console-admin-mono"
+                                    rows="4"
+                                    {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "query_params")}}
+                                >{{this.customHttpQueryParamsText}}</textarea>
+                            </div>
+                            {{#if this.isCustomHttpPostMethod}}
+                                <div class="console-sp-field">
+                                    <label for="sms-custom-body">Body template (JSON)</label>
+                                    <textarea
+                                        placeholder='{ "to": "+15551234567", "text": "Your message" }'
+                                        id="sms-custom-body"
+                                        class="form-input console-admin-mono"
+                                        rows="5"
+                                        {{on "input" (fn this.updateSmsProviderJsonField "custom_http" "body")}}
+                                    >{{this.customHttpBodyText}}</textarea>
+                                </div>
+                            {{/if}}
+                        {{/if}}
+                    </div>
+                </div>
+            </:body>
+            <:footer>
+                <div class="console-sp-sheet-foot">
+                    <span class="console-sp-spacer"></span>
+                    <Button @size="sm" @type="primary" @text="Done" @onClick={{this.closeEditor}} />
+                </div>
+            </:footer>
+        </Sheet>
+    {{/let}}
+{{/if}}
+
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.saveAll}} @onDiscard={{this.discard}} data-test-sms-draft />

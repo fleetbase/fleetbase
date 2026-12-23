@@ -3,6 +3,10 @@ import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import pathToRoute from '@fleetbase/ember-core/utils/path-to-route';
+import errorText from '../../utils/error-text';
+
+/** More providers than this sit in a row, each a logo over its name. */
+const PROVIDER_ROWS = 2;
 
 export default class AuthLoginController extends Controller {
     @controller('auth.forgot-password') forgotPasswordController;
@@ -20,6 +24,13 @@ export default class AuthLoginController extends Controller {
      * @var {Boolean}
      */
     @tracked rememberMe = false;
+
+    /**
+     * Whether the password field shows its text (B5's Show / Hide toggle).
+     *
+     * @var {Boolean}
+     */
+    @tracked showPassword = false;
 
     /**
      * The identity to authenticate with
@@ -77,6 +88,53 @@ export default class AuthLoginController extends Controller {
      */
     @tracked token;
 
+    /** What the card asks for: `email`, then `password`, or `ways` (another way to sign in). */
+    @tracked stage = 'email';
+
+    /** Why the last try did not work, under the password. */
+    @tracked error = null;
+
+    get showsProviderTiles() {
+        return this.oauth.providers.length > PROVIDER_ROWS;
+    }
+
+    get identityInitial() {
+        return (this.identity ?? '').charAt(0);
+    }
+
+    @action continueToPassword(event) {
+        event?.preventDefault?.();
+        if (!this.identity?.trim()) {
+            return this.notifications.warning(this.intl.t('auth.login.no-identity-notification'));
+        }
+
+        this.error = null;
+        this.stage = 'password';
+    }
+
+    @action changeIdentity() {
+        this.reset('error');
+        this.error = null;
+        this.stage = 'email';
+    }
+
+    @action showWays() {
+        this.error = null;
+        this.stage = 'ways';
+    }
+
+    @action usePassword() {
+        this.stage = 'password';
+    }
+
+    @action focus(element) {
+        element.focus();
+    }
+
+    @action toggleShowPassword() {
+        this.showPassword = !this.showPassword;
+    }
+
     /**
      * Action to login user.
      *
@@ -100,6 +158,7 @@ export default class AuthLoginController extends Controller {
             return this.notifications.warning(this.intl.t('auth.login.no-identity-notification'));
         }
 
+        this.error = null;
         // start loader
         this.set('isLoading', true);
         // set where to redirect on login
@@ -205,8 +264,8 @@ export default class AuthLoginController extends Controller {
      */
     @action forgotPassword() {
         return this.router.transitionTo('auth.forgot-password').then(() => {
-            if (this.email) {
-                this.forgotPasswordController.email = this.email;
+            if (this.identity) {
+                this.forgotPasswordController.email = this.identity;
             }
         });
     }
@@ -272,7 +331,7 @@ export default class AuthLoginController extends Controller {
      * @void
      */
     failure(error) {
-        this.notifications.serverError(error);
+        this.error = errorText(error, this.intl.t('auth.login.oauth.errors.generic'));
         this.reset('error');
     }
 
@@ -300,6 +359,8 @@ export default class AuthLoginController extends Controller {
             case 'success':
                 this.identity = null;
                 this.password = null;
+                this.stage = 'email';
+                this.failedAttempts = 0;
                 this.isValidating = false;
                 break;
             case 'error':

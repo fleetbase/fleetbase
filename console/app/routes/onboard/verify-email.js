@@ -1,4 +1,6 @@
 import Route from '@ember/routing/route';
+import { action } from '@ember/object';
+import removeBootLoader from '../../utils/remove-boot-loader';
 
 export default class OnboardVerifyEmailRoute extends Route {
     queryParams = {
@@ -9,4 +11,8 @@ export default class OnboardVerifyEmailRoute extends Route {
             refreshModel: false,
         },
     };
+
+    @action activate() {
+        removeBootLoader();
+    }
 }

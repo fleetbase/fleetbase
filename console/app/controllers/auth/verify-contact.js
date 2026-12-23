@@ -3,6 +3,7 @@ import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
+import errorText from '../../utils/error-text';
 
 export default class AuthVerifyContactController extends Controller {
     @service fetch;
@@ -25,12 +26,22 @@ export default class AuthVerifyContactController extends Controller {
      */
     @tracked verified = false;
 
+    /** Why the code was refused, under its boxes. */
+    @tracked error = null;
+
     /**
      * Query parameters.
      *
      * @memberof AuthVerifyContactController
      */
     queryParams = ['code'];
+
+    @action setCode(code) {
+        this.code = code;
+        if (code) {
+            this.error = null;
+        }
+    }
 
     /**
      * Confirms the email address or phone number from the link.
@@ -40,13 +51,15 @@ export default class AuthVerifyContactController extends Controller {
     @task *verify(event) {
         event?.preventDefault();
 
+        this.error = null;
         const { code } = this;
         const { id } = this.model;
 
         try {
             yield this.fetch.post('auth/confirm-contact-verification', { link: id, code });
         } catch (error) {
-            return this.notifications.serverError(error);
+            this.error = errorText(error, this.intl.t('auth.login.oauth.errors.generic'));
+            return;
         }
 
         this.verified = true;

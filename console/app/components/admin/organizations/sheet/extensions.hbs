@@ -1,0 +1,34 @@
+{{! OS4: extensions for this organization. }}
+<p class="console-admin-sheet-text">{{this.summary}}</p>
+<div class="console-admin-table-wrap is-inline">
+    <table class="console-admin-table" data-test-org-extensions>
+        <thead>
+            <tr>
+                <th>Extension</th>
+                <th>Version</th>
+                <th>For this org</th>
+                <th class="is-menu"><span class="sr-only">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each this.rows as |row|}}
+                <tr data-test-org-extension={{row.name}}>
+                    <td><strong>{{row.title}}</strong></td>
+                    <td class="console-admin-mono">{{row.version}}</td>
+                    <td><Admin::Pill @tone={{row.tone}}>{{row.state}}</Admin::Pill></td>
+                    <td class="is-menu">
+                        {{#if row.canInstall}}
+                            <Button
+                                @size="xs"
+                                @text={{if row.isInstalled "Remove for org" "Install for org"}}
+                                @disabled={{true}}
+                                title="Needs an admin install-for-org endpoint, not on the server yet"
+                            />
+                        {{/if}}
+                    </td>
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>
+<p class="console-admin-note">Installing or removing for an organization, with a logged reason, needs an admin endpoint that is not on the server yet.</p>

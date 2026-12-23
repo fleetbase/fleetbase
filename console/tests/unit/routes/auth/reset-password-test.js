@@ -58,7 +58,12 @@ module('Unit | Route | auth/reset-password', function (hooks) {
         await route.setupController(controller, { is_valid: true });
 
         assert.strictEqual(controller.brand, 'brand:1');
+        assert.true(controller.asksForCode, 'a link without a code asks for it');
         assert.strictEqual(transitioned, undefined, 'no redirect for a valid code');
         assert.strictEqual(route.notifications.warnings.length, 0);
+
+        const withCode = { code: '123456' };
+        await route.setupController(withCode, { is_valid: true });
+        assert.false(withCode.asksForCode, 'a code in the link is not asked for');
     });
 });

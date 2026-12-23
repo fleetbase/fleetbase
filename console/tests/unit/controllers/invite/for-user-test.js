@@ -125,16 +125,47 @@ module('Unit | Controller | invite/for-user | accepting', function (hooks) {
         assert.deepEqual(this.transitions, ['console'], 'they still land in the console first');
     });
 
-    test('a rejected invite is reported and the busy flag is cleared', async function (assert) {
-        const failure = new Error('invite expired');
-        this.postRejectsWith = failure;
+    test('a rejected invite shows why, and the busy flag is cleared', async function (assert) {
+        this.postRejectsWith = new Error('invite expired');
         const controller = this.build();
 
         await controller.acceptInvite();
 
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
+        assert.strictEqual(controller.error, 'invite expired');
+        assert.deepEqual(this.notifications().serverErrors, [], 'no notification beside it');
         assert.false(controller.isLoading);
         assert.deepEqual(this.transitions, []);
+
+        this.postRejectsWith = null;
+        await controller.acceptInvite();
+        assert.strictEqual(controller.error, null, 'the next try starts clean');
+    });
+
+    test('a code is sent in capitals, without the spaces around it', async function (assert) {
+        const controller = this.build();
+        controller.code = ' invite-1 ';
+        let prevented = false;
+
+        await controller.acceptInvite({ preventDefault: () => (prevented = true) });
+
+        assert.true(prevented, 'the browser does not send the form itself');
+        assert.deepEqual(this.posted[0].payload, { code: 'INVITE-1' });
+    });
+
+    test('it says who sent the invitation, with as much as is known', function (assert) {
+        const controller = this.build();
+        Object.defineProperty(controller.intl, 't', { configurable: true, value: (key, options) => [key, options] });
+
+        assert.strictEqual(controller.invitedBy[0], 'invite.for-users.invited', 'before there is a model');
+
+        controller.model = { invitation: null };
+        assert.strictEqual(controller.invitedBy[0], 'invite.for-users.invited');
+
+        controller.model = { invitation: { invited_by: 'Marcus Lee' } };
+        assert.deepEqual(controller.invitedBy, ['invite.for-users.invited-by', { name: 'Marcus Lee' }]);
+
+        controller.model = { invitation: { invited_by: 'Marcus Lee', role: 'Dispatcher' } };
+        assert.deepEqual(controller.invitedBy, ['invite.for-users.invited-by-as', { name: 'Marcus Lee', role: 'Dispatcher' }]);
     });
 
     test('the set-password modal cannot be dismissed without setting one', function (assert) {

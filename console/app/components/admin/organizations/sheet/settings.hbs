@@ -1,0 +1,55 @@
+{{! OS6: identity, sign-in policy, extension settings, then the danger zone. }}
+{{#unless this.canEdit}}
+    <div class="console-admin-callout is-info"><FaIcon @icon="circle-info" @size="sm" /><span>Editing another organization needs core-api PR B.
+            {{this.adminCapabilities.note "org_update"}}</span></div>
+{{/unless}}
+<Settings::Section @title="Identity">
+    <Settings::Row @label="Name" @for="org-settings-name">
+        <input id="org-settings-name" type="text" class="form-input" value={{this.values.name}} placeholder="Acme Logistics" disabled={{not this.canEdit}} {{on "input" (fn this.set "name")}} />
+    </Settings::Row>
+    <Settings::Row @label="Country · timezone · currency" @for="org-settings-country">
+        <div class="console-admin-inline-fields">
+            <input
+                id="org-settings-country"
+                type="text"
+                class="form-input"
+                aria-label="Country"
+                value={{this.values.country}}
+                placeholder="US"
+                disabled={{not this.canEdit}}
+                {{on "input" (fn this.set "country")}}
+            />
+            <input type="text" class="form-input" aria-label="Timezone" value={{this.values.timezone}} placeholder="America/New_York" disabled={{not this.canEdit}} {{on "input" (fn this.set "timezone")}} />
+            <input type="text" class="form-input" aria-label="Currency" value={{this.values.currency}} placeholder="USD" disabled={{not this.canEdit}} {{on "input" (fn this.set "currency")}} />
+        </div>
+    </Settings::Row>
+</Settings::Section>
+<Settings::Section @title="Sign-in policy">
+    <Settings::Row @label="Require two-factor for members" @sub="Overrides the organization's own setting while on">
+        <Toggle @isToggled={{this.values.two_fa_enforced}} @onToggle={{this.toggleTwoFa}} @disabled={{not this.canEdit}} />
+    </Settings::Row>
+</Settings::Section>
+{{#if this.isDirty}}
+    <div class="console-admin-section-actions">
+        <Button @size="sm" @text="Discard" @onClick={{this.discard}} />
+        <Button @size="sm" @type="primary" @icon="save" @text="Save" @isLoading={{this.save.isRunning}} @onClick={{perform this.save}} />
+    </div>
+{{/if}}
+<RegistryYield @registry="console:admin:organization:settings-panels" @context={{@context}} as |Panel context|>
+    <Panel @organization={{@organization}} @context={{context}} />
+</RegistryYield>
+<Settings::Section @title="Danger zone" class="is-danger">
+    <Settings::Row @label="Transfer ownership" @sub="Make another member the owner">
+        <Button @size="sm" @text="Transfer…" @onClick={{fn @onRun (hash id="transfer" disabled=false)}} />
+    </Settings::Row>
+    <Settings::Row @label="Archive" @sub="Members lose access now; purged after 30 days unless restored">
+        <Button
+            @size="sm"
+            @type="danger"
+            @text="Archive…"
+            @disabled={{not (this.adminCapabilities.has "org_archive")}}
+            title={{this.adminCapabilities.note "org_archive"}}
+            @onClick={{fn @onRun (hash id="archive" disabled=false)}}
+        />
+    </Settings::Row>
+</Settings::Section>

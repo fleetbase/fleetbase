@@ -1,0 +1,553 @@
+{{! Traffic and abuse › SMS Guard: the mode as a choice, budgets and breaker as rows, lists as single-line tables, a save bar as TA1's. }}
+<Settings::Page @isLoading={{this.load.isRunning}} @loadingLabel="Loading SMS Guard" class="console-admin-settings" data-test-admin-sms-guard ...attributes>
+    <Settings::Section @title="Guard" @tip="Every text message passes the guard before a provider is called. Changes apply within a minute, without a deployment.">
+        <:actions>
+            {{#if this.differsFromDefaults}}
+                <Button
+                    @size="xs"
+                    @icon="rotate-left"
+                    @text="Reset to defaults"
+                    @onClick={{perform this.reset}}
+                    @isLoading={{this.reset.isRunning}}
+                    @disabled={{this.isBusy}}
+                    data-test-sms-guard-reset
+                />
+            {{/if}}
+        </:actions>
+        <:default>
+            <Settings::Row @label="Mode" @sub={{this.modeSub}}>
+                <Settings::Choice @label="Mode" @options={{this.modes}} @value={{this.modeValue}} @onChange={{this.setMode}} @disabled={{this.isBusy}} data-test-sms-guard-mode />
+            </Settings::Row>
+            {{#unless this.enabled}}
+                <div class="console-sp-card-pad">
+                    <div class="console-sp-callout is-critical" role="status" data-test-sms-guard-off>
+                        <FaIcon @icon="triangle-exclamation" @size="sm" />
+                        <span>The guard is off: a leaked storefront key can send an unlimited number of text messages. Only turn it off to diagnose a delivery problem.</span>
+                    </div>
+                </div>
+            {{/unless}}
+            {{#if (and this.enabled this.isMonitoring)}}
+                <div class="console-sp-card-pad">
+                    <div class="console-sp-callout is-warn" role="status" data-test-sms-guard-monitor>
+                        <FaIcon @icon="eye" @size="sm" />
+                        <span>Nothing is refused or paused. Watch the sms.would_block log entries, then switch to Enforce.</span>
+                    </div>
+                </div>
+            {{/if}}
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section @title="Budgets" class="console-ma-units" @tip="Messages, not money. A blank field means no limit for that window.">
+        <Settings::Row @label="Per destination" @sub="One number: a cooldown, then caps">
+            <Settings::Unit @unit="s">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.destinationCooldown}}
+                    placeholder="60"
+                    aria-label="Cooldown between messages to the same number, in seconds"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "destinationCooldown")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ hour">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.destinationPerHour}}
+                    placeholder="3"
+                    aria-label="Messages to the same number per hour"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "destinationPerHour")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ day">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.destinationPerDay}}
+                    placeholder="5"
+                    aria-label="Messages to the same number per day"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "destinationPerDay")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="Per IP address" @sub="One caller, to any number">
+            <Settings::Unit @unit="/ 15 min">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.ipPer15Minutes}}
+                    placeholder="5"
+                    aria-label="Messages per IP address per 15 minutes"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "ipPer15Minutes")}}
+                    data-test-sms-guard-ip-15m
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ day">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.ipPerDay}}
+                    placeholder="20"
+                    aria-label="Messages per IP address per day"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "ipPerDay")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="Per organization" @sub="Default for every organization · environment {{or this.defaults.companyPerDay 'no limit'}} / day">
+            <Settings::Unit @unit="/ min">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.companyPerMinute}}
+                    placeholder="10"
+                    aria-label="Messages per organization per minute"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "companyPerMinute")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ hour">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.companyPerHour}}
+                    placeholder="60"
+                    aria-label="Messages per organization per hour"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "companyPerHour")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ day">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.companyPerDay}}
+                    placeholder="200"
+                    aria-label="Messages per organization per day"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "companyPerDay")}}
+                    data-test-sms-guard-company-day
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="New organizations" @sub="A smaller daily budget while on probation">
+            <Settings::Unit @unit="days">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.probationDays}}
+                    placeholder="7"
+                    aria-label="Probation length in days"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "probationDays")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ day">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.probationPerDay}}
+                    placeholder="20"
+                    aria-label="Messages per new organization per day"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "probationPerDay")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="Whole platform" @sub="Public sends, all organizations together · environment {{or this.defaults.platformPerDay 'no limit'}} / day">
+            <Settings::Unit @unit="/ hour">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.platformPerHour}}
+                    placeholder="1500"
+                    aria-label="Messages for the whole platform per hour"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "platformPerHour")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="/ day">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.platformPerDay}}
+                    placeholder="10000"
+                    aria-label="Messages for the whole platform per day"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "platformPerDay")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Circuit breaker"
+        class="console-ma-units"
+        @tip="An organization is paused when it uses up its daily budget, hits its hourly budget twice, or trips one of these. Administrators are alerted each time."
+    >
+        <Settings::Row @label="Pause length" @sub="How long an automatic pause lasts" @for="sms-guard-pause-minutes">
+            <Settings::Unit @unit="min">
+                <input
+                    id="sms-guard-pause-minutes"
+                    type="number"
+                    min="1"
+                    class="fb-settings-unit-input"
+                    value={{this.pauseMinutes}}
+                    placeholder="60"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "pauseMinutes")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="Burst of new numbers" @sub="Distinct numbers never texted before, in 10 minutes" @for="sms-guard-distinct">
+            <Settings::Unit @unit="numbers">
+                <input
+                    id="sms-guard-distinct"
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.distinctDestinations}}
+                    placeholder="25"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "distinctDestinations")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="New country" @sub="Sends to a country it never texted, in 10 minutes" @for="sms-guard-new-country">
+            <Settings::Unit @unit="sends">
+                <input
+                    id="sms-guard-new-country"
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.newCountryMinSends}}
+                    placeholder="10"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "newCountryMinSends")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="Unverified codes" @sub="Once this many codes go out in an hour, at least this share must be verified">
+            <Settings::Unit @unit="codes">
+                <input
+                    type="number"
+                    min="0"
+                    class="fb-settings-unit-input"
+                    value={{this.conversionMinIssued}}
+                    placeholder="20"
+                    aria-label="Codes per hour before conversion counts"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "conversionMinIssued")}}
+                />
+            </Settings::Unit>
+            <Settings::Unit @unit="%">
+                <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    class="fb-settings-unit-input"
+                    value={{this.conversionMinPercent}}
+                    placeholder="10"
+                    aria-label="Minimum share verified, in percent"
+                    disabled={{this.isBusy}}
+                    {{on "input" (fn this.set "conversionMinPercent")}}
+                />
+            </Settings::Unit>
+        </Settings::Row>
+        <Settings::Row @label="Alert emails" @sub="Every system administrator is alerted as well" @for="sms-guard-alert-emails">
+            <input
+                id="sms-guard-alert-emails"
+                class="form-input console-ma-wide"
+                value={{this.alertEmails}}
+                placeholder="ops@example.com, oncall@example.com"
+                disabled={{this.isBusy}}
+                {{on "input" (fn this.set "alertEmails")}}
+            />
+        </Settings::Row>
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Blocked destinations"
+        @tip="Numbers in these countries or ranges are refused before anything is counted."
+        @count={{this.blocked.length}}
+        data-test-sms-guard-blocked
+    >
+        {{#if this.blocked.length}}
+            <table class="console-admin-table console-admin-ops-table console-ma-table">
+                <thead>
+                    <tr>
+                        <th class="console-ma-col-value">Destination</th>
+                        <th>Kind</th>
+                        <th class="console-ma-col-action"><span class="console-admin-ops-sr">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.blocked as |entry|}}
+                        <tr data-test-sms-guard-blocked-row={{entry.value}}>
+                            <td class="console-admin-mono">{{entry.value}}</td>
+                            <td data-label="Kind" class="console-admin-muted">{{entry.kindLabel}}</td>
+                            <td class="is-end"><Button @size="xs" @text="Remove" @onClick={{fn this.removeBlocked entry}} /></td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        {{/if}}
+        <form class="console-sp-add-row" data-settings-ignore {{on "submit" this.addBlocked}}>
+            <select class="form-select form-input console-ma-kind" aria-label="Kind" {{on "change" this.setBlockKind}}>
+                <option value="country" selected={{eq this.blockKind "country"}}>Country</option>
+                <option value="prefix" selected={{eq this.blockKind "prefix"}}>Number prefix</option>
+            </select>
+            <input
+                class="form-input console-admin-mono"
+                value={{this.blockValue}}
+                placeholder={{if (eq this.blockKind "country") "Two-letter code, e.g. KP" "e.g. +881"}}
+                aria-label="Destination to block"
+                {{on "input" (fn this.set "blockValue")}}
+                data-test-sms-guard-block-value
+            />
+            <Button @size="xs" @text="Block" @buttonType="submit" @disabled={{not this.blockValue}} />
+        </form>
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Organization exceptions"
+        @tip="A larger or smaller daily budget, no limit, or fewer countries, for one organization."
+        @count={{this.overrides.length}}
+        data-test-sms-guard-exceptions
+    >
+        <:actions>
+            <Button @size="xs" @icon="plus" @text="Add exception" @onClick={{this.toggleAdding}} data-test-sms-guard-add-exception />
+        </:actions>
+        <:default>
+            {{#if this.adding}}
+                <Settings::Row @label="Organization" @sub="Starts at twice the default">
+                    <div class="console-sp-picker" data-settings-ignore>
+                        <ModelSelect
+                            @modelName="company"
+                            @selectedModel={{this.companyToAdd}}
+                            @placeholder="Search organizations"
+                            @triggerClass="form-select form-input"
+                            @infiniteScroll={{false}}
+                            @renderInPlace={{true}}
+                            @onChange={{this.pick}}
+                            @query={{hash view="admin" sort="name"}}
+                            as |company|
+                        >
+                            <SelectOption::Company @option={{company}} />
+                        </ModelSelect>
+                    </div>
+                </Settings::Row>
+            {{/if}}
+            {{#if this.exceptionRows.length}}
+                <table class="console-admin-table console-admin-ops-table console-ma-table">
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th class="console-ma-col-budget">Daily budget</th>
+                            <th class="console-ma-col-countries">Countries</th>
+                            <th>Note</th>
+                            <th class="console-ma-col-action"><span class="console-admin-ops-sr">Action</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.exceptionRows as |row|}}
+                            <tr class={{if row.isEditing "is-selected"}} data-test-sms-guard-exception={{row.override.company_uuid}}>
+                                <td title={{row.name}}>
+                                    <button type="button" class="console-admin-cell-button" {{on "click" (fn this.openOrganization row.override.organization)}}>{{row.name}}</button>
+                                </td>
+                                <td data-label="Daily budget">{{row.budget}}</td>
+                                <td data-label="Countries" class="console-admin-mono">{{row.countries}}</td>
+                                <td data-label="Note" class="console-admin-muted" title={{row.override.note}}>{{or row.override.note "—"}}</td>
+                                <td class="is-end">
+                                    <Button @size="xs" @text={{if row.isEditing "Close" "Edit"}} @onClick={{fn this.edit row.override}} data-test-sms-guard-exception-edit />
+                                </td>
+                            </tr>
+                            {{#if row.isEditing}}
+                                <tr class="console-ma-edit-row">
+                                    <td colspan="5">
+                                        <div class="console-ma-edit">
+                                            <label class="console-sp-check">
+                                                <Toggle @isToggled={{row.override.unlimited}} @onToggle={{fn this.setOverride row.override "unlimited"}} aria-label="No limit" />
+                                                <span>No limit</span>
+                                            </label>
+                                            {{#unless row.override.unlimited}}
+                                                <Settings::Unit @unit="/ day">
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        class="fb-settings-unit-input"
+                                                        value={{row.override.per_day}}
+                                                        placeholder="50"
+                                                        aria-label="Messages per day for {{row.name}}"
+                                                        {{on "input" (fn this.setOverride row.override "per_day")}}
+                                                    />
+                                                </Settings::Unit>
+                                            {{/unless}}
+                                            <input
+                                                class="form-input console-ma-countries"
+                                                value={{row.override.allowed_countries}}
+                                                placeholder="Any; or GB, FR"
+                                                aria-label="Allowed countries for {{row.name}}"
+                                                {{on "input" (fn this.setOverride row.override "allowed_countries")}}
+                                            />
+                                            <input
+                                                class="form-input console-ma-note"
+                                                value={{row.override.note}}
+                                                placeholder="Why this exception exists"
+                                                aria-label="Note for {{row.name}}"
+                                                {{on "input" (fn this.setOverride row.override "note")}}
+                                            />
+                                            <Button @size="xs" @text="Remove" @onClick={{fn this.remove row.override}} />
+                                        </div>
+                                    </td>
+                                </tr>
+                            {{/if}}
+                        {{/each}}
+                    </tbody>
+                </table>
+            {{else}}
+                {{#unless this.adding}}
+                    <p class="console-sp-empty">No exceptions: every organization has the default budget.</p>
+                {{/unless}}
+            {{/if}}
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section
+        @title="Pauses"
+        @tip="A paused organization sends no text messages; flows with an email fallback keep working by email. Pausing and lifting apply at once."
+        @count={{this.pauses.length}}
+        data-test-sms-guard-pauses
+    >
+        <:actions>
+            <Button @size="xs" @icon="pause" @text="Pause SMS" @onClick={{this.togglePausing}} data-test-sms-guard-open-pause />
+        </:actions>
+        <:default>
+            {{#if this.pausing}}
+                <div class="console-sp-add-row console-ma-pause-form" data-settings-ignore>
+                    <div class="console-sp-picker">
+                        <ModelSelect
+                            @modelName="company"
+                            @selectedModel={{this.pauseTarget}}
+                            @placeholder="Search organizations"
+                            @triggerClass="form-select form-input"
+                            @infiniteScroll={{false}}
+                            @renderInPlace={{true}}
+                            @onChange={{this.selectPauseTarget}}
+                            @query={{hash view="admin" sort="name"}}
+                            as |company|
+                        >
+                            <SelectOption::Company @option={{company}} />
+                        </ModelSelect>
+                    </div>
+                    <Settings::Unit @unit="min">
+                        <input
+                            type="number"
+                            min="1"
+                            class="fb-settings-unit-input"
+                            value={{this.pauseLength}}
+                            placeholder="∞"
+                            aria-label="Pause length in minutes; blank pauses until lifted"
+                            {{on "input" (fn this.set "pauseLength")}}
+                        />
+                    </Settings::Unit>
+                    <input class="form-input" value={{this.pauseReason}} placeholder="Reason, e.g. incident 42" aria-label="Reason" {{on "input" (fn this.set "pauseReason")}} />
+                    <Button
+                        @size="xs"
+                        @type="danger"
+                        @text="Pause"
+                        @onClick={{perform this.pause}}
+                        @disabled={{or this.isBusy (not this.pauseTarget)}}
+                        @isLoading={{this.pause.isRunning}}
+                        data-test-sms-guard-pause
+                    />
+                </div>
+            {{/if}}
+            {{#if this.pauses.length}}
+                <table class="console-admin-table console-admin-ops-table console-ma-table">
+                    <thead>
+                        <tr>
+                            <th>Scope</th>
+                            <th>Reason</th>
+                            <th class="console-ma-col-until">Until</th>
+                            <th class="console-ma-col-budget">Set by</th>
+                            <th class="console-ma-col-action"><span class="console-admin-ops-sr">Action</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.pauseRowsShown as |pause|}}
+                            <tr data-test-sms-guard-pause-row={{pause.scope}}>
+                                <td title={{pause.label}}><strong>{{pause.label}}</strong></td>
+                                <td data-label="Reason" class="console-admin-muted" title={{pause.reason}}>{{pause.reason}}</td>
+                                <td data-label="Until" title={{pause.untilLabel}}>{{#if pause.until_iso}}{{format-date-fns pause.until_iso "d MMM HH:mm"}}{{else}}Until lifted{{/if}}</td>
+                                <td data-label="Set by"><Admin::Pill @tone={{if pause.auto "warn"}}>{{pause.setBy}}</Admin::Pill></td>
+                                <td class="is-end">
+                                    <Button @size="xs" @text="Lift" @onClick={{perform this.unpause pause.scope}} @disabled={{this.isBusy}} data-test-sms-guard-lift />
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            {{else}}
+                <p class="console-sp-empty">Nothing is paused.</p>
+            {{/if}}
+        </:default>
+    </Settings::Section>
+
+    <Settings::Section @title="Usage, last {{this.usageHours}} hours" data-test-sms-guard-usage>
+        {{#if this.ledgerAvailable}}
+            {{#if this.usage.length}}
+                <table class="console-admin-table console-admin-ops-table console-ma-table">
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th class="console-ma-col-num is-numeric">Sent</th>
+                            <th class="console-ma-col-num is-numeric">Failed</th>
+                            <th class="console-ma-col-num is-numeric">Blocked</th>
+                            <th class="console-ma-col-num is-numeric">Numbers</th>
+                            <th class="console-ma-col-budget is-numeric">Budget / day</th>
+                            <th class="console-ma-col-until">Last send</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.usage as |row|}}
+                            <tr>
+                                <td title={{row.organization.name}}>
+                                    <button type="button" class="console-admin-cell-button" {{on "click" (fn this.openOrganization row.organization)}}>{{row.organization.name}}</button>
+                                    {{#if row.paused}}<Admin::Pill @tone="crit">Paused</Admin::Pill>{{/if}}
+                                </td>
+                                <td data-label="Sent" class="is-numeric">{{row.sent}}</td>
+                                <td data-label="Failed" class="is-numeric">{{row.failed}}</td>
+                                <td data-label="Blocked" class="is-numeric">{{row.blocked}}</td>
+                                <td data-label="Numbers" class="is-numeric">{{row.destinations}}</td>
+                                <td data-label="Budget / day" class="is-numeric">{{row.budgetLabel}}</td>
+                                <td data-label="Last send" class="console-admin-muted">{{#if row.last_send_at}}{{format-date-fns row.last_send_at "d MMM HH:mm"}}{{else}}—{{/if}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            {{else}}
+                <p class="console-sp-empty">No text messages were sent in this window.</p>
+            {{/if}}
+        {{else}}
+            <p class="console-sp-empty">The send ledger is not available: run the pending migrations.</p>
+        {{/if}}
+    </Settings::Section>
+</Settings::Page>
+<Settings::Draft @changes={{this.changes}} @onSave={{perform this.save}} @onDiscard={{this.discard}} data-test-sms-guard-draft />

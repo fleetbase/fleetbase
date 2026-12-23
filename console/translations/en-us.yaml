@@ -1,5 +1,37 @@
 app:
   name: Fleetbase
+  language-unavailable: "{language} couldn’t be downloaded. Check your connection, then click here to try again."
+  language-unavailable-reload: "{language} still couldn’t be downloaded. Click here to reload the page: Fleetbase may have been updated."
+
+boot:
+  opening: Opening {page}
+  still: Still opening {page}
+  modules: "{done} of {total} modules ready"
+  slow: This is slower than usual
+  slowFiles: The console’s files are still downloading.
+  slowModule: "{name} has not answered for {seconds} seconds."
+  slowServer: Fleetbase has not answered for {seconds} seconds.
+  offline: Can’t reach Fleetbase
+  offlineRetry: Trying again in {seconds} seconds.
+  offlineNow: Trying again now.
+  offlineDesk: The layout comes from this computer. Nothing here is live.
+  failedFile: A part of Fleetbase didn’t download
+  failedFileBody: Reload to try again. If it keeps happening, check the connection or ask your administrator.
+  failed: Fleetbase couldn’t start
+  failedBody: Reload to try again. If it keeps happening, send the steps below to your administrator.
+  skip: Start without {name}
+  reload: Reload
+  retry: Try now
+  show: Show steps
+  hide: Hide steps
+  ready: "{page} ready"
+  files: Console files
+  module: Modules
+  account: Your account
+  workspace: Your workspace
+  page: Page
+  signin: sign-in
+  unavailable: "Started without: {names}. Everything else works. Reload to try again."
 
 common:
   new: New
@@ -173,7 +205,17 @@ common:
   price: Price
   quantity: Quantity
   status: Status
+  placeholders:
+    password: Your password
+    current-password: Your current password
+    new-password: Choose a password
+    password-again: Type it again
+    emailed-code: Code from your email
+    full-name: Your full name
+    organization: Acme Logistics
   date: Date
+  country: Country
+  currency: Currency
   date-created: Date Created
   date-updated: Date Updated
   time: Time
@@ -540,6 +582,25 @@ component:
     comment-input-empty-notification: You cannot publish empty comments...
     comment-min-length-notification: Comment must be atleast 2 characters
 
+  fleetbase-blog:
+    title: Fleetbase Blog
+    subtitle: News and releases from the Fleetbase team
+    visit-blog: Visit blog
+    empty: No blog posts are available right now.
+
+  github-card:
+    title: Fleetbase on GitHub
+    subtitle: Open source on GitHub
+    star: Star
+    star-repository: Star fleetbase/fleetbase on GitHub
+    default-description: Modular logistics and supply chain operating system.
+    latest-release: Latest
+    stats: Repository stats
+    stars: Stars
+    watchers: Watchers
+    forks: Forks
+    issues: Issues
+
   dashboard:
     select-dashboard: Select Dashboard
     create-new-dashboard: Create new Dashboard
@@ -552,6 +613,15 @@ component:
     you-cannot-delete-this-dashboard: You cannot delete this dashboard.
     are-you-sure-you-want-delete-dashboard: Are you sure to delete this {dashboardName}?
     create-to-customize-hint: Create a dashboard to customize widgets.
+    customize: Customize
+    done: Done
+    widget: Widget
+    more: More dashboard actions
+    period:
+      label: Period
+      today: Today
+      week: Week
+      month: Month
 
   dashboard-widget-panel:
     widget-name: >-
@@ -565,8 +635,18 @@ services:
     delete-dashboard-success-notification: Dashboard `{dashboardName}` was deleted.
 
 auth:
+  password-rule: 8 characters or more, with upper and lower case letters, a number and a symbol.
+  code:
+    label: 6-digit code
+    nothing-yet: Nothing yet?
+    send-again: Send it again
+    send-new: Send a new code
+    text-instead: Text it to me instead
   verification:
     header-title: Account Verification
+    heading: Confirm your email
+    sent: We emailed you a 6-digit code.
+    sent-to: We sent a 6-digit code to
     title: Verify your email address
     message-text: <strong>Almost done!</strong><br> Check your email for a verification code.
     verification-code-text: Enter the verification code you received via email.
@@ -575,13 +655,30 @@ auth:
     didnt-receive-a-code: Didn't receive a code yet?
     not-sent:
       message: Didn't receive a code yet?
-      alternative-choice: Use alternaitve options below to verify your account.
+      alternative-choice: Use alternative options below to verify your account.
       resend-email: Resend Email
       send-by-sms: Send by SMS
 
   two-fa:
+    heading: Enter your 6-digit code
+    from-app: From your authenticator app
+    from-email: We emailed it to you
+    from-text: We texted it to you
+    wrong-code: That code is not right. Try the newest one.
+    another-way: Try another way
+    app: Authenticator app
+    app-hint: The 6-digit code it shows now
+    send-hint: By email or text message
+    recovery: Recovery code
+    recovery-hint: One of the codes you saved
+    recovery-once: Each code works once.
     verify-code:
       verification-code: Verification Code
+      eyebrow: Step 2 · Two-factor
+      expires-in: Code expires in
+      expired-short: Code expired.
+      verify-and-continue: Verify and continue
+      back-to-sign-in: Back to sign in
       check-title: Check your email or phone
       check-subtitle: We've sent you a verification code. Enter the code below to complete the login process.
       expired-help-text: Your 2FA authentication code has expired. You can request another code if you need more time.
@@ -606,6 +703,13 @@ auth:
       verification-code-resent-error-notification: Error resending verification code. Please try again.
 
   forgot-password:
+    lede: We will email you a link to choose a new one.
+    send-link: Email me a link
+    check-email: Check your email
+    check-email-text: If there is an account for it, a link is on its way to
+    link-lasts: The link works for 15 minutes.
+    wait-to-resend: You can ask for another in 5 minutes.
+    another-email: Use another email
     success-message: Check your email to continue!
     is-sent:  
       title: Almost Done!
@@ -620,11 +724,24 @@ auth:
 
   login:
     title: Sign in to your account
+    heading-app: Sign in to {appName}
+    password-heading: Enter your password
+    another-way: Sign in another way
+    change: Change
+    email-reset-link: Email me a reset link
+    back-to-password: Back to password
+    eyebrow: Step 1 · Sign in
+    heading: Welcome back
+    lede: Sign in to the Fleetbase Console.
+    new-to-fleetbase: New to Fleetbase?
+    create-organization: Create an organization
     no-identity-notification: Did you forget to enter your email?
     no-password-notification: Did you forget to enter your password?
     unverified-notification: Your account needs to be verified to proceed.
     password-reset-required: A password reset is required to continue.
     failed-attempt:
+      title: Three tries did not work
+      send-link: Send me a reset link
       message: <strong>Forgot your password?</strong><br> Click the button below to reset your password.
       button-text: Ok, help me reset!
 
@@ -632,11 +749,19 @@ auth:
       email-label: Email address
       password-label: Password
       remember-me-label: Remember me
-      forgot-password-label: Forgot your password?
+      keep-signed-in: Keep me signed in
+      forgot-password-label: Forgot password?
+      email-placeholder: you@company.com
+      show-password: Show
+      hide-password: Hide
+      show-password-label: Show password
+      hide-password-label: Hide password
       sign-in-button: Sign in
       create-account-button: Create a new Account
     oauth:
       divider: 'Or continue with'
+      or: 'or'
+      not-signed-in: 'You are not signed in'
       continue-with: 'Continue with {provider}'
       signing-in: 'Signing you in...'
       finish-signup: 'Finish setting up your Fleetbase account to continue.'
@@ -673,6 +798,8 @@ auth:
     slow-connection-message: Experiencing connectivity issues.
 
   reset-password:
+    heading: Choose a new password
+    save: Save password
     success-message: Your password has been reset! Login to continue.
     invalid-verification-code: This reset password link is invalid or expired.
     title: Reset your password
@@ -690,6 +817,9 @@ auth:
       back-button: Back
 
   confirm-email-change:
+    heading: Is this your new email?
+    lede: Confirm it to sign in with it from now on.
+    confirm: Yes, confirm it
     success-message: Your email address has been updated.
     invalid-verification-code: This email change link is invalid or expired.
     title: Confirm email change
@@ -717,16 +847,10 @@ auth:
       back-button: Back
 
 console:
-  create-or-join-organization:
-    modal-title: Create or join a organization
-    join-success-notification: You have joined a new organization!
-    create-success-notification: You have created a new organization!
-
   switch-organization:
-    modal-title: Are you sure you want to switch organization to {organizationName}?
-    modal-body: By confirming your account will remain logged in, but your primary organization will be switched.
-    modal-accept-button-text: Yes, I want to switch organization
-    success-notification: You have switched organizations
+    unsaved-title: Open {organizationName}?
+    unsaved-body: You have settings that are not saved. Opening another organization drops them.
+    unsaved-accept: Open {organizationName}
 
   account:
     index: 
@@ -736,6 +860,8 @@ console:
       timezone: Select your timezone.
 
   admin:
+    unavailable: System admin couldn’t be downloaded. Check your connection, then click here to try again.
+    unavailable-reload: "System admin still couldn’t be downloaded. Click here to reload the page: Fleetbase may have been updated."
     menu:
       overview: Overview
       organizations: Organizations
@@ -870,9 +996,20 @@ modals:
 
 invite:
   for-users:
+    join: Join {companyName}
+    join-any: Join an organization
+    invited: You have been invited.
+    invited-by: '{name} invited you.'
+    invited-by-as: '{name} invited you as {role}.'
+    code-label: Invitation code
+    code-placeholder: 7 letters and numbers
+    code-help: From the invitation email. Not case sensitive.
+    go-to-sign-in: Go to sign in
+    ended: This invitation has ended
+    ended-text: It was used, withdrawn, or is more than 48 hours old. Ask for a new one.
     invitation-message: You've been invited to join {companyName}
     invitation-sent-message: You've been invited to join the {companyName} organization on {appName}. To accept this invitation, input your invitation code received by email and click continue.
-    invitation-code-sent-text: Your invitiation code
+    invitation-code-sent-text: Your invitation code
     accept-invitation-text: Accept Invitation
 
 oauth:
@@ -914,8 +1051,32 @@ oauth:
     remove-body: '{app} will be signed out and lose access straight away. To use it again, you will authorize it again.'
     removed: '{app} no longer has access.'
 onboard:
+  shell:
+    title: Set up Fleetbase
+    exit: Save & exit
+  steps:
+    signup:
+      title: Your account
+      description: You and your organization
+    verify-email:
+      title: Verify your email
+      description: Enter the code we email you
   index:
     title: Create your account
+    you-title: What should we call you?
+    organization-title: Name your organization
+    organization-lede: Usually your company name.
+    organization-help: 4 characters or more. You can change it later.
+    routing-title: Turn on road distances?
+    routing-lede: Routes and arrival times that follow real roads.
+    routing-on: Use Fleetbase routing
+    routing-on-hint: Free, 500 routes a day
+    routing-off: Not now
+    routing-off-hint: Straight lines until you turn it on
+    routing-shares: Registers this install with Fleetbase Cloud using your email and this address, and sends route coordinates to Fleetbase servers in Singapore. They are not logged. Change it any time in Admin.
+    create-account: Create account
+    have-an-account: Already have an account?
+    sign-in: Sign in
     welcome-title: <strong>Welcome to {companyName}!</strong><br />
     welcome-text: Complete the details required below to get started.
     full-name: Full name
@@ -945,11 +1106,19 @@ onboard:
     didnt-receive-a-code: Didn't receive a code yet?
     not-sent:
       message: Didn't receive a code yet?
-      alternative-choice: Use alternaitve options below to verify your account.
+      alternative-choice: Use alternative options below to verify your account.
       resend-email: Resend Email
       send-by-sms: Send by SMS
 
 install:
+  heading: Set up Fleetbase
+  lede: It is not set up yet. Where is it running?
+  this-computer: On this computer
+  this-computer-hint: Docker or the command line
+  server: On a server
+  server-hint: Cloud or your own hosting
+  check: I ran the setup already
+  check-hint: Check again
   not-configured-title: Fleetbase is not installed or configured
   not-configured-message: Complete setup from the Fleetbase CLI or application container, then reload this page once the database, migrations, and seed data are ready.
   running-locally-docs: See running locally docs

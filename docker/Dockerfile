@@ -22,13 +22,15 @@ RUN apt-get update && apt-get install -y git bind9-utils mycli default-mysql-cli
 # build failed on exactly that for apcu. Retry with a growing delay rather than fail the release.
 # install-php-extensions skips modules that are already installed, so a retry only redoes what
 # failed. geos is built from source below instead.
+# redis is pinned: install-php-extensions turns on 6.4.0's phpser serializer, whose header is not
+# there ("Cannot find php_phpser_api.h"), and PECL offers 6.4.0 on some requests and 6.3.0 on others.
 RUN set -u; \
   for attempt in 1 2 3 4; do \
     if install-php-extensions \
       pdo_mysql \
       gd \
       bcmath \
-      redis \
+      redis-6.3.0 \
       intl \
       zip \
       gmp \
@@ -111,7 +113,7 @@ ENV OCTANE_SERVER=frankenphp
 # its "develop" default it roughly doubled every request's time and disabled the OPcache
 # JIT in every image built from here, production included.
 ENV XDEBUG_MODE=off
-ENV FLEETBASE_VERSION=0.9.13
+ENV FLEETBASE_VERSION=0.10.0
 
 # Set environment
 ARG ENVIRONMENT=production

@@ -1,8 +1,14 @@
 {{page-title (t "auth.login.oauth.signing-in")}}
-<div class="flex flex-col items-center justify-center py-12 space-y-4">
-    {{#if this.isExchanging}}
-        <Spinner @loadingMessage={{t "auth.login.oauth.signing-in"}} @wrapperClass="flex flex-row items-center" @iconClass="mr-2" />
-    {{else if this.error}}
-        <InfoBlock @type="error" @icon="triangle-exclamation" @text={{this.error}} />
-    {{/if}}
-</div>
+{{#if this.error}}
+    <span class="fb-auth-mark is-warn" aria-hidden="true"><FaIcon @icon="triangle-exclamation" @size="lg" /></span>
+    <div class="fb-auth-head" role="alert" data-test-oauth-callback-error>
+        <h1 class="fb-auth-title">{{t "auth.login.oauth.not-signed-in"}}</h1>
+        <p class="fb-auth-lede">{{this.error}}</p>
+    </div>
+    <LinkTo @route="auth.login" class="fb-auth-submit" data-test-oauth-callback-back>{{t "auth.two-fa.verify-code.back-to-sign-in"}}</LinkTo>
+{{else}}
+    <div class="fb-auth-head" role="status">
+        <h1 class="fb-auth-title">{{t "auth.login.oauth.signing-in"}}</h1>
+    </div>
+    <div class="fb-auth-waiting"><Spinner /></div>
+{{/if}}

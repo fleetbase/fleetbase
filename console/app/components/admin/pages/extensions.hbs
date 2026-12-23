@@ -1,0 +1,78 @@
+<Admin::Page
+    @title="Extensions"
+    @description="What is installed and where each one adds settings"
+    @slot="console:admin:extensions"
+    @tabs={{this.tabs}}
+    @tab={{@controller.tab}}
+    @onTab={{@controller.setTab}}
+    @flush={{true}}
+>
+    <:actions>
+        <LinkTo @route="console.extensions" class="btn btn-default btn-sm console-admin-button" data-test-admin-browse-registry>
+            <FaIcon @icon="store" @size="sm" />
+            <span>Browse registry</span>
+        </LinkTo>
+    </:actions>
+    <:default as |tab|>
+        {{#if (eq tab "registry")}}
+            {{! E9a: the registry connection is settings rows; registry-bridge renders them into this slot. }}
+            <Settings::Page class="console-admin-settings console-sp" data-test-admin-sections="console:admin:extensions:registry">
+                <RegistryYield @registry="console:admin:extensions:registry" as |Section|>
+                    <Section @registry="console:admin:extensions:registry" @inSection={{true}} />
+                </RegistryYield>
+            </Settings::Page>
+        {{else}}
+            {{#if this.registryCallout}}
+                <div class="console-admin-extensions-bar">
+                    <div class="console-admin-callout is-{{this.registryCallout.tone}} console-admin-extensions-callout" data-test-admin-registry-callout={{this.registryCallout.tone}}>
+                        <FaIcon @icon={{this.registryCallout.icon}} @size="sm" class="console-admin-extensions-callout-icon" />
+                        <span class="console-admin-extensions-callout-text" title={{this.registryCallout.text}}>{{this.registryCallout.text}}</span>
+                        {{#if this.registryCallout.action}}
+                            <button
+                                type="button"
+                                class="console-admin-extensions-callout-action"
+                                data-test-admin-registry-callout-action
+                                {{on "click" (fn @controller.setTab "registry")}}
+                            >{{this.registryCallout.action}}</button>
+                        {{/if}}
+                    </div>
+                </div>
+            {{/if}}
+            <div class="console-admin-table-wrap is-bleed">
+                <table class="console-admin-table" data-test-admin-extensions-table>
+                    <thead>
+                        <tr>
+                            <th class="console-admin-ops-col-20">Extension</th>
+                            <th class="console-admin-ops-col-12">Version</th>
+                            <th>Admin pages and sections</th>
+                            <th class="console-admin-ops-col-20">Health</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.rows as |row|}}
+                            <tr class="is-clickable {{if (eq row.name this.selectedName) 'is-selected'}}" data-test-admin-extension-row={{row.name}} {{on "click" (fn this.open row)}}>
+                                <td><button type="button" class="console-admin-cell-button" {{on "click" (fn this.open row)}}><strong>{{row.title}}</strong></button></td>
+                                <td class="console-admin-mono">{{row.version}}</td>
+                                <td class="console-admin-muted">{{row.summary}}</td>
+                                <td data-test-admin-extension-health={{row.name}}>
+                                    {{#if row.health}}
+                                        <span class="console-admin-ops-status" title={{row.health.title}}>
+                                            <Admin::Pill @tone={{row.health.tone}} @dot={{true}}>{{row.health.label}}</Admin::Pill>
+                                        </span>
+                                    {{else if this.loadHealth.isRunning}}
+                                        <span class="console-admin-muted">…</span>
+                                    {{else}}
+                                        <span class="console-admin-muted" title="It registers no health checks or scheduled tasks">—</span>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{/if}}
+        {{#if this.selected}}
+            <Admin::ExtensionSheet @extension={{this.selected}} @onClose={{this.close}} @onOpenPage={{this.openPage}} />
+        {{/if}}
+    </:default>
+</Admin::Page>

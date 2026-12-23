@@ -1,0 +1,356 @@
+{{! SA2: the platform token and the apps, each a card. SA3 (tab=apps): the apps as a table with a sheet. }}
+<Admin::Page @title={{this.title}} @description={{this.description}} @slot="console:admin:security:api-access" @flush={{this.isAppsView}} @class="console-sp">
+    <:actions>
+        {{#if this.isAppsView}}
+            <Button @size="sm" @type="primary" @icon="plus" @text="New app" @onClick={{this.startNew}} data-test-api-access-new-app />
+        {{/if}}
+    </:actions>
+    <:default>
+        {{#if this.isAppsView}}
+            <div class="console-admin-toolbar">
+                <div class="console-admin-segments" role="group" aria-label="Apps">
+                    {{#each this.views as |view|}}
+                        <button
+                            type="button"
+                            class="console-admin-segment {{if (eq view.id this.view) 'is-active'}}"
+                            aria-pressed={{if (eq view.id this.view) "true" "false"}}
+                            {{on "click" (fn this.setView view.id)}}
+                        >{{view.label}} {{view.count}}</button>
+                    {{/each}}
+                </div>
+            </div>
+            <div class="console-admin-table-wrap is-bleed">
+                <table class="console-admin-table" data-test-api-access-apps-table>
+                    <thead>
+                        <tr>
+                            <th>App</th>
+                            <th>Redirect host</th>
+                            <th>Client ID</th>
+                            <th>Created</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this.visibleRows key="id" as |row|}}
+                            <tr class="is-clickable {{if (eq row.id this.selectedId) 'is-selected'}}" data-test-api-access-app-row={{row.id}} {{on "click" (fn this.select row)}}>
+                                <td><button type="button" class="console-admin-cell-button" {{on "click" (fn this.select row)}}><strong>{{row.name}}</strong></button></td>
+                                <td>{{row.redirectHost}}</td>
+                                <td class="console-admin-mono console-admin-muted">{{row.clientId}}</td>
+                                <td>{{row.created}}</td>
+                                <td>
+                                    {{#if row.isActive}}
+                                        <Admin::Pill @tone="ok" @dot={{true}}>Active</Admin::Pill>
+                                    {{else}}
+                                        <Admin::Pill @tone="neutral" @dot={{true}}>Disabled</Admin::Pill>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                        {{else}}
+                            <tr>
+                                <td colspan="5" class="console-admin-muted">{{if this.load.isRunning "Loading apps…" "No apps in this view."}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        {{else}}
+            <Settings::Page class="console-admin-settings" data-test-admin-api-access>
+                <Admin::PlatformToken />
+                <Settings::Section
+                    @title="Apps that sign in with Fleetbase"
+                    @tip="Apps registered here offer “Continue with Fleetbase”. Fleetbase is the OAuth 2.0 and OpenID Connect provider; discovery is at /.well-known/openid-configuration on this API."
+                >
+                    <:actions>
+                        <Button @size="xs" @icon="plus" @text="New app" @onClick={{this.startNew}} />
+                    </:actions>
+                    <:default>
+                        {{#each this.rows key="id" as |row|}}
+                            <Settings::Row @label={{row.name}} @sub="Created {{row.created}}" data-test-api-access-app={{row.id}}>
+                                {{#if row.isActive}}
+                                    <Admin::Pill @tone="ok" @dot={{true}}>Active</Admin::Pill>
+                                {{else}}
+                                    <Admin::Pill @tone="neutral" @dot={{true}}>Disabled</Admin::Pill>
+                                {{/if}}
+                                <Button @size="xs" @text="Open" @onClick={{fn this.open row}} />
+                            </Settings::Row>
+                        {{else}}
+                            <p class="console-sp-empty">{{if this.load.isRunning "Loading apps…" "No apps yet. Register one to offer “Continue with Fleetbase”."}}</p>
+                        {{/each}}
+                    </:default>
+                </Settings::Section>
+            </Settings::Page>
+        {{/if}}
+
+        {{#if (or this.selected this.creating)}}
+            <Sheet
+                @title={{if this.creating "New app" this.selected.name}}
+                @width={{520}}
+                @onClose={{this.closeSheet}}
+                class="console-admin-sheet"
+                data-test-api-access-sheet={{if this.creating "new" this.selectedId}}
+            >
+                <:header>
+                    <div class="console-admin-sheet-head">
+                        <span class="console-admin-tile" aria-hidden="true"><FaIcon @icon="plug" /></span>
+                        <div class="console-admin-sheet-titles">
+                            <h2 class="console-admin-sheet-title">{{if this.creating "New app" this.selected.name}}</h2>
+                            {{#if this.selected}}
+                                <div class="console-admin-sheet-badges">
+                                    {{#if this.selected.isActive}}
+                                        <Admin::Pill @tone="ok" @dot={{true}}>Active</Admin::Pill>
+                                    {{else}}
+                                        <Admin::Pill @tone="neutral" @dot={{true}}>Disabled</Admin::Pill>
+                                    {{/if}}
+                                </div>
+                                <span class="console-admin-sheet-meta">Created {{this.selected.createdLong}} · client {{this.selected.clientId}}</span>
+                            {{else}}
+                                <span class="console-admin-sheet-meta">Its secret is shown once, after you register it</span>
+                            {{/if}}
+                        </div>
+                        {{#if this.selected}}
+                            <Button
+                                @size="xs"
+                                @type={{if this.selected.isActive "default" "primary"}}
+                                @text={{if this.selected.isActive "Disable" "Turn on"}}
+                                @onClick={{fn this.confirmToggle this.selected.app}}
+                                data-test-api-access-disable
+                            />
+                        {{/if}}
+                    </div>
+                </:header>
+                <:body>
+                    {{#if this.selected}}
+                        <nav class="console-admin-tabs console-sp-sheet-tabs" aria-label="App sections">
+                            {{#each (array (hash id="settings" label="Settings") (hash id="grants" label="Grants") (hash id="activity" label="Activity")) as |tab|}}
+                                <button
+                                    type="button"
+                                    class="console-admin-tab {{if (eq tab.id this.sheetTab) 'is-active'}}"
+                                    aria-current={{if (eq tab.id this.sheetTab) "page"}}
+                                    {{on "click" (fn this.setSheetTab tab.id)}}
+                                >
+                                    {{tab.label}}
+                                    {{#if (and (eq tab.id "grants") this.selected.app.active_grants_count)}}
+                                        <span class="console-admin-tab-count">{{this.selected.app.active_grants_count}}</span>
+                                    {{/if}}
+                                </button>
+                            {{/each}}
+                        </nav>
+                    {{/if}}
+                    <div class="console-admin-sheet-body console-sp-sheet-body">
+                        {{#if (or this.creating this.editingDetails)}}
+                            <Settings::Section @title="Details">
+                                <div class="console-sp-form console-sp-card-pad">
+                                    <label class="console-sp-field">
+                                        <span>Name</span>
+                                        <input class="form-input" value={{this.form.name}} placeholder="e.g. AppHelm" {{on "input" (fn this.setField "name")}} />
+                                        <small>Shown on the consent screen: “{{or this.form.name "App"}} wants to access your Fleetbase account”.</small>
+                                    </label>
+                                    <label class="console-sp-field">
+                                        <span>Description</span>
+                                        <input
+                                            class="form-input"
+                                            value={{this.form.description}}
+                                            placeholder="What the app does, in one sentence"
+                                            {{on "input" (fn this.setField "description")}}
+                                        />
+                                    </label>
+                                    <div class="console-sp-field-grid">
+                                        <label class="console-sp-field">
+                                            <span>Website</span>
+                                            <input class="form-input" value={{this.form.website_url}} placeholder="https://app.example.com" {{on "input" (fn this.setField "website_url")}} />
+                                        </label>
+                                        <label class="console-sp-field">
+                                            <span>Privacy policy</span>
+                                            <input
+                                                class="form-input"
+                                                value={{this.form.privacy_url}}
+                                                placeholder="https://app.example.com/privacy"
+                                                {{on "input" (fn this.setField "privacy_url")}}
+                                            />
+                                        </label>
+                                        <label class="console-sp-field">
+                                            <span>Terms</span>
+                                            <input
+                                                class="form-input"
+                                                value={{this.form.terms_url}}
+                                                placeholder="https://app.example.com/terms"
+                                                {{on "input" (fn this.setField "terms_url")}}
+                                            />
+                                        </label>
+                                        <div class="console-sp-field">
+                                            <span>Logo</span>
+                                            <FileUpload @name="oauth-app-logo" @accept="image/*" @onFileAdded={{this.uploadLogo}} @labelClass="mb-0i" as |queue|>
+                                                <a tabindex={{0}} class="btn btn-sm btn-default console-sp-upload" disabled={{queue.files.length}}>
+                                                    <FaIcon @icon={{if queue.files.length "spinner" "image"}} @spin={{queue.files.length}} @size="sm" />
+                                                    <span>{{if this.form.logo_url "Replace logo" "Upload logo"}}</span>
+                                                </a>
+                                            </FileUpload>
+                                        </div>
+                                    </div>
+                                </div>
+                                <Settings::Row @label="Made by Fleetbase" @sub="A badge on the consent screen">
+                                    <Toggle @isToggled={{this.form.official}} @onToggle={{fn this.setField "official"}} aria-label="Made by Fleetbase" />
+                                </Settings::Row>
+                                <Settings::Row @label="Development app" @sub="Allows http://127.0.0.1 and http://[::1] redirects">
+                                    <Toggle @isToggled={{this.form.development}} @onToggle={{fn this.setField "development"}} aria-label="Development app" />
+                                </Settings::Row>
+                                {{#if this.creating}}
+                                    <Settings::Row @label="Confidential" @sub="Has a secret; off for a mobile or single-page app">
+                                        <Toggle @isToggled={{this.form.confidential}} @onToggle={{fn this.setField "confidential"}} aria-label="Confidential" />
+                                    </Settings::Row>
+                                {{/if}}
+                            </Settings::Section>
+                        {{/if}}
+
+                        {{#if (or this.creating (eq this.sheetTab "settings"))}}
+                            {{#unless this.creating}}
+                                <Settings::Section @title="Credentials">
+                                    <Settings::Row @label="Client ID">
+                                        <span class="console-admin-mono console-sp-value">{{this.selected.clientId}}</span>
+                                        <Button @size="xs" @icon="copy" @text="Copy" @onClick={{fn this.copy this.selectedId}} />
+                                    </Settings::Row>
+                                    {{#if this.selected.app.confidential}}
+                                        <Settings::Row @label="Client secret" @sub="Shown once when rotated">
+                                            <Button @size="xs" @icon="rotate" @text="Rotate secret…" @onClick={{fn this.confirmRotate this.selected.app}} />
+                                        </Settings::Row>
+                                    {{else}}
+                                        <Settings::Row @label="Client secret" @sub="A public app: no secret, signs in with PKCE" />
+                                    {{/if}}
+                                    {{#if (and this.revealedSecret (eq this.revealedSecret.app.id this.selectedId))}}
+                                        <div class="console-sp-card-pad">
+                                            <div class="console-sp-reveal" data-test-api-access-secret>
+                                                <div class="console-sp-reveal-head">
+                                                    <strong>Client secret</strong>
+                                                    <span class="console-sp-hint">shown once</span>
+                                                    <span class="console-sp-spacer"></span>
+                                                    {{#if this.revealedSecret.secret}}
+                                                        <Button @size="xs" @icon="copy" @text="Copy" @onClick={{fn this.copy this.revealedSecret.secret}} />
+                                                    {{/if}}
+                                                    <Button @size="xs" @text="Done" @onClick={{this.dismissSecret}} />
+                                                </div>
+                                                <div class="console-sp-reveal-value console-admin-mono">{{or
+                                                        this.revealedSecret.secret
+                                                        "A public app: it has no secret and must use PKCE."
+                                                    }}</div>
+                                            </div>
+                                        </div>
+                                    {{/if}}
+                                </Settings::Section>
+                            {{/unless}}
+
+                            <Settings::Section
+                                @title="Redirect URIs"
+                                @tip="Matched exactly, including path and query. https only; http://127.0.0.1 or http://[::1] only on a development app."
+                            >
+                                <:actions>
+                                    <Button @size="xs" @icon="plus" @text="Add" @onClick={{this.toggleAddingUri}} />
+                                </:actions>
+                                <:default>
+                                    {{#each this.uris as |uri|}}
+                                        <Settings::Row>
+                                            <:label><span class="console-admin-mono console-sp-uri" title={{uri}}>{{uri}}</span></:label>
+                                            <:default><Button @size="xs" @text="Remove" @onClick={{fn this.removeUri uri}} /></:default>
+                                        </Settings::Row>
+                                    {{else}}
+                                        {{#unless (or this.addingUri this.creating)}}
+                                            <p class="console-sp-empty">None yet. Add the app's callback URL.</p>
+                                        {{/unless}}
+                                    {{/each}}
+                                    {{#if (or this.addingUri this.creating)}}
+                                        <form class="console-sp-add-row" {{on "submit" this.addUri}}>
+                                            <input
+                                                class="form-input console-admin-mono"
+                                                value={{this.newUri}}
+                                                placeholder="https://app.example.com/auth/fleetbase/callback"
+                                                aria-label="Add a redirect URI"
+                                                {{on "input" this.setNewUri}}
+                                            />
+                                            <Button @size="xs" @type="primary" @text="Add" @buttonType="submit" @disabled={{not this.newUri}} />
+                                        </form>
+                                    {{/if}}
+                                </:default>
+                            </Settings::Section>
+
+                            <Settings::Section @title="Scopes">
+                                <Settings::Row @label="Requested scopes" @sub={{this.scopeLabel}}>
+                                    <Button @size="xs" @text={{if this.editingScopes "Close" "Edit"}} @onClick={{this.toggleEditingScopes}} />
+                                </Settings::Row>
+                                {{#if (or this.editingScopes this.creating)}}
+                                    {{#each this.scopes as |scope|}}
+                                        <Settings::Row @sub={{scope.description}} @indent={{true}}>
+                                            <:label><span class="console-admin-mono">{{scope.scope}}</span></:label>
+                                            <:default>
+                                                <Toggle @isToggled={{this.hasScope scope.scope}} @onToggle={{fn this.toggleScope scope.scope}} aria-label={{scope.scope}} />
+                                            </:default>
+                                        </Settings::Row>
+                                    {{/each}}
+                                {{/if}}
+                            </Settings::Section>
+
+                            {{#unless this.creating}}
+                                <Settings::Section @title="Details">
+                                    <Settings::Row @label={{or this.selected.app.website_url "No website"}} @sub={{or this.selected.app.description "No description"}}>
+                                        <Button @size="xs" @text={{if this.editingDetails "Close" "Edit"}} @onClick={{this.toggleEditingDetails}} />
+                                    </Settings::Row>
+                                </Settings::Section>
+                            {{/unless}}
+                        {{else if (eq this.sheetTab "grants")}}
+                            <Settings::Section @title="Organizations that authorized it" @count={{this.grants.length}}>
+                                {{#each this.grants key="id" as |grant|}}
+                                    <Settings::Row @label={{if grant.organization grant.organization.name "Sign-in only"}} @sub="{{grant.user.name}} · {{grant.user.email}}">
+                                        <Button
+                                            @size="xs"
+                                            @icon="ban"
+                                            @text="Revoke"
+                                            @isLoading={{this.revokeGrant.isRunning}}
+                                            @onClick={{perform this.revokeGrant grant}}
+                                            data-test-api-access-revoke
+                                        />
+                                    </Settings::Row>
+                                {{else}}
+                                    <p class="console-sp-empty">{{if this.showGrants.isRunning "Loading…" "Nobody has authorized this app yet."}}</p>
+                                {{/each}}
+                            </Settings::Section>
+                        {{else}}
+                            {{#if this.hasActivity}}
+                                <Settings::Section @title="Activity">
+                                    {{#each this.activity key="id" as |entry|}}
+                                        <Settings::Row @label={{or entry.title entry.action}} @sub="{{entry.when}} · {{entry.admin.name}}" />
+                                    {{else}}
+                                        <p class="console-sp-empty">{{if this.loadActivity.isRunning "Loading…" "Nothing logged for this app yet."}}</p>
+                                    {{/each}}
+                                </Settings::Section>
+                            {{else}}
+                                <Admin::Pending
+                                    @feature="audit_log"
+                                    @icon="clock-rotate-left"
+                                    @title="No log yet"
+                                    @description="Each change to this app (secret rotated, turned off, an access revoked) will be listed here."
+                                />
+                            {{/if}}
+                        {{/if}}
+                    </div>
+                </:body>
+                <:footer>
+                    {{#if (or this.creating this.isDirty)}}
+                        <div class="console-sp-sheet-foot">
+                            <span class="console-sp-hint">{{if this.creating "Registers the app" "Unsaved changes to this app"}}</span>
+                            <span class="console-sp-spacer"></span>
+                            <Button @size="sm" @text={{if this.creating "Cancel" "Discard"}} @onClick={{if this.creating this.closeSheet this.revert}} />
+                            <Button
+                                @size="sm"
+                                @type="primary"
+                                @icon="check"
+                                @text={{if this.creating "Register app" "Save changes"}}
+                                @isLoading={{this.saveApp.isRunning}}
+                                @disabled={{or this.isUploadingLogo (not this.form.name)}}
+                                @onClick={{perform this.saveApp}}
+                                data-test-api-access-save
+                            />
+                        </div>
+                    {{/if}}
+                </:footer>
+            </Sheet>
+        {{/if}}
+    </:default>
+</Admin::Page>

@@ -1,0 +1,19 @@
+<Admin::Page
+    @title="Infrastructure"
+    @description="Queue, realtime, database and cache"
+    @slot="console:admin:platform:infrastructure"
+    @tabs={{array (hash id="queue" label="Queue") (hash id="realtime" label="Realtime") (hash id="database" label="Database")}}
+    @tab={{@controller.tab}}
+    @onTab={{@controller.setTab}}
+    @class="console-sp"
+>
+    <:default as |tab|>
+        {{#if (eq tab "realtime")}}
+            <Admin::RealtimeSettings />
+        {{else if (eq tab "database")}}
+            <Admin::DatabaseSettings />
+        {{else}}
+            <Admin::QueueSettings />
+        {{/if}}
+    </:default>
+</Admin::Page>

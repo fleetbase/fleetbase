@@ -1,5 +1,5 @@
 <ContentPanel @title="Sign-in with OAuth" @open={{true}} @wrapperClass="bordered-classic">
-    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+    <p class="text-sm text-muted mb-4">
         Let people sign in with an existing account from a provider. Provider credentials are stored encrypted and are never sent back to the browser. Leave a secret field blank to keep the
         saved value.
     </p>
@@ -40,7 +40,7 @@
             />
             {{#let (this.toggleHelp provider) as |hint|}}
                 {{#if hint}}
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{hint}}</p>
+                    <p class="mt-1 text-xs text-muted">{{hint}}</p>
                 {{/if}}
             {{/let}}
         </InputGroup>
@@ -73,7 +73,7 @@
         {{/each}}
 
         <InputGroup @name="Callback URL" @helpText="Register this exact URL as an authorized redirect URI in the provider's developer console.">
-            <Input class="form-input w-full font-mono text-xs" @value={{get this.redirectUris provider.id}} readonly="readonly" />
+            <Input class="form-input w-full font-mono text-xs" @value={{get this.redirectUris provider.id}} placeholder="https://" readonly="readonly" />
         </InputGroup>
 
         {{#let (get this.testResults provider.id) as |result|}}

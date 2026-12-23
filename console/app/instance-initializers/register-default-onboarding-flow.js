@@ -4,9 +4,18 @@ export function initialize(owner) {
         const defaultFlow = {
             id: 'default@v1',
             entry: 'signup',
+            // Every step renders in the signed-out shell, one card at a time.
+            wrapper: 'onboarding/shell',
             steps: [
-                { id: 'signup', component: 'onboarding/form', next: 'verify-email' },
-                { id: 'verify-email', component: 'onboarding/verify-email' },
+                {
+                    id: 'signup',
+                    component: 'onboarding/form',
+                    next: 'verify-email',
+                },
+                {
+                    id: 'verify-email',
+                    component: 'onboarding/verify-email',
+                },
             ],
         };
 

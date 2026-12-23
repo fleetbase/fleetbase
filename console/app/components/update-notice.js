@@ -4,10 +4,11 @@ import { task } from 'ember-concurrency';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 
+// The notice's icon per level; its colours come from the theme's status tokens (console.css).
 const TONES = {
-    info: { icon: 'circle-info', block: 'bg-blue-100 border-blue-600 dark:border-blue-500', text: 'dark:text-blue-900' },
-    warning: { icon: 'triangle-exclamation', block: 'bg-yellow-100 border-yellow-600 dark:border-yellow-500', text: 'dark:text-yellow-900' },
-    critical: { icon: 'shield-halved', block: 'bg-red-100 border-red-600 dark:border-red-500', text: 'dark:text-red-900' },
+    info: { icon: 'circle-info' },
+    warning: { icon: 'triangle-exclamation' },
+    critical: { icon: 'shield-halved' },
 };
 
 const dismissKey = (status) => `fleetbase:update-notice:dismissed:${status.latest}`;

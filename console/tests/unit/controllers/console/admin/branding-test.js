@@ -59,7 +59,10 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
     });
 
     test('it offers a light and dark theme', function (assert) {
-        assert.deepEqual(this.controller.themeOptions, ['light', 'dark']);
+        assert.deepEqual(this.controller.themeOptions, [
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+        ]);
     });
 
     test('setTheme records the choice on the model and applies it', function (assert) {
@@ -159,5 +162,41 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
         assert.strictEqual(this.controller.model.logo_uuid, 'file_1');
         assert.strictEqual(this.controller.model.logo_url, '/uploads/new.png');
         assert.false(this.controller.isLoading);
+    });
+    test('changes names what differs from the snapshot, and Discard puts it back', function (assert) {
+        assert.deepEqual(this.controller.changes, [], 'nothing to compare before a snapshot');
+
+        this.controller.model = brandModel({ icon_uuid: 'icon_1', icon_url: '/icon.png', logo_uuid: null, default_theme: 'dark' });
+        this.controller.snapshot();
+        assert.deepEqual(this.controller.saved, { icon_uuid: 'icon_1', icon_url: '/icon.png', logo_uuid: null, logo_url: undefined, default_theme: 'dark' });
+        assert.deepEqual(this.controller.changes, []);
+
+        this.controller.model.set('logo_uuid', 'logo_1');
+        this.controller.model.set('default_theme', 'light');
+        this.controller.model.set('icon_url', '/other.png');
+        assert.deepEqual(this.controller.changes, ['Logo', 'Default theme'], 'the URLs are not named');
+
+        this.controller.discard();
+        assert.deepEqual(this.controller.changes, []);
+        assert.strictEqual(this.controller.model.icon_url, '/icon.png', 'the URL is put back too');
+        assert.deepEqual(this.theme.applied, ['dark'], 'the saved theme is applied again');
+    });
+
+    test('Discard without a saved theme goes back to light, and no model has no changes', function (assert) {
+        this.controller.model = brandModel({ icon_uuid: 'icon_1' });
+        this.controller.snapshot();
+        this.controller.model.set('logo_uuid', null);
+        assert.deepEqual(this.controller.changes, [], 'a logo that was never set and one cleared are the same nothing');
+
+        this.controller.model.set('icon_uuid', 'icon_2');
+        assert.deepEqual(this.controller.changes, ['Icon']);
+        this.controller.discard();
+        assert.strictEqual(this.controller.model.icon_uuid, 'icon_1');
+        assert.deepEqual(this.theme.applied, ['light']);
+
+        this.controller.model = null;
+        assert.deepEqual(this.controller.changes, []);
+        this.controller.snapshot();
+        assert.deepEqual(this.controller.saved, { icon_uuid: undefined, icon_url: undefined, logo_uuid: undefined, logo_url: undefined, default_theme: undefined }, 'a snapshot of nothing');
     });
 });

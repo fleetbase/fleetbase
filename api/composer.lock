@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ca1783584c1d3289bd81c29aabfef2c4",
+    "content-hash": "7892d88c2672948ff0b7aaa661efa7c8",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -1345,20 +1345,20 @@
         },
         {
             "name": "cuyz/valinor",
-            "version": "2.7.0",
+            "version": "2.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CuyZ/Valinor.git",
-                "reference": "6e89ca1afaa8543619fd9512e4665722f225fb38"
+                "reference": "4fbc7a331c46fcdee3125f2ede25c6188a26e182"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CuyZ/Valinor/zipball/6e89ca1afaa8543619fd9512e4665722f225fb38",
-                "reference": "6e89ca1afaa8543619fd9512e4665722f225fb38",
+                "url": "https://api.github.com/repos/CuyZ/Valinor/zipball/4fbc7a331c46fcdee3125f2ede25c6188a26e182",
+                "reference": "4fbc7a331c46fcdee3125f2ede25c6188a26e182",
                 "shasum": ""
             },
             "require": {
-                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0"
+                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0"
             },
             "conflict": {
                 "phpstan/phpstan": "<1.0 || >= 3.0",
@@ -1415,7 +1415,7 @@
             ],
             "support": {
                 "issues": "https://github.com/CuyZ/Valinor/issues",
-                "source": "https://github.com/CuyZ/Valinor/tree/2.7.0"
+                "source": "https://github.com/CuyZ/Valinor/tree/2.8.1"
             },
             "funding": [
                 {
@@ -1423,7 +1423,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-12T10:33:19+00:00"
+            "time": "2026-12-16T21:34:52+00:00"
         },
         {
             "name": "defuse/php-encryption",
@@ -2276,16 +2276,16 @@
         },
         {
             "name": "fleetbase/ai",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/ai.git",
-                "reference": "ed48e0c2c4837e48894642766de654f081911421"
+                "reference": "d3daf8e225f6bc0f5fa59e91d21d695c84415077"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/ai/zipball/ed48e0c2c4837e48894642766de654f081911421",
-                "reference": "ed48e0c2c4837e48894642766de654f081911421",
+                "url": "https://api.github.com/repos/fleetbase/ai/zipball/d3daf8e225f6bc0f5fa59e91d21d695c84415077",
+                "reference": "d3daf8e225f6bc0f5fa59e91d21d695c84415077",
                 "shasum": ""
             },
             "require": {
@@ -2336,22 +2336,22 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/ai/issues",
-                "source": "https://github.com/fleetbase/ai/tree/v0.1.0"
+                "source": "https://github.com/fleetbase/ai/tree/v0.2.0"
             },
-            "time": "2026-11-17T05:19:42+00:00"
+            "time": "2026-12-23T04:12:25+00:00"
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.0.14",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "1c9d12581714e0c9344fcc90fdc33a9ce8c04801"
+                "reference": "68bfeff0cb28e1ed96bfaf2036419adaa336ea52"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/1c9d12581714e0c9344fcc90fdc33a9ce8c04801",
-                "reference": "1c9d12581714e0c9344fcc90fdc33a9ce8c04801",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/68bfeff0cb28e1ed96bfaf2036419adaa336ea52",
+                "reference": "68bfeff0cb28e1ed96bfaf2036419adaa336ea52",
                 "shasum": ""
             },
             "require": {
@@ -2406,6 +2406,7 @@
             },
             "require-dev": {
                 "cknow/laravel-money": "^8.0",
+                "dragonmantank/cron-expression": "^3.3",
                 "friendsofphp/php-cs-fixer": "3.82.2",
                 "illuminate/translation": "^12.69|^13.0",
                 "illuminate/validation": "^12.69|^13.0",
@@ -2452,9 +2453,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.0.14"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.1.0"
             },
-            "time": "2026-12-22T11:11:55+00:00"
+            "time": "2026-12-22T16:28:14+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2523,22 +2524,22 @@
         },
         {
             "name": "fleetbase/customer-portal-api",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/customer-portal.git",
-                "reference": "13d0e941197d003d4e894e93f41fdb41a0cd67c7"
+                "reference": "62716a88dd2bbbfa7099f879e40c059835e9879a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/customer-portal/zipball/13d0e941197d003d4e894e93f41fdb41a0cd67c7",
-                "reference": "13d0e941197d003d4e894e93f41fdb41a0cd67c7",
+                "url": "https://api.github.com/repos/fleetbase/customer-portal/zipball/62716a88dd2bbbfa7099f879e40c059835e9879a",
+                "reference": "62716a88dd2bbbfa7099f879e40c059835e9879a",
                 "shasum": ""
             },
             "require": {
-                "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.0",
-                "fleetbase/ledger-api": "^0.1.0",
+                "fleetbase/core-api": "^2.1.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
+                "fleetbase/ledger-api": "^0.1.0 || ^0.2.0",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
                 "psr/http-factory-implementation": "*"
@@ -2586,29 +2587,29 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/customer-portal/issues",
-                "source": "https://github.com/fleetbase/customer-portal/tree/v0.1.0"
+                "source": "https://github.com/fleetbase/customer-portal/tree/v0.2.0"
             },
-            "time": "2026-11-17T07:37:38+00:00"
+            "time": "2026-12-23T03:59:22+00:00"
         },
         {
             "name": "fleetbase/fleetops-api",
-            "version": "0.7.10",
+            "version": "0.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/fleetops.git",
-                "reference": "a70247e5012eef9aa905bf5653a58ac394587325"
+                "reference": "dc21be29038f15722169a57e8e131cff450d992e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/a70247e5012eef9aa905bf5653a58ac394587325",
-                "reference": "a70247e5012eef9aa905bf5653a58ac394587325",
+                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/dc21be29038f15722169a57e8e131cff450d992e",
+                "reference": "dc21be29038f15722169a57e8e131cff450d992e",
                 "shasum": ""
             },
             "require": {
                 "barryvdh/laravel-dompdf": "^3.1",
                 "brick/geo": "0.7.2",
                 "cknow/laravel-money": "^8.0",
-                "fleetbase/core-api": "^2.0.14 || dev-release/v2.0.14",
+                "fleetbase/core-api": "^2.1.0",
                 "geocoder-php/google-maps-places-provider": "^1.4",
                 "giggsey/libphonenumber-for-php": "^9.0.46",
                 "league/geotools": "^1.1.0",
@@ -2629,6 +2630,11 @@
                 "pestphp/pest": "^3.0",
                 "phpstan/phpstan": "^2.0",
                 "symfony/var-dumper": "^7.0"
+            },
+            "suggest": {
+                "geocoder-php/nominatim-provider": "Geocode with Nominatim (OpenStreetMap) instead of Google Maps.",
+                "geocoder-php/pelias-provider": "Geocode with a Pelias server instead of Google Maps.",
+                "geocoder-php/photon-provider": "Geocode with a Photon server instead of Google Maps."
             },
             "type": "library",
             "extra": {
@@ -2679,9 +2685,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/fleetops/issues",
-                "source": "https://github.com/fleetbase/fleetops/tree/v0.7.10"
+                "source": "https://github.com/fleetbase/fleetops/tree/v0.8.0"
             },
-            "time": "2026-12-22T11:12:16+00:00"
+            "time": "2026-12-23T04:32:12+00:00"
         },
         {
             "name": "fleetbase/laravel-mysql-spatial",
@@ -2750,21 +2756,21 @@
         },
         {
             "name": "fleetbase/ledger-api",
-            "version": "0.1.3",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/ledger.git",
-                "reference": "c1c79e1ae4bd7d4a8cd2eaf3abfa144e70e8c31a"
+                "reference": "d1e30f194250758d9f5f0388e726211f227b7368"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/ledger/zipball/c1c79e1ae4bd7d4a8cd2eaf3abfa144e70e8c31a",
-                "reference": "c1c79e1ae4bd7d4a8cd2eaf3abfa144e70e8c31a",
+                "url": "https://api.github.com/repos/fleetbase/ledger/zipball/d1e30f194250758d9f5f0388e726211f227b7368",
+                "reference": "d1e30f194250758d9f5f0388e726211f227b7368",
                 "shasum": ""
             },
             "require": {
-                "fleetbase/core-api": "^2.0",
-                "fleetbase/fleetops-api": "^0.7.5",
+                "fleetbase/core-api": "^2.1.0",
+                "fleetbase/fleetops-api": "^0.7.5 || ^0.8.0",
                 "guzzlehttp/guzzle": "^7.0",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
@@ -2822,26 +2828,104 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/ledger/issues",
-                "source": "https://github.com/fleetbase/ledger/tree/v0.1.3"
+                "source": "https://github.com/fleetbase/ledger/tree/v0.2.0"
             },
-            "time": "2026-12-14T04:46:10+00:00"
+            "time": "2026-12-23T04:00:05+00:00"
         },
         {
-            "name": "fleetbase/registry-bridge",
-            "version": "0.5.2",
+            "name": "fleetbase/pallet-api",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/fleetbase/registry-bridge.git",
-                "reference": "8e7323482f4116ae35a7304db8a8f68e89d80b31"
+                "url": "https://github.com/fleetbase/pallet.git",
+                "reference": "732eeedbea1675ea2252a92154c675ace1bc9c73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/registry-bridge/zipball/8e7323482f4116ae35a7304db8a8f68e89d80b31",
-                "reference": "8e7323482f4116ae35a7304db8a8f68e89d80b31",
+                "url": "https://api.github.com/repos/fleetbase/pallet/zipball/732eeedbea1675ea2252a92154c675ace1bc9c73",
+                "reference": "732eeedbea1675ea2252a92154c675ace1bc9c73",
                 "shasum": ""
             },
             "require": {
-                "fleetbase/core-api": "^2.0",
+                "fleetbase/core-api": "^2.1.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
+                "php": "^8.2",
+                "php-http/guzzle7-adapter": "^1.0",
+                "psr/http-factory-implementation": "*"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.34.1",
+                "larastan/larastan": "^3.0",
+                "nunomaduro/collision": "^8.0",
+                "orchestra/testbench": "^10.0",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^7.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Fleetbase\\Pallet\\Providers\\PalletServiceProvider"
+                    ]
+                },
+                "fleetbase": {
+                    "sandbox-migrations": false
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Fleetbase\\Pallet\\": "server/src/",
+                    "Fleetbase\\Pallet\\Seeds\\": "server/seeds/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Fleetbase Pte Ltd.",
+                    "email": "hello@fleetbase.io"
+                },
+                {
+                    "name": "Ronald A. Richardson",
+                    "email": "ron@fleetbase.io"
+                }
+            ],
+            "description": "Inventory & Warehouse Management Extension for Fleetbase",
+            "keywords": [
+                "ecommerce",
+                "fleetbase",
+                "fleetbase-extension",
+                "inventory",
+                "inventory management",
+                "inventory management api",
+                "inventory system",
+                "stock management"
+            ],
+            "support": {
+                "issues": "https://github.com/fleetbase/pallet/issues",
+                "source": "https://github.com/fleetbase/pallet/tree/v0.2.0"
+            },
+            "time": "2026-12-23T04:00:25+00:00"
+        },
+        {
+            "name": "fleetbase/registry-bridge",
+            "version": "0.6.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/fleetbase/registry-bridge.git",
+                "reference": "19de4817c091742d7d342eb23092743f334811b0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/fleetbase/registry-bridge/zipball/19de4817c091742d7d342eb23092743f334811b0",
+                "reference": "19de4817c091742d7d342eb23092743f334811b0",
+                "shasum": ""
+            },
+            "require": {
+                "fleetbase/core-api": "^2.1.0",
                 "php": "^8.2",
                 "php-http/guzzle7-adapter": "^1.0",
                 "psr/http-factory-implementation": "*"
@@ -2902,27 +2986,27 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/registry-bridge/issues",
-                "source": "https://github.com/fleetbase/registry-bridge/tree/v0.5.2"
+                "source": "https://github.com/fleetbase/registry-bridge/tree/v0.6.0"
             },
-            "time": "2026-12-17T10:17:36+00:00"
+            "time": "2026-12-23T04:11:28+00:00"
         },
         {
             "name": "fleetbase/storefront-api",
-            "version": "0.5.2",
+            "version": "0.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/storefront.git",
-                "reference": "6d9ab8f91d26e007c7773f99b560737dd6a476f3"
+                "reference": "556f3ae88c36b7e457db10739d890f08590d82b9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/storefront/zipball/6d9ab8f91d26e007c7773f99b560737dd6a476f3",
-                "reference": "6d9ab8f91d26e007c7773f99b560737dd6a476f3",
+                "url": "https://api.github.com/repos/fleetbase/storefront/zipball/556f3ae88c36b7e457db10739d890f08590d82b9",
+                "reference": "556f3ae88c36b7e457db10739d890f08590d82b9",
                 "shasum": ""
             },
             "require": {
-                "fleetbase/core-api": "^2.0.13",
-                "fleetbase/fleetops-api": "^0.7.0",
+                "fleetbase/core-api": "^2.1.0",
+                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
                 "geocoder-php/google-maps-places-provider": "^1.4",
                 "laravel-notification-channels/apn": "^5.5|^6.2",
                 "laravel-notification-channels/fcm": "^5.1",
@@ -2986,9 +3070,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/storefront/issues",
-                "source": "https://github.com/fleetbase/storefront/tree/v0.5.2"
+                "source": "https://github.com/fleetbase/storefront/tree/v0.6.0"
             },
-            "time": "2026-12-17T10:28:16+00:00"
+            "time": "2026-12-23T04:00:50+00:00"
         },
         {
             "name": "fleetbase/twilio",
@@ -3069,16 +3153,16 @@
         },
         {
             "name": "fleetbase/valhalla-api",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/valhalla.git",
-                "reference": "59cccd45c8ed7bc9e0049911d7a4c422362d618c"
+                "reference": "02258900e9e419e44b747939163f322672a30e0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/valhalla/zipball/59cccd45c8ed7bc9e0049911d7a4c422362d618c",
-                "reference": "59cccd45c8ed7bc9e0049911d7a4c422362d618c",
+                "url": "https://api.github.com/repos/fleetbase/valhalla/zipball/02258900e9e419e44b747939163f322672a30e0c",
+                "reference": "02258900e9e419e44b747939163f322672a30e0c",
                 "shasum": ""
             },
             "require": {
@@ -3129,22 +3213,22 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/valhalla/issues",
-                "source": "https://github.com/fleetbase/valhalla/tree/v0.1.0"
+                "source": "https://github.com/fleetbase/valhalla/tree/v0.2.0"
             },
-            "time": "2026-11-17T05:20:21+00:00"
+            "time": "2026-12-23T04:12:29+00:00"
         },
         {
             "name": "fleetbase/vroom-api",
-            "version": "0.1.1",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/vroom.git",
-                "reference": "3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb"
+                "reference": "4d9488c6520197e1627090297527505784a2af3d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/vroom/zipball/3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb",
-                "reference": "3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb",
+                "url": "https://api.github.com/repos/fleetbase/vroom/zipball/4d9488c6520197e1627090297527505784a2af3d",
+                "reference": "4d9488c6520197e1627090297527505784a2af3d",
                 "shasum": ""
             },
             "require": {
@@ -3195,9 +3279,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/vroom/issues",
-                "source": "https://github.com/fleetbase/vroom/tree/v0.1.1"
+                "source": "https://github.com/fleetbase/vroom/tree/v0.2.0"
             },
-            "time": "2026-12-02T13:58:38+00:00"
+            "time": "2026-12-23T04:12:36+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -6185,32 +6269,32 @@
         },
         {
             "name": "laravel/octane",
-            "version": "v2.22.0",
+            "version": "v2.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/octane.git",
-                "reference": "c49ff458e94bf14b382f6414c6b9ddb39ac82b28"
+                "reference": "c6254f3e6e5da083b65ddd4f8fe9b99b82f2ea5d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/octane/zipball/c49ff458e94bf14b382f6414c6b9ddb39ac82b28",
-                "reference": "c49ff458e94bf14b382f6414c6b9ddb39ac82b28",
+                "url": "https://api.github.com/repos/laravel/octane/zipball/c6254f3e6e5da083b65ddd4f8fe9b99b82f2ea5d",
+                "reference": "c6254f3e6e5da083b65ddd4f8fe9b99b82f2ea5d",
                 "shasum": ""
             },
             "require": {
                 "laminas/laminas-diactoros": "^3.0",
-                "laravel/framework": "^10.10.1|^11.0|^12.0|^13.0",
+                "laravel/framework": "^12.69.0|^13.30.0",
                 "laravel/prompts": "^0.1.24|^0.2.0|^0.3.0",
                 "laravel/serializable-closure": "^1.3|^2.0",
                 "nesbot/carbon": "^2.66.0|^3.0",
-                "php": "^8.1.0",
+                "php": "^8.2.0",
                 "symfony/console": "^6.0|^7.0|^8.0",
                 "symfony/psr-http-message-bridge": "^2.2.0|^6.4|^7.0|^8.0"
             },
             "conflict": {
-                "spiral/roadrunner": "<2023.1.0",
+                "spiral/roadrunner": ">=2020.1.0 <2023.1.0",
                 "spiral/roadrunner-cli": "<2.6.0",
-                "spiral/roadrunner-http": "<3.3.0"
+                "spiral/roadrunner-http": "<3.4.0"
             },
             "require-dev": {
                 "guzzlehttp/guzzle": "^7.6.1",
@@ -6219,11 +6303,11 @@
                 "laravel/socialite": "^5.6.1",
                 "livewire/livewire": "^2.12.3|^3.0",
                 "nunomaduro/collision": "^6.4.0|^7.5.2|^8.0",
-                "orchestra/testbench": "^8.21|^9.0|^10.0|^11.0",
+                "orchestra/testbench": "^10.0|^11.0",
                 "phpstan/phpstan": "^2.1.7",
                 "phpunit/phpunit": "^10.4|^11.5|^12.0|^13.0",
                 "spiral/roadrunner-cli": "^2.6.0",
-                "spiral/roadrunner-http": "^3.3.0"
+                "spiral/roadrunner-http": "^4.2.0"
             },
             "bin": [
                 "bin/roadrunner-worker",
@@ -6270,7 +6354,7 @@
                 "issues": "https://github.com/laravel/octane/issues",
                 "source": "https://github.com/laravel/octane"
             },
-            "time": "2026-10-14T15:54:28+00:00"
+            "time": "2026-12-14T15:50:09+00:00"
         },
         {
             "name": "laravel/prompts",
@@ -12574,16 +12658,16 @@
         },
         {
             "name": "symfony/cache",
-            "version": "v7.4.23",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache.git",
-                "reference": "bbaa2ca4a93a94532285bdd5a0caf225d34ff578"
+                "reference": "3c9eab0b094f9eb899272342fc7cef9be2593427"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache/zipball/bbaa2ca4a93a94532285bdd5a0caf225d34ff578",
-                "reference": "bbaa2ca4a93a94532285bdd5a0caf225d34ff578",
+                "url": "https://api.github.com/repos/symfony/cache/zipball/3c9eab0b094f9eb899272342fc7cef9be2593427",
+                "reference": "3c9eab0b094f9eb899272342fc7cef9be2593427",
                 "shasum": ""
             },
             "require": {
@@ -12653,7 +12737,7 @@
                 "psr6"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache/tree/v7.4.23"
+                "source": "https://github.com/symfony/cache/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -12673,7 +12757,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-01T22:26:51+00:00"
+            "time": "2026-12-16T07:05:10+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -15451,16 +15535,16 @@
         },
         {
             "name": "symfony/serializer",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "53c6b8c78dd8a229a5b4684e9d52660851e6ed65"
+                "reference": "3218a8720e83838f9b0343581b775145463ee5de"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/53c6b8c78dd8a229a5b4684e9d52660851e6ed65",
-                "reference": "53c6b8c78dd8a229a5b4684e9d52660851e6ed65",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/3218a8720e83838f9b0343581b775145463ee5de",
+                "reference": "3218a8720e83838f9b0343581b775145463ee5de",
                 "shasum": ""
             },
             "require": {
@@ -15531,7 +15615,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v7.4.26"
+                "source": "https://github.com/symfony/serializer/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -15551,7 +15635,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T09:37:29+00:00"
+            "time": "2026-12-15T20:32:45+00:00"
         },
         {
             "name": "symfony/service-contracts",

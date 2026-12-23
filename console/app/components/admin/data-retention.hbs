@@ -1,0 +1,33 @@
+{{! DR1: a row per kind of record, its days beside it; edits wait in a bar until saved. }}
+{{#if this.failed}}
+    <div class="console-admin-pending">
+        <EmptyState @icon="triangle-exclamation" @tone="warning" @title="Retention could not be loaded" @description="Try again in a moment." />
+    </div>
+{{else}}
+    <Settings::Page @isLoading={{this.load.isRunning}} class="console-admin-settings" data-test-admin-retention>
+        {{#each this.groups as |group|}}
+            <Settings::Section @title={{group.title}} @badge={{group.badge}} data-test-retention-group={{group.source}}>
+                {{#each group.rows as |row|}}
+                    <Settings::Row @label={{row.title}} @sub={{row.description}} @for="retention-{{row.key}}" data-test-retention-row={{row.key}}>
+                        <Settings::Unit @unit="days" class={{if row.isEdited "is-edited"}}>
+                            <input
+                                id="retention-{{row.key}}"
+                                type="number"
+                                class="fb-settings-unit-input"
+                                min={{row.min}}
+                                max={{row.max}}
+                                value={{row.value}}
+                                placeholder={{row.min}}
+                                {{on "change" (fn this.set row)}}
+                            />
+                        </Settings::Unit>
+                    </Settings::Row>
+                {{/each}}
+            </Settings::Section>
+        {{/each}}
+    </Settings::Page>
+    {{#if @slot}}
+        <Admin::Sections @registry={{@slot}} />
+    {{/if}}
+    <Settings::Draft @changes={{this.edits}} @onSave={{perform this.save}} @onDiscard={{this.discard}} data-test-retention-draft />
+{{/if}}

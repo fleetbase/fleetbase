@@ -1,0 +1,23 @@
+{
+    "branch": "feature/map-canvas",
+    "packages": {
+        "core-api": { "api": "fleetbase/core-api", "merge": "main" },
+        "fleetops": { "api": "fleetbase/fleetops-api", "engine": "@fleetbase/fleetops-engine" },
+        "storefront": { "api": "fleetbase/storefront-api", "engine": "@fleetbase/storefront-engine" },
+        "ledger": { "api": "fleetbase/ledger-api", "engine": "@fleetbase/ledger-engine" },
+        "pallet": { "api": "fleetbase/pallet-api", "engine": "@fleetbase/pallet-engine" },
+        "ai": { "api": "fleetbase/ai", "engine": "@fleetbase/ai-engine" },
+        "billing": { "api": "fleetbase/billing-api", "engine": "@fleetbase/billing-engine", "private": true },
+        "internals": { "api": "fleetbase/internals-api", "engine": "@fleetbase/internals-engine", "private": true },
+        "customer-portal": { "api": "fleetbase/customer-portal-api", "engine": "@fleetbase/customer-portal-engine" },
+        "registry-bridge": { "api": "fleetbase/registry-bridge", "engine": "@fleetbase/registry-bridge-engine" },
+        "rentals": { "repo": "vehicle-rentals", "api": "fleetbase/rentals-api", "engine": "@fleetbase/rentals-engine" },
+        "valhalla": { "api": "fleetbase/valhalla-api", "engine": "@fleetbase/valhalla-engine" },
+        "vroom": { "api": "fleetbase/vroom-api", "engine": "@fleetbase/vroom-engine" },
+        "dev-engine": { "engine": "@fleetbase/dev-engine" },
+        "iam-engine": { "engine": "@fleetbase/iam-engine" },
+        "ember-core": { "engine": "@fleetbase/ember-core" },
+        "ember-ui": { "engine": "@fleetbase/ember-ui" },
+        "fleetops-data": { "engine": "@fleetbase/fleetops-data" }
+    }
+}

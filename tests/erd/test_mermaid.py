@@ -3,6 +3,7 @@ import importlib.util
 import io
 import pathlib
 import unittest
+import unittest.mock
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -58,6 +59,17 @@ def render(catalog):
 
 
 class MermaidRendererTest(unittest.TestCase):
+    def test_keeps_comments_that_are_not_ascii(self):
+        # Jython's str(), which SchemaCrawler runs the script with, refuses these.
+        def ascii_str(value):
+            return str(value).encode("ascii").decode("ascii")
+
+        table = Table("fleetbase.warehouses", [Column("capacity", remarks="bins, m\u00b3, day \u2192 hours")])
+        with unittest.mock.patch.object(MERMAID, "str", ascii_str, create=True):
+            output = render(Catalog([table]))
+
+        self.assertIn('VARCHAR capacity "bins, m\u00b3, day \u2192 hours"', output)
+
     def test_sorts_tables_and_relationships_and_excludes_non_application_schemas(self):
         parent = Table("fleetbase.parents", [Column("id", pk=True)])
         child_b = Table("fleetbase.z_children", [Column("parent_uuid", fk=True)])
