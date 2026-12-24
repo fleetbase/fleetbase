@@ -97,8 +97,14 @@ jobs:
     name: API contract
     needs: commit
     if: needs.commit.outputs.enabled == 'true'
+    strategy:
+      # Each collection gets a stack of its own (see `collections` in api-contract.yml).
+      fail-fast: false
+      matrix:
+        collection: [Fleetbase API, Fleetbase Core API, Fleetbase Storefront API, Fleetbase Ledger API]
     uses: ./.github/workflows/api-contract.yml
     with:
+      collections: ${{ matrix.collection }}
       build-from-source: true
       fleetbase-ref: ${{ needs.commit.outputs.sha }}
       required: true
