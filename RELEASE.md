@@ -1,9 +1,13 @@
-> v0.10.1 ~ "Paid Storefront checkouts create their orders again"
+> v0.10.1 ~ "Paid checkouts create their orders again, and users keep their role"
 
 ---
 ## Fixed
 
 **Storefront: a paid checkout creates its order again.** On v0.10.0, capturing a checkout that carried a service quote answered 500 after the customer had paid, so no order was created. This affected Stripe, QPay, cash and console orders. If you ran v0.10.0 with Storefront, see **Upgrading**.
+
+**Users keep their role when they are saved.** The console sends a user's role with every save, their own profile page included. When the role had not changed it was removed, and the user lost the access it gave them. Since core-api 2.0.10. See **Upgrading** for users who already lost theirs.
+
+**A user without a role can sign in again.** The console accepted their password and two-factor code, then signed them straight back out.
 
 **Fleet-Ops**
 
@@ -22,9 +26,10 @@
 
 | Package | Version |
 | --- | --- |
+| core-api | 2.1.1 |
 | Fleet-Ops (API and engine) | 0.8.1 |
 | Storefront (API and engine) | 0.6.1 |
-| ember-core | 0.5.1 |
+| ember-core | 0.5.2 |
 
 Every other module is unchanged from v0.10.0.
 
@@ -33,6 +38,7 @@ Every other module is unchanged from v0.10.0.
 
 - **From v0.10.0**: nothing to run and no new settings.
 - **From v0.9**: this brings all of [v0.10.0](https://github.com/fleetbase/fleetbase/releases/tag/v0.10.0), so follow its upgrade notes, including the migrations and removing the Pallet extension first.
+- **Look for users without a role in IAM and assign it again.** Upgrading does not give back a role that was already lost.
 - **If you ran v0.10.0 with Storefront, look for paid checkouts without an order**: `checkouts` with a payment, a `service_quote_uuid` and no `order_uuid`.
   - **Stripe:** run `php artisan storefront:recover-paid-checkouts --dry-run` to list them. Refund or resolve any whose order your staff already entered by hand, or the customer gets a second one, then run it without `--dry-run`. It never runs by itself.
   - **QPay, cash and console orders:** send the same `checkouts/capture` request again. It creates the order, once.

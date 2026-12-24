@@ -15,8 +15,12 @@ risk: action
 stop: false
 migrations: true
 downtime_minutes: 5
-notes: Fixes Storefront checkouts that were paid but created no order on v0.10.0, arrival times without traffic data, and orders missing from the scheduler. From v0.9 it also brings everything in v0.10.0, including the new console, Pallet and database migrations.
+notes: Fixes Storefront checkouts that were paid but created no order on v0.10.0, users losing their role when they are saved, arrival times without traffic data, and orders missing from the scheduler. From v0.9 it also brings everything in v0.10.0, including the new console, Pallet and database migrations.
 steps:
+  - id: reassign-lost-roles
+    kind: after-upgrade
+    ack: read
+    text: Users who were saved on an earlier version may have lost their role, and upgrading does not give it back. In IAM, look for users without a role and assign it again.
   - id: remove-pallet-extension
     kind: before-upgrade
     ack: read
