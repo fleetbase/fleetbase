@@ -85,6 +85,12 @@ inputs:
       correct result for a fork without the org secrets.
     required: false
     default: ''
+  require-stripe:
+    description: >-
+      Fail when there are no Stripe test keys, instead of skipping the paid Storefront
+      checkout. For runs a release waits on, where a skipped check must not read as a pass.
+    required: false
+    default: 'false'
   postman-ref:
     description: Ref of the fleetbase/postman repo to check out.
     required: false
@@ -132,6 +138,11 @@ runs:
         # captures request and response bodies into the uploaded artifact.
         if [[ -n "${STRIPE_SECRET_KEY:-}" ]]; then
           echo "::add-mask::${STRIPE_SECRET_KEY}"
+          # This run creates and pays payment intents. Never with a live key.
+          if [[ ! "$STRIPE_SECRET_KEY" =~ ^(sk|rk)_test_ ]]; then
+            echo "::error::The Stripe secret key is not a test key. Refusing to seed it."
+            exit 1
+          fi
         fi
         # Run the mint snippet via `tinker --execute="eval(base64_decode(...))"`.
         # Piping a file with a <?php tag to tinker triggers a PsySH parse error, and
@@ -265,8 +276,40 @@ runs:
         fi
         echo "✔ API key authenticates (HTTP 200)."
 
+    # Before the collections, which end by closing this customer's account.
+    - name: Pay for a Storefront delivery order
+      if: steps.pmauth.outputs.available == 'true' && contains(inputs.collections, 'Fleetbase Storefront API')
+      shell: bash
+      env:
+        BASE_URL: ${{ inputs.base-url }}
+        NAMESPACE: ${{ inputs.namespace }}
+        STOREFRONT_KEY: ${{ steps.key.outputs.storefront_key }}
+        CUSTOMER_IDENTITY: ${{ inputs.customer-identity }}
+        CUSTOMER_PASSWORD: ${{ inputs.customer-password }}
+        STRIPE_PUBLISHABLE_KEY: ${{ inputs.stripe-publishable-key }}
+        STRIPE_SECRET_KEY: ${{ inputs.stripe-secret-key }}
+        REQUIRE_STRIPE: ${{ inputs.require-stripe }}
+      run: |
+        set -uo pipefail
+        if [[ -z "$STRIPE_PUBLISHABLE_KEY" || -z "$STRIPE_SECRET_KEY" ]]; then
+          if [[ "$REQUIRE_STRIPE" == "true" ]]; then
+            echo "::error::No Stripe test keys, so the paid Storefront checkout cannot be checked, and this run requires it."
+            exit 1
+          fi
+          echo "::warning::No Stripe test keys; the paid Storefront checkout is not checked."
+          exit 0
+        fi
+        if python3 scripts/ci/storefront-paid-checkout.py; then
+          echo "✅ A paid Stripe delivery checkout becomes one order." >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "❌ **A paid Stripe delivery checkout did not become an order.** See the \`Pay for a Storefront delivery order\` step." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+        fi
+
+    # The steps from here on also run when the paid checkout failed, so one run reports both.
     - name: Install Postman CLI
-      if: steps.pmauth.outputs.available == 'true'
+      id: cli
+      if: ${{ !cancelled() && steps.key.outcome == 'success' }}
       shell: bash
       env:
         # Pinned deliberately. The vendor installer always fetches
@@ -319,12 +362,14 @@ runs:
         esac
 
     - name: Postman CLI login
-      if: steps.pmauth.outputs.available == 'true'
+      id: login
+      if: ${{ !cancelled() && steps.cli.outcome == 'success' }}
       shell: bash
       run: postman login --with-api-key "${{ inputs.postman-api-key }}"
 
     - name: Checkout Postman collections
-      if: steps.pmauth.outputs.available == 'true'
+      id: collections
+      if: ${{ !cancelled() && steps.key.outcome == 'success' }}
       uses: actions/checkout@v4
       with:
         repository: fleetbase/postman
@@ -333,7 +378,7 @@ runs:
         path: .postman
 
     - name: Run Postman collections
-      if: steps.pmauth.outputs.available == 'true'
+      if: ${{ !cancelled() && steps.login.outcome == 'success' && steps.collections.outcome == 'success' }}
       shell: bash
       env:
         API_KEY: ${{ steps.key.outputs.api_key }}

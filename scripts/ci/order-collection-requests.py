@@ -138,10 +138,11 @@ RUN_LATE = {
         # Cart B — priced, checked out, and turned into an order.
         #
         # Capture requires a PAID checkout since storefront's Stripe verification
-        # (fleetbase/storefront#95), and this run can never complete a card payment. So
-        # the stripe checkout is only read (status, intent update) and then captured as
-        # an explicit 402 negative contract, while the order the rest of the run needs
-        # comes from a cash pickup checkout, which needs no provider payment.
+        # (fleetbase/storefront#95), and the collection cannot pay. So the stripe
+        # checkout is only read (status, intent update) and then captured as an explicit
+        # 402 negative contract, while the order the rest of the run needs comes from a
+        # cash pickup checkout, which needs no provider payment. A paid Stripe order is
+        # storefront-paid-checkout.py's job.
         'Cart/Retrieve or Create Cart',
         'Cart/Add Item to Cart',
         'Delivery Service Quote/Retrieve a Delivery Service Quote ❗',  # prices the cart
@@ -150,7 +151,14 @@ RUN_LATE = {
         'Checkout/Update Stripe Payment Intent', # needs the cart and the service quote, BEFORE capture consumes the cart
         'Checkout/Capture Stripe checkout without payment',  # 402 contract for the unpaid stripe checkout
         'Checkout/Before Cash Pickup Checkout',  # needs the cart; sets {{cash_checkout_token}}
+        # Made before anything is captured: a captured cart is closed, and its id then
+        # answers with a new, empty one.
+        'Checkout/Before Cash Delivery Checkout',
         'Checkout/Capture checkout as order',    # captures the CASH checkout into a real order
+        # Pickup never reads a service quote; delivery does. Twice: the second capture
+        # must return the first order.
+        'Checkout/Capture Cash Delivery Checkout',
+        'Checkout/Capture Cash Delivery Checkout',
         # {{order_id}} is captured by Capture checkout as order — the only request that
         # creates a storefront order.
         'Orders/Complete Order Pickup',
@@ -324,8 +332,12 @@ for key in ordered:
     if key[0] <= 1:
         print(key[-1])
 
+# Only paths the collection has: an -i the CLI cannot resolve aborts the whole run with 0
+# requests executed. The collection is in another repository, so a request listed here can be
+# missing until its pull request there merges. The warning below names it.
 for path in run_late_seq:
-    print(path)
+    if path in seen:
+        print(path)
 
 for _ in range(cycles.get('times', 0)):
     for path in cycles['sequence']:
@@ -357,9 +369,6 @@ for path in run_last:
         print(f'::warning::RUN_LAST entry not found in collection: {path}', file=sys.stderr)
 for path in run_late:
     if path not in seen:
-        # RUN_LATE is the only list whose entries are printed without being matched against
-        # a file first, so a typo here would send the CLI an -i it cannot resolve — which
-        # aborts the whole run with 0 requests executed.
         print(f'::warning::RUN_LATE entry not found in collection: {path}', file=sys.stderr)
 for path in excluded:
     if path not in seen:
