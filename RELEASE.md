@@ -1,61 +1,49 @@
-> v0.10.0 ~ "The window UI"
+> v0.10.1 ~ "Paid checkouts create their orders again, and users keep their role"
 
 ---
-## New
+## Fixed
 
-**A new console: the window UI.** Every page now floats in a window over one shared live map, so your fleet, orders and places stay in view while you work.
+**Storefront: a paid checkout creates its order again.** On v0.10.0, capturing a checkout that carried a service quote answered 500 after the customer had paid, so no order was created. This affected Stripe, QPay, cash and console orders. If you ran v0.10.0 with Storefront, see **Upgrading**.
 
-- **Dock.** Modules sit in a dock on the left, with an **All apps** launcher for the rest and **Customize dock** to choose and order them. A module's menu opens as a flyout beside the dock — sections fold, show record counts, and can be pinned as a rail on wide screens.
-- **Windows and tabs.** Lists open in windows that snap to halves and quarters, minimize to the taskbar and open in tabs. Tabs keep their place across sessions, carry their module's icon and colour, and group into **workspaces**.
-- **Split view.** Any page opens beside the current one: two windows over one map.
-- **Sheets.** A record opens as a sheet over its list, with a section rail; sheets stack, park, pop out into their own window and dock back.
-- **Context bar** with crumbs named after the menu and the record on screen, **command palette** (⌘K), **focus mode** (⇧⌘F) and a keyboard shortcuts sheet.
-- **Map hover cards.** Hover a vehicle, driver or place on the map for a card with its facts and actions.
-- **Settings** share one layout: a settings rail per module, cards in one column, and one bar to save or discard changes.
-- **Dashboards** are a grid of card widgets with Today / Week / Month.
-- **Sign-in and organizations** redesigned: one card on the canvas, one-time code boxes, and one dialog to create, join or switch organizations with invitations waiting for you.
-- **Phone and tablet layouts** with a tab bar and a Go to sheet.
-- **Pallet** — warehouses, inventory, purchase and sales orders — is part of Fleetbase.
-- **Carriers.** core-api's carrier framework lets extensions add carriers (rates, booking, labels, tracking, pickups); Fleet-Ops can dispatch an order to a carrier or overflow to one by rule, with dispatcher approval. **DHL Express** and **Lalamove** are the first carrier extensions, in the extensions registry.
-- **System admin**: organizations, users and impersonation, health checks, queues and failed jobs, scheduled tasks, database backups with verify and restore, and an audit log of admin actions with 2FA re-confirmation.
+**Users keep their role when they are saved.** The console sends a user's role with every save, their own profile page included. When the role had not changed it was removed, and the user lost the access it gave them. Since core-api 2.0.10. See **Upgrading** for users who already lost theirs.
 
----
-## Faster
+**A user without a role can sign in again.** The console accepted their password and two-factor code, then signed them straight back out.
 
-- The console's first load fetches less and in parallel; charts, calendars, the text editor and date locales download on first use.
-- Engines no longer each bundle their own socket and phone-number libraries.
-- The API caches by version instead of flushing, resolves permissions once per request, and adds indexes for API credentials, files and scheduled tasks; the chat channel list makes 21 queries instead of 912.
+**Fleet-Ops**
+
+- **Arrival times** work with any routing engine. Without Google's traffic data they were empty or left out the driving time.
+- **A pickup is done once the driver has left it**, so tracking moves on to the drop-off and checks it for lateness.
+- **Scheduler**: every open order is shown, including those whose order type has its own statuses. Scheduled orders without a driver have an **Unassigned** lane to drag from.
+- **Orchestrator**: a chosen day is the day in the organization's time zone, not a UTC day.
+- **Order map**: when a route cannot be worked out, a message says so and the stops are still drawn.
+
+**Console**
+
+- A record opened from its link fills the window, over its full-width list. It used to open in half a window.
 
 ---
 ## Module versions
 
 | Package | Version |
 | --- | --- |
-| core-api | 2.1.0 |
-| ember-core | 0.5.0 |
-| ember-ui | 0.5.0 |
-| Fleet-Ops (API and engine) | 0.8.0 |
-| Storefront (API and engine) | 0.6.0 |
-| Ledger (API and engine) | 0.2.0 |
-| Pallet (API and engine) | 0.2.0 |
-| IAM engine | 0.2.0 |
-| Developers engine | 0.3.0 |
-| Registry Bridge (API and engine) | 0.6.0 |
-| Customer portal (API and engine) | 0.2.0 |
-| AI (API and engine) | 0.2.0 |
-| Valhalla (API and engine) | 0.2.0 |
-| VROOM (API and engine) | 0.2.0 |
+| core-api | 2.1.1 |
+| Fleet-Ops (API and engine) | 0.8.1 |
+| Storefront (API and engine) | 0.6.1 |
+| ember-core | 0.5.2 |
+
+Every other module is unchanged from v0.10.0.
 
 ---
 ## Upgrading
 
-- **Run the migrations** (`php artisan migrate`): workspaces and dock defaults, the admin audit log, database backup verification and restores, company moderation, admin impersonations, carrier accounts, and new indexes.
-- **The window UI replaces the old layout.** The header-and-sidebar console is gone, and there is no setting to switch back.
-- **Extensions** built for the window UI depend on `@fleetbase/ember-core` and `@fleetbase/ember-ui` `^0.5.0` and run on console `>=0.10.0`. Pages built on `Layout::Resource::Tabular` get their window, toolbar and loading skeleton without changes; the [window UI guide](https://www.fleetbase.io/docs) covers building and migrating extensions.
-- **`MoneyInput`** reports amounts only through `@onChange`, as an integer in minor units.
-- **Dashboard widgets** no longer draw their own outer card: the grid draws it.
-- **Integrated vendors are removed** in favour of carriers. Nothing migrates: nobody used them, and the built-in Lalamove integration is now the Lalamove carrier extension.
-- **Pallet ships with Fleetbase now.** If you installed it as an extension, remove it before you upgrade: `composer remove fleetbase/pallet-api` in `api/extensions`. Its data stays.
+- **From v0.10.0**: nothing to run and no new settings.
+- **From v0.9**: this brings all of [v0.10.0](https://github.com/fleetbase/fleetbase/releases/tag/v0.10.0), so follow its upgrade notes, including the migrations and removing the Pallet extension first.
+- **Look for users without a role in IAM and assign it again.** Upgrading does not give back a role that was already lost.
+- **If you ran v0.10.0 with Storefront, look for paid checkouts without an order**: `checkouts` with a payment, a `service_quote_uuid` and no `order_uuid`.
+  - **Stripe:** run `php artisan storefront:recover-paid-checkouts --dry-run` to list them. Refund or resolve any whose order your staff already entered by hand, or the customer gets a second one, then run it without `--dry-run`. It never runs by itself.
+  - **QPay, cash and console orders:** send the same `checkouts/capture` request again. It creates the order, once.
+  - Do this soon. `fleetops:purge-service-quotes` runs daily and deletes unpurchased quotes older than 48 hours, and a delivery checkout whose quote is gone can no longer be captured. Pause it until you are done.
+- **Storefront quotes from integrated vendors are gone**, as Fleet-Ops 0.8 removed them. A store that relied on Lalamove quotes needs service rates of its own.
 - **Stacks with their own extensions** (`.github/stacks/<stack>/extensions`): refresh the lock against this core (`.github/scripts/stack-extensions.sh refresh`).
 
 ---

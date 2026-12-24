@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7892d88c2672948ff0b7aaa661efa7c8",
+    "content-hash": "308000c448befe7ca0bb677aabed7e34",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -2342,16 +2342,16 @@
         },
         {
             "name": "fleetbase/core-api",
-            "version": "2.1.0",
+            "version": "2.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/core-api.git",
-                "reference": "68bfeff0cb28e1ed96bfaf2036419adaa336ea52"
+                "reference": "6c16207c4578a42ba16a2a7ed39754919be90bbb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/68bfeff0cb28e1ed96bfaf2036419adaa336ea52",
-                "reference": "68bfeff0cb28e1ed96bfaf2036419adaa336ea52",
+                "url": "https://api.github.com/repos/fleetbase/core-api/zipball/6c16207c4578a42ba16a2a7ed39754919be90bbb",
+                "reference": "6c16207c4578a42ba16a2a7ed39754919be90bbb",
                 "shasum": ""
             },
             "require": {
@@ -2453,9 +2453,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/core-api/issues",
-                "source": "https://github.com/fleetbase/core-api/tree/v2.1.0"
+                "source": "https://github.com/fleetbase/core-api/tree/v2.1.1"
             },
-            "time": "2026-12-22T16:28:14+00:00"
+            "time": "2026-12-24T04:09:27+00:00"
         },
         {
             "name": "fleetbase/countries",
@@ -2593,16 +2593,16 @@
         },
         {
             "name": "fleetbase/fleetops-api",
-            "version": "0.8.0",
+            "version": "0.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/fleetops.git",
-                "reference": "dc21be29038f15722169a57e8e131cff450d992e"
+                "reference": "2a3f4214c397ed9978c8714888b3044866ced628"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/dc21be29038f15722169a57e8e131cff450d992e",
-                "reference": "dc21be29038f15722169a57e8e131cff450d992e",
+                "url": "https://api.github.com/repos/fleetbase/fleetops/zipball/2a3f4214c397ed9978c8714888b3044866ced628",
+                "reference": "2a3f4214c397ed9978c8714888b3044866ced628",
                 "shasum": ""
             },
             "require": {
@@ -2685,9 +2685,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/fleetops/issues",
-                "source": "https://github.com/fleetbase/fleetops/tree/v0.8.0"
+                "source": "https://github.com/fleetbase/fleetops/tree/v0.8.1"
             },
-            "time": "2026-12-23T04:32:12+00:00"
+            "time": "2026-12-24T02:53:42+00:00"
         },
         {
             "name": "fleetbase/laravel-mysql-spatial",
@@ -2992,21 +2992,21 @@
         },
         {
             "name": "fleetbase/storefront-api",
-            "version": "0.6.0",
+            "version": "0.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/storefront.git",
-                "reference": "556f3ae88c36b7e457db10739d890f08590d82b9"
+                "reference": "e7e6c706c73aa7b460a9a6dc21f01c883d3b157d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/storefront/zipball/556f3ae88c36b7e457db10739d890f08590d82b9",
-                "reference": "556f3ae88c36b7e457db10739d890f08590d82b9",
+                "url": "https://api.github.com/repos/fleetbase/storefront/zipball/e7e6c706c73aa7b460a9a6dc21f01c883d3b157d",
+                "reference": "e7e6c706c73aa7b460a9a6dc21f01c883d3b157d",
                 "shasum": ""
             },
             "require": {
                 "fleetbase/core-api": "^2.1.0",
-                "fleetbase/fleetops-api": "^0.7.0 || ^0.8.0",
+                "fleetbase/fleetops-api": "^0.8.0",
                 "geocoder-php/google-maps-places-provider": "^1.4",
                 "laravel-notification-channels/apn": "^5.5|^6.2",
                 "laravel-notification-channels/fcm": "^5.1",
@@ -3070,9 +3070,9 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/storefront/issues",
-                "source": "https://github.com/fleetbase/storefront/tree/v0.6.0"
+                "source": "https://github.com/fleetbase/storefront/tree/v0.6.1"
             },
-            "time": "2026-12-23T04:00:50+00:00"
+            "time": "2026-12-24T04:09:31+00:00"
         },
         {
             "name": "fleetbase/twilio",
