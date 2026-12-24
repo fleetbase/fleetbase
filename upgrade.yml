@@ -24,4 +24,4 @@ steps:
   - id: recover-paid-checkouts
     kind: after-upgrade
     ack: read
-    text: If you ran v0.10.0 with Storefront, look for checkouts that were paid but have no order, and send their capture request again. Delivery quotes are deleted after 48 hours, so do this soon. The release notes have the details.
+    text: If you ran v0.10.0 with Storefront, look for checkouts that were paid but have no order, and create their orders. Delivery quotes are deleted after 48 hours, so do this soon. The release notes have the details.
