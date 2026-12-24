@@ -8,12 +8,20 @@
 #   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
 #   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
 schema: 1
-version: v0.9.13
+version: v0.10.1
 min_from: v0.9.5
 engine_min: 1.1.0
-risk: safe
+risk: action
 stop: false
-migrations: false
-downtime_minutes: 2
-notes: Security release. core-api 2.0.14 and FleetOps 0.7.10 move to libphonenumber 9.0.46; every earlier version has a security advisory (GHSA-3cvc-gvcf-v335) and Composer refuses it. No migrations and no new settings.
-steps: []
+migrations: true
+downtime_minutes: 5
+notes: Fixes Storefront checkouts that were paid but created no order on v0.10.0, arrival times without traffic data, and orders missing from the scheduler. From v0.9 it also brings everything in v0.10.0, including the new console, Pallet and database migrations.
+steps:
+  - id: remove-pallet-extension
+    kind: before-upgrade
+    ack: read
+    text: Coming from v0.9 with Pallet installed as an extension, remove it first, because Pallet is now part of Fleetbase. In api/extensions run "composer remove fleetbase/pallet-api". Its data stays.
+  - id: recover-paid-checkouts
+    kind: after-upgrade
+    ack: read
+    text: If you ran v0.10.0 with Storefront, look for checkouts that were paid but have no order, and send their capture request again. Delivery quotes are deleted after 48 hours, so do this soon. The release notes have the details.
