@@ -22,13 +22,23 @@ name: API Contract (Postman)
 # own entry replaced by the commit under test. `extra-overlays` adds packages the
 # stack doesn't list.
 #
-# Requires org-level secrets POSTMAN_API_KEY and _GITHUB_AUTH_TOKEN (inherited).
+# Requires org-level secrets POSTMAN_API_KEY and _GITHUB_AUTH_TOKEN (inherited). The paid
+# Storefront checkout also needs STRIPE_TEST_KEY and STRIPE_TEST_SECRET. Without them a run
+# skips what it cannot check and says so; with `required: true` it fails instead.
+#
+# release-contract.yml (release pull requests) and deploy.yml (before a deploy) call this once
+# per collection, with `build-from-source` and `required`, so a release is checked with the exact
+# versions it locks.
 
 on:
   workflow_call:
     inputs:
       collections:
-        description: Comma/newline-separated collection names under postman/collections.
+        description: >-
+          Comma/newline-separated collection names under postman/collections. Name one per
+          call: they share the stack's seeded customer, and the Fleetbase API collection ends
+          by deleting it, so Storefront cannot sign in when it runs second. To run them all,
+          call this once per collection, as deploy.yml does.
         type: string
         required: false
         default: |
@@ -103,6 +113,13 @@ on:
         type: string
         required: false
         default: ''
+      required:
+        description: >-
+          Fail, instead of skipping, when a secret this run needs is missing. For runs a
+          release waits on: a skipped run would otherwise count as a pass.
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -120,6 +137,9 @@ jobs:
         run: |
           if [[ -n "${{ secrets.POSTMAN_API_KEY }}" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ inputs.required }}" == "true" ]]; then
+            echo "::error::POSTMAN_API_KEY is not set, and this API contract run is required."
+            exit 1
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "::warning::POSTMAN_API_KEY is not set; skipping the API contract run."
@@ -621,6 +641,7 @@ jobs:
           # never be referenced here — a contract run creates payment intents.
           stripe-publishable-key: ${{ secrets.STRIPE_TEST_KEY }}
           stripe-secret-key: ${{ secrets.STRIPE_TEST_SECRET }}
+          require-stripe: ${{ inputs.required }}
 
       - name: Dump logs on failure
         if: failure()

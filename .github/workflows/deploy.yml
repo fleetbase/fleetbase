@@ -17,6 +17,11 @@ name: Deploy to Fleetbase Cloud
 # for the same commit, so an image that does not build or a service that does not come up stops there.
 # Pushing to deploy/<stack> by hand works as before.
 #
+# Before anything is pushed, the API contract runs against this commit, built from source with the
+# versions in api/composer.lock (api-contract.yml). When it fails, nothing deploys. A module's own
+# checks run beside whatever versions it was developed with; this is the one run with the versions that
+# ship together. Extensions a stack adds (.github/stacks/<stack>/extensions) are not part of it.
+#
 # The approval: the production job runs in the `production-approval` environment, which must have
 # required reviewers (Settings > Environments). The job waits there for a reviewer's click. It refuses to
 # deploy when the environment has no required reviewers, so a missing setting cannot turn the wait into
@@ -88,9 +93,28 @@ jobs:
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
           echo "Deploying ${SHA}"
 
+  contract:
+    name: API contract
+    needs: commit
+    if: needs.commit.outputs.enabled == 'true'
+    strategy:
+      # Each collection gets a stack of its own (see `collections` in api-contract.yml).
+      fail-fast: false
+      matrix:
+        collection: [Fleetbase API, Fleetbase Core API, Fleetbase Storefront API, Fleetbase Ledger API]
+    uses: ./.github/workflows/api-contract.yml
+    with:
+      collections: ${{ matrix.collection }}
+      build-from-source: true
+      fleetbase-ref: ${{ needs.commit.outputs.sha }}
+      required: true
+    secrets: inherit
+    permissions:
+      contents: read
+
   deploy_qa:
     name: Deploy to qa
-    needs: commit
+    needs: [commit, contract]
     if: needs.commit.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
