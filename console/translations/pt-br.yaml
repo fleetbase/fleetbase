@@ -1,5 +1,36 @@
 app:
   name: Fleetbase
+  language-unavailable: Não foi possível baixar o idioma {language}. Verifique sua conexão e clique aqui para tentar novamente.
+  language-unavailable-reload: "Ainda não foi possível baixar o idioma {language}. Clique aqui para recarregar a página: o Fleetbase pode ter sido atualizado."
+boot:
+  opening: Abrindo {page}
+  still: Ainda abrindo {page}
+  modules: "{done} de {total} módulos prontos"
+  slow: Está mais lento que o normal
+  slowFiles: Os arquivos do console ainda estão sendo baixados.
+  slowModule: "{name} não responde há {seconds} segundos."
+  slowServer: O Fleetbase não responde há {seconds} segundos.
+  offline: Não foi possível conectar ao Fleetbase
+  offlineRetry: Nova tentativa em {seconds} segundos.
+  offlineNow: Tentando novamente agora.
+  offlineDesk: O layout vem deste computador. Nada aqui está em tempo real.
+  failedFile: Uma parte do Fleetbase não foi baixada
+  failedFileBody: Recarregue para tentar novamente. Se o problema continuar, verifique a conexão ou fale com seu administrador.
+  failed: Não foi possível iniciar o Fleetbase
+  failedBody: Recarregue para tentar novamente. Se o problema continuar, envie as etapas abaixo ao seu administrador.
+  skip: Iniciar sem {name}
+  reload: Recarregar
+  retry: Tentar agora
+  show: Mostrar etapas
+  hide: Ocultar etapas
+  ready: "{page}: pronto"
+  files: Arquivos do console
+  module: Módulos
+  account: Sua conta
+  workspace: Seu espaço de trabalho
+  page: Página
+  signin: login
+  unavailable: "Iniciado sem: {names}. Todo o resto funciona. Recarregue para tentar novamente."
 common:
   new: Novo
   create: Criar
@@ -8,9 +39,14 @@ common:
   update: Atualizar
   save: Salvar
   save-changes: Salvar Alterações
+  close-and-save: Fechar e Salvar
   delete: Excluir
   delete-selected: Excluir Selecionados
   delete-selected-count: Excluir {count} Selecionados
+  your-profile: Seu Perfil
+  date-of-birth: Data de Nascimento
+  organization: Organização
+  two-factor: Dois Fatores
   remove: Remover
   cancel: Cancelar
   confirm: Confirmar
@@ -103,6 +139,7 @@ common:
   warning: Aviso
   info: Informação
   ready: Pronto
+  activity: Atividade
   active: Ativo
   inactive: Inativo
   enabled: Habilitado
@@ -136,9 +173,11 @@ common:
   forgot-password: Esqueceu a Senha
   reset-password: Redefinir Senha
   change-password: Alterar Senha
+  authentication: Autenticação
   password: Senha
   confirm-password: Confirmar Senha
   email: Email
+  phone: Telefone
   username: Nome de Usuário
   remember-me: Lembrar-me
   welcome: Bem-vindo
@@ -163,7 +202,17 @@ common:
   price: Preço
   quantity: Quantidade
   status: Status
+  placeholders:
+    password: Sua senha
+    current-password: Sua senha atual
+    new-password: Escolha uma senha
+    password-again: Digite novamente
+    emailed-code: Código recebido por e-mail
+    full-name: Seu nome completo
+    organization: Acme Logística
   date: Data
+  country: País
+  currency: Moeda
   date-created: Data de criação
   date-updated: Data de atualização
   time: Hora
@@ -178,6 +227,7 @@ common:
   notes: Notas
   reference: Referência
   filter-by: Filtrar por
+  filter-by-field: Filtrar por {field}
   sort-by: Ordenar por
   ascending: Ascendente
   descending: Descendente
@@ -218,6 +268,7 @@ common:
   contact: Contato
   documentation: Documentação
   language: Idioma
+  timezone: Fuso Horário
   version: Versão
   theme: Tema
   light-mode: Modo Claro
@@ -286,6 +337,8 @@ common:
   zoom-out: Diminuir Zoom
   fullscreen: Tela Cheia
   exit-fullscreen: Sair da Tela Cheia
+  yes: Sim
+  no: Não
   true: 'true'
   false: 'false'
   ok: OK
@@ -308,6 +361,8 @@ common:
   cancel-resource: Cancelar {resource}
   delete-resource: Excluir {resource}
   delete-resource-name: 'Excluir: {resourceName}'
+  resource-actions: Ações de {resource}
+  resource-location: Localização de {resource}
   delete-resource-named: Excluir {resource} ({resourceName})
   delete-resource-prompt: Esta ação não pode ser desfeita. Uma vez excluído, o registro
     será removido permanentemente.
@@ -332,6 +387,8 @@ common:
   continue-without-saving: Continuar sem salvar?
   continue-without-saving-prompt: Você tem alterações não salvas neste {resource}.
     Continuar irá descartá-las. Clique em Continuar para prosseguir.
+  changelog: Registro de Alterações
+  reload: Recarregar
 resource:
   alert: Alerta
   alerts: Alertas
@@ -387,6 +444,7 @@ resource:
   user-devices: Dispositivos do Usuário
   user: Usuário
   users: Usuários
+  country: País
 dropzone:
   file: arquivo
   drop-to-upload: Solte para enviar
@@ -434,6 +492,14 @@ dashboard-widget-panel:
   widget-name: Widget {widgetName}
   select-widgets: Selecionar Widgets
   close-and-save: Fechar e Salvar
+  filter-widgets: Pesquisar widgets…
+  no-widgets-match: Nenhum widget corresponde aos seus filtros.
+  tab-all: Todos
+  tab-default: Recomendados
+  tab-added: No Painel
+  badge-default: Padrão
+  add: Adicionar
+  add-another: Adicionar outro
 filters-picker:
   filters: Filtros
   filter-data: Filtrar Dados
@@ -474,6 +540,15 @@ component:
       de Dois Fatores (2FA). Ative o 2FA nas configurações da sua conta para uma camada
       adicional de proteção.
     button-text: Configurar 2FA
+  update-notice:
+    info-message: O Fleetbase {latest} está disponível. Esta instalação está na versão {current}.
+    warning-message: O Fleetbase {current} não tem mais suporte. Atualize para {latest} para continuar recebendo correções.
+    critical-message: O Fleetbase {current} está sem uma correção de segurança. Atualize para {latest} o quanto antes.
+    advisory: "Corrigido na versão {version}:"
+    advisory-link: Aviso de segurança
+    release-notes: Notas da versão
+    upgrade-guide: Guia de atualização
+    dismiss: Dispensar
   comment-thread:
     publish-comment-button-text: Publicar comentário
     publish-reply-button-text: Publicar resposta
@@ -485,6 +560,23 @@ component:
     comment-reply-placeholder: Digite sua resposta...
     comment-input-empty-notification: Você não pode publicar comentários vazios...
     comment-min-length-notification: O comentário deve ter pelo menos 2 caracteres
+  fleetbase-blog:
+    title: Blog do Fleetbase
+    subtitle: Notícias e lançamentos da equipe do Fleetbase
+    visit-blog: Visitar o blog
+    empty: Nenhuma publicação do blog disponível no momento.
+  github-card:
+    title: Fleetbase no GitHub
+    subtitle: Código aberto no GitHub
+    star: Dar estrela
+    star-repository: Dar uma estrela ao fleetbase/fleetbase no GitHub
+    default-description: Sistema operacional modular para logística e cadeia de suprimentos.
+    latest-release: Mais recente
+    stats: Estatísticas do repositório
+    stars: Estrelas
+    watchers: Observadores
+    forks: Forks
+    issues: Issues
   dashboard:
     select-dashboard: Selecionar Painel
     create-new-dashboard: Criar novo Painel
@@ -497,6 +589,16 @@ component:
     you-cannot-delete-this-dashboard: Você não pode excluir este painel.
     are-you-sure-you-want-delete-dashboard: Tem certeza de que deseja excluir este
       {dashboardName}?
+    create-to-customize-hint: Crie um painel para personalizar os widgets.
+    customize: Personalizar
+    done: Concluir
+    widget: Widget
+    more: Mais ações do painel
+    period:
+      label: Período
+      today: Hoje
+      week: Semana
+      month: Mês
   dashboard-widget-panel:
     widget-name: Widget {widgetName}
     select-widgets: Selecionar Widgets
@@ -507,8 +609,18 @@ services:
       sucesso.
     delete-dashboard-success-notification: Painel `{dashboardName}` foi excluído.
 auth:
+  password-rule: 8 caracteres ou mais, com letras maiúsculas e minúsculas, um número e um símbolo.
+  code:
+    label: Código de 6 dígitos
+    nothing-yet: Ainda não chegou?
+    send-again: Enviar novamente
+    send-new: Enviar um novo código
+    text-instead: Prefiro receber por SMS
   verification:
     header-title: Verificação de Conta
+    heading: Confirme seu e-mail
+    sent: Enviamos um código de 6 dígitos para o seu e-mail.
+    sent-to: Enviamos um código de 6 dígitos para
     title: Verifique seu endereço de e-mail
     message-text: <strong>Quase pronto!</strong><br> Verifique seu e-mail para um
       código de verificação.
@@ -522,8 +634,25 @@ auth:
       resend-email: Reenviar E-mail
       send-by-sms: Enviar por SMS
   two-fa:
+    heading: Digite seu código de 6 dígitos
+    from-app: Do seu aplicativo autenticador
+    from-email: Enviamos para o seu e-mail
+    from-text: Enviamos por SMS
+    wrong-code: Esse código não está correto. Tente o mais recente.
+    another-way: Tentar de outra forma
+    app: Aplicativo autenticador
+    app-hint: O código de 6 dígitos exibido agora
+    send-hint: Por e-mail ou SMS
+    recovery: Código de recuperação
+    recovery-hint: Um dos códigos que você salvou
+    recovery-once: Cada código funciona uma única vez.
     verify-code:
       verification-code: Código de Verificação
+      eyebrow: Etapa 2 · Dois fatores
+      expires-in: O código expira em
+      expired-short: Código expirado.
+      verify-and-continue: Verificar e continuar
+      back-to-sign-in: Voltar ao login
       check-title: Verifique seu e-mail ou telefone
       check-subtitle: Enviamos um código de verificação para você. Digite o código
         abaixo para concluir o processo de login.
@@ -538,11 +667,26 @@ auth:
         favor, solicite um novo.
       verification-code-failed-notification: Falha na verificação. Por favor, tente
         novamente.
+      too-many-attempts-notification: Muitos códigos incorretos. Faça login novamente.
+      authenticator-title: Abra seu aplicativo autenticador
+      authenticator-subtitle: Digite o código de 6 dígitos que seu aplicativo autenticador mostra para esta conta.
+      recovery-code-title: Digite um código de recuperação
+      recovery-code-subtitle: Use um dos códigos de recuperação que você salvou ao configurar o aplicativo autenticador. Cada código funciona uma única vez.
+      use-recovery-code: Usar um código de recuperação
+      use-authenticator-code: Usar o aplicativo autenticador
+      send-code-instead: Prefiro receber um código
     resend-code:
       verification-code-resent-notification: Novo código de verificação enviado.
       verification-code-resent-error-notification: Erro ao reenviar código de verificação.
         Por favor, tente novamente.
   forgot-password:
+    lede: Enviaremos por e-mail um link para você escolher uma nova.
+    send-link: Receber link por e-mail
+    check-email: Verifique seu e-mail
+    check-email-text: Se houver uma conta com este endereço, um link está a caminho de
+    link-lasts: O link funciona por 15 minutos.
+    wait-to-resend: Você pode pedir outro em 5 minutos.
+    another-email: Usar outro e-mail
     success-message: Verifique seu e-mail para continuar!
     is-sent:
       title: Quase lá!
@@ -559,11 +703,24 @@ auth:
       nevermind-button: Deixa pra lá
   login:
     title: Faça login na sua conta
+    heading-app: Entrar no {appName}
+    password-heading: Digite sua senha
+    another-way: Entrar de outra forma
+    change: Alterar
+    email-reset-link: Receber link de redefinição por e-mail
+    back-to-password: Voltar para a senha
+    eyebrow: Etapa 1 · Login
+    heading: Que bom ver você de novo
+    lede: Entre no Console do Fleetbase.
+    new-to-fleetbase: Novo no Fleetbase?
+    create-organization: Criar uma organização
     no-identity-notification: Esqueceu de digitar seu e-mail?
     no-password-notification: Esqueceu de digitar sua senha?
     unverified-notification: Sua conta precisa ser verificada para continuar.
     password-reset-required: É necessário redefinir a senha para continuar.
     failed-attempt:
+      title: Três tentativas não funcionaram
+      send-link: Receber um link de redefinição
       message: <strong>Esqueceu sua senha?</strong><br> Clique no botão abaixo para
         redefinir sua senha.
       button-text: Ok, me ajude a redefinir!
@@ -571,11 +728,19 @@ auth:
       email-label: Endereço de e-mail
       password-label: Senha
       remember-me-label: Lembrar de mim
+      keep-signed-in: Manter conectado
       forgot-password-label: Esqueceu sua senha?
+      email-placeholder: voce@empresa.com
+      show-password: Mostrar
+      hide-password: Ocultar
+      show-password-label: Mostrar senha
+      hide-password-label: Ocultar senha
       sign-in-button: Entrar
       create-account-button: Criar uma nova conta
     oauth:
       divider: 'Ou continuar com'
+      or: ou
+      not-signed-in: Você não fez login
       continue-with: 'Continuar com {provider}'
       signing-in: 'Entrando...'
       finish-signup: 'Conclua a configuração da sua conta Fleetbase para continuar.'
@@ -611,6 +776,8 @@ auth:
         link-failed: 'Não foi possível conectar esse provedor. Tente novamente.'
     slow-connection-message: Problemas de conexão detectados.
   reset-password:
+    heading: Escolha uma nova senha
+    save: Salvar senha
     success-message: Sua senha foi redefinida! Faça login para continuar.
     invalid-verification-code: Este link para redefinir a senha é inválido ou expirou.
     title: Redefina sua senha
@@ -627,16 +794,34 @@ auth:
       submit-button: Redefinir senha
       back-button: Voltar
   confirm-email-change:
-    success-message: Your email address has been updated.
-    invalid-verification-code: This email change link is invalid or expired.
-    title: Confirm email change
-    message-text: Confirm this change to update the login email for your Fleetbase account.
+    heading: Este é seu novo e-mail?
+    lede: Confirme para usá-lo no login a partir de agora.
+    confirm: Sim, confirmar
+    success-message: Seu endereço de e-mail foi atualizado.
+    invalid-verification-code: Este link de alteração de e-mail é inválido ou expirou.
+    title: Confirmar alteração de e-mail
+    message-text: Confirme esta alteração para atualizar o e-mail de login da sua conta Fleetbase.
     form:
       code:
-        label: Confirmation code
-        help-text: The confirmation code from your email.
-      submit-button: Confirm Email Change
-      back-button: Back
+        label: Código de confirmação
+        help-text: O código de confirmação que você recebeu no seu e-mail.
+      submit-button: Confirmar alteração de e-mail
+      back-button: Voltar
+  verify-contact:
+    invalid-link: Este link de verificação é inválido ou expirou.
+    email-title: Verifique seu endereço de e-mail
+    phone-title: Verifique seu número de telefone
+    email-message: Confirme que este endereço de e-mail pertence a você.
+    phone-message: Confirme que este número de telefone pertence a você.
+    email-verified: Seu endereço de e-mail foi verificado.
+    phone-verified: Seu número de telefone foi verificado.
+    continue-button: Continuar
+    form:
+      code:
+        label: Código de verificação
+        help-text: O código de verificação que você recebeu por e-mail ou SMS.
+      submit-button: Verificar
+      back-button: Voltar
 
 console:
   create-or-join-organization:
@@ -644,6 +829,9 @@ console:
     join-success-notification: Você entrou em uma nova organização!
     create-success-notification: Você criou uma nova organização!
   switch-organization:
+    unsaved-title: Abrir {organizationName}?
+    unsaved-body: Você tem configurações não salvas. Abrir outra organização vai descartá-las.
+    unsaved-accept: Abrir {organizationName}
     modal-title: Tem certeza que deseja mudar para a organização {organizationName}?
     modal-body: Ao confirmar, sua conta permanecerá conectada, mas sua organização
       principal será alterada.
@@ -656,11 +844,14 @@ console:
       photos: fotos
       timezone: Selecione seu fuso horário.
   admin:
+    unavailable: Não foi possível baixar a administração do sistema. Verifique sua conexão e clique aqui para tentar novamente.
+    unavailable-reload: "Ainda não foi possível baixar a administração do sistema. Clique aqui para recarregar a página: o Fleetbase pode ter sido atualizado."
     menu:
       overview: Visão geral
       organizations: Organizações
       branding: Personalização
       2fa-config: Configuração 2FA
+      platform-api-token: Token de API da Plataforma
       schedule-monitor: Monitor de agenda
       services: Serviços
       mail: Correio
@@ -702,6 +893,28 @@ console:
         title: Configuração de Serviços
       socket:
         title: Configuração do Socket
+    platform-api-token:
+      title: Token de API da Plataforma
+      description: Gerencie o token de API da plataforma usado por integrações confiáveis para acessar endpoints protegidos da plataforma, como o diretório de organizações.
+      loading: Carregando o status do token de API da plataforma...
+      status: Status
+      configured: Configurado
+      not-configured: Não configurado
+      last-rotated: Última rotação
+      last-used: Último uso
+      never: Nunca
+      generate-token: Gerar Token
+      rotate-token: Rotacionar Token
+      revoke-token: Revogar Token
+      one-time-warning: Copie este token agora. Ele não será exibido novamente.
+      rotate-confirm-title: Rotacionar o token de API da plataforma?
+      rotate-warning: Rotacionar este token invalida imediatamente as integrações que usam o token anterior.
+      revoke-confirm-title: Revogar o token de API da plataforma?
+      revoke-warning: A revogação desativa o acesso por token aos endpoints protegidos da plataforma.
+      generated: Token de API da plataforma gerado.
+      rotated: Token de API da plataforma rotacionado.
+      revoked: Token de API da plataforma revogado.
+      copied: Token de API da plataforma copiado para a área de transferência.
     branding:
       title: Identidade Visual
       icon-text: Ícone
@@ -753,8 +966,25 @@ console:
     mark-as-read: Marcar como Lido
     received: 'Recebido:'
     message: Nenhuma notificação para exibir.
+modals:
+  set-password:
+    message: Sua conta foi criada a partir de um convite e ainda não tem senha. Defina uma agora para concluir a proteção da sua conta.
+    new-password: Nova Senha
+    confirm-password: Confirmar Senha
+    help-text: Digite uma senha com pelo menos 6 caracteres para continuar.
 invite:
   for-users:
+    join: Entrar em {companyName}
+    join-any: Entrar em uma organização
+    invited: Você recebeu um convite.
+    invited-by: "{name} convidou você."
+    invited-by-as: "{name} convidou você como {role}."
+    code-label: Código do convite
+    code-placeholder: 7 letras e números
+    code-help: Está no e-mail do convite. Não diferencia maiúsculas de minúsculas.
+    go-to-sign-in: Ir para o login
+    ended: Este convite não vale mais
+    ended-text: Ele já foi usado, foi cancelado ou tem mais de 48 horas. Peça um novo.
     invitation-message: Você foi convidado para se juntar à {companyName}
     invitation-sent-message: Você foi convidado para se juntar à organização {companyName}
       no {appName}. Para aceitar este convite, insira seu código de convite recebido
@@ -800,8 +1030,32 @@ oauth:
     remove-body: "{app} será desconectado e perderá o acesso na hora. Para usá-lo de novo, você precisará autorizá-lo novamente."
     removed: "{app} não tem mais acesso."
 onboard:
+  shell:
+    title: Configurar o Fleetbase
+    exit: Salvar e sair
+  steps:
+    signup:
+      title: Sua conta
+      description: Você e sua organização
+    verify-email:
+      title: Verifique seu e-mail
+      description: Digite o código que enviamos por e-mail
   index:
     title: Crie sua conta
+    you-title: Como devemos chamar você?
+    organization-title: Dê um nome à sua organização
+    organization-lede: Geralmente, o nome da sua empresa.
+    organization-help: 4 caracteres ou mais. Você pode alterá-lo depois.
+    routing-title: Ativar distâncias por estrada?
+    routing-lede: Rotas e horários de chegada que seguem as vias reais.
+    routing-on: Usar o roteamento do Fleetbase
+    routing-on-hint: Grátis, 500 rotas por dia
+    routing-off: Agora não
+    routing-off-hint: Linhas retas até você ativar
+    routing-shares: Registra esta instalação no Fleetbase Cloud com seu e-mail e este endereço, e envia as coordenadas das rotas aos servidores do Fleetbase em Singapura. Elas não são registradas em logs. Você pode mudar isso quando quiser na Administração.
+    create-account: Criar conta
+    have-an-account: Já tem uma conta?
+    sign-in: Entrar
     welcome-title: <strong>Bem-vindo ao {companyName}!</strong><br />
     welcome-text: Complete os detalhes necessários abaixo para começar.
     full-name: Nome completo
@@ -821,6 +1075,8 @@ onboard:
     oauth-verified: 'Sua identidade foi verificada. Não é necessária senha — você entrará com seu provedor.'
     oauth-divider: 'Ou cadastre-se com e-mail'
     continue-button-text: Continuar
+    hosted-routing-label: Usar o roteamento hospedado pelo Fleetbase (grátis)
+    hosted-routing-help-text: "Distâncias por estrada, previsões de chegada e rotas no mapa pelo serviço de roteamento do Fleetbase, grátis: 500 rotas por dia, e 2.500 depois que você confirmar o e-mail que enviaremos. Isso registra sua instalação no Fleetbase Cloud com seu e-mail e o endereço desta instalação, e envia as coordenadas das rotas aos servidores do Fleetbase em Singapura quando as rotas são calculadas. As coordenadas não são registradas em logs. Você pode desativar isso ou usar seu próprio servidor depois em Administração → Fleet-Ops → Roteamento."
   verify-email:
     header-title: Verificação de Conta
     title: Verifique seu endereço de e-mail
@@ -836,11 +1092,19 @@ onboard:
       resend-email: Reenviar E-mail
       send-by-sms: Enviar por SMS
 install:
-  not-configured-title: Fleetbase is not installed or configured
-  not-configured-message: Complete setup from the Fleetbase CLI or application container, then reload this page once the database, migrations, and seed data are ready.
-  running-locally-docs: See running locally docs
-  cloud-docs: See cloud deployment docs
-  refreshing: Installation complete, refreshing...
+  heading: Configurar o Fleetbase
+  lede: Ele ainda não foi configurado. Onde está sendo executado?
+  this-computer: Neste computador
+  this-computer-hint: Docker ou linha de comando
+  server: Em um servidor
+  server-hint: Nuvem ou sua própria hospedagem
+  check: Já executei a configuração
+  check-hint: Verificar novamente
+  not-configured-title: O Fleetbase não está instalado ou configurado
+  not-configured-message: Conclua a configuração pela CLI do Fleetbase ou pelo contêiner da aplicação e recarregue esta página quando o banco de dados, as migrações e os dados iniciais estiverem prontos.
+  running-locally-docs: Ver a documentação de execução local
+  cloud-docs: Ver a documentação de implantação na nuvem
+  refreshing: Instalação concluída, atualizando...
 layout:
   header:
     menus:
