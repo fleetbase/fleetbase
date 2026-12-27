@@ -12,8 +12,7 @@ Pallet 0.2.1 returns nothing from all of them. What Pallet itself does on those 
 
 | Package | Version |
 | --- | --- |
-| Pallet (API) | 0.2.1 |
-| Pallet (engine) | 0.2.0 (unchanged) |
+| Pallet (API and engine) | 0.2.1 |
 
 Every other module is as in v0.10.1.
 

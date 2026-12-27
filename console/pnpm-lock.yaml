@@ -47,8 +47,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/pallet-engine':
-        specifier: ^0.2.0
-        version: 0.2.0(bffd95f1ee8fa5c6dc085f568b2e0221)
+        specifier: ^0.2.1
+        version: 0.2.1(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/registry-bridge-engine':
         specifier: ^0.6.0
         version: 0.6.0(bffd95f1ee8fa5c6dc085f568b2e0221)
@@ -1618,8 +1618,8 @@ packages:
     peerDependencies:
       ember-engines: ^0.9.0
 
-  '@fleetbase/pallet-engine@0.2.0':
-    resolution: {integrity: sha512-7hAlNc4pTTEi9OkSJyHfi3aqJ/ijo2XfUWLtwsdCpfo8JDqQ3mUZxBV/Iqqjwo6RJSZr77eOg2k/7tBBsDEL6A==}
+  '@fleetbase/pallet-engine@0.2.1':
+    resolution: {integrity: sha512-Ic6bxwZXEpmm/yR4WdFYBVZwgyRhCBxVpJFSJ5MT/cao9JisnEE9uOn8N93T3qAH12IyYoMdZz+TZEXV1FW3ZA==}
     engines: {node: '>= 22'}
     peerDependencies:
       ember-engines: ^0.9.0
@@ -11468,7 +11468,7 @@ snapshots:
       - webpack-command
       - yaml
 
-  '@fleetbase/pallet-engine@0.2.0(bffd95f1ee8fa5c6dc085f568b2e0221)':
+  '@fleetbase/pallet-engine@0.2.1(bffd95f1ee8fa5c6dc085f568b2e0221)':
     dependencies:
       '@babel/core': 7.29.7
       '@fleetbase/ember-core': 0.5.2(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
