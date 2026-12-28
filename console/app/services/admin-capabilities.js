@@ -32,6 +32,7 @@ export const PENDING = {
     backup_download: { pr: 'C', title: 'downloading backups' },
     backup_verify: { pr: 'C', title: 'verifying backups' },
     backup_restore: { pr: 'C', title: 'restoring backups' },
+    mail_previews: { pr: 'D', title: 'email previews' },
 };
 
 /** The core-api pull requests, once open: `{ A: 1234 }`. */

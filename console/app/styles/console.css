@@ -1651,3 +1651,167 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google svg {
     width: 14px;
     height: 14px;
 }
+
+/* Messaging › Previews (mail previews): the list of emails beside the open one. */
+.console-mail-previews {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    border-top: 1px solid var(--fb-border);
+}
+
+.console-mail-previews-list {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 280px;
+    min-height: 0;
+    padding: 12px 0 0;
+    border-right: 1px solid var(--fb-border);
+}
+
+.console-mail-previews-list .console-admin-filter {
+    flex: none;
+    width: auto;
+    margin: 0 12px;
+}
+
+.console-mail-previews-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 0 8px 16px;
+    overflow-y: auto;
+}
+
+.console-mail-previews-package {
+    margin: 12px 0 0;
+    padding: 0 8px;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.console-mail-previews-group {
+    margin: 8px 0 2px;
+    padding: 0 8px;
+    color: var(--fb-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.console-mail-previews-item {
+    display: block;
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 7px;
+    color: var(--fb-text);
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.console-mail-previews-item:hover {
+    background-color: var(--fb-subtle);
+}
+
+.console-mail-previews-item.is-selected {
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
+    font-weight: 500;
+}
+
+.console-mail-previews-none {
+    margin: 12px 8px;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.console-mail-previews-detail {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.console-mail-previews-head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+}
+
+.console-mail-previews-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 3px 12px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.console-mail-previews-facts dt {
+    color: var(--fb-muted);
+}
+
+.console-mail-previews-facts dd {
+    margin: 0;
+    color: var(--fb-text);
+    overflow-wrap: anywhere;
+}
+
+.console-mail-previews-head .console-admin-segments {
+    flex: none;
+}
+
+.console-mail-previews-stage {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    background-color: var(--fb-subtle);
+}
+
+/* An email is drawn on white whatever the console's theme. */
+.console-mail-previews-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background-color: #fff;
+}
+
+.console-mail-previews-frame.is-phone {
+    width: 390px;
+    max-width: 100%;
+}
+
+.console-mail-previews-foot {
+    flex: none;
+    margin: 0;
+    padding: 8px 18px;
+    border-top: 1px solid var(--fb-border);
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+@media (width <= 767px) {
+    .console-mail-previews {
+        flex-direction: column;
+    }
+
+    .console-mail-previews-list {
+        width: 100%;
+        max-height: 38%;
+        border-right: 0;
+        border-bottom: 1px solid var(--fb-border);
+    }
+
+    .console-mail-previews-head {
+        flex-direction: column;
+        gap: 10px;
+    }
+}

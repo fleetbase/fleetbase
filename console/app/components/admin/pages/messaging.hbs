@@ -1,18 +1,21 @@
 {{! PS1 + PS3: one page for anything that sends a message; each channel a tab with its own test. }}
 <Admin::Page
     @title="Messaging"
-    @description="Email, SMS and push, each with a test"
+    @description="Email, SMS and push, each with a test, and a preview of every email"
     @slot="console:admin:platform:messaging"
-    @tabs={{array (hash id="email" label="Email") (hash id="sms" label="SMS") (hash id="push" label="Push")}}
+    @tabs={{array (hash id="email" label="Email") (hash id="sms" label="SMS") (hash id="push" label="Push") (hash id="previews" label="Previews")}}
     @tab={{@controller.tab}}
     @onTab={{@controller.setTab}}
     @class="console-sp"
+    @flush={{eq @controller.tab "previews"}}
 >
     <:default as |tab|>
         {{#if (eq tab "sms")}}
             <Admin::SmsSettings />
         {{else if (eq tab "push")}}
             <Admin::PushSettings />
+        {{else if (eq tab "previews")}}
+            <Admin::MailPreviews />
         {{else}}
             <Admin::MailSettings />
         {{/if}}

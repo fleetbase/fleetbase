@@ -154,6 +154,7 @@ export const CORE_PANEL_PAGES = {
                 { label: 'Email branding', section: 'Email', keywords: ['logo', 'footer'] },
                 { label: 'Apple push (APNs)', section: 'Push', keywords: ['ios'] },
                 { label: 'Firebase push (FCM)', section: 'Push', keywords: ['android'] },
+                { label: 'Email previews', section: 'Previews', keywords: ['template', 'sample', 'onboarding', 'invite', 'verification'] },
             ],
         },
         {
