@@ -606,9 +606,15 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google {
     border: 1px solid var(--fb-border);
     border-radius: 9px;
     background-color: var(--fb-subtle);
+
+    /* More of them than a phone is wide are swiped along. */
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 .console-admin-segment {
+    flex: none;
     height: 26px;
     padding: 0 10px;
     border-radius: 7px;
