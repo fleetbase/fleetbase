@@ -1,0 +1,110 @@
+{{! Messaging › Previews: the emails by extension on the left, the open one on the right. }}
+{{#if this.isLive}}
+    {{#if this.listFailed}}
+        <div class="console-admin-pending">
+            <EmptyState @icon="triangle-exclamation" @tone="warning" @title="The emails could not be loaded" @description="Try again in a moment.">
+                <Button @size="sm" @icon="rotate-right" @text="Try again" @onClick={{perform this.load}} />
+            </EmptyState>
+        </div>
+    {{else}}
+        <div class="console-mail-previews" data-test-mail-previews ...attributes>
+            <nav class="console-mail-previews-list" aria-label="Emails">
+                <label class="console-admin-filter">
+                    <FaIcon @icon="magnifying-glass" @size="xs" />
+                    <input type="search" placeholder="Search emails" aria-label="Search emails" value={{this.query}} {{on "input" this.search}} data-test-mail-previews-search />
+                </label>
+                <div class="console-mail-previews-scroll">
+                    {{#each this.packages key="name" as |package|}}
+                        <section data-test-mail-previews-package={{package.name}}>
+                            <h2 class="console-mail-previews-package">{{package.name}}</h2>
+                            {{#each package.groups key="name" as |group|}}
+                                <h3 class="console-mail-previews-group">{{group.name}}</h3>
+                                {{#each group.emails key="id" as |email|}}
+                                    <button
+                                        type="button"
+                                        class="console-mail-previews-item {{if (eq email.id this.selected.id) 'is-selected'}}"
+                                        aria-current={{if (eq email.id this.selected.id) "true"}}
+                                        {{on "click" (perform this.open email)}}
+                                        data-test-mail-previews-item={{email.id}}
+                                    >
+                                        {{email.name}}
+                                    </button>
+                                {{/each}}
+                            {{/each}}
+                        </section>
+                    {{else}}
+                        {{#if this.query}}
+                            <p class="console-mail-previews-none" data-test-mail-previews-none>No emails match “{{this.query}}”.</p>
+                        {{else if this.load.isRunning}}
+                            <p class="console-mail-previews-none">Loading emails…</p>
+                        {{/if}}
+                    {{/each}}
+                </div>
+            </nav>
+
+            <article class="console-mail-previews-detail" aria-live="polite">
+                {{#if this.selected}}
+                    <header class="console-mail-previews-head">
+                        <dl class="console-mail-previews-facts">
+                            {{#if this.preview}}
+                                <dt>Subject</dt>
+                                <dd data-test-mail-previews-subject><strong>{{this.preview.subject}}</strong></dd>
+                                <dt>From</dt>
+                                <dd>{{this.preview.from}}</dd>
+                            {{else}}
+                                <dt>Email</dt>
+                                <dd><strong>{{this.selected.name}}</strong></dd>
+                            {{/if}}
+                            {{#if this.selected.to}}
+                                <dt>To</dt>
+                                <dd>{{this.selected.to}}</dd>
+                            {{/if}}
+                            {{#if this.selected.sent}}
+                                <dt>Sent</dt>
+                                <dd data-test-mail-previews-sent>{{this.selected.sent}}</dd>
+                            {{/if}}
+                        </dl>
+                        <div class="console-admin-segments" role="group" aria-label="Preview width">
+                            {{#each this.widths as |option|}}
+                                <button
+                                    type="button"
+                                    class="console-admin-segment {{if (eq option.id this.width) 'is-active'}}"
+                                    aria-pressed={{if (eq option.id this.width) "true" "false"}}
+                                    {{on "click" (fn this.setWidth option.id)}}
+                                    data-test-mail-previews-width={{option.id}}
+                                >{{option.label}}</button>
+                            {{/each}}
+                        </div>
+                    </header>
+                    <div class="console-mail-previews-stage">
+                        {{#if this.preview}}
+                            {{! Sandboxed: no scripts, and its links open nothing. }}
+                            <iframe
+                                class="console-mail-previews-frame {{if (eq this.width 'phone') 'is-phone'}}"
+                                title="{{this.selected.name}} email"
+                                sandbox=""
+                                srcdoc={{this.preview.html}}
+                                data-test-mail-previews-frame
+                            ></iframe>
+                        {{else if this.error}}
+                            <EmptyState @icon="triangle-exclamation" @tone="warning" @title="This email could not be shown" @description={{this.error}} data-test-mail-previews-error />
+                        {{else if this.selected.previewable}}
+                            <Spinner />
+                        {{else}}
+                            <EmptyState
+                                @icon="envelope"
+                                @tone="neutral"
+                                @title="No sample for this email yet"
+                                @description={{concat this.selected.package " can send it, but gives no sample data to preview it with."}}
+                                data-test-mail-previews-unavailable
+                            />
+                        {{/if}}
+                    </div>
+                    <p class="console-mail-previews-foot">Made-up people and orders, in the real template. Nothing is sent.</p>
+                {{/if}}
+            </article>
+        </div>
+    {{/if}}
+{{else}}
+    <Admin::Pending @feature="mail_previews" @icon="envelope" @title="Email previews need a newer server" @description="Every email Fleetbase and its extensions send will be listed here with a preview." />
+{{/if}}
