@@ -173,3 +173,21 @@
         flex-wrap: wrap;
     }
 }
+
+/* A tablet held upright: the settings rail beside the page leaves it about 440px. */
+@media (width <= 1023px) and (width > 640px) {
+    .console-admin-ops-strip {
+        grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+        grid-auto-flow: row;
+    }
+
+    .console-admin-ops-columns {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .console-admin-ops-card,
+    .console-admin-ops-card.is-wide {
+        flex: none;
+    }
+}
