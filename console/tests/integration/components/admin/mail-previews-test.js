@@ -4,6 +4,7 @@ import { render, click, fillIn, waitFor } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 import AdminMailPreviewsComponent from '@fleetbase/console/components/admin/mail-previews';
+import AdminCapabilitiesService from '@fleetbase/console/services/admin-capabilities';
 import { captureComponent } from '@fleetbase/console/tests/helpers/capture-component';
 
 const EMAILS = [
@@ -46,6 +47,7 @@ module('Integration | Component | admin/mail-previews', function (hooks) {
         this.owner.register(
             'service:admin-capabilities',
             class extends Service {
+                loaded = true;
                 has = () => context.live;
                 note = () => '';
             }
@@ -130,6 +132,33 @@ module('Integration | Component | admin/mail-previews', function (hooks) {
         assert.dom('[data-test-mail-previews]').exists();
         assert.dom('[data-test-mail-previews-item]').doesNotExist();
         assert.dom('.console-admin-pending').doesNotExist();
+    });
+
+    module('opened before the server has said what it can do', function (hooks) {
+        hooks.beforeEach(function () {
+            this.responses['admin/capabilities'] = new Promise((resolve) => (this.answer = (capabilities) => resolve({ capabilities })));
+            this.owner.register('service:admin-capabilities', AdminCapabilitiesService);
+        });
+
+        test('it waits for the answer, then loads the emails', async function (assert) {
+            await render(hbs`<Admin::MailPreviews />`);
+            assert.dom('[data-test-mail-previews-waiting]').exists();
+            assert.dom('[data-test-admin-pending]').doesNotExist('an unanswered question is not an older server');
+
+            this.answer({ mail_previews: true });
+            await waitFor('[data-test-mail-previews-frame]');
+            assert.dom('[data-test-mail-previews-item]').exists({ count: 3 });
+            assert.dom('[data-test-mail-previews-waiting]').doesNotExist();
+        });
+
+        test('it shows the note once an older server has answered', async function (assert) {
+            await render(hbs`<Admin::MailPreviews />`);
+            assert.dom('[data-test-mail-previews-waiting]').exists();
+
+            this.answer({});
+            await waitFor('[data-test-admin-pending="mail_previews"]');
+            assert.dom('[data-test-mail-previews-waiting]').doesNotExist();
+        });
     });
 
     test('an older server gets a note instead of a failing list', async function (assert) {

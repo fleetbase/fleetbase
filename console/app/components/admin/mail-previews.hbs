@@ -105,6 +105,8 @@
             </article>
         </div>
     {{/if}}
+{{else if this.load.isRunning}}
+    <p class="console-mail-previews-none" data-test-mail-previews-waiting>Loading emails…</p>
 {{else}}
     <Admin::Pending @feature="mail_previews" @icon="envelope" @title="Email previews need a newer server" @description="Every email Fleetbase and its extensions send will be listed here with a preview." />
 {{/if}}

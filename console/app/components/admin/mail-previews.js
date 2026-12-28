@@ -31,9 +31,7 @@ export default class AdminMailPreviewsComponent extends Component {
 
     constructor() {
         super(...arguments);
-        if (this.isLive) {
-            this.load.perform();
-        }
+        this.load.perform();
     }
 
     get isLive() {
@@ -67,7 +65,14 @@ export default class AdminMailPreviewsComponent extends Component {
         this.width = width;
     }
 
+    // Opened by its address, the tab is here before the server has said what it can do.
     @task *load() {
+        if (!this.adminCapabilities.loaded) {
+            yield this.adminCapabilities.load();
+        }
+        if (!this.isLive) {
+            return;
+        }
         this.listFailed = false;
         try {
             const { emails } = yield this.fetch.get('admin/mail-previews');
