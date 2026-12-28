@@ -5,7 +5,16 @@ import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
 
 const EMAILS = [
-    { id: 'core-confirm', name: 'Confirm your email', package: 'Core', group: 'Sign-up', sent: 'When an account is created', to: 'The person signing up', class: 'VerificationMail', previewable: true },
+    {
+        id: 'core-confirm',
+        name: 'Confirm your email',
+        package: 'Core',
+        group: 'Sign-up',
+        sent: 'When an account is created',
+        to: 'The person signing up',
+        class: 'VerificationMail',
+        previewable: true,
+    },
     { id: 'core-invite', name: 'Organization invite', package: 'Core', group: 'Team', sent: null, to: null, class: 'UserInvited', previewable: true },
     { id: 'fleet-ops-split', name: 'Order Split', package: 'Fleet-Ops', group: 'Not previewable', sent: null, to: null, class: 'OrderSplit', previewable: false },
 ];
@@ -18,7 +27,9 @@ module('Integration | Component | admin/mail-previews', function (hooks) {
         this.live = true;
         this.responses = { 'admin/mail-previews': { emails: EMAILS } };
         for (const email of EMAILS) {
-            this.responses[`admin/mail-previews/${email.id}`] = { email: { ...email, subject: `Subject of ${email.name}`, from: 'Fleetbase <hello@example.com>', html: `<p>${email.name}</p>` } };
+            this.responses[`admin/mail-previews/${email.id}`] = {
+                email: { ...email, subject: `Subject of ${email.name}`, from: 'Fleetbase <hello@example.com>', html: `<p>${email.name}</p>` },
+            };
         }
 
         this.owner.register(
