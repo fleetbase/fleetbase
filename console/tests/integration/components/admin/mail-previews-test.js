@@ -3,6 +3,8 @@ import { setupRenderingTest } from '@fleetbase/console/tests/helpers';
 import { render, click, fillIn, waitFor } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import Service from '@ember/service';
+import AdminMailPreviewsComponent from '@fleetbase/console/components/admin/mail-previews';
+import { captureComponent } from '@fleetbase/console/tests/helpers/capture-component';
 
 const EMAILS = [
     {
@@ -102,9 +104,41 @@ module('Integration | Component | admin/mail-previews', function (hooks) {
         assert.dom('[data-test-mail-previews-item]').exists({ count: 3 });
     });
 
+    test('an email that fails without a reason still says it could not be shown', async function (assert) {
+        this.responses['admin/mail-previews/core-confirm'] = Object.assign(new Error(), { message: undefined });
+        await render(hbs`<Admin::MailPreviews />`);
+        await waitFor('[data-test-mail-previews-error]');
+
+        assert.dom('[data-test-mail-previews-error]').includesText('This email could not be rendered.');
+        assert.dom('[data-test-mail-previews-frame]').doesNotExist();
+    });
+
+    test('nothing opens by itself when no email has a sample', async function (assert) {
+        this.responses['admin/mail-previews'] = { emails: EMAILS.filter((email) => !email.previewable) };
+        await render(hbs`<Admin::MailPreviews />`);
+        await waitFor('[data-test-mail-previews-item]');
+
+        assert.dom('[data-test-mail-previews-item]').exists({ count: 1 });
+        assert.dom('[data-test-mail-previews-item="fleet-ops-split"]').doesNotHaveAttribute('aria-current');
+        assert.dom('.console-mail-previews-head').doesNotExist();
+    });
+
+    test('a response without a list shows an empty list, not a failure', async function (assert) {
+        this.responses['admin/mail-previews'] = {};
+        await render(hbs`<Admin::MailPreviews />`);
+
+        assert.dom('[data-test-mail-previews]').exists();
+        assert.dom('[data-test-mail-previews-item]').doesNotExist();
+        assert.dom('.console-admin-pending').doesNotExist();
+    });
+
     test('an older server gets a note instead of a failing list', async function (assert) {
         this.live = false;
+        const captured = captureComponent(this.owner, 'admin/mail-previews', AdminMailPreviewsComponent);
         await render(hbs`<Admin::MailPreviews />`);
+
         assert.dom('[data-test-admin-pending="mail_previews"]').exists();
+        const { emails, listFailed, preview, error } = captured.instance;
+        assert.deepEqual({ emails, listFailed, preview, error }, { emails: [], listFailed: false, preview: null, error: null }, 'nothing was loaded and nothing failed');
     });
 });
