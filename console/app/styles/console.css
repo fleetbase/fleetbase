@@ -1090,6 +1090,27 @@ body[data-theme='dark'] .oauth-provider-google .oauth-provider-logo-google {
     font: inherit;
 }
 
+/* Text written in Markdown (<Markdown />) */
+.console-markdown {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.console-markdown ul,
+.console-markdown ol {
+    padding-inline-start: 20px;
+    text-align: start;
+}
+
+.console-markdown ul {
+    list-style: disc;
+}
+
+.console-markdown ol {
+    list-style: decimal;
+}
+
 /* ── Console settings and account pages (Settings::Page, B1) ─────────────── */
 
 .console-settings-virtual {

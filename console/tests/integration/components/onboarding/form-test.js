@@ -44,6 +44,30 @@ module('Integration | Component | onboarding/form', function (hooks) {
         assert.dom('[data-test-onboard-back]').doesNotExist('there is nothing before it');
         assert.dom('.fb-auth-note a').hasText('Sign in');
     });
+
+    test("it shows the administrator's own text on the questions about the account", async function (assert) {
+        this.set('brand', { onboarding_text: 'We text you about orders. [Terms](https://example.com/terms)' });
+        const captured = captureComponent(this.owner, 'onboarding/form', OnboardingFormComponent);
+        await render(hbs`<Onboarding::Form @brand={{this.brand}} />`);
+        assert.dom('[data-test-onboarding-text]').hasText('We text you about orders. Terms');
+
+        captured.instance.step = 'you';
+        await settled();
+        assert.dom('.fb-auth-input.is-phone').exists('where the phone number is asked for');
+        assert.dom('[data-test-onboarding-text] a').hasAttribute('href', 'https://example.com/terms');
+
+        captured.instance.step = 'organization';
+        await settled();
+        assert.dom('[data-test-onboarding-text]').doesNotExist();
+    });
+
+    test('it shows no text of its own when none is written', async function (assert) {
+        this.set('brand', { onboarding_text: null });
+        await render(hbs`<Onboarding::Form @brand={{this.brand}} />`);
+
+        assert.dom('[data-test-onboarding-text]').doesNotExist();
+        assert.dom('.fb-auth-head').hasText('Create your account');
+    });
 });
 
 /**
