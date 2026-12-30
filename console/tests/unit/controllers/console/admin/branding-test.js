@@ -168,7 +168,7 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
 
         this.controller.model = brandModel({ icon_uuid: 'icon_1', icon_url: '/icon.png', logo_uuid: null, default_theme: 'dark' });
         this.controller.snapshot();
-        assert.deepEqual(this.controller.saved, { icon_uuid: 'icon_1', icon_url: '/icon.png', logo_uuid: null, logo_url: undefined, default_theme: 'dark' });
+        assert.deepEqual(this.controller.saved, { icon_uuid: 'icon_1', icon_url: '/icon.png', logo_uuid: null, logo_url: undefined, default_theme: 'dark', onboarding_text: undefined });
         assert.deepEqual(this.controller.changes, []);
 
         this.controller.model.set('logo_uuid', 'logo_1');
@@ -197,6 +197,24 @@ module('Unit | Controller | console/admin/branding', function (hooks) {
         this.controller.model = null;
         assert.deepEqual(this.controller.changes, []);
         this.controller.snapshot();
-        assert.deepEqual(this.controller.saved, { icon_uuid: undefined, icon_url: undefined, logo_uuid: undefined, logo_url: undefined, default_theme: undefined }, 'a snapshot of nothing');
+        assert.deepEqual(
+            this.controller.saved,
+            { icon_uuid: undefined, icon_url: undefined, logo_uuid: undefined, logo_url: undefined, default_theme: undefined, onboarding_text: undefined },
+            'a snapshot of nothing'
+        );
+    });
+
+    test('the onboarding text is a change of its own, and an emptied one is none', function (assert) {
+        this.controller.model = brandModel({ onboarding_text: null });
+        this.controller.snapshot();
+        this.controller.model.set('onboarding_text', 'Rates may apply.');
+        assert.deepEqual(this.controller.changes, ['Onboarding text']);
+
+        this.controller.model.set('onboarding_text', '');
+        assert.deepEqual(this.controller.changes, [], 'typed and removed again');
+
+        this.controller.model.set('onboarding_text', 'Rates may apply.');
+        this.controller.discard();
+        assert.strictEqual(this.controller.model.onboarding_text, null);
     });
 });

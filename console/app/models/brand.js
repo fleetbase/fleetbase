@@ -8,6 +8,7 @@ export default class BrandModel extends Model {
 
     /** @attributes */
     @attr('string') default_theme;
+    @attr('string') onboarding_text;
     @attr('string') logo_url;
     @attr('string') icon_url;
 }

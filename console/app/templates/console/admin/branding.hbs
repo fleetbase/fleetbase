@@ -36,6 +36,14 @@
                 <Settings::Row @label="Default theme" @sub="The theme new users start with">
                     <Select @value={{@model.default_theme}} @onSelect={{this.setTheme}} @options={{this.themeOptions}} @optionValue="value" @optionLabel="label" />
                 </Settings::Row>
+                <Settings::Row
+                    @label={{t "console.admin.branding.onboarding-text"}}
+                    @sub={{t "console.admin.branding.onboarding-text-help"}}
+                    @for="branding-onboarding-text"
+                    @stacked={{true}}
+                >
+                    <Textarea id="branding-onboarding-text" class="form-input" rows="5" @value={{@model.onboarding_text}} data-test-onboarding-text-input />
+                </Settings::Row>
             </Settings::Section>
         </Settings::Page>
         <Settings::Draft @changes={{this.changes}} @onSave={{this.save}} @onDiscard={{this.discard}} data-test-branding-draft />

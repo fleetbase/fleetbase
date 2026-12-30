@@ -5,7 +5,7 @@ import { action } from '@ember/object';
 import { isArray } from '@ember/array';
 
 /** What the save bar names for each saved setting. */
-const LABELS = { icon_uuid: 'Icon', logo_uuid: 'Logo', default_theme: 'Default theme' };
+const LABELS = { icon_uuid: 'Icon', logo_uuid: 'Logo', default_theme: 'Default theme', onboarding_text: 'Onboarding text' };
 
 export default class ConsoleAdminBrandingController extends Controller {
     /**
@@ -50,17 +50,20 @@ export default class ConsoleAdminBrandingController extends Controller {
     @tracked saved = null;
 
     snapshot() {
-        const { icon_uuid, icon_url, logo_uuid, logo_url, default_theme } = this.model ?? {};
-        this.saved = { icon_uuid, icon_url, logo_uuid, logo_url, default_theme };
+        const { icon_uuid, icon_url, logo_uuid, logo_url, default_theme, onboarding_text } = this.model ?? {};
+        this.saved = { icon_uuid, icon_url, logo_uuid, logo_url, default_theme, onboarding_text };
     }
 
     get changes() {
         if (!this.saved || !this.model) {
             return [];
         }
-        return Object.keys(LABELS)
-            .filter((key) => (this.model[key] ?? null) !== (this.saved[key] ?? null))
-            .map((key) => LABELS[key]);
+        return (
+            Object.keys(LABELS)
+                // An emptied text is the same nothing as one that was never written.
+                .filter((key) => (this.model[key] || null) !== (this.saved[key] || null))
+                .map((key) => LABELS[key])
+        );
     }
 
     @action discard() {

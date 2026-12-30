@@ -1,0 +1,21 @@
+{{~#each @nodes as |node|~}}
+    {{~#if (eq node.type "text")~}}
+        {{node.text}}
+    {{~else if (eq node.type "break")~}}
+        <br />
+    {{~else if (eq node.type "link")~}}
+        <a href={{node.href}} target="_blank" rel="noopener noreferrer"><Markdown::Nodes @nodes={{node.children}} /></a>
+    {{~else if (eq node.type "strong")~}}
+        <strong><Markdown::Nodes @nodes={{node.children}} /></strong>
+    {{~else if (eq node.type "em")~}}
+        <em><Markdown::Nodes @nodes={{node.children}} /></em>
+    {{~else if (eq node.type "bullets")~}}
+        <ul><Markdown::Nodes @nodes={{node.children}} /></ul>
+    {{~else if (eq node.type "numbers")~}}
+        <ol><Markdown::Nodes @nodes={{node.children}} /></ol>
+    {{~else if (eq node.type "item")~}}
+        <li><Markdown::Nodes @nodes={{node.children}} /></li>
+    {{~else~}}
+        <p><Markdown::Nodes @nodes={{node.children}} /></p>
+    {{~/if~}}
+{{~/each~}}

@@ -4,6 +4,9 @@
         <p class="fb-auth-lede">{{t "onboard.index.organization-lede"}}</p>
     {{else if (eq this.step "routing")}}
         <p class="fb-auth-lede">{{t "onboard.index.routing-lede"}}</p>
+    {{else}}
+        {{! The administrator's own words, such as what a phone number is used for. }}
+        <Markdown @text={{@brand.onboarding_text}} class="fb-auth-lede" data-test-onboarding-text />
     {{/if}}
 </div>
 
