@@ -18,7 +18,7 @@
         }
     ],
     "require": {
-        "php": ">=8.2 <8.5",
+        "php": ">=8.2 <8.6",
         "appstract/laravel-opcache": "^4.0",
         "fleetbase/core-api": "^2.1.1",
         "fleetbase/ai": "^0.2.0",
@@ -35,9 +35,9 @@
         "laravel/octane": "~2.28.0",
         "laravel/tinker": "^2.9",
         "league/flysystem-aws-s3-v3": "^3.0",
-        "maatwebsite/excel": "^3.1",
+        "maatwebsite/excel": "^3.1 || ^4.0",
         "maennchen/zipstream-php": "3.1.2",
-        "phpoffice/phpspreadsheet": "^1.30.7",
+        "phpoffice/phpspreadsheet": "^1.30.7 || ^5.13",
         "predis/predis": "^3.8.1",
         "psr/http-factory-implementation": "*",
         "resend/resend-php": "^0.14.0",
